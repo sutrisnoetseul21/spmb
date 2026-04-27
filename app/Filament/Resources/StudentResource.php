@@ -49,6 +49,20 @@ class StudentResource extends Resource
         return $query;
     }
 
+    protected static function boxedEntry(string $name, string $extraClasses = ''): Infolists\Components\TextEntry
+    {
+        return Infolists\Components\TextEntry::make($name)
+            ->placeholder('-')
+            ->extraAttributes([
+                'class' => trim('rounded-xl border border-slate-200 bg-white px-4 py-3 shadow-sm ' . $extraClasses),
+            ]);
+    }
+
+    protected static function featuredEntry(string $name): Infolists\Components\TextEntry
+    {
+        return static::boxedEntry($name, 'border-amber-300 bg-gradient-to-br from-amber-50 to-orange-50 shadow-amber-100');
+    }
+
     public static function infolist(Infolist $infolist): Infolist
     {
         return $infolist
@@ -58,13 +72,13 @@ class StudentResource extends Resource
                         ->icon('heroicon-m-document-text')
                         ->extraAttributes(['class' => '!bg-sky-50/50 dark:!bg-sky-900/20 !ring-sky-200 dark:!ring-sky-800'])
                         ->schema([
-                            Infolists\Components\TextEntry::make('no_pendaftaran')->label('No Pendaftaran')->weight('bold')->color('primary'),
-                            Infolists\Components\TextEntry::make('tanggal_mendaftar')->label('Tanggal Mendaftar')->date(),
-                            Infolists\Components\TextEntry::make('academicYear.nama')->label('Tahun Pelajaran'),
-                            Infolists\Components\TextEntry::make('schoolInfo.nama_sekolah')->label('Sekolah Tujuan'),
-                            Infolists\Components\TextEntry::make('schoolOfOrigin.nama')->label('Sekolah Asal'),
-                            Infolists\Components\TextEntry::make('admissionPath.nama')->label('Jalur Pendaftaran'),
-                            Infolists\Components\TextEntry::make('status_seleksi')
+                            static::featuredEntry('no_pendaftaran')->label('No Pendaftaran')->weight('bold')->color('primary'),
+                            static::boxedEntry('tanggal_mendaftar')->label('Tanggal Mendaftar')->date(),
+                            static::boxedEntry('academicYear.nama')->label('Tahun Pelajaran'),
+                            static::boxedEntry('schoolInfo.nama_sekolah')->label('Sekolah Tujuan'),
+                            static::boxedEntry('schoolOfOrigin.nama')->label('Sekolah Asal'),
+                            static::boxedEntry('admissionPath.nama')->label('Jalur Pendaftaran'),
+                            static::boxedEntry('status_seleksi')
                                 ->label('Status Seleksi')
                                 ->badge()
                                 ->color(fn(string $state): string => match ($state) {
@@ -75,49 +89,49 @@ class StudentResource extends Resource
                                     'reserve' => 'info',
                                     default => 'gray',
                                 }),
-                            Infolists\Components\TextEntry::make('createdBy.name')->label('Dibuat Oleh'),
-                            Infolists\Components\TextEntry::make('updated_at')->label('Terakhir Diubah')->dateTime(),
-                            Infolists\Components\TextEntry::make('catatan_verifikasi')->label('Catatan Verifikasi')->columnSpanFull(),
-                            Infolists\Components\TextEntry::make('alasan_cabut_berkas')->label('Alasan Cabut Berkas')->columnSpanFull(),
+                            static::boxedEntry('createdBy.name')->label('Dibuat Oleh'),
+                            static::boxedEntry('updated_at')->label('Terakhir Diubah')->dateTime(),
+                            static::boxedEntry('catatan_verifikasi')->label('Catatan Verifikasi')->columnSpanFull(),
+                            static::boxedEntry('alasan_cabut_berkas')->label('Alasan Cabut Berkas')->columnSpanFull(),
                         ])->columns(2),
 
                     Infolists\Components\Section::make('Identitas Siswa')
                         ->icon('heroicon-m-user')
                         ->extraAttributes(['class' => '!bg-fuchsia-50/50 dark:!bg-fuchsia-900/20 !ring-fuchsia-200 dark:!ring-fuchsia-800'])
                         ->schema([
-                            Infolists\Components\TextEntry::make('nama_lengkap')->label('Nama Lengkap')->weight('bold')->size('lg')->columnSpanFull(),
-                            Infolists\Components\TextEntry::make('nisn')->label('NISN'),
-                            Infolists\Components\TextEntry::make('nik')->label('NIK'),
-                            Infolists\Components\TextEntry::make('no_kk')->label('No KK'),
-                            Infolists\Components\TextEntry::make('no_reg_akta')->label('No Registrasi Akta'),
-                            Infolists\Components\TextEntry::make('jenis_kelamin')->label('Jenis Kelamin')
+                            static::featuredEntry('nama_lengkap')->label('Nama Lengkap')->weight('bold')->size('lg')->columnSpanFull(),
+                            static::boxedEntry('nisn')->label('NISN'),
+                            static::boxedEntry('nik')->label('NIK'),
+                            static::boxedEntry('no_kk')->label('No KK'),
+                            static::boxedEntry('no_reg_akta')->label('No Registrasi Akta'),
+                            static::boxedEntry('jenis_kelamin')->label('Jenis Kelamin')
                                 ->formatStateUsing(fn(string $state): string => $state === 'L' ? 'Laki-laki' : 'Perempuan'),
-                            Infolists\Components\TextEntry::make('tempat_lahir')->label('Tempat Lahir'),
-                            Infolists\Components\TextEntry::make('tanggal_lahir')->label('Tanggal Lahir')->date(),
-                            Infolists\Components\TextEntry::make('tanggal_terbit_kk')->label('Tanggal Terbit KK')->date(),
-                            Infolists\Components\TextEntry::make('jumlah_saudara_kandung')->label('Jumlah Saudara Kandung'),
-                            Infolists\Components\TextEntry::make('anak_ke')->label('Anak Ke'),
+                            static::boxedEntry('tempat_lahir')->label('Tempat Lahir'),
+                            static::boxedEntry('tanggal_lahir')->label('Tanggal Lahir')->date(),
+                            static::boxedEntry('tanggal_terbit_kk')->label('Tanggal Terbit KK')->date(),
+                            static::boxedEntry('jumlah_saudara_kandung')->label('Jumlah Saudara Kandung'),
+                            static::boxedEntry('anak_ke')->label('Anak Ke'),
                         ])->columns(2),
 
                     Infolists\Components\Section::make('Alamat dan Kontak')
                         ->icon('heroicon-m-map-pin')
                         ->extraAttributes(['class' => '!bg-amber-50/50 dark:!bg-amber-900/20 !ring-amber-200 dark:!ring-amber-800'])
                         ->schema([
-                            Infolists\Components\TextEntry::make('alamat_jalan')->label('Alamat Jalan')->columnSpanFull(),
-                            Infolists\Components\TextEntry::make('dusun')->label('Dusun'),
-                            Infolists\Components\TextEntry::make('rt')->label('RT'),
-                            Infolists\Components\TextEntry::make('rw')->label('RW'),
-                            Infolists\Components\TextEntry::make('kodepos')->label('Kode Pos'),
-                            Infolists\Components\TextEntry::make('desa_kelurahan')->label('Desa/Kelurahan'),
-                            Infolists\Components\TextEntry::make('kecamatan')->label('Kecamatan'),
-                            Infolists\Components\TextEntry::make('kabupaten_kota')->label('Kabupaten/Kota'),
-                            Infolists\Components\TextEntry::make('provinsi')->label('Provinsi'),
-                            Infolists\Components\TextEntry::make('tempat_tinggal')->label('Tempat Tinggal'),
-                            Infolists\Components\TextEntry::make('mode_transportasi')->label('Mode Transportasi'),
-                            Infolists\Components\TextEntry::make('no_hp_ortu')->label('No HP Ortu'),
-                            Infolists\Components\TextEntry::make('no_telp_rumah')->label('No Telp Rumah'),
-                            Infolists\Components\TextEntry::make('email')->label('Email'),
-                            Infolists\Components\TextEntry::make('koordinat_lintang')->label('Koordinat')
+                            static::boxedEntry('alamat_jalan')->label('Alamat Jalan')->columnSpanFull(),
+                            static::boxedEntry('dusun')->label('Dusun'),
+                            static::boxedEntry('rt')->label('RT'),
+                            static::boxedEntry('rw')->label('RW'),
+                            static::boxedEntry('kodepos')->label('Kode Pos'),
+                            static::boxedEntry('desa_kelurahan')->label('Desa/Kelurahan'),
+                            static::boxedEntry('kecamatan')->label('Kecamatan'),
+                            static::boxedEntry('kabupaten_kota')->label('Kabupaten/Kota'),
+                            static::boxedEntry('provinsi')->label('Provinsi'),
+                            static::boxedEntry('tempat_tinggal')->label('Tempat Tinggal'),
+                            static::boxedEntry('mode_transportasi')->label('Mode Transportasi'),
+                            static::boxedEntry('no_hp_ortu')->label('No HP Ortu'),
+                            static::boxedEntry('no_telp_rumah')->label('No Telp Rumah'),
+                            static::boxedEntry('email')->label('Email'),
+                            static::boxedEntry('koordinat_lintang')->label('Koordinat')
                                 ->formatStateUsing(fn($record) => "{$record->koordinat_lintang}, {$record->koordinat_bujur}"),
                         ])->columns(3),
                         
@@ -125,21 +139,21 @@ class StudentResource extends Resource
                         ->icon('heroicon-m-clock')
                         ->extraAttributes(['class' => '!bg-violet-50/50 dark:!bg-violet-900/20 !ring-violet-200 dark:!ring-violet-800'])
                         ->schema([
-                            Infolists\Components\TextEntry::make('tinggi_badan')->label('Tinggi Badan')->suffix(' cm'),
-                            Infolists\Components\TextEntry::make('berat_badan')->label('Berat Badan')->suffix(' kg'),
-                            Infolists\Components\TextEntry::make('lingkar_kepala')->label('Lingkar Kepala')->suffix(' cm'),
-                            Infolists\Components\TextEntry::make('jarak_sekolah_meter')->label('Jarak ke Sekolah')->suffix(' m'),
-                            Infolists\Components\TextEntry::make('waktu_tempuh_menit')->label('Waktu Tempuh')->suffix(' menit'),
+                            static::boxedEntry('tinggi_badan')->label('Tinggi Badan')->suffix(' cm'),
+                            static::boxedEntry('berat_badan')->label('Berat Badan')->suffix(' kg'),
+                            static::boxedEntry('lingkar_kepala')->label('Lingkar Kepala')->suffix(' cm'),
+                            static::boxedEntry('jarak_sekolah_meter')->label('Jarak ke Sekolah')->suffix(' m'),
+                            static::boxedEntry('waktu_tempuh_menit')->label('Waktu Tempuh')->suffix(' menit'),
                         ])->columns(3),
 
                     Infolists\Components\Section::make('Bantuan Pendidikan')
                         ->icon('heroicon-m-banknotes')
                         ->extraAttributes(['class' => '!bg-emerald-50/50 dark:!bg-emerald-900/20 !ring-emerald-200 dark:!ring-emerald-800'])
                         ->schema([
-                            Infolists\Components\TextEntry::make('punya_kip')->label('Punya KIP')->formatStateUsing(fn($state) => $state ? 'Ya' : 'Tidak'),
-                            Infolists\Components\TextEntry::make('nomor_kip')->label('Nomor KIP'),
-                            Infolists\Components\TextEntry::make('penerima_kip')->label('Masih Menerima PIP/KIP')->formatStateUsing(fn($state) => $state ? 'Ya' : 'Tidak'),
-                            Infolists\Components\TextEntry::make('alasan_menolak_pip')->label('Alasan Menolak PIP'),
+                            static::boxedEntry('punya_kip')->label('Punya KIP')->formatStateUsing(fn($state) => $state ? 'Ya' : 'Tidak'),
+                            static::boxedEntry('nomor_kip')->label('Nomor KIP'),
+                            static::boxedEntry('penerima_kip')->label('Masih Menerima PIP/KIP')->formatStateUsing(fn($state) => $state ? 'Ya' : 'Tidak'),
+                            static::boxedEntry('alasan_menolak_pip')->label('Alasan Menolak PIP'),
                         ])->columns(2),
 
                     Infolists\Components\Section::make('Data Orang Tua dan Wali')
@@ -149,32 +163,32 @@ class StudentResource extends Resource
                             Infolists\Components\Fieldset::make('Ayah Kandung')
                                 ->relationship('parent')
                                 ->schema([
-                                    Infolists\Components\TextEntry::make('nama_ayah')->label('Nama'),
-                                    Infolists\Components\TextEntry::make('nik_ayah')->label('NIK'),
-                                    Infolists\Components\TextEntry::make('tahun_lahir_ayah')->label('Tahun Lahir'),
-                                    Infolists\Components\TextEntry::make('pendidikan_ayah')->label('Pendidikan'),
-                                    Infolists\Components\TextEntry::make('pekerjaan_ayah')->label('Pekerjaan'),
-                                    Infolists\Components\TextEntry::make('penghasilan_ayah')->label('Penghasilan'),
+                                    static::boxedEntry('nama_ayah')->label('Nama'),
+                                    static::boxedEntry('nik_ayah')->label('NIK'),
+                                    static::boxedEntry('tahun_lahir_ayah')->label('Tahun Lahir'),
+                                    static::boxedEntry('pendidikan_ayah')->label('Pendidikan'),
+                                    static::boxedEntry('pekerjaan_ayah')->label('Pekerjaan'),
+                                    static::boxedEntry('penghasilan_ayah')->label('Penghasilan'),
                                 ])->columns(2),
                             Infolists\Components\Fieldset::make('Ibu Kandung')
                                 ->relationship('parent')
                                 ->schema([
-                                    Infolists\Components\TextEntry::make('nama_ibu')->label('Nama'),
-                                    Infolists\Components\TextEntry::make('nik_ibu')->label('NIK'),
-                                    Infolists\Components\TextEntry::make('tahun_lahir_ibu')->label('Tahun Lahir'),
-                                    Infolists\Components\TextEntry::make('pendidikan_ibu')->label('Pendidikan'),
-                                    Infolists\Components\TextEntry::make('pekerjaan_ibu')->label('Pekerjaan'),
-                                    Infolists\Components\TextEntry::make('penghasilan_ibu')->label('Penghasilan'),
+                                    static::boxedEntry('nama_ibu')->label('Nama'),
+                                    static::boxedEntry('nik_ibu')->label('NIK'),
+                                    static::boxedEntry('tahun_lahir_ibu')->label('Tahun Lahir'),
+                                    static::boxedEntry('pendidikan_ibu')->label('Pendidikan'),
+                                    static::boxedEntry('pekerjaan_ibu')->label('Pekerjaan'),
+                                    static::boxedEntry('penghasilan_ibu')->label('Penghasilan'),
                                 ])->columns(2),
                             Infolists\Components\Fieldset::make('Wali')
                                 ->relationship('parent')
                                 ->schema([
-                                    Infolists\Components\TextEntry::make('nama_wali')->label('Nama'),
-                                    Infolists\Components\TextEntry::make('nik_wali')->label('NIK'),
-                                    Infolists\Components\TextEntry::make('tahun_lahir_wali')->label('Tahun Lahir'),
-                                    Infolists\Components\TextEntry::make('pendidikan_wali')->label('Pendidikan'),
-                                    Infolists\Components\TextEntry::make('pekerjaan_wali')->label('Pekerjaan'),
-                                    Infolists\Components\TextEntry::make('penghasilan_wali')->label('Penghasilan'),
+                                    static::boxedEntry('nama_wali')->label('Nama'),
+                                    static::boxedEntry('nik_wali')->label('NIK'),
+                                    static::boxedEntry('tahun_lahir_wali')->label('Tahun Lahir'),
+                                    static::boxedEntry('pendidikan_wali')->label('Pendidikan'),
+                                    static::boxedEntry('pekerjaan_wali')->label('Pekerjaan'),
+                                    static::boxedEntry('penghasilan_wali')->label('Penghasilan'),
                                 ])->columns(2),
                         ]),
                         
@@ -182,20 +196,20 @@ class StudentResource extends Resource
                         ->icon('heroicon-m-academic-cap')
                         ->extraAttributes(['class' => '!bg-cyan-50/50 dark:!bg-cyan-900/20 !ring-cyan-200 dark:!ring-cyan-800'])
                         ->schema([
-                            Infolists\Components\TextEntry::make('grade.rata_rata_rapor')->label('Rata-rata Rapor'),
-                            Infolists\Components\TextEntry::make('grade.nilai_tka_mtk')->label('TKA Matematika'),
-                            Infolists\Components\TextEntry::make('grade.nilai_tka_bindo')->label('TKA B.Indonesia'),
-                            Infolists\Components\TextEntry::make('grade.skor_prestasi')->label('Skor Prestasi'),
-                            Infolists\Components\TextEntry::make('grade.skor_akhir')->label('Skor Akhir')->weight('bold')->color('primary'),
+                            static::boxedEntry('grade.rata_rata_rapor')->label('Rata-rata Rapor'),
+                            static::boxedEntry('grade.nilai_tka_mtk')->label('TKA Matematika'),
+                            static::boxedEntry('grade.nilai_tka_bindo')->label('TKA B.Indonesia'),
+                            static::boxedEntry('grade.skor_prestasi')->label('Skor Prestasi'),
+                            static::featuredEntry('grade.skor_akhir')->label('Skor Akhir')->weight('bold')->color('primary'),
                             
                             Infolists\Components\RepeatableEntry::make('achievements')
                                 ->label('Daftar Prestasi')
                                 ->schema([
-                                    Infolists\Components\TextEntry::make('nama_lomba')->label('Nama Lomba'),
-                                    Infolists\Components\TextEntry::make('tingkat')->label('Tingkat'),
-                                    Infolists\Components\TextEntry::make('tahun')->label('Tahun'),
-                                    Infolists\Components\TextEntry::make('peringkat')->label('Peringkat'),
-                                    Infolists\Components\TextEntry::make('skor')->label('Skor'),
+                                    static::boxedEntry('nama_lomba')->label('Nama Lomba'),
+                                    static::boxedEntry('tingkat')->label('Tingkat'),
+                                    static::boxedEntry('tahun')->label('Tahun'),
+                                    static::boxedEntry('peringkat')->label('Peringkat'),
+                                    static::boxedEntry('skor')->label('Skor'),
                                 ])->columns(5)->columnSpanFull(),
                         ])->columns(5),
                         
@@ -206,8 +220,8 @@ class StudentResource extends Resource
                             Infolists\Components\RepeatableEntry::make('documents')
                                 ->label('Berkas Dokumen')
                                 ->schema([
-                                    Infolists\Components\TextEntry::make('jenis_dokumen')->label('Jenis'),
-                                    Infolists\Components\TextEntry::make('status')->label('Status')->formatStateUsing(fn($state) => ucfirst($state ?? '')),
+                                    static::boxedEntry('jenis_dokumen')->label('Jenis'),
+                                    static::boxedEntry('status')->label('Status')->formatStateUsing(fn($state) => ucfirst($state ?? '')),
                                     Infolists\Components\Group::make([
                                         Infolists\Components\ImageEntry::make('file_path_image')
                                             ->state(fn ($record) => $record->file_path)
@@ -216,7 +230,7 @@ class StudentResource extends Resource
                                             ->height(60)
                                             ->url(fn($state) => filled($state) ? \Illuminate\Support\Facades\Storage::disk('public')->url($state) : null)
                                             ->openUrlInNewTab(),
-                                        Infolists\Components\TextEntry::make('file_path')->label('Aksi')
+                                        static::boxedEntry('file_path')->label('Aksi')
                                             ->formatStateUsing(fn($state) => filled($state) ? 'Lihat/Buka File' : '-')
                                             ->url(fn($state) => filled($state) ? \Illuminate\Support\Facades\Storage::disk('public')->url($state) : null)
                                             ->openUrlInNewTab()
@@ -227,9 +241,9 @@ class StudentResource extends Resource
                             Infolists\Components\RepeatableEntry::make('welfares')
                                 ->label('Kartu Bantuan Lainnya')
                                 ->schema([
-                                    Infolists\Components\TextEntry::make('jenis')->label('Jenis'),
-                                    Infolists\Components\TextEntry::make('nomor_kartu')->label('Nomor Kartu'),
-                                    Infolists\Components\TextEntry::make('nama_di_kartu')->label('Nama di Kartu'),
+                                    static::boxedEntry('jenis')->label('Jenis'),
+                                    static::boxedEntry('nomor_kartu')->label('Nomor Kartu'),
+                                    static::boxedEntry('nama_di_kartu')->label('Nama di Kartu'),
                                 ])->columns(3)->columnSpan(1),
                         ])->columns(2),
 
