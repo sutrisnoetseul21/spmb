@@ -1,0 +1,156 @@
+<?php
+
+namespace App\Filament\Resources;
+
+use App\Filament\Resources\SchoolInfoResource\Pages;
+use App\Filament\Resources\SchoolInfoResource\RelationManagers;
+use App\Models\SchoolInfo;
+use Filament\Forms;
+use Filament\Forms\Form;
+use Filament\Resources\Resource;
+use Filament\Tables;
+use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\SoftDeletingScope;
+
+class SchoolInfoResource extends Resource
+{
+    protected static ?string $model = SchoolInfo::class;
+
+    protected static ?string $navigationIcon = 'heroicon-o-building-library';
+    protected static ?string $navigationLabel = 'Informasi Sekolah';
+    protected static ?string $navigationGroup = 'Data Master';
+    protected static ?int $navigationSort = 2;
+    protected static ?string $slug = 'informasi-sekolah';
+
+    protected static ?string $modelLabel = 'Informasi Sekolah';
+    protected static ?string $pluralModelLabel = 'Informasi Sekolah';
+
+    public static function form(Form $form): Form
+    {
+        return $form
+            ->schema([
+                Forms\Components\Card::make()
+                    ->schema([
+                        Forms\Components\CheckboxList::make('academicYears')
+                            ->label('Tahun Pelajaran Aktif')
+                            ->relationship('academicYears', 'nama')
+                            ->columns(3)
+                            ->required()
+                            ->helperText('Pilih satu atau lebih tahun ajaran di mana sekolah ini akan muncul.'),
+                        Forms\Components\Grid::make(2)
+                            ->schema([
+                                Forms\Components\TextInput::make('nama_sekolah')
+                                    ->label('Nama Sekolah')
+                                    ->required()
+                                    ->maxLength(255),
+                                Forms\Components\TextInput::make('npsn')
+                                    ->label('NPSN')
+                                    ->required()
+                                    ->unique(ignoreRecord: true)
+                                    ->maxLength(255),
+                            ]),
+                        Forms\Components\Textarea::make('alamat')
+                            ->label('Alamat (Jalan/Dusun)')
+                            ->required()
+                            ->rows(2),
+                        Forms\Components\Grid::make(2)
+                            ->schema([
+                                Forms\Components\TextInput::make('kelurahan')
+                                    ->label('Desa/Kelurahan')
+                                    ->required(),
+                                Forms\Components\TextInput::make('kecamatan')
+                                    ->label('Kecamatan')
+                                    ->required(),
+                                Forms\Components\TextInput::make('kabupaten_kota')
+                                    ->label('Kabupaten/Kota')
+                                    ->required(),
+                                Forms\Components\TextInput::make('provinsi')
+                                    ->label('Provinsi')
+                                    ->required(),
+                            ]),
+                        Forms\Components\Grid::make(3)
+                            ->schema([
+                                Forms\Components\TextInput::make('kode_pos')
+                                    ->label('Kode Pos'),
+                                Forms\Components\TextInput::make('telepon')
+                                    ->label('Telepon/WA'),
+                                Forms\Components\TextInput::make('email')
+                                    ->label('Email')
+                                    ->email(),
+                            ]),
+                    ])
+            ]);
+    }
+
+    public static function table(Table $table): Table
+    {
+        return $table
+            ->columns([
+                Tables\Columns\TextColumn::make('academicYears.nama')
+                    ->label('Tahun Pelajaran')
+                    ->badge()
+                    ->color('info')
+                    ->separator(','),
+                Tables\Columns\TextColumn::make('nama_sekolah')
+                    ->label('Nama Sekolah')
+                    ->searchable(),
+                Tables\Columns\TextColumn::make('npsn')
+                    ->label('NPSN')
+                    ->copyable(),
+                Tables\Columns\TextColumn::make('kecamatan')
+                    ->label('Kecamatan'),
+                Tables\Columns\TextColumn::make('kabupaten_kota')
+                    ->label('Kab/Kota'),
+            ])
+            ->filters([
+                Tables\Filters\SelectFilter::make('academic_years')
+                    ->label('Filter Tahun Pelajaran')
+                    ->relationship('academicYears', 'nama'),
+            ])
+            ->actions([
+                Tables\Actions\EditAction::make(),
+                Tables\Actions\DeleteAction::make(),
+            ])
+            ->bulkActions([
+                Tables\Actions\BulkActionGroup::make([
+                    Tables\Actions\DeleteBulkAction::make(),
+                ]),
+            ]);
+    }
+
+    public static function getEloquentQuery(): Builder
+    {
+        $activeYear = \App\Models\AcademicYear::where('is_aktif', true)->first();
+        
+        return parent::getEloquentQuery()
+            ->where(function ($query) use ($activeYear) {
+                if ($activeYear) {
+                    $query->whereHas('academicYears', function ($q) use ($activeYear) {
+                        $q->where('academic_years.id', $activeYear->id);
+                    });
+                }
+            });
+    }
+
+    public static function getRelations(): array
+    {
+        return [
+            //
+        ];
+    }
+
+    public static function getPages(): array
+    {
+        return [
+            'index' => Pages\ListSchoolInfos::route('/'),
+            'create' => Pages\CreateSchoolInfo::route('/create'),
+            'edit' => Pages\EditSchoolInfo::route('/{record}/edit'),
+        ];
+    }
+
+    public static function shouldRegisterNavigation(): bool
+    {
+        return auth()->user()->hasRole('superadmin');
+    }
+}
