@@ -47,8 +47,9 @@ sudo apt install -y nodejs
    ```bash
    php artisan key:generate
    php artisan migrate --seed
+   php artisan storage:link
    ```
-   *Perintah `migrate --seed` akan menjalankan `RoleSeeder` dan `AdminSeeder`.*
+   *Perintah `migrate --seed` akan menjalankan `RoleSeeder` dan `AdminSeeder`. Perintah `storage:link` wajib dijalankan agar file/gambar yang diupload bisa diakses.*
 
 ## 4. Akses Aplikasi
 Jalankan server development:

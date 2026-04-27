@@ -39,3 +39,17 @@ Label pada Admin Panel telah disesuaikan dengan istilah lokal yang lebih relevan
     -   `2026_04_20_173756_add_nomor_kip_to_students_table.php`
     -   `2026_04_20_174535_add_skor_to_student_achievements_table.php`
 -   **Resource Logic**: Implementasi `live()` dan `afterStateUpdated` pada `StudentResource`.
+
+## 7. Modernisasi UI & View Detail (Native Infolist)
+Sistem tampilan detail pendaftar telah diperbarui secara total untuk pengalaman yang lebih modern:
+-   **Modal Detail (Popup)**: Menggantikan halaman View terpisah menjadi pop-up modal langsung dari tabel.
+-   **Visual Branding**: Setiap bagian (Informasi, Identitas, Alamat, dll) kini memiliki warna background dan border yang berbeda untuk mempermudah pemindaian data.
+-   **Footer Actions**: Tombol Edit dan Hapus kini tersedia langsung di bagian bawah modal detail.
+-   **Preview Dokumen**: Penambahan fitur thumbnail otomatis untuk gambar pendaftar dan tombol "Buka/View" langsung untuk dokumen PDF/Foto di halaman Edit.
+-   **Modernisasi Form Edit**: Halaman edit diubah dari model *Wizard* berseri menjadi model *Long Form* satu halaman yang memiliki desain warna konsisten dengan tampilan View.
+
+## 8. Integrasi Version Control (Git & GitHub)
+Proyek ini kini telah terhubung ke sistem Version Control:
+-   **Repository Local**: Menggunakan Git untuk merekam setiap perubahan kode.
+-   **Remote Repository**: Kode telah di-push ke GitHub (`sutrisnoetseul21/spmb-multi-schooll`).
+-   **Restore Poin**: Setiap perubahan kini aman dan dapat dikembalikan (restore) ke versi sebelumnya jika terjadi kesalahan di masa mendatang.

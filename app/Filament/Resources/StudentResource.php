@@ -208,11 +208,21 @@ class StudentResource extends Resource
                                 ->schema([
                                     Infolists\Components\TextEntry::make('jenis_dokumen')->label('Jenis'),
                                     Infolists\Components\TextEntry::make('status')->label('Status')->formatStateUsing(fn($state) => ucfirst($state ?? '')),
-                                    Infolists\Components\TextEntry::make('file_path')->label('File')
-                                        ->formatStateUsing(fn($state) => filled($state) ? 'Lihat File' : '-')
-                                        ->url(fn($state) => filled($state) ? \Illuminate\Support\Facades\Storage::disk('public')->url($state) : null)
-                                        ->openUrlInNewTab()
-                                        ->color('primary'),
+                                    Infolists\Components\Group::make([
+                                        Infolists\Components\ImageEntry::make('file_path_image')
+                                            ->state(fn ($record) => $record->file_path)
+                                            ->label('Preview')
+                                            ->hidden(fn ($state) => !preg_match('/\.(jpg|jpeg|png|gif|webp)$/i', $state ?? ''))
+                                            ->height(60)
+                                            ->url(fn($state) => filled($state) ? \Illuminate\Support\Facades\Storage::disk('public')->url($state) : null)
+                                            ->openUrlInNewTab(),
+                                        Infolists\Components\TextEntry::make('file_path')->label('Aksi')
+                                            ->formatStateUsing(fn($state) => filled($state) ? 'Lihat/Buka File' : '-')
+                                            ->url(fn($state) => filled($state) ? \Illuminate\Support\Facades\Storage::disk('public')->url($state) : null)
+                                            ->openUrlInNewTab()
+                                            ->icon('heroicon-m-arrow-top-right-on-square')
+                                            ->color('primary'),
+                                    ]),
                                 ])->columns(3)->columnSpan(1),
                             Infolists\Components\RepeatableEntry::make('welfares')
                                 ->label('Kartu Bantuan Lainnya')
@@ -231,10 +241,11 @@ class StudentResource extends Resource
     {
         return $form
             ->schema([
-                Forms\Components\Wizard::make([
+                Forms\Components\Group::make([
                     // STEP 1: INFORMASI PENDAFTARAN
-                    Forms\Components\Wizard\Step::make('Informasi Pendaftaran')
+                    Forms\Components\Section::make('Informasi Pendaftaran')
                         ->icon('heroicon-m-document-text')
+                        ->extraAttributes(['class' => '!bg-sky-50/50 dark:!bg-sky-900/20 !ring-sky-200 dark:!ring-sky-800'])
                         ->schema([
                             Forms\Components\Grid::make(2)
                                 ->schema([
@@ -314,11 +325,11 @@ class StudentResource extends Resource
                             Forms\Components\Hidden::make('created_by')
                                 ->default(fn() => auth()->id()),
                         ]),
-                    // ... (Steps 2-7 remain unchanged)
 
                     // STEP 2: IDENTITAS DIRI
-                    Forms\Components\Wizard\Step::make('Identitas Diri')
+                    Forms\Components\Section::make('Identitas Diri')
                         ->icon('heroicon-m-user')
+                        ->extraAttributes(['class' => '!bg-fuchsia-50/50 dark:!bg-fuchsia-900/20 !ring-fuchsia-200 dark:!ring-fuchsia-800'])
                         ->schema([
                             Forms\Components\Grid::make(2)
                                 ->schema([
@@ -341,8 +352,9 @@ class StudentResource extends Resource
                         ]),
 
                     // STEP 3: ALAMAT & KONTAK
-                    Forms\Components\Wizard\Step::make('Alamat & Kontak')
+                    Forms\Components\Section::make('Alamat & Kontak')
                         ->icon('heroicon-m-map-pin')
+                        ->extraAttributes(['class' => '!bg-amber-50/50 dark:!bg-amber-900/20 !ring-amber-200 dark:!ring-amber-800'])
                         ->schema([
                             Forms\Components\TextInput::make('alamat_jalan')->label('Alamat Rumah / Jalan')->required()->columnSpanFull(),
                             Forms\Components\Grid::make(3)
@@ -380,7 +392,7 @@ class StudentResource extends Resource
                                             'Lainnya' => 'Lainnya',
                                         ]),
                                 ]),
-                            Forms\Components\Section::make('Kontak')
+                            Forms\Components\Fieldset::make('Kontak')
                                 ->schema([
                                     Forms\Components\TextInput::make('no_hp_ortu')->label('No HP (WhatsApp)')->tel(),
                                     Forms\Components\TextInput::make('no_telp_rumah')->label('Telp Rumah')->tel(),
@@ -389,13 +401,14 @@ class StudentResource extends Resource
                         ]),
 
                     // STEP 4: DATA ORANG TUA
-                    Forms\Components\Wizard\Step::make('Data Orang Tua')
+                    Forms\Components\Section::make('Data Orang Tua')
                         ->icon('heroicon-m-users')
+                        ->extraAttributes(['class' => '!bg-rose-50/50 dark:!bg-rose-900/20 !ring-rose-200 dark:!ring-rose-800'])
                         ->schema([
                             Forms\Components\Group::make()
                                 ->relationship('parent')
                                 ->schema([
-                                    Forms\Components\Section::make('Ayah Kandung')
+                                    Forms\Components\Fieldset::make('Ayah Kandung')
                                         ->schema([
                                             Forms\Components\TextInput::make('nama_ayah')->label('Nama'),
                                             Forms\Components\TextInput::make('nik_ayah')->label('NIK')->maxLength(16),
@@ -404,7 +417,7 @@ class StudentResource extends Resource
                                             Forms\Components\Select::make('pekerjaan_ayah')->options(['PNS' => 'PNS', 'Wiraswasta' => 'Wiraswasta', 'Petani' => 'Petani', 'Buruh' => 'Buruh', 'Lainnya' => 'Lainnya'])->label('Pekerjaan'),
                                             Forms\Components\Select::make('penghasilan_ayah')->options(['<500k' => '< 500rb', '500k-1m' => '500rb-1jt', '1m-2m' => '1jt-2jt', '>2m' => '> 2jt'])->label('Penghasilan'),
                                         ])->columns(2),
-                                    Forms\Components\Section::make('Ibu Kandung')
+                                    Forms\Components\Fieldset::make('Ibu Kandung')
                                         ->schema([
                                             Forms\Components\TextInput::make('nama_ibu')->label('Nama'),
                                             Forms\Components\TextInput::make('nik_ibu')->label('NIK')->maxLength(16),
@@ -413,8 +426,7 @@ class StudentResource extends Resource
                                             Forms\Components\Select::make('pekerjaan_ibu')->options(['Ibu Rumah Tangga' => 'Ibu Rumah Tangga', 'PNS' => 'PNS', 'Wiraswasta' => 'Wiraswasta', 'Lainnya' => 'Lainnya'])->label('Pekerjaan'),
                                             Forms\Components\Select::make('penghasilan_ibu')->options(['<500k' => '< 500rb', '500k-1m' => '500rb-1jt', '1m-2m' => '1jt-2jt', '>2m' => '> 2jt'])->label('Penghasilan'),
                                         ])->columns(2),
-                                    Forms\Components\Section::make('Wali (Opsional)')
-                                        ->description('Isi jika ada')
+                                    Forms\Components\Fieldset::make('Wali (Opsional)')
                                         ->schema([
                                             Forms\Components\TextInput::make('nama_wali')->label('Nama'),
                                             Forms\Components\TextInput::make('nik_wali')->label('NIK'),
@@ -422,13 +434,14 @@ class StudentResource extends Resource
                                             Forms\Components\Select::make('pendidikan_wali')->options(['SD' => 'SD', 'SMP' => 'SMP', 'SMA' => 'SMA', 'S1' => 'S1'])->label('Pendidikan'),
                                             Forms\Components\Select::make('pekerjaan_wali')->options(['PNS' => 'PNS', 'Wiraswasta' => 'Wiraswasta', 'Lainnya' => 'Lainnya'])->label('Pekerjaan'),
                                             Forms\Components\Select::make('penghasilan_wali')->options(['<500k' => '< 500rb', '>2m' => '> 2jt'])->label('Penghasilan'),
-                                        ])->columns(2)->collapsible()->collapsed(),
+                                        ])->columns(2),
                                 ]),
                         ]),
 
                     // STEP 5: DATA PERIODIK
-                    Forms\Components\Wizard\Step::make('Data Periodik')
+                    Forms\Components\Section::make('Data Periodik')
                         ->icon('heroicon-m-clock')
+                        ->extraAttributes(['class' => '!bg-violet-50/50 dark:!bg-violet-900/20 !ring-violet-200 dark:!ring-violet-800'])
                         ->schema([
                             Forms\Components\Grid::make(3)
                                 ->schema([
@@ -444,10 +457,11 @@ class StudentResource extends Resource
                         ]),
 
                     // STEP 6: NILAI & PRESTASI
-                    Forms\Components\Wizard\Step::make('Nilai & Prestasi')
+                    Forms\Components\Section::make('Nilai & Prestasi')
                         ->icon('heroicon-m-academic-cap')
+                        ->extraAttributes(['class' => '!bg-cyan-50/50 dark:!bg-cyan-900/20 !ring-cyan-200 dark:!ring-cyan-800'])
                         ->schema([
-                            Forms\Components\Section::make('Nilai Rapor & TKA')
+                            Forms\Components\Fieldset::make('Nilai Rapor & TKA')
                                 ->relationship('grade')
                                 ->schema([
                                     Forms\Components\TextInput::make('rata_rata_rapor')
@@ -486,7 +500,7 @@ class StudentResource extends Resource
                                         ->extraAttributes(['class' => 'bg-gray-100 font-bold']),
                                 ])->columns(2),
 
-                            Forms\Components\Section::make('Data Prestasi')
+                            Forms\Components\Fieldset::make('Data Prestasi')
                                 ->schema([
                                     Forms\Components\Repeater::make('achievements')
                                         ->relationship('achievements')
@@ -531,10 +545,11 @@ class StudentResource extends Resource
                         ]),
 
                     // STEP 7: DOKUMEN & BANTUAN
-                    Forms\Components\Wizard\Step::make('Dokumen & Bantuan')
+                    Forms\Components\Section::make('Dokumen & Bantuan')
                         ->icon('heroicon-m-folder')
+                        ->extraAttributes(['class' => '!bg-indigo-50/50 dark:!bg-indigo-900/20 !ring-indigo-200 dark:!ring-indigo-800'])
                         ->schema([
-                            Forms\Components\Section::make('Upload Dokumen')
+                            Forms\Components\Fieldset::make('Upload Dokumen')
                                 ->schema([
                                     Forms\Components\Repeater::make('documents')
                                         ->relationship('documents')
@@ -555,11 +570,13 @@ class StudentResource extends Resource
                                                 ->disk('public')
                                                 ->directory('student-docs')
                                                 ->visibility('public')
+                                                ->openable()
+                                                ->downloadable()
                                                 ->required(),
                                         ])->columns(2)->defaultItems(0),
                                 ]),
 
-                            Forms\Components\Section::make('Keanggotaan PIP/KIP')
+                            Forms\Components\Fieldset::make('Keanggotaan PIP/KIP')
                                 ->schema([
                                     Forms\Components\Grid::make(3)
                                         ->schema([
@@ -585,8 +602,7 @@ class StudentResource extends Resource
                                         ]),
                                 ]),
 
-                            Forms\Components\Section::make('Kesejahteraan Peserta Didik')
-                                ->description('Daftar kartu bantuan (PKH, KKS, dsb)')
+                            Forms\Components\Fieldset::make('Kesejahteraan Peserta Didik')
                                 ->schema([
                                     Forms\Components\Repeater::make('welfares')
                                         ->relationship('welfares')
@@ -607,15 +623,7 @@ class StudentResource extends Resource
                                         ])->columns(3)->defaultItems(0),
                                 ]),
                         ]),
-                ])->columnSpanFull()->skippable()
-                    ->submitAction(new \Illuminate\Support\HtmlString(\Illuminate\Support\Facades\Blade::render(<<<BLADE
-                    <x-filament::button
-                        type="submit"
-                        size="sm"
-                    >
-                        Simpan Data
-                    </x-filament::button>
-                BLADE))),
+                ])->columnSpanFull(),
             ]);
     }
 
