@@ -53,3 +53,11 @@ Proyek ini kini telah terhubung ke sistem Version Control:
 -   **Repository Local**: Menggunakan Git untuk merekam setiap perubahan kode.
 -   **Remote Repository**: Kode telah di-push ke GitHub (`sutrisnoetseul21/spmb-multi-schooll`).
 -   **Restore Poin**: Setiap perubahan kini aman dan dapat dikembalikan (restore) ke versi sebelumnya jika terjadi kesalahan di masa mendatang.
+
+## 9. Dual-Version Create Page
+Untuk memberikan fleksibilitas dalam input data, sistem kini mendukung dua versi halaman tambah data (Create):
+-   **Versi Utama (Default)**: Menggunakan tampilan *Long Form* satu halaman dengan desain berwarna.
+    -   URL: `/admin/students/create`
+-   **Versi 2 (Wizard)**: Menggunakan tampilan *Wizard* langkah-demi-langkah (klasik).
+    -   URL: `/admin/students/create-v2`
+-   **Tujuan**: Memudahkan admin memilih metode input yang paling nyaman sesuai situasi.

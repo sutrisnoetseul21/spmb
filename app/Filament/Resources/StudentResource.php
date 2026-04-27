@@ -741,6 +741,7 @@ class StudentResource extends Resource
         return [
             'index' => Pages\ListStudents::route('/'),
             'create' => Pages\CreateStudent::route('/create'),
+            'create_v2' => Pages\CreateStudentV2::route('/create-v2'),
             'edit' => Pages\EditStudent::route('/{record}/edit'),
         ];
     }
