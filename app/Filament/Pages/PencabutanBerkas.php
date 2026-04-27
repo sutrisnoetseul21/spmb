@@ -25,7 +25,7 @@ class PencabutanBerkas extends Page implements HasTable
 
     public function cabutBerkasAction(): Action
     {
-        return Action::make('cabut_berkas')
+        return Action::make('cabutBerkas')
             ->label('Cabut Berkas Siswa')
             ->icon('heroicon-o-minus-circle')
             ->color('danger')

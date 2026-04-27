@@ -9,9 +9,17 @@
         </p>
         
         <div class="mt-2 mb-4">
-            {{ $this->cabutBerkasAction }}
+            <x-filament::button
+                color="danger"
+                icon="heroicon-o-minus-circle"
+                size="lg"
+                wire:click="mountAction('cabutBerkas')"
+            >
+                Cabut Berkas Siswa
+            </x-filament::button>
         </div>
     </div>
 
     {{ $this->table }}
+    <x-filament-actions::modals />
 </x-filament-panels::page>

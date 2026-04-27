@@ -7,7 +7,14 @@
             </div>
             <h3 class="text-base font-bold text-gray-950 dark:text-white mb-2">Bukti Pendaftaran</h3>
             <p class="text-xs text-gray-500 dark:text-gray-400" style="margin-bottom: 20px;">Cetak formulir bukti registrasi untuk siswa sebagai tanda terima resmi.</p>
-            {{ $this->cetakPendaftaranAction }}
+            <x-filament::button
+                color="info"
+                icon="heroicon-o-user-circle"
+                size="lg"
+                wire:click="mountAction('cetakPendaftaran')"
+            >
+                Cetak Bukti Daftar
+            </x-filament::button>
         </div>
 
         <!-- 2. Laporan Harian -->
@@ -17,7 +24,14 @@
             </div>
             <h3 class="text-base font-bold text-gray-950 dark:text-white mb-2">Laporan Harian</h3>
             <p class="text-xs text-gray-500 dark:text-gray-400" style="margin-bottom: 20px;">Cetak rekapitulasi jumlah pendaftar pada tanggal tertentu.</p>
-            {{ $this->cetakLaporanHarianAction }}
+            <x-filament::button
+                color="success"
+                icon="heroicon-o-calendar"
+                size="lg"
+                wire:click="mountAction('cetakLaporanHarian')"
+            >
+                Cetak Laporan Harian
+            </x-filament::button>
         </div>
 
         <!-- 3. Rekapitulasi Total -->
@@ -27,7 +41,14 @@
             </div>
             <h3 class="text-base font-bold text-gray-950 dark:text-white mb-2">Rekapitulasi Total</h3>
             <p class="text-xs text-gray-500 dark:text-gray-400" style="margin-bottom: 20px;">Cetak akumulasi seluruh data pendaftaran per sekolah.</p>
-            {{ $this->cetakRekapitulasiAction }}
+            <x-filament::button
+                color="warning"
+                icon="heroicon-o-document-chart-bar"
+                size="lg"
+                wire:click="mountAction('cetakRekapitulasi')"
+            >
+                Cetak Rekap Total
+            </x-filament::button>
         </div>
 
         <!-- 4. Hasil Pengumuman -->
@@ -37,7 +58,16 @@
             </div>
             <h3 class="text-base font-bold text-gray-950 dark:text-white mb-2">Hasil Pengumuman</h3>
             <p class="text-xs text-gray-500 dark:text-gray-400" style="margin-bottom: 20px;">Cetak daftar siswa yang dinyatakan diterima hasil seleksi.</p>
-            {{ $this->cetakPengumumanAction }}
+            <x-filament::button
+                color="danger"
+                icon="heroicon-o-megaphone"
+                size="lg"
+                wire:click="mountAction('cetakPengumuman')"
+            >
+                Cetak Pengumuman
+            </x-filament::button>
         </div>
     </div>
+
+    <x-filament-actions::modals />
 </x-filament-panels::page>

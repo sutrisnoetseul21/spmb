@@ -7,6 +7,7 @@ use Filament\Pages\Page;
 use App\Models\Student;
 use App\Models\SchoolInfo;
 use App\Models\AdmissionPath;
+use Filament\Notifications\Notification;
 
 class CetakBerkas extends Page
 {
@@ -21,19 +22,24 @@ class CetakBerkas extends Page
     // 1. Action Cetak Bukti Pendaftaran
     public function cetakPendaftaranAction(): Action
     {
-        return Action::make('cetak_pendaftaran')
+        return Action::make('cetakPendaftaran')
             ->label('Cetak Bukti Daftar')
             ->icon('heroicon-o-user-circle')
             ->color('info')
+            ->size('lg')
             ->modalHeading('Cetak Bukti Pendaftaran Siswa')
-            ->modalDescription('Cari siswa yang ingin dicetak bukti pendaftarannya.')
+            ->modalDescription('Cari siswa menggunakan NISN, No Pendaftaran, atau Nama Lengkap. Setelah peserta ditemukan, klik tombol print untuk membuka bukti daftar.')
+            ->modalSubmitActionLabel('Print Bukti Daftar')
             ->form([
                 \Filament\Forms\Components\Select::make('student_id')
-                    ->label('Pilih Siswa')
+                    ->label('Cari Peserta (Ketik NISN, No Pendaftaran, atau Nama)')
                     ->searchable()
+                    ->preload(false)
+                    ->placeholder('Ketik untuk mencari peserta...')
                     ->getSearchResultsUsing(function (string $search) {
                         $user = auth()->user();
                         $query = Student::query()
+                            ->where('status_seleksi', '!=', 'withdrawn')
                             ->where(function($q) use ($search) {
                                 $q->where('nisn', 'like', "%{$search}%")
                                   ->orWhere('no_pendaftaran', 'like', "%{$search}%")
@@ -45,25 +51,44 @@ class CetakBerkas extends Page
                         }
 
                         return $query->limit(50)->get()->mapWithKeys(function ($student) {
-                            return [$student->id => "{$student->nama_lengkap} (NISN: {$student->nisn})"];
+                            return [$student->id => "{$student->nama_lengkap} (NISN: {$student->nisn} | No: {$student->no_pendaftaran})"];
                         });
                     })
-                    ->getOptionLabelUsing(fn ($value): ?string => Student::find($value)?->nama_lengkap)
+                    ->getOptionLabelUsing(function ($value): ?string {
+                        $student = Student::find($value);
+
+                        return $student
+                            ? "{$student->nama_lengkap} (NISN: {$student->nisn} | No: {$student->no_pendaftaran})"
+                            : null;
+                    })
                     ->required(),
             ])
             ->action(function (array $data) {
-                // Logic cetak PDF akan diimplementasikan nanti
-                \Filament\Notifications\Notification::make()
-                    ->title('Fitur cetak PDF sedang disiapkan')
-                    ->info()
-                    ->send();
+                $student = Student::query()
+                    ->when(
+                        auth()->user()?->school_info_id !== null,
+                        fn ($query) => $query->where('school_info_id', auth()->user()->school_info_id)
+                    )
+                    ->where('status_seleksi', '!=', 'withdrawn')
+                    ->find($data['student_id']);
+
+                if (! $student) {
+                    Notification::make()
+                        ->title('Data siswa tidak ditemukan')
+                        ->danger()
+                        ->send();
+
+                    return null;
+                }
+
+                return redirect()->route('admin.students.print', $student);
             });
     }
 
     // 2. Action Cetak Laporan Harian
     public function cetakLaporanHarianAction(): Action
     {
-        return Action::make('cetak_laporan_harian')
+        return Action::make('cetakLaporanHarian')
             ->label('Cetak Laporan Harian')
             ->icon('heroicon-o-calendar')
             ->color('success')
@@ -85,7 +110,7 @@ class CetakBerkas extends Page
     // 3. Action Cetak Rekapitulasi
     public function cetakRekapitulasiAction(): Action
     {
-        return Action::make('cetak_rekapitulasi')
+        return Action::make('cetakRekapitulasi')
             ->label('Cetak Rekap Total')
             ->icon('heroicon-o-document-chart-bar')
             ->color('warning')
@@ -109,7 +134,7 @@ class CetakBerkas extends Page
     // 4. Action Cetak Pengumuman
     public function cetakPengumumanAction(): Action
     {
-        return Action::make('cetak_pengumuman')
+        return Action::make('cetakPengumuman')
             ->label('Cetak Pengumuman')
             ->icon('heroicon-o-megaphone')
             ->color('danger')
