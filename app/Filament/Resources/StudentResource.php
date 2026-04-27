@@ -728,6 +728,12 @@ class StudentResource extends Resource
                     Tables\Actions\ViewAction::make()
                         ->modalWidth('7xl')
                         ->extraModalFooterActions([
+                            Tables\Actions\Action::make('print_pdf')
+                                ->label('Cetak PDF')
+                                ->icon('heroicon-o-printer')
+                                ->color('success')
+                                ->url(fn (Student $record): string => route('admin.students.print', $record))
+                                ->openUrlInNewTab(),
                             Tables\Actions\EditAction::make(),
                             Tables\Actions\DeleteAction::make(),
                         ]),
