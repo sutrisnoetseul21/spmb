@@ -6,7 +6,7 @@
                 <x-heroicon-o-user-circle class="w-8 h-8 text-info-600 dark:text-info-400"/>
             </div>
             <h3 class="text-base font-bold text-gray-950 dark:text-white mb-2">Bukti Pendaftaran</h3>
-            <p class="text-xs text-gray-500 dark:text-gray-400 mb-6">Cetak formulir bukti registrasi untuk siswa sebagai tanda terima resmi.</p>
+            <p class="text-xs text-gray-500 dark:text-gray-400 mb-10">Cetak formulir bukti registrasi untuk siswa sebagai tanda terima resmi.</p>
             {{ $this->cetakPendaftaranAction }}
         </div>
 
@@ -16,7 +16,7 @@
                 <x-heroicon-o-calendar class="w-8 h-8 text-success-600 dark:text-success-400"/>
             </div>
             <h3 class="text-base font-bold text-gray-950 dark:text-white mb-2">Laporan Harian</h3>
-            <p class="text-xs text-gray-500 dark:text-gray-400 mb-6">Cetak rekapitulasi jumlah pendaftar pada tanggal tertentu.</p>
+            <p class="text-xs text-gray-500 dark:text-gray-400 mb-10">Cetak rekapitulasi jumlah pendaftar pada tanggal tertentu.</p>
             {{ $this->cetakLaporanHarianAction }}
         </div>
 
@@ -26,7 +26,7 @@
                 <x-heroicon-o-document-chart-bar class="w-8 h-8 text-warning-600 dark:text-warning-400"/>
             </div>
             <h3 class="text-base font-bold text-gray-950 dark:text-white mb-2">Rekapitulasi Total</h3>
-            <p class="text-xs text-gray-500 dark:text-gray-400 mb-6">Cetak akumulasi seluruh data pendaftaran per sekolah.</p>
+            <p class="text-xs text-gray-500 dark:text-gray-400 mb-10">Cetak akumulasi seluruh data pendaftaran per sekolah.</p>
             {{ $this->cetakRekapitulasiAction }}
         </div>
 
@@ -36,7 +36,7 @@
                 <x-heroicon-o-megaphone class="w-8 h-8 text-danger-600 dark:text-danger-400"/>
             </div>
             <h3 class="text-base font-bold text-gray-950 dark:text-white mb-2">Hasil Pengumuman</h3>
-            <p class="text-xs text-gray-500 dark:text-gray-400 mb-6">Cetak daftar siswa yang dinyatakan diterima hasil seleksi.</p>
+            <p class="text-xs text-gray-500 dark:text-gray-400 mb-10">Cetak daftar siswa yang dinyatakan diterima hasil seleksi.</p>
             {{ $this->cetakPengumumanAction }}
         </div>
     </div>
