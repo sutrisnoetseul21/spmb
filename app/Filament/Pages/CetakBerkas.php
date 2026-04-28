@@ -174,19 +174,31 @@ class CetakBerkas extends Page
             ->icon('heroicon-o-document-chart-bar')
             ->color('warning')
             ->modalHeading('Cetak Rekapitulasi Pendaftaran')
+            ->modalDescription('Cetak rekapitulasi total seluruh pendaftaran. Jika login sebagai superadmin, pilih sekolah tujuan untuk dicetak.')
+            ->modalSubmitActionLabel('Print Rekap Total')
             ->form([
                 \Filament\Forms\Components\Select::make('school_info_id')
-                    ->label('Pilih Sekolah')
-                    ->options(fn() => SchoolInfo::all()->pluck('nama_sekolah', 'id'))
-                    ->default(auth()->user()->school_info_id)
-                    ->disabled(auth()->user()->school_info_id !== null)
-                    ->required(),
+                    ->label('Sekolah Tujuan')
+                    ->options(fn () => SchoolInfo::orderBy('nama_sekolah')->pluck('nama_sekolah', 'id'))
+                    ->searchable()
+                    ->visible(fn () => auth()->user()?->school_info_id === null)
+                    ->required(fn () => auth()->user()?->school_info_id === null),
             ])
             ->action(function (array $data) {
-                \Filament\Notifications\Notification::make()
-                    ->title('Fitur cetak PDF sedang disiapkan')
-                    ->info()
-                    ->send();
+                $schoolId = auth()->user()?->school_info_id ?? ($data['school_info_id'] ?? null);
+
+                if ((auth()->user()?->school_info_id === null) && blank($schoolId)) {
+                    Notification::make()
+                        ->title('Sekolah tujuan wajib dipilih')
+                        ->danger()
+                        ->send();
+
+                    return null;
+                }
+
+                return redirect()->route('admin.summary-report.print', [
+                    'school_info_id' => $schoolId,
+                ]);
             });
     }
 
