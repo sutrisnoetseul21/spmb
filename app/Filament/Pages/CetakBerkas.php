@@ -8,6 +8,7 @@ use App\Models\Student;
 use App\Models\SchoolInfo;
 use App\Models\AdmissionPath;
 use Filament\Notifications\Notification;
+use Carbon\Carbon;
 
 class CetakBerkas extends Page
 {
@@ -18,6 +19,20 @@ class CetakBerkas extends Page
     protected static ?string $title = 'Cetak Berkas Pendaftaran';
 
     protected static string $view = 'filament.pages.cetak-berkas';
+
+    protected function getAvailableReportDateOptions(?string $schoolId = null): array
+    {
+        return Student::query()
+            ->when($schoolId, fn ($query) => $query->where('school_info_id', $schoolId))
+            ->selectRaw('DATE(created_at) as report_date')
+            ->distinct()
+            ->orderByDesc('report_date')
+            ->pluck('report_date')
+            ->mapWithKeys(fn ($date) => [
+                $date => Carbon::parse($date)->format('d M Y'),
+            ])
+            ->all();
+    }
 
     // 1. Action Cetak Bukti Pendaftaran
     public function cetakPendaftaranAction(): Action
@@ -93,17 +108,61 @@ class CetakBerkas extends Page
             ->icon('heroicon-o-calendar')
             ->color('success')
             ->modalHeading('Cetak Laporan Harian Pendaftaran')
+            ->modalDescription('Pilih tanggal laporan. Jika login sebagai superadmin, pilih juga sekolah tujuan untuk dicetak.')
+            ->modalSubmitActionLabel('Print Laporan Harian')
             ->form([
-                \Filament\Forms\Components\DatePicker::make('tanggal')
+                \Filament\Forms\Components\Select::make('tanggal')
                     ->label('Pilih Tanggal')
-                    ->default(now())
+                    ->options(function (\Filament\Forms\Get $get): array {
+                        $schoolId = auth()->user()?->school_info_id ?? $get('school_info_id');
+
+                        return $this->getAvailableReportDateOptions(
+                            filled($schoolId) ? (string) $schoolId : null,
+                        );
+                    })
+                    ->searchable()
+                    ->preload()
+                    ->live()
+                    ->default(function (): ?string {
+                        $schoolId = auth()->user()?->school_info_id;
+
+                        return array_key_first($this->getAvailableReportDateOptions(
+                            filled($schoolId) ? (string) $schoolId : null,
+                        ));
+                    })
                     ->required(),
+                \Filament\Forms\Components\Select::make('school_info_id')
+                    ->label('Sekolah Tujuan')
+                    ->options(fn () => SchoolInfo::orderBy('nama_sekolah')->pluck('nama_sekolah', 'id'))
+                    ->searchable()
+                    ->live()
+                    ->afterStateUpdated(function (\Filament\Forms\Set $set, $state): void {
+                        $set(
+                            'tanggal',
+                            array_key_first($this->getAvailableReportDateOptions(
+                                filled($state) ? (string) $state : null,
+                            )),
+                        );
+                    })
+                    ->visible(fn () => auth()->user()?->school_info_id === null)
+                    ->required(fn () => auth()->user()?->school_info_id === null),
             ])
             ->action(function (array $data) {
-                \Filament\Notifications\Notification::make()
-                    ->title('Fitur cetak PDF sedang disiapkan')
-                    ->info()
-                    ->send();
+                $schoolId = auth()->user()?->school_info_id ?? ($data['school_info_id'] ?? null);
+
+                if ((auth()->user()?->school_info_id === null) && blank($schoolId)) {
+                    Notification::make()
+                        ->title('Sekolah tujuan wajib dipilih')
+                        ->danger()
+                        ->send();
+
+                    return null;
+                }
+
+                return redirect()->route('admin.daily-report.print', [
+                    'tanggal' => $data['tanggal'],
+                    'school_info_id' => $schoolId,
+                ]);
             });
     }
 

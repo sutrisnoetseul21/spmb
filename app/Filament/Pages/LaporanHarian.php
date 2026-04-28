@@ -31,14 +31,44 @@ class LaporanHarian extends Page
         if ($user->school_info_id) {
             $this->school_info_id = $user->school_info_id;
         }
-        $this->selected_date = now()->toDateString();
+
+        $this->selected_date = array_key_first($this->getAvailableDateOptions($this->school_info_id));
+    }
+
+    public function updatedSchoolInfoId($state): void
+    {
+        $availableDates = $this->getAvailableDateOptions($state);
+
+        if (! array_key_exists((string) $this->selected_date, $availableDates)) {
+            $this->selected_date = array_key_first($availableDates);
+        }
+    }
+
+    protected function getAvailableDateOptions(?string $schoolId = null): array
+    {
+        return Student::query()
+            ->when($schoolId, fn ($query) => $query->where('school_info_id', $schoolId))
+            ->selectRaw('DATE(created_at) as report_date')
+            ->distinct()
+            ->orderByDesc('report_date')
+            ->pluck('report_date')
+            ->mapWithKeys(fn ($date) => [
+                $date => Carbon::parse($date)->format('d M Y'),
+            ])
+            ->all();
     }
 
     protected function getViewData(): array
     {
         $schoolId = $this->school_info_id;
         $pathId = $this->admission_path_id;
+        $availableDates = $this->getAvailableDateOptions($schoolId);
         $date = $this->selected_date;
+
+        if ((! $date) || (! array_key_exists((string) $date, $availableDates))) {
+            $date = array_key_first($availableDates);
+            $this->selected_date = $date;
+        }
 
         $baseQuery = Student::query()
             ->when($schoolId, fn($q) => $q->where('school_info_id', $schoolId))
@@ -158,6 +188,7 @@ class LaporanHarian extends Page
             'dailyStats' => $dailyStats,
             'pathStats' => $pathStats,
             'selectedDate' => $date,
+            'availableDates' => $availableDates,
         ];
     }
 }

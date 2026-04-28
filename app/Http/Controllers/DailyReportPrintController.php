@@ -1,0 +1,130 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\AdmissionPath;
+use App\Models\DistanceRange;
+use App\Models\SchoolInfo;
+use App\Models\ScoreRange;
+use App\Models\Student;
+use App\Models\StudentGrade;
+use Carbon\Carbon;
+use Illuminate\Contracts\View\View;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+
+class DailyReportPrintController extends Controller
+{
+    public function __invoke(Request $request): View
+    {
+        $user = $request->user();
+        $selectedDate = $request->string('tanggal')->toString() ?: now()->toDateString();
+        $schoolId = $user?->school_info_id ?: ($request->integer('school_info_id') ?: null);
+
+        $baseQuery = Student::query()
+            ->when($schoolId, fn ($query) => $query->where('school_info_id', $schoolId))
+            ->whereDate('created_at', $selectedDate);
+
+        $totalPendaftar = $baseQuery->count();
+
+        $pathsQuery = AdmissionPath::where('status', true)
+            ->when($schoolId, fn ($query) => $query->where('school_info_id', $schoolId));
+
+        $paths = $pathsQuery->get();
+
+        $dailyRaw = Student::query()
+            ->when($schoolId, fn ($query) => $query->where('school_info_id', $schoolId))
+            ->whereDate('created_at', $selectedDate)
+            ->select('admission_path_id', DB::raw('count(*) as count'))
+            ->groupBy('admission_path_id')
+            ->get();
+
+        $pathCounts = [];
+        foreach ($dailyRaw as $item) {
+            $pathCounts[$item->admission_path_id] = $item->count;
+        }
+
+        $currentDate = Carbon::parse($selectedDate);
+        $dailyStats = [[
+            'tanggal' => $currentDate->format('d M Y'),
+            'total_hari_ini' => array_sum($pathCounts),
+            'paths' => collect($paths)->mapWithKeys(fn ($path) => [$path->id => $pathCounts[$path->id] ?? 0])->all(),
+        ]];
+
+        $distanceRanges = DistanceRange::all();
+        $scoreRanges = ScoreRange::all();
+        $pathStats = [];
+
+        foreach ($paths as $path) {
+            $stats = [];
+            $type = null;
+
+            if ($path->dasar_seleksi === 'jarak') {
+                $type = 'jarak';
+
+                foreach ($distanceRanges as $range) {
+                    $query = Student::where('admission_path_id', $path->id)
+                        ->whereDate('created_at', $selectedDate);
+
+                    if ($range->min_distance !== null) {
+                        $query->where('jarak_sekolah_meter', '>=', $range->min_distance);
+                    }
+
+                    if ($range->max_distance !== null) {
+                        $query->where('jarak_sekolah_meter', '<', $range->max_distance);
+                    }
+
+                    $stats[] = [
+                        'name' => $range->name,
+                        'count' => $query->count(),
+                    ];
+                }
+            } elseif ($path->dasar_seleksi === 'nilai') {
+                $type = 'nilai';
+
+                foreach ($scoreRanges as $range) {
+                    $query = StudentGrade::whereHas('student', function ($query) use ($path, $selectedDate) {
+                        $query->where('admission_path_id', $path->id)
+                            ->whereDate('created_at', $selectedDate);
+                    });
+
+                    if ($range->min_score !== null) {
+                        $query->where('skor_akhir', '>=', $range->min_score);
+                    }
+
+                    if ($range->max_score !== null) {
+                        $query->where('skor_akhir', '<', $range->max_score);
+                    }
+
+                    $stats[] = [
+                        'name' => $range->name,
+                        'count' => $query->count(),
+                    ];
+                }
+            } else {
+                $type = 'lainnya';
+                $stats[] = [
+                    'name' => 'Total Pendaftar Hari Ini',
+                    'count' => Student::where('admission_path_id', $path->id)
+                        ->whereDate('created_at', $selectedDate)
+                        ->count(),
+                ];
+            }
+
+            $pathStats[] = [
+                'path' => $path,
+                'type' => $type,
+                'stats' => $stats,
+            ];
+        }
+
+        return view('print.daily-report', [
+            'selectedDate' => $selectedDate,
+            'selectedSchool' => $schoolId ? SchoolInfo::find($schoolId) : null,
+            'totalPendaftar' => $totalPendaftar,
+            'paths' => $paths,
+            'dailyStats' => $dailyStats,
+            'pathStats' => $pathStats,
+        ]);
+    }
+}

@@ -8,7 +8,13 @@
 
         <div style="min-width: 200px;">
             <x-filament::input.wrapper label="Pilih Tanggal">
-                <x-filament::input type="date" wire:model.live="selected_date" />
+                <x-filament::input.select wire:model.live="selected_date">
+                    @forelse($availableDates as $value => $label)
+                        <option value="{{ $value }}">{{ $label }}</option>
+                    @empty
+                        <option value="">Belum ada data pendaftaran</option>
+                    @endforelse
+                </x-filament::input.select>
             </x-filament::input.wrapper>
         </div>
 
