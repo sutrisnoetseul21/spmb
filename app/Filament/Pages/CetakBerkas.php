@@ -210,11 +210,19 @@ class CetakBerkas extends Page
             ->icon('heroicon-o-megaphone')
             ->color('danger')
             ->modalHeading('Cetak Pengumuman Hasil Seleksi')
+            ->modalDescription('Cetak daftar hasil seleksi semua jalur berdasarkan ranking dan kuota.')
+            ->modalSubmitActionLabel('Print Pengumuman')
             ->form([
-                \Filament\Forms\Components\Select::make('admission_path_id')
-                    ->label('Jalur Pendaftaran')
-                    ->options(fn() => AdmissionPath::all()->pluck('nama', 'id'))
-                    ->required(),
+                \Filament\Forms\Components\Select::make('school_info_id')
+                    ->label('Sekolah Tujuan')
+                    ->options(fn () => SchoolInfo::orderBy('nama_sekolah')->pluck('nama_sekolah', 'id'))
+                    ->searchable()
+                    ->live()
+                    ->afterStateUpdated(function (\Filament\Forms\Set $set): void {
+                        $set('admission_path_id', null);
+                    })
+                    ->visible(fn () => auth()->user()?->school_info_id === null)
+                    ->required(fn () => auth()->user()?->school_info_id === null),
                 \Filament\Forms\Components\Select::make('status')
                     ->label('Status Siswa')
                     ->options([
@@ -225,10 +233,21 @@ class CetakBerkas extends Page
                     ->required(),
             ])
             ->action(function (array $data) {
-                \Filament\Notifications\Notification::make()
-                    ->title('Fitur cetak PDF sedang disiapkan')
-                    ->info()
-                    ->send();
+                $schoolId = auth()->user()?->school_info_id ?? ($data['school_info_id'] ?? null);
+
+                if ((auth()->user()?->school_info_id === null) && blank($schoolId)) {
+                    Notification::make()
+                        ->title('Sekolah tujuan wajib dipilih')
+                        ->danger()
+                        ->send();
+
+                    return null;
+                }
+
+                return redirect()->route('admin.announcement.print', [
+                    'school_info_id' => $schoolId,
+                    'status' => $data['status'],
+                ]);
             });
     }
 }

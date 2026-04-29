@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\DailyReportPrintController;
+use App\Http\Controllers\AnnouncementPrintController;
 use App\Http\Controllers\SummaryReportPrintController;
 use App\Http\Controllers\StudentPrintController;
 use Illuminate\Support\Facades\Route;
@@ -17,3 +18,6 @@ Route::middleware('auth')->get('/admin/laporan-harian/print', DailyReportPrintCo
 
 Route::middleware('auth')->get('/admin/laporan/print', SummaryReportPrintController::class)
     ->name('admin.summary-report.print');
+
+Route::middleware('auth')->get('/admin/pengumuman/print', AnnouncementPrintController::class)
+    ->name('admin.announcement.print');
