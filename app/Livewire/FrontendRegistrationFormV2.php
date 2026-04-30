@@ -73,7 +73,6 @@ class FrontendRegistrationFormV2 extends Component implements HasForms
                                             $schoolId = $get('school_info_id') ?? auth()->user()->school_info_id;
                                             if ($schoolId) $query->where('school_info_id', $schoolId);
                                         })
-                                        ->searchable()
                                         ->preload()
                                         ->required(),
                                 ]),

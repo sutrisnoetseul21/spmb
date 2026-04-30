@@ -41,7 +41,7 @@
                 radial-gradient(circle at 20% 20%, rgba(255, 255, 255, 0.18), transparent 20rem),
                 radial-gradient(circle at 80% 0%, rgba(125, 211, 252, 0.3), transparent 18rem),
                 linear-gradient(135deg, var(--header-from) 0%, #1497de 42%, var(--header-to) 100%);
-            padding: 1.25rem 0 6.6rem;
+            padding: 6.4rem 0 6.6rem;
             position: relative;
             overflow: hidden;
         }
@@ -61,12 +61,24 @@
             margin: 0 auto;
         }
 
+        .topbar-shell {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            z-index: 80;
+            background: linear-gradient(90deg, #00b4d8 0%, #0077b6 100%);
+            box-shadow: 0 10px 24px -18px rgba(15, 23, 42, 0.45);
+        }
+
         .topbar {
             display: flex;
             align-items: center;
             justify-content: space-between;
             gap: 1rem;
-            margin-bottom: 3rem;
+            width: min(1180px, calc(100% - 2rem));
+            margin: 0 auto;
+            padding: 0.75rem 0;
         }
 
         .brand-card {
@@ -835,13 +847,15 @@
 
         @media (max-width: 768px) {
             .hero-shell {
+                padding-top: 8.75rem;
                 padding-bottom: 5.5rem;
             }
 
             .topbar {
                 flex-direction: column;
                 align-items: stretch;
-                margin-bottom: 2.25rem;
+                width: calc(100% - 1.25rem);
+                padding: 0.65rem 0;
             }
 
             .topbar-actions {
@@ -874,31 +888,33 @@
     </style>
 </head>
 <body>
-    <div class="hero-shell">
-        <div class="hero-inner">
-            <div class="topbar">
-                <div class="brand-card">
-                    @if(get_setting('site_logo'))
-                        <img src="{{ asset('storage/' . get_setting('site_logo')) }}" alt="Logo" style="height: 2.75rem; width: auto;">
-                    @else
-                        <div class="brand-logo">S</div>
-                    @endif
-                    <div class="brand-meta">
-                        <div class="brand-title">SPMB</div>
-                        <div class="brand-subtitle">{{ (isset($currentSchool) && $currentSchool) ? strtoupper($currentSchool->nama_sekolah) : 'PORTAL PENDAFTARAN' }}</div>
-                    </div>
-                </div>
-
-                <div class="topbar-actions">
-                    <div class="user-pill">Petugas: {{ Auth::user()->name }}</div>
-                    <a href="{{ public_url('/dashboard-panitia') }}" class="top-link">Beranda</a>
-                    <form method="POST" action="{{ public_url('/logout-panitia') }}" class="logout-form">
-                        @csrf
-                        <button type="submit">Keluar</button>
-                    </form>
+    <div class="topbar-shell">
+        <div class="topbar">
+            <div class="brand-card">
+                @if(get_setting('site_logo'))
+                    <img src="{{ asset('storage/' . get_setting('site_logo')) }}" alt="Logo" style="height: 2.75rem; width: auto;">
+                @else
+                    <div class="brand-logo">S</div>
+                @endif
+                <div class="brand-meta">
+                    <div class="brand-title">SPMB</div>
+                    <div class="brand-subtitle">{{ (isset($currentSchool) && $currentSchool) ? strtoupper($currentSchool->nama_sekolah) : 'PORTAL PENDAFTARAN' }}</div>
                 </div>
             </div>
 
+            <div class="topbar-actions">
+                <div class="user-pill">Petugas: {{ Auth::user()->name }}</div>
+                <a href="{{ public_url('/dashboard-panitia') }}" class="top-link">Beranda</a>
+                <form method="POST" action="{{ public_url('/logout-panitia') }}" class="logout-form">
+                    @csrf
+                    <button type="submit">Keluar</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="hero-shell">
+        <div class="hero-inner">
             <div class="hero-copy">
                 <h1>Input Pendaftar Baru</h1>
                 <p>Masukkan data calon peserta didik secara lengkap dengan tampilan yang konsisten dengan dashboard panitia dan lebih nyaman dipakai untuk input harian.</p>

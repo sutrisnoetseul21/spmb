@@ -17,6 +17,10 @@ class FrontendParticipantList extends Component
 
     public int $perPage = 10;
 
+    public string $pathFilter = '';
+
+    public string $statusFilter = '';
+
     public string $sortField = 'created_at';
 
     public string $sortDirection = 'desc';
@@ -27,6 +31,16 @@ class FrontendParticipantList extends Component
     }
 
     public function updatingPerPage(): void
+    {
+        $this->resetPage();
+    }
+
+    public function updatingPathFilter(): void
+    {
+        $this->resetPage();
+    }
+
+    public function updatingStatusFilter(): void
     {
         $this->resetPage();
     }
@@ -81,6 +95,8 @@ class FrontendParticipantList extends Component
             ])
             ->where('school_info_id', auth()->user()->school_info_id)
             ->whereHas('academicYear', fn (Builder $query) => $query->where('is_aktif', true))
+            ->when($this->pathFilter !== '', fn (Builder $query) => $query->where('admission_path_id', $this->pathFilter))
+            ->when($this->statusFilter !== '', fn (Builder $query) => $query->where('status_seleksi', $this->statusFilter))
             ->when($search !== '', function (Builder $query) use ($search): void {
                 $query->where(function (Builder $subQuery) use ($search): void {
                     $like = "%{$search}%";
@@ -123,11 +139,33 @@ class FrontendParticipantList extends Component
 
     public function render()
     {
+        $activeYearId = Student::query()
+            ->where('school_info_id', auth()->user()->school_info_id)
+            ->whereHas('academicYear', fn (Builder $query) => $query->where('is_aktif', true))
+            ->value('academic_year_id');
+
+        $pathOptions = AdmissionPath::query()
+            ->where('school_info_id', auth()->user()->school_info_id)
+            ->when($activeYearId, fn (Builder $query) => $query->where('academic_year_id', $activeYearId))
+            ->orderBy('nama')
+            ->pluck('nama', 'id');
+
+        $statusOptions = collect([
+            'draft' => 'Draft',
+            'verified' => 'Verifikasi',
+            'accepted' => 'Diterima',
+            'rejected' => 'Ditolak',
+            'reserve' => 'Cadangan',
+            'withdrawn' => 'Dicabut',
+        ]);
+
         $participants = $this->applySorting($this->getParticipantsQuery())
             ->paginate($this->perPage);
 
         return view('livewire.frontend-participant-list', [
             'participants' => $participants,
+            'pathOptions' => $pathOptions,
+            'statusOptions' => $statusOptions,
         ]);
     }
 }

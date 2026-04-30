@@ -61,7 +61,7 @@
                 radial-gradient(circle at 20% 20%, rgba(255, 255, 255, 0.18), transparent 20rem),
                 radial-gradient(circle at 80% 0%, rgba(125, 211, 252, 0.3), transparent 18rem),
                 linear-gradient(135deg, var(--header-from) 0%, #1497de 42%, var(--header-to) 100%);
-            padding: 1.25rem 0 6.6rem;
+            padding: 6.4rem 0 6.6rem;
             position: relative;
             overflow: hidden;
         }
@@ -81,12 +81,24 @@
             margin: 0 auto;
         }
 
+        .topbar-shell {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            z-index: 80;
+            background: linear-gradient(90deg, #00b4d8 0%, #0077b6 100%);
+            box-shadow: 0 10px 24px -18px rgba(15, 23, 42, 0.45);
+        }
+
         .topbar {
             display: flex;
             align-items: center;
             justify-content: space-between;
             gap: 1rem;
-            margin-bottom: 3rem;
+            width: min(1180px, calc(100% - 2rem));
+            margin: 0 auto;
+            padding: 0.75rem 0;
         }
 
         .brand-card {
@@ -181,8 +193,7 @@
         }
 
         .hero-copy {
-            text-align: center;
-            color: #fff;
+            display: none;
         }
 
         .hero-copy h1 {
@@ -208,49 +219,12 @@
             z-index: 1;
         }
 
-        .stats-grid {
-            display: grid;
-            grid-template-columns: repeat(3, minmax(0, 1fr));
-            gap: 1rem;
-            margin-bottom: 1.5rem;
-        }
-
-        .stat-card,
         .form-card,
         .side-card {
             background: rgba(255, 255, 255, 0.98);
             border: 1.5px solid var(--line);
             border-radius: 1.4rem;
             box-shadow: var(--card-shadow);
-        }
-
-        .stat-card {
-            padding: 1.25rem 1.4rem;
-            position: relative;
-            overflow: hidden;
-        }
-
-        .stat-card::before {
-            content: "";
-            position: absolute;
-            inset: 0 0 auto;
-            height: 0.34rem;
-            background: linear-gradient(90deg, #2563eb 0%, #22c55e 50%, #14b8a6 100%);
-        }
-
-        .stat-label {
-            font-size: 0.74rem;
-            font-weight: 800;
-            letter-spacing: 0.08em;
-            color: #5b6f87;
-            text-transform: uppercase;
-            margin-bottom: 0.7rem;
-        }
-
-        .stat-value {
-            font-size: 1.04rem;
-            font-weight: 800;
-            color: var(--text);
         }
 
         .layout-grid {
@@ -276,13 +250,16 @@
         /* Responsive */
         @media (max-width: 768px) {
             .hero-shell {
+                padding-top: 8.75rem;
                 padding-bottom: 5.5rem;
             }
 
             .topbar {
                 flex-direction: column;
                 align-items: stretch;
-                margin-bottom: 2.25rem;
+                width: calc(100% - 1.25rem);
+                margin: 0 auto;
+                padding: 0.65rem 0;
             }
 
             .topbar-actions {
@@ -290,9 +267,6 @@
                 flex-wrap: wrap;
             }
 
-            .stats-grid {
-                grid-template-columns: 1fr;
-            }
         }
 
         /* =============================================
@@ -307,44 +281,62 @@
             overflow: hidden;
         }
 
-        .participant-toolbar {
+        .participant-search-banner {
+            background: linear-gradient(135deg, #0077b6, #00b4d8);
+            border-radius: 1rem 1rem 0 0;
+            padding: 2rem 2.5rem 1.6rem;
+            text-align: center;
+            color: white;
+        }
+
+        .participant-search-banner h2 {
+            font-size: 1.375rem;
+            font-weight: 800;
+            margin-bottom: 0.375rem;
+        }
+
+        .participant-search-banner p {
+            font-size: 0.875rem;
+            opacity: 0.92;
+            margin-bottom: 1.25rem;
+        }
+
+        .participant-search-form {
             display: flex;
-            align-items: flex-end;
-            justify-content: space-between;
-            gap: 1.25rem;
-            padding: 1.5rem 1.5rem 1.15rem;
-            border-bottom: 1px solid #e8eef7;
-            background:
-                linear-gradient(180deg, rgba(248, 250, 252, 0.85), rgba(255, 255, 255, 1));
+            justify-content: center;
+            gap: 0.75rem;
+            flex-wrap: wrap;
         }
 
-        .participant-toolbar-copy {
-            display: grid;
-            gap: 0.25rem;
+        .participant-search--banner {
+            max-width: 30rem;
+            background: #ffffff;
+            border: 2px solid rgba(255, 255, 255, 0.28);
         }
 
-        .participant-toolbar-eyebrow {
-            font-size: 0.72rem;
-            font-weight: 800;
-            letter-spacing: 0.08em;
-            text-transform: uppercase;
-            color: #2563eb;
+        .participant-search--banner:focus-within {
+            border-color: #fbbf24;
+            box-shadow: 0 0 0 4px rgba(251, 191, 36, 0.14);
         }
 
-        .participant-toolbar-copy h3 {
-            font-size: 1.15rem;
-            font-weight: 800;
+        .participant-search-reset {
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem;
+            border: none;
+            background: #fbbf24;
             color: #0f172a;
+            font-family: inherit;
+            font-size: 0.875rem;
+            font-weight: 800;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            transition: all 0.2s ease;
         }
 
-        .participant-toolbar-copy p {
-            font-size: 0.9rem;
-            color: #64748b;
-            line-height: 1.6;
-        }
-
-        .participant-toolbar-actions {
-            width: min(100%, 28rem);
+        .participant-search-reset:hover {
+            background: #f59e0b;
+            transform: translateY(-1px);
         }
 
         .participant-search {
@@ -385,6 +377,36 @@
         .participant-search input::placeholder {
             color: #94a3b8;
             font-weight: 500;
+        }
+
+        .participant-filter-bar {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+            padding: 1rem 1.5rem 1.2rem;
+            background: #ffffff;
+            border-bottom: 1px solid #e8eef7;
+        }
+
+        .participant-filter-select {
+            padding: 0.7rem 0.95rem;
+            border-radius: 0.65rem;
+            border: 1px solid #cbd5e1;
+            background: #ffffff;
+            font-family: inherit;
+            font-size: 0.875rem;
+            color: #334155;
+            cursor: pointer;
+            min-width: 15rem;
+            outline: none;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .participant-filter-select:focus {
+            border-color: #0077b6;
+            box-shadow: 0 0 0 4px rgba(0, 119, 182, 0.1);
         }
 
         .participant-table-wrap {
@@ -692,14 +714,6 @@
         }
 
         @media (max-width: 900px) {
-            .participant-toolbar {
-                align-items: stretch;
-            }
-
-            .participant-toolbar-actions {
-                width: 100%;
-            }
-
             .participant-footer {
                 grid-template-columns: 1fr;
                 justify-items: stretch;
@@ -724,34 +738,49 @@
                 justify-content: center;
                 flex-wrap: wrap;
             }
+
+            .participant-search-banner {
+                padding-inline: 1.25rem;
+            }
+
+            .participant-filter-bar {
+                padding-inline: 1rem;
+            }
+
+            .participant-filter-select {
+                min-width: 100%;
+            }
         }
     </style>
 </head>
 <body class="antialiased">
-    <div class="hero-shell">
-        <div class="hero-inner">
-            <div class="topbar">
-                <div class="brand-card">
-                    @if(get_setting('site_logo'))
-                        <img src="{{ asset('storage/' . get_setting('site_logo')) }}" alt="Logo" style="height: 2.75rem; width: auto;">
-                    @else
-                        <div class="brand-logo">S</div>
-                    @endif
-                    <div class="brand-meta">
-                        <div class="brand-title">SPMB</div>
-                        <div class="brand-subtitle">{{ (isset($currentSchool) && $currentSchool) ? strtoupper($currentSchool->nama_sekolah) : 'PORTAL PENDAFTARAN' }}</div>
-                    </div>
-                </div>
-
-                <div class="topbar-actions">
-                    <div class="user-pill">Petugas: {{ Auth::user()->name }}</div>
-                    <a href="{{ public_url('/dashboard-panitia') }}" class="top-link">Beranda</a>
-                    <form method="POST" action="{{ public_url('/logout-panitia') }}" class="logout-form">
-                        @csrf
-                        <button type="submit">Keluar</button>
-                    </form>
+    <div class="topbar-shell">
+        <div class="topbar">
+            <div class="brand-card">
+                @if(get_setting('site_logo'))
+                    <img src="{{ asset('storage/' . get_setting('site_logo')) }}" alt="Logo" style="height: 2.75rem; width: auto;">
+                @else
+                    <div class="brand-logo">S</div>
+                @endif
+                <div class="brand-meta">
+                    <div class="brand-title">SPMB</div>
+                    <div class="brand-subtitle">{{ (isset($currentSchool) && $currentSchool) ? strtoupper($currentSchool->nama_sekolah) : 'PORTAL PENDAFTARAN' }}</div>
                 </div>
             </div>
+
+            <div class="topbar-actions">
+                <div class="user-pill">Petugas: {{ Auth::user()->name }}</div>
+                <a href="{{ public_url('/dashboard-panitia') }}" class="top-link">Beranda</a>
+                <form method="POST" action="{{ public_url('/logout-panitia') }}" class="logout-form">
+                    @csrf
+                    <button type="submit">Keluar</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="hero-shell">
+        <div class="hero-inner">
 
             <div class="hero-copy">
                 <h1>Daftar Peserta Terdaftar</h1>
@@ -762,32 +791,7 @@
 
     <main class="content-wrap">
         <div class="content-inner">
-            <div class="stats-grid">
-                <div class="stat-card">
-                    <div class="stat-label">Sekolah</div>
-                    <div class="stat-value">{{ (isset($currentSchool) && $currentSchool) ? $currentSchool->nama_sekolah : get_setting('site_name', 'SPMB') }}</div>
-                </div>
-                <div class="stat-card">
-                    <div class="stat-label">Operator</div>
-                    <div class="stat-value">{{ Auth::user()->name }}</div>
-                </div>
-                <div class="stat-card">
-                    <div class="stat-label">Mode</div>
-                    <div class="stat-value">Daftar Pendaftar Aktif</div>
-                </div>
-            </div>
-
             <div class="layout-grid">
-                <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; margin-bottom: 2rem;">
-                    <div>
-                        <h2 style="font-size: 1.75rem; font-weight: 800; color: #1e293b; margin-bottom: 0.35rem; letter-spacing: -0.02em;">Data Calon Peserta Didik</h2>
-                        <p style="color: #64748b; font-size: 0.95rem; line-height: 1.6; max-width: 48rem;">Semua pendaftar yang telah dimasukkan ke dalam sistem ditampilkan dalam tabel di bawah ini.</p>
-                    </div>
-                    <div style="background: linear-gradient(135deg, #e0ecff 0%, #dffcf5 100%); color: #1555cc; padding: 0.7rem 1.15rem; border-radius: 999px; font-weight: 800; font-size: 0.85rem; white-space: nowrap; box-shadow: 0 16px 30px -24px rgba(37, 99, 235, 0.48); border: 1px solid #cfe0ff;">
-                        Daftar Peserta
-                    </div>
-                </div>
-
                 <div class="participant-table-host">
                     @livewire('frontend-participant-list')
                 </div>

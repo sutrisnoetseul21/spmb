@@ -9,25 +9,39 @@
 @endphp
 
 <div class="participant-table-shell">
-    <div class="participant-toolbar">
-        <div class="participant-toolbar-copy">
-            <span class="participant-toolbar-eyebrow">Data Real-Time</span>
-            <h3>Daftar Peserta</h3>
-            <p>{{ $total }} pendaftar aktif ditampilkan dari tahun ajaran yang sedang berjalan.</p>
-        </div>
-
-        <div class="participant-toolbar-actions">
-            <label class="participant-search">
+    <div class="participant-search-banner">
+        <h2>Daftar Peserta SPMB {{ strtoupper(auth()->user()?->schoolInfo?->nama_sekolah ?? 'SEKOLAH') }}</h2>
+        <div class="participant-search-form">
+            <label class="participant-search participant-search--banner">
                 <svg viewBox="0 0 24 24" aria-hidden="true">
                     <path d="M10.5 4a6.5 6.5 0 1 0 0 13a6.5 6.5 0 0 0 0-13Zm0-2a8.5 8.5 0 1 1 5.33 15.12l4.02 4.03a1 1 0 0 1-1.41 1.41l-4.03-4.02A8.5 8.5 0 0 1 10.5 2Z" fill="currentColor"/>
                 </svg>
                 <input
                     type="search"
                     wire:model.live.debounce.300ms="search"
-                    placeholder="Cari no pendaftaran, nama, sekolah, jalur, atau status"
+                    placeholder="Masukkan nama siswa, nomor pendaftaran, atau sekolah asal"
                 >
             </label>
+            <button type="button" class="participant-search-reset" wire:click="$set('search', '')">
+                Reset
+            </button>
         </div>
+    </div>
+
+    <div class="participant-filter-bar">
+        <select wire:model.live="pathFilter" class="participant-filter-select">
+            <option value="">Semua Jalur Pendaftaran</option>
+            @foreach ($pathOptions as $pathId => $pathName)
+                <option value="{{ $pathId }}">{{ $pathName }}</option>
+            @endforeach
+        </select>
+
+        <select wire:model.live="statusFilter" class="participant-filter-select">
+            <option value="">Semua Status Seleksi</option>
+            @foreach ($statusOptions as $statusValue => $statusLabel)
+                <option value="{{ $statusValue }}">{{ $statusLabel }}</option>
+            @endforeach
+        </select>
     </div>
 
     <div class="participant-table-wrap">
@@ -121,7 +135,7 @@
                         <td colspan="6">
                             <div class="participant-empty">
                                 <div class="participant-empty-title">Belum ada data yang cocok</div>
-                                <p>Periksa kata kunci pencarian atau tambahkan peserta baru ke sistem.</p>
+                                <p>Periksa nama siswa, nomor pendaftaran, sekolah asal, atau filter tabel yang dipilih.</p>
                             </div>
                         </td>
                     </tr>

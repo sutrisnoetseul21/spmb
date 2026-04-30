@@ -23,41 +23,64 @@
 
         /* Header (Same as pendaftaran) */
         .header {
-            position: sticky; top: 0; width: 100%; z-index: 50;
-            padding: 0 2rem; height: 64px;
-            display: flex; justify-content: space-between; align-items: center;
+            position: fixed; top: 0; left: 0; width: 100%; z-index: 50;
             background: linear-gradient(135deg, var(--header-from) 0%, var(--header-to) 100%);
             box-shadow: 0 4px 20px rgba(0, 119, 182, 0.25);
         }
+        .header-inner {
+            width: min(1180px, calc(100% - 2rem));
+            margin: 0 auto;
+            padding: 0.75rem 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+        }
         .header-brand {
-            display: flex; align-items: center; gap: 0.75rem;
-            background: rgba(255,255,255,0.95); padding: 0.35rem 1rem; border-radius: 0.75rem;
+            display: inline-flex; align-items: center; gap: 0.85rem;
+            background: rgba(255,255,255,0.98); padding: 0.7rem 1rem; border-radius: 1rem;
+            border: 1px solid rgba(255,255,255,0.72);
+            box-shadow: 0 18px 34px -24px rgba(15, 23, 42, 0.35);
+            backdrop-filter: blur(12px);
+        }
+        .header-meta {
+            display: grid;
+            gap: 0.12rem;
         }
         .header-logo-fallback {
-            height: 2.25rem; width: 2.25rem;
-            background: linear-gradient(135deg, var(--primary), #8b5cf6);
-            border-radius: 0.5rem; display: flex; align-items: center; justify-content: center;
-            font-weight: 800; font-size: 0.875rem; color: white;
+            width: 2.75rem; height: 2.75rem;
+            background: linear-gradient(135deg, var(--primary), #14b8a6);
+            border-radius: 0.9rem; display: flex; align-items: center; justify-content: center;
+            font-weight: 800; font-size: 0.95rem; color: white;
+            box-shadow: 0 16px 28px -18px rgba(37, 99, 235, 0.7);
         }
-        .header-title { font-weight: 800; font-size: 1rem; color: var(--text); }
-        .header-actions { display: flex; gap: 0.75rem; align-items: center; }
+        .header-title { font-weight: 800; font-size: 1.35rem; color: var(--text); line-height: 1; }
+        .header-subtitle { font-size: 0.9rem; font-weight: 700; color: #334155; letter-spacing: 0.01em; }
+        .header-actions { display: flex; gap: 0.85rem; align-items: center; }
         .user-badge {
-            display: flex; align-items: center; gap: 0.375rem;
-            font-size: 0.8rem; font-weight: 600; color: rgba(255,255,255,0.9);
+            display: inline-flex; align-items: center; gap: 0.5rem;
+            padding: 0.7rem 1rem;
+            border-radius: 999px;
+            background: rgba(255,255,255,0.98);
+            font-size: 0.86rem; font-weight: 700; color: #1e293b;
+            border: 1px solid rgba(255,255,255,0.68);
+            box-shadow: 0 16px 32px -22px rgba(15, 23, 42, 0.35);
+            backdrop-filter: blur(10px);
         }
         .logout-btn {
-            display: flex; align-items: center; gap: 0.375rem;
-            padding: 0.4rem 1rem; border-radius: 0.5rem;
-            font-size: 0.8rem; font-weight: 700; color: #b91c1c;
-            background: #fee2e2; border: none; cursor: pointer; text-decoration: none;
+            display: inline-flex; align-items: center; gap: 0.45rem;
+            padding: 0.7rem 1rem; border-radius: 0.75rem;
+            font-size: 0.95rem; font-weight: 800; color: #b91c1c;
+            background: rgba(255, 239, 239, 0.98); border: none; cursor: pointer; text-decoration: none;
             transition: all 0.2s;
+            box-shadow: 0 16px 28px -22px rgba(185, 28, 28, 0.46);
         }
         .logout-btn:hover { background: #fecaca; transform: translateY(-1px); }
 
         /* Banner */
         .page-banner {
             background: linear-gradient(135deg, var(--header-from) 0%, var(--header-to) 50%, #48cae4 100%);
-            padding: 3rem 2rem 5rem;
+            padding: 6.5rem 2rem 5rem;
             text-align: center;
         }
         .banner-content h1 { font-size: 2rem; font-weight: 800; color: white; margin-bottom: 0.5rem; }
@@ -125,27 +148,44 @@
         .menu-desc { font-size: 0.9rem; color: #64748b; line-height: 1.5; }
 
         .footer { text-align: center; padding: 2rem; color: #94a3b8; font-size: 0.8rem; }
+
+        @media (max-width: 768px) {
+            .header-inner {
+                width: calc(100% - 1.25rem);
+                padding: 0.65rem 0;
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .header-actions {
+                justify-content: space-between;
+                flex-wrap: wrap;
+            }
+        }
     </style>
 </head>
 <body>
     <header class="header">
-        <div class="header-brand">
-            @if(get_setting('site_logo'))
-                <img src="{{ asset('storage/' . get_setting('site_logo')) }}" alt="Logo" style="height: 2.25rem;">
-            @else
-                <div class="header-logo-fallback">S</div>
-            @endif
-            <span class="header-title">SPMB</span>
-        </div>
-        <div class="header-actions">
-            <div class="user-badge">
-                <span>👋</span>
-                <span>Halo, {{ Auth::user()->name }}</span>
+        <div class="header-inner">
+            <div class="header-brand">
+                @if(get_setting('site_logo'))
+                    <img src="{{ asset('storage/' . get_setting('site_logo')) }}" alt="Logo" style="height: 2.75rem; width: auto;">
+                @else
+                    <div class="header-logo-fallback">S</div>
+                @endif
+                <div class="header-meta">
+                    <span class="header-title">SPMB</span>
+                    <span class="header-subtitle">{{ (isset($currentSchool) && $currentSchool) ? strtoupper($currentSchool->nama_sekolah) : 'PORTAL PENDAFTARAN' }}</span>
+                </div>
             </div>
-            <form method="POST" action="{{ public_url('/logout-panitia') }}" style="display:inline;">
-                @csrf
-                <button type="submit" class="logout-btn">🚪 Keluar</button>
-            </form>
+
+            <div class="header-actions">
+                <div class="user-badge">Petugas: {{ Auth::user()->name }}</div>
+                <form method="POST" action="{{ public_url('/logout-panitia') }}" style="display:inline;">
+                    @csrf
+                    <button type="submit" class="logout-btn">Keluar</button>
+                </form>
+            </div>
         </div>
     </header>
 
