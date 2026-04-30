@@ -209,6 +209,26 @@ function registerPublicRoutes(): void
 
         return view('statistik', compact('totalDT', 'totalPendaftar', 'rasioGlobal', 'distribusiJalur', 'top5', 'activeYear'));
     });
+
+    // --- LOGIN PANITIA ---
+    Route::get('/login-panitia', [\App\Http\Controllers\FrontendAuthController::class, 'showLoginForm'])->name('login-panitia');
+    Route::post('/login-panitia', [\App\Http\Controllers\FrontendAuthController::class, 'login']);
+    Route::post('/logout-panitia', [\App\Http\Controllers\FrontendAuthController::class, 'logout'])->name('logout-panitia');
+
+    // --- FRONTEND PANITIA ROUTES ---
+    Route::middleware(['auth', 'role:input_peserta'])->group(function () {
+        Route::get('/dashboard-panitia', function () {
+            return view('dashboard-panitia');
+        })->name('dashboard-panitia');
+        
+        Route::get('/pendaftaran', function () {
+            return view('pendaftaran');
+        })->name('pendaftaran');
+        
+        Route::get('/daftar-peserta', function () {
+            return view('daftar-peserta');
+        })->name('daftar-peserta');
+    });
 }
 
 // ============================================================

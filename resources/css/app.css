@@ -1,7 +1,8 @@
 @import 'tailwindcss';
 
-@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
-@source '../../storage/framework/views/*.php';
+@source '../../vendor/filament/**/*.blade.php';
+@source '../../vendor/filament/forms/resources/views/**/*.blade.php';
+@source '../../vendor/filament/support/resources/views/**/*.blade.php';
 @source '../**/*.blade.php';
 @source '../**/*.js';
 
