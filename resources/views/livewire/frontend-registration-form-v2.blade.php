@@ -56,5 +56,46 @@
             cursor: wait;
             transform: none;
         }
+
+        /* Customize Next and Back Buttons specifically inside Wizard footer */
+        .fi-fo-wizard > div.flex.items-center.justify-between > span > button.fi-btn {
+            padding: 0.75rem 2.5rem !important;
+            border-radius: 0.8rem !important;
+            height: auto !important;
+            transition: all 0.2s ease !important;
+            border: none !important; /* Remove default border to let gradient shine */
+        }
+        
+        /* BACK Button (Gray by default in Filament) */
+        .fi-fo-wizard > div.flex.items-center.justify-between > span > button.fi-btn.fi-btn-color-gray {
+            background: linear-gradient(135deg, #64748b 0%, #475569 100%) !important;
+            color: white !important;
+            box-shadow: 0 10px 15px -3px rgba(71, 85, 105, 0.3) !important;
+        }
+
+        /* NEXT Button (Primary by default in Filament) */
+        .fi-fo-wizard > div.flex.items-center.justify-between > span > button.fi-btn.fi-btn-color-primary {
+            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%) !important;
+            color: white !important;
+            box-shadow: 0 10px 15px -3px rgba(37, 99, 235, 0.4) !important;
+        }
+        
+        .fi-fo-wizard > div.flex.items-center.justify-between > span > button.fi-btn .fi-btn-label {
+            font-size: 1.05rem !important;
+            font-weight: 700 !important;
+            color: white !important;
+        }
+
+        .fi-fo-wizard > div.flex.items-center.justify-between > span > button.fi-btn:hover {
+            transform: translateY(-2px) !important;
+            filter: brightness(1.1) !important;
+        }
+
+        /* Make sure the icons inside the buttons scale well */
+        .fi-fo-wizard > div.flex.items-center.justify-between > span > button.fi-btn svg {
+            width: 1.25rem !important;
+            height: 1.25rem !important;
+            color: white !important;
+        }
     </style>
 </div>
