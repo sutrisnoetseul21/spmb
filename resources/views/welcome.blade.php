@@ -276,10 +276,10 @@
             transition: transform 0.3s ease;
         }
         .card:hover .card-icon { transform: scale(1.1); }
-        .card-icon-jadwal { background: #eff6ff; color: #3b82f6; }
-        .card-icon-pengumuman { background: #fff7ed; color: #f97316; }
-        .card-icon-persyaratan { background: #f0fdf4; color: #22c55e; }
-        .card-icon-cetak { background: #faf5ff; color: #a855f7; }
+        .card-icon-informasi { background: #eff6ff; color: #3b82f6; }
+        .card-icon-kuota { background: #fff7ed; color: #f97316; }
+        .card-icon-peringkat { background: #f0fdf4; color: #22c55e; }
+        .card-icon-statistik { background: #faf5ff; color: #a855f7; }
         .card-label {
             font-size: 0.8125rem;
             font-weight: 600;
@@ -393,34 +393,34 @@
         <p class="anim d2" style="font-size: clamp(1.875rem, 5.5vw, 3.25rem); font-weight: 800; color: #0f172a; letter-spacing: -0.02em; margin-bottom: 0.25rem;">Selamat Datang</p>
         <h1 class="anim d3" style="font-size: clamp(1.5rem, 3.5vw, 2.25rem); font-weight: 700; color: #334155; margin-bottom: 0.25rem; line-height: 1.15;">Sistem Penerimaan Murid Baru (SPMB)</h1>
         <p class="anim d3" style="font-size: clamp(1.5rem, 3.5vw, 2.25rem); font-weight: 700; color: #334155; margin-bottom: 1rem;">Tahun {{ date('Y') }}</p>
-        <h2 class="anim d4" style="font-size: clamp(1.875rem, 5.5vw, 3.25rem); font-weight: 800; line-height: 1.2; background: linear-gradient(135deg, var(--primary), color-mix(in srgb, var(--primary) 60%, #8b5cf6)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; margin-bottom: 2.5rem;">{{ get_setting('site_name', 'SMP Negeri 3 Kedungreja') }}</h2>
+        <h2 class="anim d4" style="font-size: clamp(1.875rem, 5.5vw, 3.25rem); font-weight: 800; line-height: 1.2; background: linear-gradient(135deg, var(--primary), color-mix(in srgb, var(--primary) 60%, #8b5cf6)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; margin-bottom: 2.5rem;">{{ (isset($currentSchool) && $currentSchool) ? $currentSchool->nama_sekolah : get_setting('site_name', 'SPMB') }}</h2>
         <p class="anim d5" style="font-size: 1rem; font-weight: 500; color: #94a3b8; max-width: 40rem; margin: 0 auto 2.5rem; line-height: 1.7;">Laman untuk memfasilitasi sistem penerimaan murid baru secara daring berdasarkan Permendikdasmen Nomor 3 Tahun 2026</p>
 
         <!-- Info Cards -->
         <div class="cards-grid">
-            <a href="#" class="card anim d5">
-                <div class="card-icon card-icon-jadwal">
-                    <svg width="22" height="22" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+            <a href="{{ public_url('/informasi') }}" class="card anim d5">
+                <div class="card-icon card-icon-informasi">
+                    <svg width="22" height="22" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                 </div>
-                <span class="card-label">Jadwal</span>
+                <span class="card-label">Informasi</span>
             </a>
-            <a href="#" class="card anim d6">
-                <div class="card-icon card-icon-pengumuman">
-                    <svg width="22" height="22" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z"/></svg>
+            <a href="{{ public_url('/kuota-pendaftaran') }}" class="card anim d6">
+                <div class="card-icon card-icon-kuota">
+                    <svg width="22" height="22" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
                 </div>
-                <span class="card-label">Pengumuman</span>
+                <span class="card-label">Kuota Pendaftaran</span>
             </a>
-            <a href="#" class="card anim d7">
-                <div class="card-icon card-icon-persyaratan">
-                    <svg width="22" height="22" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+            <a href="{{ public_url('/peringkat') }}" class="card anim d7">
+                <div class="card-icon card-icon-peringkat">
+                    <svg width="22" height="22" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
                 </div>
-                <span class="card-label">Persyaratan</span>
+                <span class="card-label">Peringkat</span>
             </a>
-            <a href="#" class="card anim d8">
-                <div class="card-icon card-icon-cetak">
-                    <svg width="22" height="22" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+            <a href="{{ public_url('/statistik') }}" class="card anim d8">
+                <div class="card-icon card-icon-statistik">
+                    <svg width="22" height="22" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
                 </div>
-                <span class="card-label">Cetak Kartu</span>
+                <span class="card-label">Statistik</span>
             </a>
         </div>
 
@@ -438,7 +438,7 @@
 
     <!-- Footer -->
     <footer class="footer">
-        &copy; {{ date('Y') }} {{ get_setting('site_name', 'Sistem Penerimaan Murid Baru') }}
+        &copy; {{ date('Y') }} {{ (isset($currentSchool) && $currentSchool) ? $currentSchool->nama_sekolah : get_setting('site_name', 'Sistem Penerimaan Murid Baru') }}
     </footer>
 </body>
 </html>

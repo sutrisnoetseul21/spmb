@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Statistik - {{ get_setting('site_name', 'SPMB') }}</title>
+    <title>Statistik - {{ (isset($currentSchool) && $currentSchool) ? $currentSchool->nama_sekolah : get_setting('site_name', 'SPMB') }}</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -281,7 +281,7 @@
     <div class="page-container">
         <!-- Main Title Card -->
         <div class="main-card">
-            <h1 class="main-card-title">📊 Statistik Pendaftaran & Persaingan {{ get_setting('site_name', 'SPMB') }} {{ date('Y') }}</h1>
+            <h1 class="main-card-title">📊 Statistik Pendaftaran & Persaingan {{ (isset($currentSchool) && $currentSchool) ? $currentSchool->nama_sekolah : get_setting('site_name', 'SPMB') }} {{ date('Y') }}</h1>
             <div class="main-card-line"></div>
 
             <!-- Stat Cards -->
@@ -385,7 +385,7 @@
 
     <!-- Footer -->
     <footer class="footer">
-        &copy; {{ date('Y') }} {{ get_setting('site_name', 'Sistem Penerimaan Murid Baru') }}
+        &copy; {{ date('Y') }} {{ (isset($currentSchool) && $currentSchool) ? $currentSchool->nama_sekolah : get_setting('site_name', 'Sistem Penerimaan Murid Baru') }}
     </footer>
 </body>
 </html>

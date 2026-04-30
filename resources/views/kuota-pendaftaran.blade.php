@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Kuota Pendaftaran - {{ get_setting('site_name', 'SPMB') }}</title>
+    <title>Kuota Pendaftaran - {{ (isset($currentSchool) && $currentSchool) ? $currentSchool->nama_sekolah : get_setting('site_name', 'SPMB') }}</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -276,7 +276,7 @@
 
     <!-- Content -->
     <div class="page-container">
-        <h1 class="page-title">📊 Kuota & Daya Tampung Sekolah {{ get_setting('site_name', 'SPMB') }} {{ date('Y') }}</h1>
+        <h1 class="page-title">📊 Kuota & Daya Tampung Sekolah {{ (isset($currentSchool) && $currentSchool) ? $currentSchool->nama_sekolah : get_setting('site_name', 'SPMB') }} {{ date('Y') }}</h1>
 
         <!-- Hero Banner -->
         <div class="hero-banner">
@@ -289,7 +289,7 @@
         <!-- Table Description -->
         <p class="table-desc">
             Berikut adalah rincian Daya Tampung (DT) per sekolah berdasarkan Jalur Pendaftaran
-            yang disahkan oleh {{ get_setting('site_name', 'Dinas Pendidikan') }}.
+            yang disahkan oleh {{ (isset($currentSchool) && $currentSchool) ? $currentSchool->nama_sekolah : get_setting('site_name', 'Dinas Pendidikan') }}.
         </p>
 
         <!-- Kuota Table -->
@@ -371,7 +371,7 @@
 
     <!-- Footer -->
     <footer class="footer">
-        &copy; {{ date('Y') }} {{ get_setting('site_name', 'Sistem Penerimaan Murid Baru') }}
+        &copy; {{ date('Y') }} {{ (isset($currentSchool) && $currentSchool) ? $currentSchool->nama_sekolah : get_setting('site_name', 'Sistem Penerimaan Murid Baru') }}
     </footer>
 </body>
 </html>
