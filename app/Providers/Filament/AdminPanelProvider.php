@@ -30,8 +30,10 @@ class AdminPanelProvider extends PanelProvider
             ->id('admin')
             ->path('admin')
             ->login()
+            ->brandName(get_setting('site_name', 'PPDB Admin'))
+            ->brandLogo(get_setting('site_logo') ? asset('storage/' . get_setting('site_logo')) : null)
             ->colors([
-                'primary' => Color::Amber,
+                'primary' => get_setting('primary_color') ? \Filament\Support\Colors\Color::hex(get_setting('primary_color')) : Color::Amber,
             ])
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\\Filament\\Resources')
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\\Filament\\Pages')

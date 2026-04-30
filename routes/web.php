@@ -10,6 +10,10 @@ Route::get('/', function () {
     return view('welcome');
 });
 
+Route::get('/informasi', function () {
+    return view('informasi');
+});
+
 Route::middleware('auth')->get('/admin/students/{student}/print', StudentPrintController::class)
     ->name('admin.students.print');
 

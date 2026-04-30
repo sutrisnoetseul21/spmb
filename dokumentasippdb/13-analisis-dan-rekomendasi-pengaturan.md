@@ -35,6 +35,11 @@ Untuk membuat aplikasi PPDB yang profesional dan mudah dikelola, berikut adalah 
 - **Maintenance Mode**: Tombol untuk menutup akses pendaftaran secara manual dengan pesan kustom.
 - **Auto-Registration Number**: Format penomoran otomatis untuk peserta baru.
 
+### E. Tampilan Panel Admin (Admin Header)
+- **Nama Brand Admin**: Teks yang muncul di bagian header admin (kiri atas) PPDB.
+- **Logo Header Admin**: Gambar logo khusus untuk header panel admin.
+- **Tema Warna Admin**: Menyesuaikan warna utama (primary color) dari dasbor Filament admin.
+
 ---
 
 ## 3. Rencana Implementasi Teknis
@@ -53,11 +58,14 @@ Schema::create('app_settings', function (Blueprint $table) {
 
 ### Tahap 2: Backend (Filament)
 Mengubah `PengaturanAplikasi.php` menjadi halaman form dinamis menggunakan `Filament\Forms`. Form akan dibagi menjadi beberapa *Tabs* atau *Sections*:
-1. **Tab Umum**: Nama Web, Slogan, Warna.
+1. **Tab Umum**: Nama Web, Slogan, Warna Landing Page.
 2. **Tab Media**: Logo, Favicon, Banner.
 3. **Tab Kontak**: WA, IG, FB.
+4. **Tab Panel Admin**: Nama Brand Admin, Logo Header Admin, Tema Warna Filament.
 
-### Tahap 3: Frontend Helper
+### Tahap 3: Implementasi Helper & Provider
+1. **Frontend Helper**: Membuat helper function agar data setting bisa dipanggil dengan mudah di Blade (Landing Page).
+2. **Filament PanelProvider**: Mengintegrasikan pengaturan Admin Header (Logo dan Brand Name) ke dalam `app/Providers/Filament/AdminPanelProvider.php` agar panel admin mengikuti pengaturan database.
 Membuat helper function agar data setting bisa dipanggil dengan mudah di Blade:
 ```php
 // Contoh pemanggilan di Blade
