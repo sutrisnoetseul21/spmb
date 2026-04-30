@@ -50,6 +50,19 @@ class SchoolInfoResource extends Resource
                                     ->unique(ignoreRecord: true)
                                     ->maxLength(255),
                             ]),
+                        Forms\Components\Grid::make(2)
+                            ->schema([
+                                Forms\Components\TextInput::make('slug')
+                                    ->label('Slug URL')
+                                    ->unique(ignoreRecord: true)
+                                    ->helperText('Untuk akses dev: /s/slug-sekolah. Contoh: smpn3kedungreja')
+                                    ->maxLength(255),
+                                Forms\Components\TextInput::make('domain')
+                                    ->label('Domain Publik')
+                                    ->unique(ignoreRecord: true)
+                                    ->helperText('Domain lengkap. Contoh: spmb.smpn3kedungreja.sch.id')
+                                    ->maxLength(255),
+                            ]),
                         Forms\Components\Textarea::make('alamat')
                             ->label('Alamat (Jalan/Dusun)')
                             ->required()
@@ -110,6 +123,11 @@ class SchoolInfoResource extends Resource
                 Tables\Columns\TextColumn::make('npsn')
                     ->label('NPSN')
                     ->copyable(),
+                Tables\Columns\TextColumn::make('domain')
+                    ->label('Domain')
+                    ->copyable()
+                    ->placeholder('Belum diatur')
+                    ->color('info'),
                 Tables\Columns\TextColumn::make('kecamatan')
                     ->label('Kecamatan'),
                 Tables\Columns\TextColumn::make('daya_tampung')

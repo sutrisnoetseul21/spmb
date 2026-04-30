@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 class SchoolInfo extends Model
 {
     protected $fillable = [
-        'nama_sekolah', 'npsn', 'nss', 'alamat', 'kelurahan', 'kecamatan',
+        'nama_sekolah', 'slug', 'domain', 'npsn', 'nss', 'alamat', 'kelurahan', 'kecamatan',
         'kabupaten_kota', 'provinsi', 'kode_pos', 'telepon', 'email',
         'website', 'kepala_sekolah', 'akreditasi', 'daya_tampung', 'logo',
     ];

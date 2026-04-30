@@ -251,11 +251,11 @@
             <span class="header-title">SPMB</span>
         </div>
         <nav class="header-nav">
-            <a href="{{ url('/') }}" class="nav-link">Beranda</a>
-            <a href="{{ url('/informasi') }}" class="nav-link">Informasi</a>
-            <a href="{{ url('/kuota-pendaftaran') }}" class="nav-link">Kuota Pendaftaran</a>
-            <a href="{{ url('/peringkat') }}" class="nav-link">Peringkat</a>
-            <a href="{{ url('/statistik') }}" class="nav-link">Statistik</a>
+            <a href="{{ public_url('/') }}" class="nav-link">Beranda</a>
+            <a href="{{ public_url('/informasi') }}" class="nav-link">Informasi</a>
+            <a href="{{ public_url('/kuota-pendaftaran') }}" class="nav-link">Kuota Pendaftaran</a>
+            <a href="{{ public_url('/peringkat') }}" class="nav-link">Peringkat</a>
+            <a href="{{ public_url('/statistik') }}" class="nav-link">Statistik</a>
         </nav>
         <a href="{{ url('/admin') }}" class="admin-link">
             <span>🔒</span>

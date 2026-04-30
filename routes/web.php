@@ -6,168 +6,228 @@ use App\Http\Controllers\SummaryReportPrintController;
 use App\Http\Controllers\StudentPrintController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    return view('welcome');
-});
+// ============================================================
+// Helper: Mendapatkan data berdasarkan currentSchool (atau semua)
+// ============================================================
 
-Route::get('/informasi', function () {
-    return view('informasi');
-});
+/**
+ * Register semua route publik (bisa dipanggil dari domain atau /s/{slug})
+ */
+function registerPublicRoutes(): void
+{
+    // --- BERANDA ---
+    Route::get('/', function () {
+        return view('welcome');
+    });
 
-Route::get('/kuota-pendaftaran', function () {
-    $activeYear = \App\Models\AcademicYear::where('is_aktif', true)->first();
+    // --- INFORMASI ---
+    Route::get('/informasi', function () {
+        return view('informasi');
+    });
 
-    $schools = collect();
-    if ($activeYear) {
-        $schools = \App\Models\SchoolInfo::whereHas('academicYears', function ($q) use ($activeYear) {
-            $q->where('academic_years.id', $activeYear->id);
-        })->with(['admissionPaths' => function ($q) use ($activeYear) {
-            $q->where('academic_year_id', $activeYear->id)->where('status', true);
-        }])->orderBy('nama_sekolah')->get();
-    }
+    // --- KUOTA PENDAFTARAN ---
+    Route::get('/kuota-pendaftaran', function () {
+        $activeYear = \App\Models\AcademicYear::where('is_aktif', true)->first();
+        $currentSchool = app()->bound('currentSchool') ? app('currentSchool') : null;
 
-    return view('kuota-pendaftaran', compact('schools', 'activeYear'));
-});
+        $schools = collect();
+        if ($activeYear) {
+            $query = \App\Models\SchoolInfo::whereHas('academicYears', function ($q) use ($activeYear) {
+                $q->where('academic_years.id', $activeYear->id);
+            })->with(['admissionPaths' => function ($q) use ($activeYear) {
+                $q->where('academic_year_id', $activeYear->id)->where('status', true);
+            }]);
 
-Route::get('/peringkat', function (\Illuminate\Http\Request $request) {
-    $activeYear = \App\Models\AcademicYear::where('is_aktif', true)->first();
-
-    $schools = collect();
-    $paths = collect();
-    $selectedSchool = null;
-    $rankingPerJalur = collect(); // collection of [path => ..., students => ...]
-    $searchResult = null;
-
-    if ($activeYear) {
-        $schools = \App\Models\SchoolInfo::whereHas('academicYears', fn ($q) => $q->where('academic_years.id', $activeYear->id))
-            ->orderBy('nama_sekolah')->get();
-    }
-
-    if ($request->filled('sekolah') && $activeYear) {
-        $selectedSchool = \App\Models\SchoolInfo::find($request->sekolah);
-        $paths = \App\Models\AdmissionPath::where('status', true)
-            ->where('academic_year_id', $activeYear->id)
-            ->where('school_info_id', $request->sekolah)
-            ->get();
-
-        // Filter paths if specific jalur is selected
-        $pathsToRank = $paths;
-        if ($request->filled('jalur')) {
-            $pathsToRank = $paths->where('id', $request->jalur);
-        }
-
-        // Build ranking for each path
-        foreach ($pathsToRank as $path) {
-            $query = \App\Models\Student::where('admission_path_id', $path->id)
-                ->whereIn('status_seleksi', ['verified', 'accepted', 'reserve']);
-
-            if ($path->dasar_seleksi === 'nilai') {
-                $query->leftJoin('student_grades', 'students.id', '=', 'student_grades.student_id')
-                      ->orderByRaw('student_grades.skor_akhir IS NULL ASC, student_grades.skor_akhir DESC')
-                      ->orderBy('students.created_at', 'ASC')
-                      ->select('students.*', 'student_grades.skor_akhir');
-            } else {
-                $query->orderByRaw('jarak_sekolah_meter IS NULL ASC, jarak_sekolah_meter ASC')
-                      ->orderBy('students.created_at', 'ASC');
+            if ($currentSchool) {
+                $query->where('id', $currentSchool->id);
             }
 
-            $students = $query->get()->map(function ($student, $index) use ($path) {
-                $student->ranking = $index + 1;
-                $student->status_kuota = ($index + 1) <= $path->kuota ? 'Diterima' : 'Tidak Diterima';
-                return $student;
-            });
-
-            $rankingPerJalur->push(['path' => $path, 'students' => $students]);
+            $schools = $query->orderBy('nama_sekolah')->get();
         }
 
-        // Search across all paths
-        if ($request->filled('cari')) {
-            foreach ($rankingPerJalur as $item) {
-                $found = $item['students']->first(function ($s) use ($request) {
-                    return stripos($s->no_pendaftaran, $request->cari) !== false;
+        return view('kuota-pendaftaran', compact('schools', 'activeYear'));
+    });
+
+    // --- PERINGKAT ---
+    Route::get('/peringkat', function (\Illuminate\Http\Request $request) {
+        $activeYear = \App\Models\AcademicYear::where('is_aktif', true)->first();
+        $currentSchool = app()->bound('currentSchool') ? app('currentSchool') : null;
+
+        $schools = collect();
+        $paths = collect();
+        $selectedSchool = null;
+        $rankingPerJalur = collect();
+        $searchResult = null;
+
+        if ($activeYear) {
+            $schoolQuery = \App\Models\SchoolInfo::whereHas('academicYears', fn ($q) => $q->where('academic_years.id', $activeYear->id))
+                ->orderBy('nama_sekolah');
+
+            if ($currentSchool) {
+                $schoolQuery->where('id', $currentSchool->id);
+            }
+
+            $schools = $schoolQuery->get();
+        }
+
+        // Auto-select school jika mode per-sekolah
+        $sekolahId = $request->input('sekolah');
+        if (!$sekolahId && $currentSchool) {
+            $sekolahId = $currentSchool->id;
+        }
+
+        if ($sekolahId && $activeYear) {
+            $selectedSchool = \App\Models\SchoolInfo::find($sekolahId);
+            $paths = \App\Models\AdmissionPath::where('status', true)
+                ->where('academic_year_id', $activeYear->id)
+                ->where('school_info_id', $sekolahId)
+                ->get();
+
+            $pathsToRank = $paths;
+            if ($request->filled('jalur')) {
+                $pathsToRank = $paths->where('id', $request->jalur);
+            }
+
+            foreach ($pathsToRank as $path) {
+                $query = \App\Models\Student::where('admission_path_id', $path->id)
+                    ->whereIn('status_seleksi', ['verified', 'accepted', 'reserve']);
+
+                if ($path->dasar_seleksi === 'nilai') {
+                    $query->leftJoin('student_grades', 'students.id', '=', 'student_grades.student_id')
+                          ->orderByRaw('student_grades.skor_akhir IS NULL ASC, student_grades.skor_akhir DESC')
+                          ->orderBy('students.created_at', 'ASC')
+                          ->select('students.*', 'student_grades.skor_akhir');
+                } else {
+                    $query->orderByRaw('jarak_sekolah_meter IS NULL ASC, jarak_sekolah_meter ASC')
+                          ->orderBy('students.created_at', 'ASC');
+                }
+
+                $students = $query->get()->map(function ($student, $index) use ($path) {
+                    $student->ranking = $index + 1;
+                    $student->status_kuota = ($index + 1) <= $path->kuota ? 'Diterima' : 'Tidak Diterima';
+                    return $student;
                 });
-                if ($found) {
-                    $searchResult = ['student' => $found, 'path' => $item['path']];
-                    break;
+
+                $rankingPerJalur->push(['path' => $path, 'students' => $students]);
+            }
+
+            if ($request->filled('cari')) {
+                foreach ($rankingPerJalur as $item) {
+                    $found = $item['students']->first(function ($s) use ($request) {
+                        return stripos($s->no_pendaftaran, $request->cari) !== false;
+                    });
+                    if ($found) {
+                        $searchResult = ['student' => $found, 'path' => $item['path']];
+                        break;
+                    }
                 }
             }
         }
-    }
 
-    return view('peringkat', compact('schools', 'paths', 'selectedSchool', 'rankingPerJalur', 'searchResult', 'activeYear'));
-});
+        return view('peringkat', compact('schools', 'paths', 'selectedSchool', 'rankingPerJalur', 'searchResult', 'activeYear'));
+    });
 
-Route::get('/statistik', function () {
-    $activeYear = \App\Models\AcademicYear::where('is_aktif', true)->first();
+    // --- STATISTIK ---
+    Route::get('/statistik', function () {
+        $activeYear = \App\Models\AcademicYear::where('is_aktif', true)->first();
+        $currentSchool = app()->bound('currentSchool') ? app('currentSchool') : null;
 
-    $totalDT = 0;
-    $totalPendaftar = 0;
-    $distribusiJalur = collect();
-    $top5 = collect();
+        $totalDT = 0;
+        $totalPendaftar = 0;
+        $distribusiJalur = collect();
+        $top5 = collect();
 
-    if ($activeYear) {
-        // All schools in active year
-        $schools = \App\Models\SchoolInfo::whereHas('academicYears', fn ($q) => $q->where('academic_years.id', $activeYear->id))
-            ->get();
+        if ($activeYear) {
+            $schoolQuery = \App\Models\SchoolInfo::whereHas('academicYears', fn ($q) => $q->where('academic_years.id', $activeYear->id));
 
-        $totalDT = $schools->sum('daya_tampung');
+            if ($currentSchool) {
+                $schoolQuery->where('id', $currentSchool->id);
+            }
 
-        // Total pendaftar (verified/accepted/reserve)
-        $totalPendaftar = \App\Models\Student::where('academic_year_id', $activeYear->id)
-            ->whereIn('status_seleksi', ['verified', 'accepted', 'reserve'])
-            ->count();
+            $schools = $schoolQuery->get();
+            $totalDT = $schools->sum('daya_tampung');
 
-        // Distribusi per jalur
-        $paths = \App\Models\AdmissionPath::where('academic_year_id', $activeYear->id)
-            ->where('status', true)->get();
+            // Pendaftar
+            $pendaftarQuery = \App\Models\Student::where('academic_year_id', $activeYear->id)
+                ->whereIn('status_seleksi', ['verified', 'accepted', 'reserve']);
 
-        $pathGroups = $paths->groupBy('nama');
-        foreach ($pathGroups as $nama => $group) {
-            $totalKuota = $group->sum('kuota');
-            $avgPersen = round($group->avg('kuota_persen'));
-            $pathIds = $group->pluck('id');
-            $count = \App\Models\Student::whereIn('admission_path_id', $pathIds)
-                ->whereIn('status_seleksi', ['verified', 'accepted', 'reserve'])
-                ->count();
+            if ($currentSchool) {
+                $pendaftarQuery->where('school_info_id', $currentSchool->id);
+            }
 
-            $distribusiJalur->push([
-                'nama' => $nama,
-                'persen' => $avgPersen,
-                'kuota' => $totalKuota,
-                'pendaftar' => $count,
-            ]);
+            $totalPendaftar = $pendaftarQuery->count();
+
+            // Distribusi per jalur
+            $pathQuery = \App\Models\AdmissionPath::where('academic_year_id', $activeYear->id)->where('status', true);
+            if ($currentSchool) {
+                $pathQuery->where('school_info_id', $currentSchool->id);
+            }
+            $paths = $pathQuery->get();
+
+            $pathGroups = $paths->groupBy('nama');
+            foreach ($pathGroups as $nama => $group) {
+                $totalKuota = $group->sum('kuota');
+                $avgPersen = round($group->avg('kuota_persen'));
+                $pathIds = $group->pluck('id');
+                $count = \App\Models\Student::whereIn('admission_path_id', $pathIds)
+                    ->whereIn('status_seleksi', ['verified', 'accepted', 'reserve'])
+                    ->count();
+
+                $distribusiJalur->push([
+                    'nama' => $nama,
+                    'persen' => $avgPersen,
+                    'kuota' => $totalKuota,
+                    'pendaftar' => $count,
+                ]);
+            }
+
+            // Top 5 sekolah terpopuler
+            $top5 = $schools->map(function ($school) use ($activeYear) {
+                $schoolPaths = \App\Models\AdmissionPath::where('school_info_id', $school->id)
+                    ->where('academic_year_id', $activeYear->id)
+                    ->where('status', true)->get();
+
+                $totalKuota = $schoolPaths->sum('kuota');
+                $pathIds = $schoolPaths->pluck('id');
+                $pendaftar = \App\Models\Student::whereIn('admission_path_id', $pathIds)
+                    ->whereIn('status_seleksi', ['verified', 'accepted', 'reserve'])
+                    ->count();
+
+                $rasio = $totalKuota > 0 ? round($pendaftar / $totalKuota, 2) : 0;
+
+                return [
+                    'nama' => $school->nama_sekolah,
+                    'kuota' => $totalKuota,
+                    'pendaftar' => $pendaftar,
+                    'rasio' => $rasio,
+                    'status' => $pendaftar >= $totalKuota ? 'Terlampaui' : 'Belum Penuh',
+                ];
+            })->sortByDesc('pendaftar')->take(5)->values();
         }
 
-        // Top 5 sekolah terpopuler (by total pendaftar)
-        $schoolIds = $schools->pluck('id');
-        $top5 = $schools->map(function ($school) use ($activeYear) {
-            $schoolPaths = \App\Models\AdmissionPath::where('school_info_id', $school->id)
-                ->where('academic_year_id', $activeYear->id)
-                ->where('status', true)->get();
+        $rasioGlobal = $totalDT > 0 ? round($totalPendaftar / $totalDT, 2) : 0;
 
-            $totalKuota = $schoolPaths->sum('kuota');
-            $pathIds = $schoolPaths->pluck('id');
-            $pendaftar = \App\Models\Student::whereIn('admission_path_id', $pathIds)
-                ->whereIn('status_seleksi', ['verified', 'accepted', 'reserve'])
-                ->count();
+        return view('statistik', compact('totalDT', 'totalPendaftar', 'rasioGlobal', 'distribusiJalur', 'top5', 'activeYear'));
+    });
+}
 
-            $rasio = $totalKuota > 0 ? round($pendaftar / $totalKuota, 2) : 0;
-
-            return [
-                'nama' => $school->nama_sekolah,
-                'kuota' => $totalKuota,
-                'pendaftar' => $pendaftar,
-                'rasio' => $rasio,
-                'status' => $pendaftar >= $totalKuota ? 'Terlampaui' : 'Belum Penuh',
-            ];
-        })->sortByDesc('pendaftar')->take(5)->values();
-    }
-
-    $rasioGlobal = $totalDT > 0 ? round($totalPendaftar / $totalDT, 2) : 0;
-
-    return view('statistik', compact('totalDT', 'totalPendaftar', 'rasioGlobal', 'distribusiJalur', 'top5', 'activeYear'));
+// ============================================================
+// Route Group: Domain-based (Production) — middleware deteksi domain
+// ============================================================
+Route::middleware('school.resolve')->group(function () {
+    registerPublicRoutes();
 });
 
+// ============================================================
+// Route Group: Path-based /s/{slug} (Development/Testing)
+// ============================================================
+Route::prefix('/s/{schoolSlug}')->middleware('school.resolve')->group(function () {
+    registerPublicRoutes();
+});
+
+// ============================================================
+// Route: Admin Print (tidak terpengaruh multi-domain)
+// ============================================================
 Route::middleware('auth')->get('/admin/students/{student}/print', StudentPrintController::class)
     ->name('admin.students.print');
 

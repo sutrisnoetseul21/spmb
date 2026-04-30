@@ -229,11 +229,11 @@
             <span class="header-title">SPMB</span>
         </div>
         <nav class="header-nav">
-            <a href="{{ url('/') }}" class="nav-link">Beranda</a>
-            <a href="{{ url('/informasi') }}" class="nav-link">Informasi</a>
-            <a href="{{ url('/kuota-pendaftaran') }}" class="nav-link">Kuota Pendaftaran</a>
-            <a href="{{ url('/peringkat') }}" class="nav-link">Peringkat</a>
-            <a href="{{ url('/statistik') }}" class="nav-link">Statistik</a>
+            <a href="{{ public_url('/') }}" class="nav-link">Beranda</a>
+            <a href="{{ public_url('/informasi') }}" class="nav-link">Informasi</a>
+            <a href="{{ public_url('/kuota-pendaftaran') }}" class="nav-link">Kuota Pendaftaran</a>
+            <a href="{{ public_url('/peringkat') }}" class="nav-link">Peringkat</a>
+            <a href="{{ public_url('/statistik') }}" class="nav-link">Statistik</a>
         </nav>
         <a href="{{ url('/admin') }}" class="admin-link">
             <span>🔒</span>
@@ -249,7 +249,7 @@
         <div class="search-banner">
             <h2>🔍 Cek Peringkat Pribadi Anda di Sekolah Pilihan!</h2>
             <p>Masukkan Nomor Pendaftaran (atau NIK) Anda untuk melihat posisi persaingan saat ini.</p>
-            <form class="search-form" method="GET" action="{{ url('/peringkat') }}">
+            <form class="search-form" method="GET" action="{{ public_url('/peringkat') }}">
                 @if(request('sekolah'))<input type="hidden" name="sekolah" value="{{ request('sekolah') }}">@endif
                 <input type="text" name="cari" class="search-input" placeholder="Masukkan Nomor Pendaftaran Anda" value="{{ request('cari') }}">
                 <button type="submit" class="btn-search">CEK SEKARANG</button>
@@ -287,7 +287,7 @@
 
         <!-- Filter: Pilih Sekolah & Jalur -->
         <div class="filter-bar">
-            <form method="GET" action="{{ url('/peringkat') }}" style="display: flex; gap: 0.75rem; flex-wrap: wrap; align-items: center;">
+            <form method="GET" action="{{ public_url('/peringkat') }}" style="display: flex; gap: 0.75rem; flex-wrap: wrap; align-items: center;">
                 @if(request('cari'))<input type="hidden" name="cari" value="{{ request('cari') }}">@endif
                 <select name="sekolah" class="filter-select" onchange="var j=this.form.querySelector('[name=jalur]'); if(j) j.value=''; this.form.submit();">
                     <option value="">-- Pilih Sekolah --</option>
@@ -405,7 +405,7 @@
         <!-- CTA -->
         <div class="cta-section">
             <p>Proses seleksi masih berjalan. Tetap pantau peringkat Anda dan jangan lupa siapkan berkas Daftar Ulang!</p>
-            <a href="{{ url('/informasi') }}">📄 Lihat Jadwal Penting Lagi</a>
+            <a href="{{ public_url('/informasi') }}">📄 Lihat Jadwal Penting Lagi</a>
         </div>
     </div>
 
