@@ -228,6 +228,10 @@ function registerPublicRoutes(): void
         Route::get('/pendaftaranv2', function () {
             return view('pendaftaranv2');
         })->name('pendaftaranv2');
+
+        Route::get('/pendaftaranv3', function () {
+            return view('pendaftaranv3');
+        })->name('pendaftaranv3');
         
         Route::get('/daftar-peserta', function () {
             return view('daftar-peserta');
