@@ -289,12 +289,20 @@
         <div class="filter-bar">
             <form method="GET" action="{{ public_url('/peringkat') }}" style="display: flex; gap: 0.75rem; flex-wrap: wrap; align-items: center;">
                 @if(request('cari'))<input type="hidden" name="cari" value="{{ request('cari') }}">@endif
-                <select name="sekolah" class="filter-select" onchange="var j=this.form.querySelector('[name=jalur]'); if(j) j.value=''; this.form.submit();">
-                    <option value="">-- Pilih Sekolah --</option>
-                    @foreach($schools as $school)
-                    <option value="{{ $school->id }}" {{ request('sekolah') == $school->id ? 'selected' : '' }}>{{ $school->nama_sekolah }}</option>
-                    @endforeach
-                </select>
+                @if(isset($currentSchool) && $currentSchool)
+                    {{-- Mode per-sekolah: dropdown disabled, tampilkan nama sekolah --}}
+                    <select class="filter-select" disabled style="opacity: 0.7; cursor: not-allowed;">
+                        <option selected>{{ $currentSchool->nama_sekolah }}</option>
+                    </select>
+                @else
+                    {{-- Mode global: dropdown aktif --}}
+                    <select name="sekolah" class="filter-select" onchange="var j=this.form.querySelector('[name=jalur]'); if(j) j.value=''; this.form.submit();">
+                        <option value="">-- Pilih Sekolah --</option>
+                        @foreach($schools as $school)
+                        <option value="{{ $school->id }}" {{ request('sekolah') == $school->id ? 'selected' : '' }}>{{ $school->nama_sekolah }}</option>
+                        @endforeach
+                    </select>
+                @endif
                 @if($paths->count() > 0)
                 <select name="jalur" class="filter-select" onchange="this.form.submit();">
                     <option value="">Semua Jalur</option>
