@@ -2,112 +2,132 @@
 
 namespace App\Livewire;
 
+use App\Models\AdmissionPath;
+use App\Models\SchoolOfOrigin;
 use App\Models\Student;
-use App\Models\AcademicYear;
-use Filament\Forms\Concerns\InteractsWithForms;
-use Filament\Forms\Contracts\HasForms;
-use Filament\Tables\Columns\TextColumn;
-use Filament\Tables\Columns\BadgeColumn;
-use Filament\Tables\Concerns\InteractsWithTable;
-use Filament\Tables\Contracts\HasTable;
-use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Livewire\Component;
+use Livewire\WithPagination;
 
-class FrontendParticipantList extends Component implements HasForms, HasTable
+class FrontendParticipantList extends Component
 {
-    use InteractsWithForms;
-    use InteractsWithTable;
+    use WithPagination;
 
-    public function table(Table $table): Table
+    public string $search = '';
+
+    public int $perPage = 10;
+
+    public string $sortField = 'created_at';
+
+    public string $sortDirection = 'desc';
+
+    public function updatingSearch(): void
     {
-        return $table
-            ->query(
-                Student::query()
-                    ->where('school_info_id', auth()->user()->school_info_id)
-                    ->whereHas('academicYear', fn ($q) => $q->where('is_aktif', true))
-            )
-            ->columns([
-                TextColumn::make('no_pendaftaran')
-                    ->label('No. Daftar')
-                    ->searchable()
-                    ->sortable()
-                    ->weight('bold')
-                    ->color('primary'),
-                    
-                TextColumn::make('nama_lengkap')
-                    ->label('Nama Lengkap')
-                    ->searchable()
-                    ->sortable()
-                    ->description(fn (Student $record): string => $record->nisn ?? '-'),
-                    
-                TextColumn::make('schoolOfOrigin.nama')
-                    ->label('Asal Sekolah')
-                    ->searchable()
-                    ->sortable()
-                    ->limit(20)
-                    ->tooltip(function (TextColumn $column): ?string {
-                        $state = $column->getState();
-                        if (strlen($state) <= $column->getCharacterLimit()) {
-                            return null;
-                        }
-                        return $state;
-                    }),
-                    
-                TextColumn::make('admissionPath.nama')
-                    ->label('Jalur Masuk')
-                    ->sortable()
-                    ->badge()
-                    ->color('info'),
-                    
-                TextColumn::make('status_seleksi')
-                    ->label('Status')
-                    ->badge()
-                    ->colors([
-                        'gray' => 'draft',
-                        'warning' => 'verified',
-                        'success' => 'accepted',
-                        'danger' => 'rejected',
-                        'primary' => 'reserve',
-                    ])
-                    ->formatStateUsing(fn (string $state): string => match ($state) {
-                        'draft' => 'Draft',
-                        'verified' => 'Verifikasi',
-                        'accepted' => 'Diterima',
-                        'rejected' => 'Ditolak',
-                        'reserve' => 'Cadangan',
-                        default => $state,
-                    })
-                    ->sortable(),
-                    
-                TextColumn::make('created_at')
-                    ->label('Tgl Input')
-                    ->dateTime('d M Y H:i')
-                    ->sortable()
-                    ->toggleable(isToggledHiddenByDefault: true),
+        $this->resetPage();
+    }
+
+    public function updatingPerPage(): void
+    {
+        $this->resetPage();
+    }
+
+    public function sortBy(string $field): void
+    {
+        if ($this->sortField === $field) {
+            $this->sortDirection = $this->sortDirection === 'asc' ? 'desc' : 'asc';
+
+            return;
+        }
+
+        $this->sortField = $field;
+        $this->sortDirection = $field === 'created_at' ? 'desc' : 'asc';
+        $this->resetPage();
+    }
+
+    public function statusLabel(string $state): string
+    {
+        return match ($state) {
+            'draft' => 'Draft',
+            'verified' => 'Verifikasi',
+            'accepted' => 'Diterima',
+            'rejected' => 'Ditolak',
+            'reserve' => 'Cadangan',
+            'withdrawn' => 'Dicabut',
+            default => ucfirst(str_replace('_', ' ', $state)),
+        };
+    }
+
+    public function statusClass(string $state): string
+    {
+        return match ($state) {
+            'draft' => 'participant-badge--draft',
+            'verified' => 'participant-badge--verified',
+            'accepted' => 'participant-badge--accepted',
+            'rejected' => 'participant-badge--rejected',
+            'reserve' => 'participant-badge--reserve',
+            'withdrawn' => 'participant-badge--withdrawn',
+            default => 'participant-badge--draft',
+        };
+    }
+
+    protected function getParticipantsQuery(): Builder
+    {
+        $search = trim($this->search);
+
+        return Student::query()
+            ->with([
+                'admissionPath:id,nama',
+                'schoolOfOrigin:id,nama',
             ])
-            ->filters([
-                //
-            ])
-            ->actions([
-                \Filament\Tables\Actions\Action::make('print')
-                    ->label('Cetak')
-                    ->icon('heroicon-o-printer')
-                    ->url(fn (Student $record): string => route('admin.students.print', $record))
-                    ->openUrlInNewTab()
-                    ->color('gray'),
-            ])
-            ->bulkActions([
-                //
-            ])
-            ->defaultSort('created_at', 'desc')
-            ->emptyStateHeading('Belum Ada Pendaftar')
-            ->emptyStateDescription('Daftar peserta didik baru akan muncul di sini setelah diinput.')
-            ->emptyStateIcon('heroicon-o-users');
+            ->where('school_info_id', auth()->user()->school_info_id)
+            ->whereHas('academicYear', fn (Builder $query) => $query->where('is_aktif', true))
+            ->when($search !== '', function (Builder $query) use ($search): void {
+                $query->where(function (Builder $subQuery) use ($search): void {
+                    $like = "%{$search}%";
+
+                    $subQuery
+                        ->where('no_pendaftaran', 'like', $like)
+                        ->orWhere('nama_lengkap', 'like', $like)
+                        ->orWhere('status_seleksi', 'like', $like)
+                        ->orWhereHas('schoolOfOrigin', fn (Builder $relationQuery) => $relationQuery->where('nama', 'like', $like))
+                        ->orWhereHas('admissionPath', fn (Builder $relationQuery) => $relationQuery->where('nama', 'like', $like));
+                });
+            });
+    }
+
+    protected function applySorting(Builder $query): Builder
+    {
+        return match ($this->sortField) {
+            'asal_sekolah' => $query
+                ->orderBy(
+                    SchoolOfOrigin::select('nama')
+                        ->whereColumn('school_of_origins.id', 'students.school_of_origin_id'),
+                    $this->sortDirection,
+                )
+                ->orderBy('students.nama_lengkap'),
+            'jalur_masuk' => $query
+                ->orderBy(
+                    AdmissionPath::select('nama')
+                        ->whereColumn('admission_paths.id', 'students.admission_path_id'),
+                    $this->sortDirection,
+                )
+                ->orderBy('students.nama_lengkap'),
+            'no_pendaftaran', 'nama_lengkap', 'status_seleksi', 'created_at' => $query
+                ->orderBy("students.{$this->sortField}", $this->sortDirection)
+                ->orderBy('students.id', 'desc'),
+            default => $query
+                ->orderBy('students.created_at', 'desc')
+                ->orderBy('students.id', 'desc'),
+        };
     }
 
     public function render()
     {
-        return view('livewire.frontend-participant-list');
+        $participants = $this->applySorting($this->getParticipantsQuery())
+            ->paginate($this->perPage);
+
+        return view('livewire.frontend-participant-list', [
+            'participants' => $participants,
+        ]);
     }
 }

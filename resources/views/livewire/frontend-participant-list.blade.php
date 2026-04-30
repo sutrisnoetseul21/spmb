@@ -1,3 +1,185 @@
-<div>
-    {{ $this->table }}
+@php
+    use Illuminate\Support\Str;
+
+    $total = $participants->total();
+    $firstItem = $participants->firstItem() ?? 0;
+    $lastItem = $participants->lastItem() ?? 0;
+    $pageStart = max(1, $participants->currentPage() - 1);
+    $pageEnd = min($participants->lastPage(), $participants->currentPage() + 1);
+@endphp
+
+<div class="participant-table-shell">
+    <div class="participant-toolbar">
+        <div class="participant-toolbar-copy">
+            <span class="participant-toolbar-eyebrow">Data Real-Time</span>
+            <h3>Daftar Peserta</h3>
+            <p>{{ $total }} pendaftar aktif ditampilkan dari tahun ajaran yang sedang berjalan.</p>
+        </div>
+
+        <div class="participant-toolbar-actions">
+            <label class="participant-search">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M10.5 4a6.5 6.5 0 1 0 0 13a6.5 6.5 0 0 0 0-13Zm0-2a8.5 8.5 0 1 1 5.33 15.12l4.02 4.03a1 1 0 0 1-1.41 1.41l-4.03-4.02A8.5 8.5 0 0 1 10.5 2Z" fill="currentColor"/>
+                </svg>
+                <input
+                    type="search"
+                    wire:model.live.debounce.300ms="search"
+                    placeholder="Cari no pendaftaran, nama, sekolah, jalur, atau status"
+                >
+            </label>
+        </div>
+    </div>
+
+    <div class="participant-table-wrap">
+        <table class="participant-table">
+            <colgroup>
+                <col style="width: 10rem;">
+                <col style="width: 18rem;">
+                <col style="width: 18rem;">
+                <col style="width: 12rem;">
+                <col style="width: 11rem;">
+                <col style="width: 8rem;">
+            </colgroup>
+            <thead>
+                <tr>
+                    <th>
+                        <button type="button" class="sort-button" wire:click="sortBy('no_pendaftaran')">
+                            <span>No. Pendaftaran</span>
+                            <span class="sort-indicator {{ $sortField === 'no_pendaftaran' ? 'is-active' : '' }}">
+                                {{ $sortField === 'no_pendaftaran' ? ($sortDirection === 'asc' ? '↑' : '↓') : '↕' }}
+                            </span>
+                        </button>
+                    </th>
+                    <th>
+                        <button type="button" class="sort-button" wire:click="sortBy('nama_lengkap')">
+                            <span>Nama Lengkap</span>
+                            <span class="sort-indicator {{ $sortField === 'nama_lengkap' ? 'is-active' : '' }}">
+                                {{ $sortField === 'nama_lengkap' ? ($sortDirection === 'asc' ? '↑' : '↓') : '↕' }}
+                            </span>
+                        </button>
+                    </th>
+                    <th>
+                        <button type="button" class="sort-button" wire:click="sortBy('asal_sekolah')">
+                            <span>Asal Sekolah</span>
+                            <span class="sort-indicator {{ $sortField === 'asal_sekolah' ? 'is-active' : '' }}">
+                                {{ $sortField === 'asal_sekolah' ? ($sortDirection === 'asc' ? '↑' : '↓') : '↕' }}
+                            </span>
+                        </button>
+                    </th>
+                    <th>
+                        <button type="button" class="sort-button" wire:click="sortBy('jalur_masuk')">
+                            <span>Jalur Masuk</span>
+                            <span class="sort-indicator {{ $sortField === 'jalur_masuk' ? 'is-active' : '' }}">
+                                {{ $sortField === 'jalur_masuk' ? ($sortDirection === 'asc' ? '↑' : '↓') : '↕' }}
+                            </span>
+                        </button>
+                    </th>
+                    <th>
+                        <button type="button" class="sort-button" wire:click="sortBy('status_seleksi')">
+                            <span>Status</span>
+                            <span class="sort-indicator {{ $sortField === 'status_seleksi' ? 'is-active' : '' }}">
+                                {{ $sortField === 'status_seleksi' ? ($sortDirection === 'asc' ? '↑' : '↓') : '↕' }}
+                            </span>
+                        </button>
+                    </th>
+                    <th>Aksi</th>
+                </tr>
+            </thead>
+            <tbody>
+                @forelse ($participants as $participant)
+                    <tr>
+                        <td class="cell-no">{{ $participant->no_pendaftaran }}</td>
+                        <td class="cell-name">{{ $participant->nama_lengkap }}</td>
+                        <td>
+                            <span class="cell-ellipsis" title="{{ $participant->schoolOfOrigin?->nama ?? '-' }}">
+                                {{ $participant->schoolOfOrigin?->nama ?? '-' }}
+                            </span>
+                        </td>
+                        <td>
+                            <span class="participant-badge participant-badge--path">
+                                {{ $participant->admissionPath?->nama ?? '-' }}
+                            </span>
+                        </td>
+                        <td>
+                            <span class="participant-badge {{ $this->statusClass($participant->status_seleksi) }}">
+                                {{ $this->statusLabel($participant->status_seleksi) }}
+                            </span>
+                        </td>
+                        <td>
+                            <a
+                                href="{{ route('admin.students.print', $participant) }}"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                class="participant-action"
+                            >
+                                Cetak
+                            </a>
+                        </td>
+                    </tr>
+                @empty
+                    <tr>
+                        <td colspan="6">
+                            <div class="participant-empty">
+                                <div class="participant-empty-title">Belum ada data yang cocok</div>
+                                <p>Periksa kata kunci pencarian atau tambahkan peserta baru ke sistem.</p>
+                            </div>
+                        </td>
+                    </tr>
+                @endforelse
+            </tbody>
+        </table>
+    </div>
+
+    <div class="participant-footer">
+        <div class="participant-footer-left">
+            @if ($total > 0)
+                Showing {{ $firstItem }} to {{ $lastItem }} of {{ $total }} {{ Str::plural('result', $total) }}
+            @else
+                Showing 0 result
+            @endif
+        </div>
+
+        <div class="participant-footer-center">
+            <label for="participant-per-page">Per page</label>
+            <select id="participant-per-page" wire:model.live="perPage" class="participant-select">
+                <option value="10">10</option>
+                <option value="25">25</option>
+                <option value="50">50</option>
+            </select>
+        </div>
+
+        <div class="participant-footer-right">
+            @if ($participants->lastPage() > 1)
+                <button
+                    type="button"
+                    class="pagination-button"
+                    wire:click="previousPage"
+                    @disabled($participants->onFirstPage())
+                >
+                    Prev
+                </button>
+
+                @for ($page = $pageStart; $page <= $pageEnd; $page++)
+                    <button
+                        type="button"
+                        class="pagination-button {{ $participants->currentPage() === $page ? 'is-active' : '' }}"
+                        wire:click="gotoPage({{ $page }})"
+                    >
+                        {{ $page }}
+                    </button>
+                @endfor
+
+                <button
+                    type="button"
+                    class="pagination-button"
+                    wire:click="nextPage"
+                    @disabled(! $participants->hasMorePages())
+                >
+                    Next
+                </button>
+            @else
+                <span class="participant-page-indicator">Halaman 1 dari 1</span>
+            @endif
+        </div>
+    </div>
 </div>
