@@ -22,7 +22,9 @@ class FrontendRegistrationForm extends Component implements HasForms
     {
         $this->form->fill([
             'school_info_id' => auth()->user()->school_info_id,
+            'school_info_name_display' => auth()->user()?->schoolInfo?->nama_sekolah ?? '-',
             'academic_year_id' => AcademicYear::where('is_aktif', true)->first()?->id,
+            'academic_year_name_display' => AcademicYear::where('is_aktif', true)->first()?->nama ?? '-',
             'tanggal_mendaftar' => now()->format('Y-m-d'),
             'status_seleksi' => 'draft',
             'created_by' => auth()->id(),
@@ -33,75 +35,75 @@ class FrontendRegistrationForm extends Component implements HasForms
     {
         return $form
             ->schema([
-                // SECTION 1: INFORMASI PENDAFTARAN
-                Forms\Components\Section::make('Informasi Pendaftaran')
-                    ->icon('heroicon-m-document-text')
-                    ->description('Data pendaftaran dan jalur masuk')
-                    ->extraAttributes(['class' => '!bg-sky-50/50 dark:!bg-sky-900/20 !ring-sky-200 dark:!ring-sky-800'])
-                    ->schema([
-                        Forms\Components\Grid::make(2)
-                            ->schema([
-                                Forms\Components\TextInput::make('school_info_name_display')
-                                    ->label('Sekolah Tujuan')
-                                    ->default(fn () => auth()->user()?->schoolInfo?->nama_sekolah ?? '-')
-                                    ->disabled()
-                                    ->dehydrated(false),
-                                Forms\Components\TextInput::make('academic_year_name_display')
-                                    ->label('Tahun Pelajaran')
-                                    ->default(fn () => \App\Models\AcademicYear::where('is_aktif', true)->first()?->nama ?? '-')
-                                    ->disabled()
-                                    ->dehydrated(false),
-                            ]),
-                        Forms\Components\Grid::make(2)
-                            ->schema([
-                                Forms\Components\Select::make('admission_path_id')
-                                    ->label('Jalur Pendaftaran')
-                                    ->relationship('admissionPath', 'nama', function (Builder $query, Forms\Get $get) {
-                                        $schoolId = $get('school_info_id') ?? auth()->user()->school_info_id;
-                                        $activeYear = \App\Models\AcademicYear::where('is_aktif', true)->first();
-                                        if ($schoolId) $query->where('school_info_id', $schoolId);
-                                        if ($activeYear) $query->where('academic_year_id', $activeYear->id);
-                                    })
-                                    ->preload()
-                                    ->searchable()
-                                    ->required(),
-                                Forms\Components\Select::make('school_of_origin_id')
-                                    ->label('Sekolah Asal (SD/MI)')
-                                    ->relationship('schoolOfOrigin', 'nama', function (Builder $query, Forms\Get $get) {
-                                        $schoolId = $get('school_info_id') ?? auth()->user()->school_info_id;
-                                        if ($schoolId) $query->where('school_info_id', $schoolId);
-                                    })
-                                    ->searchable()
-                                    ->preload()
-                                    ->required(),
-                            ]),
-                        Forms\Components\Grid::make(2)
-                            ->schema([
-                                Forms\Components\TextInput::make('no_pendaftaran')
-                                    ->label('No Pendaftaran')
-                                    ->helperText('Diisi manual oleh Panitia Seleksi/Verifikator.')
-                                    ->maxLength(20)
-                                    ->unique('students', 'no_pendaftaran', ignoreRecord: true, modifyRuleUsing: fn ($rule, $get) => $rule->where('school_info_id', $get('school_info_id'))),
-                                Forms\Components\DatePicker::make('tanggal_mendaftar')
-                                    ->label('Tanggal Mendaftar')
-                                    ->default(now())
-                                    ->required(),
-                            ]),
-                        Forms\Components\Select::make('status_seleksi')
-                            ->label('Status Pendaftaran')
-                            ->options(['draft' => 'Draft', 'verified' => 'Verifikasi'])
-                            ->default('draft')
-                            ->required(),
-                        Forms\Components\Hidden::make('school_info_id'),
-                        Forms\Components\Hidden::make('academic_year_id'),
-                        Forms\Components\Hidden::make('created_by')->default(fn() => auth()->id()),
-                    ]),
+                Forms\Components\Wizard::make([
 
-                // SECTION 2: IDENTITAS DIRI
-                Forms\Components\Section::make('Identitas Diri')
-                        ->icon('heroicon-m-user')
-                        ->description('Data pribadi calon peserta didik')
-                        ->extraAttributes(['class' => '!bg-fuchsia-50/50 dark:!bg-fuchsia-900/20 !ring-fuchsia-200 dark:!ring-fuchsia-800'])
+                    // STEP 1: INFORMASI PENDAFTARAN
+                    Forms\Components\Wizard\Step::make('Pendaftaran')
+                        ->icon('heroicon-o-document-text')
+                        ->description('Info pendaftaran')
+                        ->schema([
+                            Forms\Components\Grid::make(2)
+                                ->schema([
+                                    Forms\Components\TextInput::make('school_info_name_display')
+                                        ->label('Sekolah Tujuan')
+                                        ->default(fn () => auth()->user()?->schoolInfo?->nama_sekolah ?? '-')
+                                        ->disabled()
+                                        ->dehydrated(false),
+                                    Forms\Components\TextInput::make('academic_year_name_display')
+                                        ->label('Tahun Pelajaran')
+                                        ->default(fn () => \App\Models\AcademicYear::where('is_aktif', true)->first()?->nama ?? '-')
+                                        ->disabled()
+                                        ->dehydrated(false),
+                                ]),
+                            Forms\Components\Grid::make(2)
+                                ->schema([
+                                    Forms\Components\Select::make('admission_path_id')
+                                        ->label('Jalur Pendaftaran')
+                                        ->relationship('admissionPath', 'nama', function (Builder $query, Forms\Get $get) {
+                                            $schoolId = $get('school_info_id') ?? auth()->user()->school_info_id;
+                                            $activeYear = \App\Models\AcademicYear::where('is_aktif', true)->first();
+                                            if ($schoolId) $query->where('school_info_id', $schoolId);
+                                            if ($activeYear) $query->where('academic_year_id', $activeYear->id);
+                                        })
+                                        ->preload()
+                                        ->searchable()
+                                        ->required(),
+                                    Forms\Components\Select::make('school_of_origin_id')
+                                        ->label('Sekolah Asal (SD/MI)')
+                                        ->relationship('schoolOfOrigin', 'nama', function (Builder $query, Forms\Get $get) {
+                                            $schoolId = $get('school_info_id') ?? auth()->user()->school_info_id;
+                                            if ($schoolId) $query->where('school_info_id', $schoolId);
+                                        })
+                                        ->searchable()
+                                        ->preload()
+                                        ->required(),
+                                ]),
+                            Forms\Components\Grid::make(2)
+                                ->schema([
+                                    Forms\Components\TextInput::make('no_pendaftaran')
+                                        ->label('No Pendaftaran')
+                                        ->helperText('Diisi manual oleh Panitia Seleksi/Verifikator.')
+                                        ->maxLength(20)
+                                        ->unique('students', 'no_pendaftaran', ignoreRecord: true, modifyRuleUsing: fn ($rule, $get) => $rule->where('school_info_id', $get('school_info_id'))),
+                                    Forms\Components\DatePicker::make('tanggal_mendaftar')
+                                        ->label('Tanggal Mendaftar')
+                                        ->default(now())
+                                        ->required(),
+                                ]),
+                            Forms\Components\Select::make('status_seleksi')
+                                ->label('Status Pendaftaran')
+                                ->options(['draft' => 'Draft', 'verified' => 'Verifikasi'])
+                                ->default('draft')
+                                ->required(),
+                            Forms\Components\Hidden::make('school_info_id'),
+                            Forms\Components\Hidden::make('academic_year_id'),
+                            Forms\Components\Hidden::make('created_by')->default(fn() => auth()->id()),
+                        ]),
+
+                    // STEP 2: IDENTITAS DIRI
+                    Forms\Components\Wizard\Step::make('Identitas')
+                        ->icon('heroicon-o-user')
+                        ->description('Data pribadi')
                         ->schema([
                             Forms\Components\Grid::make(2)
                                 ->schema([
@@ -121,11 +123,10 @@ class FrontendRegistrationForm extends Component implements HasForms
                                 ]),
                         ]),
 
-                // SECTION 3: ALAMAT & KONTAK
-                Forms\Components\Section::make('Alamat & Kontak')
-                        ->icon('heroicon-m-map-pin')
-                        ->description('Alamat tempat tinggal dan informasi kontak')
-                        ->extraAttributes(['class' => '!bg-amber-50/50 dark:!bg-amber-900/20 !ring-amber-200 dark:!ring-amber-800'])
+                    // STEP 3: ALAMAT, KONTAK & ORANG TUA
+                    Forms\Components\Wizard\Step::make('Alamat & Keluarga')
+                        ->icon('heroicon-o-map-pin')
+                        ->description('Alamat & orang tua')
                         ->schema([
                             Forms\Components\TextInput::make('alamat_jalan')->label('Alamat Rumah / Jalan')->required()->columnSpanFull(),
                             Forms\Components\Grid::make(3)
@@ -169,14 +170,8 @@ class FrontendRegistrationForm extends Component implements HasForms
                                     Forms\Components\TextInput::make('no_telp_rumah')->label('Telp Rumah')->tel(),
                                     Forms\Components\TextInput::make('email')->label('Email')->email(),
                                 ])->columns(3),
-                        ]),
 
-                // SECTION 4: DATA ORANG TUA
-                Forms\Components\Section::make('Data Orang Tua')
-                        ->icon('heroicon-m-users')
-                        ->description('Informasi orang tua / wali')
-                        ->extraAttributes(['class' => '!bg-rose-50/50 dark:!bg-rose-900/20 !ring-rose-200 dark:!ring-rose-800'])
-                        ->schema([
+                            // Data Orang Tua embedded
                             Forms\Components\Group::make()
                                 ->statePath('parent_data')
                                 ->schema([
@@ -210,11 +205,10 @@ class FrontendRegistrationForm extends Component implements HasForms
                                 ]),
                         ]),
 
-                // SECTION 5: DATA PERIODIK
-                Forms\Components\Section::make('Data Periodik')
-                        ->icon('heroicon-m-clock')
-                        ->description('Data fisik dan jarak tempuh')
-                        ->extraAttributes(['class' => '!bg-violet-50/50 dark:!bg-violet-900/20 !ring-violet-200 dark:!ring-violet-800'])
+                    // STEP 4: DATA PERIODIK & NILAI
+                    Forms\Components\Wizard\Step::make('Akademik')
+                        ->icon('heroicon-o-academic-cap')
+                        ->description('Nilai & periodik')
                         ->schema([
                             Forms\Components\Grid::make(3)
                                 ->schema([
@@ -227,14 +221,6 @@ class FrontendRegistrationForm extends Component implements HasForms
                                     Forms\Components\TextInput::make('jarak_sekolah_meter')->label('Jarak ke Sekolah (m)')->numeric()->suffix('m'),
                                     Forms\Components\TextInput::make('waktu_tempuh_menit')->label('Waktu Tempuh (menit)')->numeric()->suffix('menit'),
                                 ]),
-                        ]),
-
-                // SECTION 6: NILAI & PRESTASI
-                Forms\Components\Section::make('Nilai & Prestasi')
-                        ->icon('heroicon-m-academic-cap')
-                        ->description('Nilai rapor, TKA, dan data prestasi')
-                        ->extraAttributes(['class' => '!bg-cyan-50/50 dark:!bg-cyan-900/20 !ring-cyan-200 dark:!ring-cyan-800'])
-                        ->schema([
                             Forms\Components\Fieldset::make('Nilai Rapor & TKA')
                                 ->statePath('grade_data')
                                 ->schema([
@@ -302,11 +288,10 @@ class FrontendRegistrationForm extends Component implements HasForms
                                 ]),
                         ]),
 
-                // SECTION 7: DOKUMEN & BANTUAN
-                Forms\Components\Section::make('Dokumen & Bantuan')
-                        ->icon('heroicon-m-folder')
-                        ->description('Upload berkas, PIP/KIP, dan data kesejahteraan')
-                        ->extraAttributes(['class' => '!bg-indigo-50/50 dark:!bg-indigo-900/20 !ring-indigo-200 dark:!ring-indigo-800'])
+                    // STEP 5: DOKUMEN & BANTUAN
+                    Forms\Components\Wizard\Step::make('Dokumen')
+                        ->icon('heroicon-o-folder')
+                        ->description('Berkas & bantuan')
                         ->schema([
                             Forms\Components\Fieldset::make('Upload Dokumen')
                                 ->schema([
@@ -361,6 +346,11 @@ class FrontendRegistrationForm extends Component implements HasForms
                                         ])->columns(3)->defaultItems(0),
                                 ]),
                         ]),
+
+                ])
+                ->skippable()
+                ->contained(false)
+                ->submitAction(view('livewire.partials.wizard-submit-button')),
             ])
             ->columns(1)
             ->statePath('data')

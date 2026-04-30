@@ -11,6 +11,17 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        $middleware->redirectGuestsTo(function (\Illuminate\Http\Request $request) {
+            $school = app()->bound('currentSchool') ? app('currentSchool') : null;
+            $slug = $school?->slug ?? $request->route('schoolSlug');
+            
+            if ($slug) {
+                return route('login-panitia', ['schoolSlug' => $slug]);
+            }
+            
+            return route('login-panitia');
+        });
+
         $middleware->alias([
             'school.resolve' => \App\Http\Middleware\ResolveSchoolDomain::class,
             'role' => \Spatie\Permission\Middleware\RoleMiddleware::class,
