@@ -253,7 +253,7 @@
         <nav class="header-nav">
             <a href="{{ url('/') }}" class="nav-link">Beranda</a>
             <a href="{{ url('/informasi') }}" class="nav-link">Informasi</a>
-            <a href="#" class="nav-link">Kuota Pendaftaran</a>
+            <a href="{{ url('/kuota-pendaftaran') }}" class="nav-link">Kuota Pendaftaran</a>
             <a href="#" class="nav-link">Peringkat</a>
             <a href="#" class="nav-link">Statistik</a>
         </nav>

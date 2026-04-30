@@ -14,6 +14,21 @@ Route::get('/informasi', function () {
     return view('informasi');
 });
 
+Route::get('/kuota-pendaftaran', function () {
+    $activeYear = \App\Models\AcademicYear::where('is_aktif', true)->first();
+
+    $schools = collect();
+    if ($activeYear) {
+        $schools = \App\Models\SchoolInfo::whereHas('academicYears', function ($q) use ($activeYear) {
+            $q->where('academic_years.id', $activeYear->id);
+        })->with(['admissionPaths' => function ($q) use ($activeYear) {
+            $q->where('academic_year_id', $activeYear->id)->where('status', true);
+        }])->orderBy('nama_sekolah')->get();
+    }
+
+    return view('kuota-pendaftaran', compact('schools', 'activeYear'));
+});
+
 Route::middleware('auth')->get('/admin/students/{student}/print', StudentPrintController::class)
     ->name('admin.students.print');
 

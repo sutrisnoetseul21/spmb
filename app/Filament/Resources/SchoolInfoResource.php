@@ -79,6 +79,18 @@ class SchoolInfoResource extends Resource
                                     ->label('Email')
                                     ->email(),
                             ]),
+                        Forms\Components\Grid::make(2)
+                            ->schema([
+                                Forms\Components\TextInput::make('daya_tampung')
+                                    ->label('Total Daya Tampung (DT)')
+                                    ->numeric()
+                                    ->default(0)
+                                    ->required()
+                                    ->helperText('Total daya tampung seluruh siswa baru. Jumlah Kelas = DT ÷ 32'),
+                                Forms\Components\Placeholder::make('total_kelas_preview')
+                                    ->label('Estimasi Jumlah Kelas')
+                                    ->content(fn ($record) => $record?->daya_tampung ? ceil($record->daya_tampung / 32) . ' Kelas' : '-'),
+                            ]),
                     ])
             ]);
     }
@@ -100,6 +112,13 @@ class SchoolInfoResource extends Resource
                     ->copyable(),
                 Tables\Columns\TextColumn::make('kecamatan')
                     ->label('Kecamatan'),
+                Tables\Columns\TextColumn::make('daya_tampung')
+                    ->label('Daya Tampung')
+                    ->numeric()
+                    ->sortable(),
+                Tables\Columns\TextColumn::make('total_kelas')
+                    ->label('Jml Kelas')
+                    ->getStateUsing(fn ($record) => $record->daya_tampung > 0 ? ceil($record->daya_tampung / 32) : '-'),
                 Tables\Columns\TextColumn::make('kabupaten_kota')
                     ->label('Kab/Kota'),
             ])
