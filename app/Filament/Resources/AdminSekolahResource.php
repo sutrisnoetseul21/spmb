@@ -30,13 +30,10 @@ class AdminSekolahResource extends Resource
             ->schema([
                 Forms\Components\Card::make()
                     ->schema([
-                        Forms\Components\Select::make('school_info_id')
-                            ->label('Sekolah (NPSN)')
-                            ->relationship('schoolInfo', 'nama_sekolah')
-                            ->getOptionLabelFromRecordUsing(fn ($record) => "{$record->nama_sekolah} ({$record->npsn})")
-                            ->searchable()
+                        Forms\Components\Hidden::make('school_info_id')
+                            ->default(fn () => \App\Models\SchoolInfo::first()?->id)
                             ->required()
-                            ->helperText('Cari sekolah berdasarkan Nama atau NPSN.'),
+                            ->dehydrated(),
                         Forms\Components\TextInput::make('name')
                             ->label('Nama Lengkap')
                             ->required()
@@ -66,13 +63,13 @@ class AdminSekolahResource extends Resource
     {
         return $table
             ->columns([
-                Tables\Columns\TextColumn::make('schoolInfo.nama_sekolah')
-                    ->label('Sekolah')
-                    ->searchable()
-                    ->sortable(),
-                Tables\Columns\TextColumn::make('schoolInfo.npsn')
-                    ->label('NPSN')
-                    ->badge(),
+                // Tables\Columns\TextColumn::make('schoolInfo.nama_sekolah')
+                //     ->label('Sekolah')
+                //     ->searchable()
+                //     ->sortable(),
+                // Tables\Columns\TextColumn::make('schoolInfo.npsn')
+                //     ->label('NPSN')
+                //     ->badge(),
                 Tables\Columns\TextColumn::make('name')
                     ->label('Nama')
                     ->searchable(),
@@ -81,9 +78,9 @@ class AdminSekolahResource extends Resource
                     ->searchable(),
             ])
             ->filters([
-                Tables\Filters\SelectFilter::make('school_info_id')
-                    ->label('Filter Sekolah')
-                    ->relationship('schoolInfo', 'nama_sekolah'),
+                // Tables\Filters\SelectFilter::make('school_info_id')
+                //     ->label('Filter Sekolah')
+                //     ->relationship('schoolInfo', 'nama_sekolah'),
             ])
             ->actions([
                 Tables\Actions\EditAction::make(),

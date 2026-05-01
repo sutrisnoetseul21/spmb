@@ -9,7 +9,7 @@
                 icon="heroicon-o-calendar"
                 class="mx-auto h-12 w-12 text-gray-400"
             />
-            <h2 class="mt-4 text-lg font-semibold text-gray-900 dark:text-white">Belum ada Jadwal PPDB</h2>
+            <h2 class="mt-4 text-lg font-semibold text-gray-900 dark:text-white">Belum ada Jadwal SPMB</h2>
             <p class="mt-2 text-sm text-gray-500 dark:text-gray-400">Silakan buat jadwal untuk Tahun Pelajaran <span class="font-bold">{{ $activeYear->nama }}</span></p>
         </div>
     @else
@@ -17,7 +17,7 @@
             <div class="p-6 border-b border-gray-200 dark:border-white/10 flex justify-between items-center">
                 <div>
                     <h3 class="text-lg font-medium text-gray-900 dark:text-white">Jadwal & Waktu Pelaksanaan</h3>
-                    <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">Tahun Pelajaran <span class="font-bold text-primary-600">{{ $activeYear->nama }}</span> (Berlaku Global untuk semua sekolah)</p>
+                    <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">Tahun Pelajaran <span class="font-bold text-primary-600">{{ $activeYear->nama }}</span></p>
                 </div>
                 <div>
                     @if($schedule->is_aktif)

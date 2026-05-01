@@ -26,15 +26,10 @@ class CreateStudentV2 extends CreateRecord
                         ->schema([
                             Forms\Components\Grid::make(2)
                                 ->schema([
-                                    Forms\Components\Select::make('school_info_id')
-                                        ->label('Sekolah Tujuan')
-                                        ->relationship('schoolInfo', 'nama_sekolah')
-                                        ->default(fn () => auth()->user()->school_info_id)
+                                    Forms\Components\Hidden::make('school_info_id')
+                                        ->default(fn () => \App\Models\SchoolInfo::first()?->id)
                                         ->required()
-                                        ->disabled(fn () => auth()->user()->school_info_id !== null)
-                                        ->dehydrated()
-                                        ->live()
-                                        ->afterStateUpdated(fn ($set) => $set('admission_path_id', null)),
+                                        ->dehydrated(),
                                     Forms\Components\Select::make('academic_year_id')
                                         ->label('Tahun Pelajaran')
                                         ->relationship('academicYear', 'nama')

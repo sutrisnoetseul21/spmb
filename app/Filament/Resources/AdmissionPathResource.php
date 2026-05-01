@@ -35,13 +35,9 @@ class AdmissionPathResource extends Resource
                     ->schema([
                         Forms\Components\Grid::make(2)
                             ->schema([
-                                Forms\Components\Select::make('school_info_id')
-                                    ->label('Sekolah')
-                                    ->relationship('schoolInfo', 'nama_sekolah')
-                                    ->default(fn () => auth()->user()->school_info_id)
-                                    ->required()
-                                    ->disabled(fn () => auth()->user()->school_info_id !== null)
-                                    ->dehydrated(),
+                                Forms\Components\Hidden::make('school_info_id')
+                                    ->default(fn () => \App\Models\SchoolInfo::first()?->id)
+                                    ->required(),
                                 Forms\Components\Select::make('academic_year_id')
                                     ->label('Tahun Pelajaran')
                                     ->relationship('academicYear', 'nama')
@@ -85,10 +81,10 @@ class AdmissionPathResource extends Resource
     {
         return $table
             ->columns([
-                Tables\Columns\TextColumn::make('schoolInfo.nama_sekolah')
-                    ->label('Sekolah')
-                    ->searchable()
-                    ->sortable(),
+                // Tables\Columns\TextColumn::make('schoolInfo.nama_sekolah')
+                //     ->label('Sekolah')
+                //     ->searchable()
+                //     ->sortable(),
                 Tables\Columns\TextColumn::make('academicYear.nama')
                     ->label('Tahun')
                     ->badge()
@@ -117,10 +113,10 @@ class AdmissionPathResource extends Resource
                     ->boolean(),
             ])
             ->filters([
-                Tables\Filters\SelectFilter::make('school_info_id')
-                    ->label('Filter Sekolah')
-                    ->relationship('schoolInfo', 'nama_sekolah')
-                    ->visible(fn () => auth()->user()->school_info_id === null),
+                // Tables\Filters\SelectFilter::make('school_info_id')
+                //     ->label('Filter Sekolah')
+                //     ->relationship('schoolInfo', 'nama_sekolah')
+                //     ->visible(fn () => auth()->user()->school_info_id === null),
                 Tables\Filters\SelectFilter::make('academic_year_id')
                     ->label('Filter Tahun Pelajaran')
                     ->relationship('academicYear', 'nama'),

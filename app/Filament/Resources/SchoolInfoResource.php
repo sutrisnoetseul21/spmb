@@ -21,7 +21,7 @@ class SchoolInfoResource extends Resource
     protected static ?string $navigationLabel = 'Pengaturan Sekolah';
     protected static ?string $navigationGroup = 'Pengaturan';
     protected static ?int $navigationSort = 1;
-    protected static ?string $slug = 'pengaturan-sekolah';
+    protected static ?string $slug = 'school-infos';
 
     protected static ?string $modelLabel = 'Pengaturan Sekolah';
     protected static ?string $pluralModelLabel = 'Pengaturan Sekolah';
@@ -188,6 +188,6 @@ class SchoolInfoResource extends Resource
 
     public static function shouldRegisterNavigation(): bool
     {
-        return auth()->user()->hasRole('superadmin');
+        return false;
     }
 }

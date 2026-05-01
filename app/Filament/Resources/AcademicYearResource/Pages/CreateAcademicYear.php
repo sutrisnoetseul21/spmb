@@ -14,4 +14,12 @@ class CreateAcademicYear extends CreateRecord
     {
         return $this->getResource()::getUrl('index');
     }
+
+    protected function afterCreate(): void
+    {
+        $school = \App\Models\SchoolInfo::first();
+        if ($school) {
+            $this->record->schoolInfos()->attach($school->id);
+        }
+    }
 }

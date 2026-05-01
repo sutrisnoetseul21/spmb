@@ -34,15 +34,10 @@ class SchoolOfOriginResource extends Resource
             ->schema([
                 Forms\Components\Section::make('Informasi Sekolah')
                     ->schema([
-                        Forms\Components\Select::make('school_info_id')
-                            ->label('Sekolah')
-                            ->relationship('schoolInfo', 'nama_sekolah')
-                            ->default(fn () => auth()->user()->school_info_id)
+                        Forms\Components\Hidden::make('school_info_id')
+                            ->default(fn () => \App\Models\SchoolInfo::first()?->id)
                             ->required()
-                            ->disabled(fn () => auth()->user()->school_info_id !== null)
-                            ->dehydrated()
-                            ->searchable()
-                            ->preload(),
+                            ->dehydrated(),
                     ]),
                 Forms\Components\Section::make('Data Sekolah Asal (SD/MI)')
                     ->schema([
@@ -82,12 +77,12 @@ class SchoolOfOriginResource extends Resource
                     ->label('Kecamatan'),
             ])
             ->filters([
-                Tables\Filters\SelectFilter::make('school_info_id')
-                    ->label('Sekolah')
-                    ->relationship('schoolInfo', 'nama_sekolah')
-                    ->searchable()
-                    ->preload()
-                    ->visible(fn () => auth()->user()->school_info_id === null),
+                // Tables\Filters\SelectFilter::make('school_info_id')
+                //     ->label('Sekolah')
+                //     ->relationship('schoolInfo', 'nama_sekolah')
+                //     ->searchable()
+                //     ->preload()
+                //     ->visible(fn () => auth()->user()->school_info_id === null),
             ], layout: FiltersLayout::AboveContent)
             ->filtersFormColumns(3)
             ->actions([

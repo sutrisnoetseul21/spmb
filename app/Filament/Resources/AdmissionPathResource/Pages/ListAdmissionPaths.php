@@ -6,17 +6,15 @@ use App\Filament\Resources\AdmissionPathResource;
 use Filament\Actions;
 use Filament\Resources\Pages\ListRecords;
 
-use Filament\Support\Facades\FilamentView;
-
 class ListAdmissionPaths extends ListRecords
 {
     protected static string $resource = AdmissionPathResource::class;
 
     public function boot(): void
     {
-        FilamentView::registerRenderHook(
+        \Filament\Support\Facades\FilamentView::registerRenderHook(
             'tables::toolbar.search.before',
-            fn () => view('filament.pages.admission-paths-school-filter'),
+            fn () => view('filament.pages.quota-warning'),
             scopes: static::class,
         );
     }

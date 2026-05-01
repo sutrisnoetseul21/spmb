@@ -24,15 +24,6 @@ class LiveRanking extends Page implements HasTable
 
     protected static string $view = 'filament.pages.live-ranking';
 
-    public function boot(): void
-    {
-        \Filament\Support\Facades\FilamentView::registerRenderHook(
-            'tables::toolbar.search.before',
-            fn () => view('filament.pages.live-ranking-filter'),
-            scopes: static::class,
-        );
-    }
-
     public function table(Table $table): Table
     {
         $getSortedIds = function (?int $pathId) {
@@ -155,16 +146,6 @@ class LiveRanking extends Page implements HasTable
             ])
             ->actions([])
             ->filters([
-                \Filament\Tables\Filters\SelectFilter::make('school_info_id')
-                    ->options(fn () => \App\Models\SchoolInfo::orderBy('nama_sekolah')->pluck('nama_sekolah', 'id')->toArray())
-                    ->query(function (Builder $query, array $data) {
-                        $user = auth()->user();
-                        if ($user->school_info_id !== null) {
-                            $query->where('school_info_id', $user->school_info_id);
-                        } elseif (!empty($data['value'])) {
-                            $query->where('school_info_id', $data['value']);
-                        }
-                    }),
                 \Filament\Tables\Filters\SelectFilter::make('admission_path_id')
                     ->options(function () {
                         $user = auth()->user();

@@ -30,13 +30,9 @@ class InputPesertaResource extends Resource
             ->schema([
                 Forms\Components\Card::make()
                     ->schema([
-                        Forms\Components\Select::make('school_info_id')
-                            ->label('Sekolah (NPSN)')
-                            ->relationship('schoolInfo', 'nama_sekolah')
-                            ->getOptionLabelFromRecordUsing(fn ($record) => "{$record->nama_sekolah} ({$record->npsn})")
-                            ->default(fn () => auth()->user()->school_info_id)
+                        Forms\Components\Hidden::make('school_info_id')
+                            ->default(fn () => \App\Models\SchoolInfo::first()?->id)
                             ->required()
-                            ->disabled(fn () => auth()->user()->school_info_id !== null)
                             ->dehydrated(),
                         Forms\Components\TextInput::make('name')
                             ->label('Nama Lengkap')
@@ -67,11 +63,11 @@ class InputPesertaResource extends Resource
     {
         return $table
             ->columns([
-                Tables\Columns\TextColumn::make('schoolInfo.nama_sekolah')
-                    ->label('Sekolah')
-                    ->visible(fn () => auth()->user()->school_info_id === null)
-                    ->searchable()
-                    ->sortable(),
+                // Tables\Columns\TextColumn::make('schoolInfo.nama_sekolah')
+                //     ->label('Sekolah')
+                //     ->visible(fn () => auth()->user()->school_info_id === null)
+                //     ->searchable()
+                //     ->sortable(),
                 Tables\Columns\TextColumn::make('name')
                     ->label('Nama')
                     ->searchable(),
@@ -80,10 +76,10 @@ class InputPesertaResource extends Resource
                     ->searchable(),
             ])
             ->filters([
-                Tables\Filters\SelectFilter::make('school_info_id')
-                    ->label('Filter Sekolah')
-                    ->relationship('schoolInfo', 'nama_sekolah')
-                    ->visible(fn () => auth()->user()->school_info_id === null),
+                // Tables\Filters\SelectFilter::make('school_info_id')
+                //     ->label('Filter Sekolah')
+                //     ->relationship('schoolInfo', 'nama_sekolah')
+                //     ->visible(fn () => auth()->user()->school_info_id === null),
             ])
             ->actions([
                 Tables\Actions\EditAction::make(),

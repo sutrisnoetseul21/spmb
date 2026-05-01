@@ -17,10 +17,10 @@ class JadwalPpdb extends Page
 {
     protected static ?string $navigationIcon = 'heroicon-o-calendar-days';
     protected static ?string $navigationGroup = 'Data Master';
-    protected static ?string $navigationLabel = 'Jadwal PPDB';
-    protected static ?string $title = 'Jadwal Pelaksanaan PPDB';
+    protected static ?string $navigationLabel = 'Jadwal SPMB';
+    protected static ?string $title = 'Jadwal Pelaksanaan SPMB';
     protected static ?int $navigationSort = 2;
-    protected static ?string $slug = 'jadwal-ppdb';
+    protected static ?string $slug = 'jadwal-spmb';
 
     protected static string $view = 'filament.pages.jadwal-ppdb';
 
@@ -85,8 +85,8 @@ class JadwalPpdb extends Page
     protected function getScheduleFormSchema(): array
     {
         return [
-            FormSection::make('Timeline Pendaftaran')
-                ->description('Atur tanggal pelaksanaan untuk setiap tahap PPDB.')
+            FormSection::make('Timeline Pelaksanaan')
+                ->description('Atur tanggal pelaksanaan untuk setiap tahap SPMB.')
                 ->schema([
                     Fieldset::make('Pendaftaran (3 Hari)')
                         ->schema([
