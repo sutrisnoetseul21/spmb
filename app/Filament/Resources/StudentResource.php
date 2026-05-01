@@ -304,7 +304,22 @@ class StudentResource extends Resource
                                         })
                                         ->searchable()
                                         ->preload()
-                                        ->required(),
+                                        ->required()
+                                        ->createOptionForm([
+                                            Forms\Components\Hidden::make('school_info_id')
+                                                ->default(fn () => \App\Models\SchoolInfo::first()?->id),
+                                            Forms\Components\TextInput::make('nama')
+                                                ->label('Nama Sekolah Asal')
+                                                ->placeholder('Contoh: SD Negeri 1 Jakarta')
+                                                ->required()
+                                                ->maxLength(255),
+                                            Forms\Components\TextInput::make('npsn')
+                                                ->label('NPSN (Jika ada)')
+                                                ->maxLength(255),
+                                            Forms\Components\Textarea::make('alamat')
+                                                ->label('Alamat Sekolah')
+                                                ->rows(2),
+                                        ]),
                                 ]),
                             Forms\Components\Grid::make(2)
                                 ->schema([
