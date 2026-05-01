@@ -167,6 +167,7 @@
         .prose ul li::before {
             content: '👉';
             position: absolute; left: 0; top: 0;
+            font-size: 1.1rem;
         }
         .prose ol {
             margin: 0.5rem 0; padding-left: 0;
@@ -297,8 +298,68 @@
         <h1 class="page-title">⭐ {{ get_setting('informasi_judul', 'Informasi Penting SPMB') }} ⭐</h1>
 
         {{-- ===== 1. Alur dan Jadwal Pendaftaran ===== --}}
-        @php $jadwal = get_setting_array('info_jadwal'); @endphp
-        @if(count($jadwal) > 0)
+        @php 
+            $activeYear = \App\Models\AcademicYear::where('is_aktif', true)->first();
+            $ppdbSchedule = null;
+            if ($activeYear) {
+                $ppdbSchedule = \App\Models\PpdbSchedule::where('academic_year_id', $activeYear->id)
+                    ->whereNull('school_info_id')
+                    ->first();
+            }
+
+            // Gabungkan jadwal dari master dan manual settings
+            $finalJadwal = [];
+            
+            if ($ppdbSchedule) {
+                // Tambahkan dari Master Schedule
+                if ($ppdbSchedule->tgl_pendaftaran_1) {
+                    $tglMulai = $ppdbSchedule->tgl_pendaftaran_1->translatedFormat('d F Y');
+                    $tglSelesai = $ppdbSchedule->tgl_pendaftaran_3 ? $ppdbSchedule->tgl_pendaftaran_3->translatedFormat('d F Y') : '';
+                    $finalJadwal[] = [
+                        'kegiatan' => 'Pendaftaran dan Unggah Berkas Online',
+                        'tanggal' => $tglSelesai ? "$tglMulai s.d. $tglSelesai" : $tglMulai
+                    ];
+                }
+                if ($ppdbSchedule->tgl_analisis_mulai) {
+                    $tglMulai = $ppdbSchedule->tgl_analisis_mulai->translatedFormat('d F Y');
+                    $tglSelesai = $ppdbSchedule->tgl_analisis_selesai ? $ppdbSchedule->tgl_analisis_selesai->translatedFormat('d F Y') : '';
+                    $finalJadwal[] = [
+                        'kegiatan' => 'Verifikasi dan Analisis Data Pendaftar',
+                        'tanggal' => $tglSelesai ? "$tglMulai s.d. $tglSelesai" : $tglMulai
+                    ];
+                }
+                if ($ppdbSchedule->tgl_pengumuman) {
+                    $finalJadwal[] = [
+                        'kegiatan' => 'Pengumuman Hasil Seleksi',
+                        'tanggal' => $ppdbSchedule->tgl_pengumuman->translatedFormat('d F Y')
+                    ];
+                }
+                if ($ppdbSchedule->tgl_daftar_ulang_1) {
+                    $tglMulai = $ppdbSchedule->tgl_daftar_ulang_1->translatedFormat('d F Y');
+                    $tglSelesai = $ppdbSchedule->tgl_daftar_ulang_2 ? $ppdbSchedule->tgl_daftar_ulang_2->translatedFormat('d F Y') : '';
+                    $finalJadwal[] = [
+                        'kegiatan' => 'Pendaftaran Ulang Siswa yang Diterima',
+                        'tanggal' => $tglSelesai ? "$tglMulai s.d. $tglSelesai" : $tglMulai
+                    ];
+                }
+                if ($ppdbSchedule->tgl_awal_tahun) {
+                    $finalJadwal[] = [
+                        'kegiatan' => 'Awal Tahun Pelajaran Baru',
+                        'tanggal' => $ppdbSchedule->tgl_awal_tahun->translatedFormat('d F Y')
+                    ];
+                }
+            }
+
+            // Jika masih kosong atau ingin ditambah dari manual settings
+            $manualJadwal = get_setting_array('info_jadwal');
+            if (count($manualJadwal) > 0) {
+                foreach($manualJadwal as $row) {
+                    $finalJadwal[] = $row;
+                }
+            }
+        @endphp
+
+        @if(count($finalJadwal) > 0)
         <div class="info-section">
             <h2 class="section-title">
                 <span class="section-icon">📅</span>
@@ -314,7 +375,7 @@
                     </tr>
                 </thead>
                 <tbody>
-                    @foreach($jadwal as $i => $row)
+                    @foreach($finalJadwal as $i => $row)
                     <tr>
                         <td>{{ $i + 1 }}</td>
                         <td>{{ $row['kegiatan'] ?? '-' }}</td>
@@ -382,7 +443,7 @@
         </div>
 
         {{-- ===== Empty State (jika semua kosong) ===== --}}
-        @if(count($jadwal) == 0 && !get_setting('info_persyaratan') && !get_setting('info_jalur') && !get_setting('info_prosedur'))
+        @if(count($finalJadwal) == 0 && !get_setting('info_persyaratan') && !get_setting('info_jalur') && !get_setting('info_prosedur'))
         <div class="info-section">
             <div class="empty-state">
                 <p style="font-size: 1rem; font-weight: 600;">Belum ada informasi</p>

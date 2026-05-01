@@ -145,10 +145,10 @@ class PengaturanAplikasi extends Page implements HasForms
                                     ->default('Informasi Penting SPMB'),
 
                                 Section::make('1️⃣ Alur dan Jadwal Pendaftaran')
-                                    ->description('Isi tabel jadwal kegiatan PPDB. Klik tombol "+ Tambah Baris" untuk menambah baris baru.')
+                                    ->description('Data jadwal utama (Pendaftaran, Pengumuman, dll) sudah otomatis diambil dari menu "Jadwal SPMB". Gunakan bagian ini hanya untuk menambah kegiatan pendukung lainnya.')
                                     ->schema([
                                         Repeater::make('info_jadwal')
-                                            ->label('')
+                                            ->label('Kegiatan Tambahan')
                                             ->schema([
                                                 TextInput::make('kegiatan')
                                                     ->label('Kegiatan')
@@ -171,12 +171,6 @@ class PengaturanAplikasi extends Page implements HasForms
                                     ->schema([
                                         RichEditor::make('info_persyaratan')
                                             ->label('')
-                                            ->toolbarButtons([
-                                                'bold', 'italic', 'underline',
-                                                'bulletList', 'orderedList',
-                                                'link', 'blockquote',
-                                                'redo', 'undo',
-                                            ])
                                             ->columnSpanFull(),
                                     ]),
 
@@ -185,12 +179,6 @@ class PengaturanAplikasi extends Page implements HasForms
                                     ->schema([
                                         RichEditor::make('info_jalur')
                                             ->label('')
-                                            ->toolbarButtons([
-                                                'bold', 'italic', 'underline',
-                                                'bulletList', 'orderedList',
-                                                'link', 'blockquote',
-                                                'redo', 'undo',
-                                            ])
                                             ->columnSpanFull(),
                                     ]),
 
@@ -199,12 +187,6 @@ class PengaturanAplikasi extends Page implements HasForms
                                     ->schema([
                                         RichEditor::make('info_prosedur')
                                             ->label('')
-                                            ->toolbarButtons([
-                                                'bold', 'italic', 'underline',
-                                                'bulletList', 'orderedList',
-                                                'link', 'blockquote',
-                                                'redo', 'undo',
-                                            ])
                                             ->columnSpanFull(),
                                     ]),
 
