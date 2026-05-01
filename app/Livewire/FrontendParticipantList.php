@@ -66,7 +66,7 @@ class FrontendParticipantList extends Component
             'accepted' => 'Diterima',
             'rejected' => 'Ditolak',
             'reserve' => 'Cadangan',
-            'withdrawn' => 'Dicabut',
+            'withdrawn' => 'Cabut Berkas',
             default => ucfirst(str_replace('_', ' ', $state)),
         };
     }
@@ -156,7 +156,7 @@ class FrontendParticipantList extends Component
             'accepted' => 'Diterima',
             'rejected' => 'Ditolak',
             'reserve' => 'Cadangan',
-            'withdrawn' => 'Dicabut',
+            'withdrawn' => 'Cabut Berkas',
         ]);
 
         $participants = $this->applySorting($this->getParticipantsQuery())

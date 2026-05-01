@@ -87,7 +87,17 @@ class StudentResource extends Resource
                                     'accepted' => 'success',
                                     'rejected' => 'danger',
                                     'reserve' => 'info',
+                                    'withdrawn' => 'danger',
                                     default => 'gray',
+                                })
+                                ->formatStateUsing(fn (string $state): string => match ($state) {
+                                    'draft' => 'Draft',
+                                    'verified' => 'Terverifikasi',
+                                    'accepted' => 'Diterima',
+                                    'rejected' => 'Ditolak',
+                                    'reserve' => 'Cadangan',
+                                    'withdrawn' => 'Cabut Berkas',
+                                    default => $state,
                                 }),
                             static::boxedEntry('createdBy.name')->label('Dibuat Oleh'),
                             static::boxedEntry('updated_at')->label('Terakhir Diubah')->dateTime(),
@@ -713,6 +723,17 @@ class StudentResource extends Resource
                         'accepted' => 'success',
                         'rejected' => 'danger',
                         'reserve' => 'info',
+                        'withdrawn' => 'danger',
+                        default => 'gray',
+                    })
+                    ->formatStateUsing(fn (string $state): string => match ($state) {
+                        'draft' => 'Draft',
+                        'verified' => 'Terverifikasi',
+                        'accepted' => 'Diterima',
+                        'rejected' => 'Ditolak',
+                        'reserve' => 'Cadangan',
+                        'withdrawn' => 'Cabut Berkas',
+                        default => $state,
                     }),
                 Tables\Columns\TextColumn::make('no_hp_ortu')
                     ->label('No HP'),

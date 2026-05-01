@@ -59,6 +59,17 @@ class PindahJalur extends Page implements HasTable
                         'accepted' => 'success',
                         'rejected' => 'danger',
                         'reserve'  => 'info',
+                        'withdrawn' => 'danger',
+                        default    => 'gray',
+                    })
+                    ->formatStateUsing(fn (string $state): string => match ($state) {
+                        'draft' => 'Draft',
+                        'verified' => 'Terverifikasi',
+                        'accepted' => 'Diterima',
+                        'rejected' => 'Ditolak',
+                        'reserve' => 'Cadangan',
+                        'withdrawn' => 'Cabut Berkas',
+                        default => $state,
                     }),
                 TextColumn::make('tanggal_mendaftar')
                     ->label('Tgl Daftar')
