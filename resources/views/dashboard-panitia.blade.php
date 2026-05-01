@@ -181,7 +181,7 @@
                     <div class="header-logo-fallback">S</div>
                 @endif
                 <div class="header-meta">
-                    <span class="header-title">SPMB</span>
+                    <span class="header-title">{{ get_setting('site_name', 'SPMB') }}</span>
                     <span class="header-subtitle">{{ (isset($currentSchool) && $currentSchool) ? strtoupper($currentSchool->nama_sekolah) : 'PORTAL PENDAFTARAN' }}</span>
                 </div>
             </div>

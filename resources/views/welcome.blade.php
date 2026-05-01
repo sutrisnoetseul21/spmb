@@ -140,8 +140,6 @@
             justify-content: center;
             text-align: center;
             color: white;
-            background: url('{{ asset('storage/images/hero-bg.png') }}') no-repeat center center;
-            background-size: cover;
             margin-top: 60px; /* Offset for fixed header */
             z-index: 10;
         }

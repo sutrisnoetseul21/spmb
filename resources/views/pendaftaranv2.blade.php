@@ -897,7 +897,7 @@
                     <div class="brand-logo">S</div>
                 @endif
                 <div class="brand-meta">
-                    <div class="brand-title">SPMB</div>
+                    <div class="brand-title">{{ get_setting('site_name', 'SPMB') }}</div>
                     <div class="brand-subtitle">{{ (isset($currentSchool) && $currentSchool) ? strtoupper($currentSchool->nama_sekolah) : 'PORTAL PENDAFTARAN' }}</div>
                 </div>
             </div>

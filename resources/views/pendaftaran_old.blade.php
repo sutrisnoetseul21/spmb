@@ -85,7 +85,7 @@
             @else
                 <div class="header-logo-fallback">S</div>
             @endif
-            <span class="header-title">SPMB</span>
+            <span class="header-title">{{ get_setting('site_name', 'SPMB') }}</span>
         </div>
         <nav class="header-nav">
             <a href="{{ public_url('/') }}" class="nav-link">Beranda</a>
