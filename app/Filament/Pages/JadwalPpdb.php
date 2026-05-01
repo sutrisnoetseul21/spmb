@@ -39,7 +39,7 @@ class JadwalPpdb extends Page
 
     protected function getHeaderActions(): array
     {
-        if (!$this->activeYear) {
+        if (!$this->activeYear || !auth()->user()->hasRole('superadmin')) {
             return [];
         }
 
@@ -86,13 +86,14 @@ class JadwalPpdb extends Page
     {
         return [
             FormSection::make('Timeline Pendaftaran')
-                ->description('Atur tanggal mulai dan selesai untuk setiap tahap PPDB.')
+                ->description('Atur tanggal pelaksanaan untuk setiap tahap PPDB.')
                 ->schema([
-                    Fieldset::make('Pendaftaran')
+                    Fieldset::make('Pendaftaran (3 Hari)')
                         ->schema([
-                            DatePicker::make('tgl_pendaftaran_mulai')->label('Mulai')->required(),
-                            DatePicker::make('tgl_pendaftaran_selesai')->label('Selesai')->required(),
-                        ]),
+                            DatePicker::make('tgl_pendaftaran_1')->label('Hari Ke-1')->required(),
+                            DatePicker::make('tgl_pendaftaran_2')->label('Hari Ke-2')->required(),
+                            DatePicker::make('tgl_pendaftaran_3')->label('Hari Ke-3')->required(),
+                        ])->columns(3),
                     Fieldset::make('Analisis dan Pengesahan')
                         ->schema([
                             DatePicker::make('tgl_analisis_mulai')->label('Mulai'),
@@ -102,11 +103,11 @@ class JadwalPpdb extends Page
                         ->schema([
                             DatePicker::make('tgl_pengumuman')->label('Tanggal Pengumuman')->columnSpanFull(),
                         ]),
-                    Fieldset::make('Daftar Ulang')
+                    Fieldset::make('Daftar Ulang (2 Hari)')
                         ->schema([
-                            DatePicker::make('tgl_daftar_ulang_mulai')->label('Mulai'),
-                            DatePicker::make('tgl_daftar_ulang_selesai')->label('Selesai'),
-                        ]),
+                            DatePicker::make('tgl_daftar_ulang_1')->label('Hari Ke-1'),
+                            DatePicker::make('tgl_daftar_ulang_2')->label('Hari Ke-2'),
+                        ])->columns(2),
                     Fieldset::make('Awal Tahun Pelajaran')
                         ->schema([
                             DatePicker::make('tgl_awal_tahun')->label('Tanggal Awal Tahun')->columnSpanFull(),

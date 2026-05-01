@@ -86,7 +86,10 @@ class InformasiSekolahResource extends Resource
                 //
             ])
             ->actions([
-                Tables\Actions\EditAction::make(),
+                Tables\Actions\EditAction::make()
+                    ->hidden(fn () => auth()->user()->hasRole('input_peserta')),
+                Tables\Actions\ViewAction::make()
+                    ->visible(fn () => auth()->user()->hasRole('input_peserta')),
             ])
             ->bulkActions([
                 //
@@ -97,7 +100,7 @@ class InformasiSekolahResource extends Resource
     {
         $query = parent::getEloquentQuery();
         
-        if (auth()->user()->hasRole('admin_sekolah')) {
+        if (auth()->user()->hasAnyRole(['admin_sekolah', 'input_peserta'])) {
             $query->where('id', auth()->user()->school_info_id);
         }
 
@@ -117,8 +120,13 @@ class InformasiSekolahResource extends Resource
         return false;
     }
 
+    public static function canEdit($record): bool
+    {
+        return !auth()->user()->hasRole('input_peserta');
+    }
+
     public static function shouldRegisterNavigation(): bool
     {
-        return auth()->user()->hasAnyRole(['superadmin', 'admin_sekolah']);
+        return auth()->user()->hasAnyRole(['superadmin', 'admin_sekolah', 'input_peserta']);
     }
 }

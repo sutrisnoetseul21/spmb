@@ -20,13 +20,13 @@ class StudentResource extends Resource
 {
     protected static ?string $model = Student::class;
 
-    protected static ?string $navigationLabel = 'Data Pendaftar';
+    protected static ?string $navigationLabel = 'Data Calon Siswa Baru';
     protected static ?string $navigationGroup = 'Manajemen Pendaftaran';
     protected static ?int $navigationSort = 1;
 
-    protected static ?string $pluralLabel = 'Pendaftaran';
+    protected static ?string $pluralLabel = 'Data Calon Siswa Baru';
 
-    protected static ?string $modelLabel = 'Pendaftaran';
+    protected static ?string $modelLabel = 'Calon Siswa Baru';
 
     protected static ?string $navigationIcon = 'heroicon-o-rectangle-stack';
 
@@ -483,24 +483,42 @@ class StudentResource extends Resource
                                         ->numeric()
                                         ->live(onBlur: true)
                                         ->afterStateUpdated(function (Forms\Set $set, Forms\Get $get) {
-                                            $total = (float)($get('rata_rata_rapor') ?? 0) + (float)($get('nilai_tka_mtk') ?? 0) + (float)($get('nilai_tka_bindo') ?? 0) + (float)($get('skor_prestasi') ?? 0);
-                                            $set('skor_akhir', $total);
+                                            $bobotRapot = (float)(\App\Models\AppSetting::where('key', 'bobot_rapot')->first()?->value ?? 25);
+                                            $bobotTka = (float)(\App\Models\AppSetting::where('key', 'bobot_tka')->first()?->value ?? 75);
+
+                                            $rapor = (float)($get('rata_rata_rapor') ?? 0) * ($bobotRapot / 100);
+                                            $tka = (((float)($get('nilai_tka_mtk') ?? 0) + (float)($get('nilai_tka_bindo') ?? 0)) / 2) * ($bobotTka / 100);
+                                            $prestasi = (float)($get('skor_prestasi') ?? 0);
+
+                                            $set('skor_akhir', $rapor + $tka + $prestasi);
                                         }),
                                     Forms\Components\TextInput::make('nilai_tka_mtk')
                                         ->label('Nilai TKA MTK')
                                         ->numeric()
                                         ->live(onBlur: true)
                                         ->afterStateUpdated(function (Forms\Set $set, Forms\Get $get) {
-                                            $total = (float)($get('rata_rata_rapor') ?? 0) + (float)($get('nilai_tka_mtk') ?? 0) + (float)($get('nilai_tka_bindo') ?? 0) + (float)($get('skor_prestasi') ?? 0);
-                                            $set('skor_akhir', $total);
+                                            $bobotRapot = (float)(\App\Models\AppSetting::where('key', 'bobot_rapot')->first()?->value ?? 25);
+                                            $bobotTka = (float)(\App\Models\AppSetting::where('key', 'bobot_tka')->first()?->value ?? 75);
+
+                                            $rapor = (float)($get('rata_rata_rapor') ?? 0) * ($bobotRapot / 100);
+                                            $tka = (((float)($get('nilai_tka_mtk') ?? 0) + (float)($get('nilai_tka_bindo') ?? 0)) / 2) * ($bobotTka / 100);
+                                            $prestasi = (float)($get('skor_prestasi') ?? 0);
+
+                                            $set('skor_akhir', $rapor + $tka + $prestasi);
                                         }),
                                     Forms\Components\TextInput::make('nilai_tka_bindo')
                                         ->label('Nilai TKA B.Indo')
                                         ->numeric()
                                         ->live(onBlur: true)
                                         ->afterStateUpdated(function (Forms\Set $set, Forms\Get $get) {
-                                            $total = (float)($get('rata_rata_rapor') ?? 0) + (float)($get('nilai_tka_mtk') ?? 0) + (float)($get('nilai_tka_bindo') ?? 0) + (float)($get('skor_prestasi') ?? 0);
-                                            $set('skor_akhir', $total);
+                                            $bobotRapot = (float)(\App\Models\AppSetting::where('key', 'bobot_rapot')->first()?->value ?? 25);
+                                            $bobotTka = (float)(\App\Models\AppSetting::where('key', 'bobot_tka')->first()?->value ?? 75);
+
+                                            $rapor = (float)($get('rata_rata_rapor') ?? 0) * ($bobotRapot / 100);
+                                            $tka = (((float)($get('nilai_tka_mtk') ?? 0) + (float)($get('nilai_tka_bindo') ?? 0)) / 2) * ($bobotTka / 100);
+                                            $prestasi = (float)($get('skor_prestasi') ?? 0);
+
+                                            $set('skor_akhir', $rapor + $tka + $prestasi);
                                         }),
                                     Forms\Components\TextInput::make('skor_prestasi')
                                         ->label('Rekap Skor Prestasi')
@@ -549,11 +567,13 @@ class StudentResource extends Resource
                                             $set('grade.skor_prestasi', $skorPrestasi);
 
                                             // Update Total Nilai
-                                            $rapor = (float)($get('grade.rata_rata_rapor') ?? 0);
-                                            $mtk = (float)($get('grade.nilai_tka_mtk') ?? 0);
-                                            $bindo = (float)($get('grade.nilai_tka_bindo') ?? 0);
+                                            $bobotRapot = (float)(\App\Models\AppSetting::where('key', 'bobot_rapot')->first()?->value ?? 25);
+                                            $bobotTka = (float)(\App\Models\AppSetting::where('key', 'bobot_tka')->first()?->value ?? 75);
 
-                                            $set('grade.skor_akhir', $rapor + $mtk + $bindo + $skorPrestasi);
+                                            $rapor = (float)($get('grade.rata_rata_rapor') ?? 0) * ($bobotRapot / 100);
+                                            $tka = (((float)($get('grade.nilai_tka_mtk') ?? 0) + (float)($get('grade.nilai_tka_bindo') ?? 0)) / 2) * ($bobotTka / 100);
+
+                                            $set('grade.skor_akhir', $rapor + $tka + $skorPrestasi);
                                         }),
                                 ]),
                         ]),

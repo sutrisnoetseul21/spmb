@@ -20,9 +20,9 @@ class AdmissionPathResource extends Resource
     protected static ?string $navigationLabel = 'Jalur Pendaftaran';
     protected static ?string $navigationGroup = 'Data Master';
     protected static ?int $navigationSort = 3;
+    protected static ?string $slug = 'jalur-pendaftaran';
 
-    protected static ?string $pluralLabel = 'Jalur SPMB';
-
+    protected static ?string $pluralLabel = 'Jalur Pendaftaran';
     protected static ?string $modelLabel = 'Jalur SPMB';
 
     protected static ?string $navigationIcon = 'heroicon-o-rectangle-stack';
@@ -126,8 +126,12 @@ class AdmissionPathResource extends Resource
                     ->relationship('academicYear', 'nama'),
             ])
             ->actions([
-                Tables\Actions\EditAction::make(),
-                Tables\Actions\DeleteAction::make(),
+                Tables\Actions\EditAction::make()
+                    ->hidden(fn () => auth()->user()->hasRole('input_peserta')),
+                Tables\Actions\ViewAction::make()
+                    ->visible(fn () => auth()->user()->hasRole('input_peserta')),
+                Tables\Actions\DeleteAction::make()
+                    ->hidden(fn () => auth()->user()->hasRole('input_peserta')),
             ])
             ->bulkActions([
                 Tables\Actions\BulkActionGroup::make([
@@ -143,19 +147,31 @@ class AdmissionPathResource extends Resource
         $activeYear = \App\Models\AcademicYear::where('is_aktif', true)->first();
 
         // Filter per Sekolah (Multi-Tenancy)
-        if ($user->school_info_id !== null) {
+        if ($user->hasAnyRole(['admin_sekolah', 'input_peserta']) && $user->school_info_id !== null) {
             $query->where('school_info_id', $user->school_info_id);
         }
 
         // Filter per Tahun Ajaran (Default Active Year)
-        // Jika sedang mencari arsip (filter manual), Filament akan handle
-        // Tapi kita beri default di sini jika tidak ada filter manual yang aktif
-        // Note: Filament SelectFilter akan menimpa ini jika dijalankan
         if ($activeYear) {
             $query->where('academic_year_id', $activeYear->id);
         }
 
         return $query;
+    }
+
+    public static function canCreate(): bool
+    {
+        return !auth()->user()->hasRole('input_peserta');
+    }
+
+    public static function canEdit($record): bool
+    {
+        return !auth()->user()->hasRole('input_peserta');
+    }
+
+    public static function canDelete($record): bool
+    {
+        return !auth()->user()->hasRole('input_peserta');
     }
 
     public static function getRelations(): array

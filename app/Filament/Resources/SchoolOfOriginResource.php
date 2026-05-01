@@ -20,13 +20,13 @@ class SchoolOfOriginResource extends Resource
     protected static ?string $model = SchoolOfOrigin::class;
 
     protected static ?string $navigationIcon = 'heroicon-o-academic-cap';
-    protected static ?string $navigationLabel = 'Asal Sekolah';
+    protected static ?string $navigationLabel = 'Asal Sekolah SD/MI';
     protected static ?string $navigationGroup = 'Data Master';
     protected static ?int $navigationSort = 4;
     protected static ?string $slug = 'asal-sekolah';
 
-    protected static ?string $modelLabel = 'Asal Sekolah';
-    protected static ?string $pluralModelLabel = 'Asal Sekolah';
+    protected static ?string $modelLabel = 'Asal Sekolah SD/MI';
+    protected static ?string $pluralModelLabel = 'Asal Sekolah SD/MI';
 
     public static function form(Form $form): Form
     {
@@ -107,11 +107,16 @@ class SchoolOfOriginResource extends Resource
         $user = auth()->user();
 
         // Filter per Sekolah (Multi-Tenancy)
-        if ($user->school_info_id !== null) {
+        if ($user->hasAnyRole(['admin_sekolah', 'input_peserta']) && $user->school_info_id !== null) {
             $query->where('school_info_id', $user->school_info_id);
         }
 
         return $query;
+    }
+
+    public static function shouldRegisterNavigation(): bool
+    {
+        return auth()->user()->hasAnyRole(['superadmin', 'admin_sekolah', 'input_peserta']);
     }
 
     public static function getRelations(): array

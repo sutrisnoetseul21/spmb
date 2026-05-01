@@ -33,18 +33,32 @@
                     $formatDate = fn($d) => $d ? \Carbon\Carbon::parse($d)->translatedFormat('d F Y') : '-';
                 @endphp
                 
-                <div class="p-6 grid grid-cols-1 md:grid-cols-3 gap-4 items-center hover:bg-gray-50 dark:hover:bg-white/5 transition">
-                    <div class="font-medium text-gray-900 dark:text-white flex items-center gap-2">
+                <div class="p-6 grid grid-cols-1 md:grid-cols-3 gap-4 items-start hover:bg-gray-50 dark:hover:bg-white/5 transition">
+                    <div class="font-medium text-gray-900 dark:text-white flex items-center gap-2 mt-1">
                         <x-filament::icon icon="heroicon-m-document-text" class="w-5 h-5 text-primary-500" />
                         Pendaftaran
                     </div>
                     <div class="md:col-span-2 text-gray-700 dark:text-gray-300 font-medium">
-                        {{ $formatDate($schedule->tgl_pendaftaran_mulai) }} <span class="text-gray-400 mx-2">s/d</span> {{ $formatDate($schedule->tgl_pendaftaran_selesai) }}
+                        @php
+                            $regDates = collect([$schedule->tgl_pendaftaran_1, $schedule->tgl_pendaftaran_2, $schedule->tgl_pendaftaran_3])->filter();
+                            if ($regDates->isNotEmpty()) {
+                                $months = $regDates->map(fn($d) => $d->format('m-Y'))->unique();
+                                if ($months->count() === 1) {
+                                    $days = $regDates->map(fn($d) => $d->format('j'));
+                                    $lastDay = $days->pop();
+                                    echo ($days->isNotEmpty() ? $days->implode(', ') . ' dan ' : '') . $lastDay . ' ' . $regDates->first()->translatedFormat('F Y');
+                                } else {
+                                    echo $regDates->map(fn($d) => $d->translatedFormat('d F Y'))->implode(', ');
+                                }
+                            } else {
+                                echo '-';
+                            }
+                        @endphp
                     </div>
                 </div>
 
-                <div class="p-6 grid grid-cols-1 md:grid-cols-3 gap-4 items-center hover:bg-gray-50 dark:hover:bg-white/5 transition">
-                    <div class="font-medium text-gray-900 dark:text-white flex items-center gap-2">
+                <div class="p-6 grid grid-cols-1 md:grid-cols-3 gap-4 items-start hover:bg-gray-50 dark:hover:bg-white/5 transition">
+                    <div class="font-medium text-gray-900 dark:text-white flex items-center gap-2 mt-1">
                         <x-filament::icon icon="heroicon-m-clipboard-document-check" class="w-5 h-5 text-primary-500" />
                         Analisis & Pengesahan
                     </div>
@@ -53,8 +67,8 @@
                     </div>
                 </div>
 
-                <div class="p-6 grid grid-cols-1 md:grid-cols-3 gap-4 items-center hover:bg-gray-50 dark:hover:bg-white/5 transition">
-                    <div class="font-medium text-gray-900 dark:text-white flex items-center gap-2">
+                <div class="p-6 grid grid-cols-1 md:grid-cols-3 gap-4 items-start hover:bg-gray-50 dark:hover:bg-white/5 transition">
+                    <div class="font-medium text-gray-900 dark:text-white flex items-center gap-2 mt-1">
                         <x-filament::icon icon="heroicon-m-megaphone" class="w-5 h-5 text-primary-500" />
                         Pengumuman Hasil
                     </div>
@@ -63,13 +77,27 @@
                     </div>
                 </div>
 
-                <div class="p-6 grid grid-cols-1 md:grid-cols-3 gap-4 items-center hover:bg-gray-50 dark:hover:bg-white/5 transition">
-                    <div class="font-medium text-gray-900 dark:text-white flex items-center gap-2">
+                <div class="p-6 grid grid-cols-1 md:grid-cols-3 gap-4 items-start hover:bg-gray-50 dark:hover:bg-white/5 transition">
+                    <div class="font-medium text-gray-900 dark:text-white flex items-center gap-2 mt-1">
                         <x-filament::icon icon="heroicon-m-identification" class="w-5 h-5 text-primary-500" />
                         Daftar Ulang
                     </div>
                     <div class="md:col-span-2 text-gray-700 dark:text-gray-300 font-medium">
-                        {{ $formatDate($schedule->tgl_daftar_ulang_mulai) }} <span class="text-gray-400 mx-2">s/d</span> {{ $formatDate($schedule->tgl_daftar_ulang_selesai) }}
+                        @php
+                            $reRegDates = collect([$schedule->tgl_daftar_ulang_1, $schedule->tgl_daftar_ulang_2])->filter();
+                            if ($reRegDates->isNotEmpty()) {
+                                $months = $reRegDates->map(fn($d) => $d->format('m-Y'))->unique();
+                                if ($months->count() === 1) {
+                                    $days = $reRegDates->map(fn($d) => $d->format('j'));
+                                    $lastDay = $days->pop();
+                                    echo ($days->isNotEmpty() ? $days->implode(', ') . ' dan ' : '') . $lastDay . ' ' . $reRegDates->first()->translatedFormat('F Y');
+                                } else {
+                                    echo $reRegDates->map(fn($d) => $d->translatedFormat('d F Y'))->implode(', ');
+                                }
+                            } else {
+                                echo '-';
+                            }
+                        @endphp
                     </div>
                 </div>
 
