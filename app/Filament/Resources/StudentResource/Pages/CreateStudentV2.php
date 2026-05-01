@@ -76,9 +76,31 @@ class CreateStudentV2 extends CreateRecord
                                         ->helperText('Diisi manual oleh Panitia Seleksi/Verifikator.')
                                         ->maxLength(20)
                                         ->unique(ignoreRecord: true, modifyRuleUsing: fn (\Illuminate\Validation\Rules\Unique $rule, Forms\Get $get) => $rule->where('school_info_id', $get('school_info_id'))),
-                                    Forms\Components\DatePicker::make('tanggal_mendaftar')
+                                    Forms\Components\Select::make('tanggal_mendaftar')
                                         ->label('Tanggal Mendaftar')
-                                        ->default(now())
+                                        ->options(function () {
+                                            $activeYear = \App\Models\AcademicYear::where('is_aktif', true)->first();
+                                            $schedule = \App\Models\PpdbSchedule::where('academic_year_id', $activeYear?->id)
+                                                ->first();
+                                                
+                                            if (!$schedule) return [];
+                                            
+                                            $dates = [];
+                                            if ($schedule->tgl_pendaftaran_1) $dates[$schedule->tgl_pendaftaran_1->format('Y-m-d')] = $schedule->tgl_pendaftaran_1->locale('id')->isoFormat('dddd, D MMMM YYYY');
+                                            if ($schedule->tgl_pendaftaran_2) $dates[$schedule->tgl_pendaftaran_2->format('Y-m-d')] = $schedule->tgl_pendaftaran_2->locale('id')->isoFormat('dddd, D MMMM YYYY');
+                                            if ($schedule->tgl_pendaftaran_3) $dates[$schedule->tgl_pendaftaran_3->format('Y-m-d')] = $schedule->tgl_pendaftaran_3->locale('id')->isoFormat('dddd, D MMMM YYYY');
+                                            
+                                            if (empty($dates) && $schedule->tgl_pendaftaran_mulai && $schedule->tgl_pendaftaran_selesai) {
+                                                $start = $schedule->tgl_pendaftaran_mulai;
+                                                $end = $schedule->tgl_pendaftaran_selesai;
+                                                while ($start <= $end) {
+                                                    $dates[$start->format('Y-m-d')] = $start->locale('id')->isoFormat('dddd, D MMMM YYYY');
+                                                    $start = $start->copy()->addDay();
+                                                }
+                                            }
+                                            return $dates;
+                                        })
+                                        ->default(now()->format('Y-m-d'))
                                         ->required(),
                                 ]),
                             Forms\Components\Select::make('status_seleksi')
@@ -285,8 +307,17 @@ class CreateStudentV2 extends CreateRecord
                                                 ->numeric()
                                                 ->default(0)
                                                 ->live(onBlur: true),
+                                            Forms\Components\FileUpload::make('file_piagam')
+                                                ->label('Upload Piagam/Sertifikat')
+                                                ->disk('public')
+                                                ->directory('student-achievements')
+                                                ->visibility('public')
+                                                ->openable()
+                                                ->downloadable()
+                                                ->required()
+                                                ->helperText('Wajib diupload jika ada skor prestasi.'),
                                         ])
-                                        ->columns(3)
+                                        ->columns(2)
                                         ->defaultItems(0)
                                         ->live()
                                         ->afterStateUpdated(function (Forms\Set $set, Forms\Get $get) {
@@ -333,8 +364,7 @@ class CreateStudentV2 extends CreateRecord
                                                 ->directory('student-docs')
                                                 ->visibility('public')
                                                 ->openable()
-                                                ->downloadable()
-                                                ->required(),
+                                                ->downloadable(),
                                         ])->columns(2)->defaultItems(0),
                                 ]),
 
