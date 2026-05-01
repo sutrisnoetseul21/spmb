@@ -30,14 +30,16 @@ class AdminPanelProvider extends PanelProvider
             ->id('admin')
             ->path('admin')
             ->login()
-            ->brandName(function () {
-                if (auth()->check() && auth()->user()->school_info_id) {
-                    $school = \App\Models\SchoolInfo::find(auth()->user()->school_info_id);
-                    return $school ? $school->nama_sekolah : get_setting('site_name', 'PPDB Admin');
-                }
-                return get_setting('site_name', 'PPDB Admin');
-            })
-            ->brandLogo(get_setting('site_logo') ? asset('storage/' . get_setting('site_logo')) : null)
+            ->brandLogo(fn () => new \Illuminate\Support\HtmlString('
+                <div class="flex items-center gap-3">
+                    ' . (get_setting('site_logo') ? '<img src="' . asset('storage/' . get_setting('site_logo')) . '" alt="Logo" class="fi-logo h-10">' : '') . '
+                    <div class="flex flex-col">
+                        <span class="text-xl font-bold leading-tight tracking-tight text-gray-950 dark:text-white">
+                            ' . (auth()->check() && auth()->user()->school_info_id ? (\App\Models\SchoolInfo::find(auth()->user()->school_info_id)?->nama_sekolah ?? get_setting('site_name', 'PPDB Admin')) : get_setting('site_name', 'PPDB Admin')) . '
+                        </span>
+                    </div>
+                </div>
+            '))
             ->font('Plus Jakarta Sans', url: 'https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap')
             ->colors([
                 'primary' => get_setting('primary_color') ? \Filament\Support\Colors\Color::hex(get_setting('primary_color')) : Color::Blue,

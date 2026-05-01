@@ -741,6 +741,10 @@ class StudentResource extends Resource
                     ->label('Tgl Daftar')
                     ->date()
                     ->sortable(),
+                Tables\Columns\TextColumn::make('createdBy.name')
+                    ->label('Dibuat Oleh')
+                    ->sortable()
+                    ->toggleable(isToggledHiddenByDefault: true),
                 Tables\Columns\TextColumn::make('created_at')
                     ->dateTime()
                     ->sortable()
@@ -811,6 +815,24 @@ class StudentResource extends Resource
         return [
             // Relations moved to Wizard
         ];
+    }
+
+    public static function canEdit(\Illuminate\Database\Eloquent\Model $record): bool
+    {
+        $user = auth()->user();
+        if ($user->hasRole('input_peserta')) {
+            return (int) $record->created_by === (int) $user->id;
+        }
+        return true;
+    }
+
+    public static function canDelete(\Illuminate\Database\Eloquent\Model $record): bool
+    {
+        $user = auth()->user();
+        if ($user->hasRole('input_peserta')) {
+            return (int) $record->created_by === (int) $user->id;
+        }
+        return true;
     }
 
     public static function getPages(): array
