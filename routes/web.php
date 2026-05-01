@@ -200,7 +200,7 @@ function registerPublicRoutes(): void
     Route::post('/logout-panitia', [\App\Http\Controllers\FrontendAuthController::class, 'logout'])->name('logout-panitia');
 
     // --- FRONTEND PANITIA ROUTES ---
-    Route::middleware(['auth', 'role:input_peserta'])->group(function () {
+    Route::middleware(['auth', 'role:input_peserta|superadmin|admin_sekolah'])->group(function () {
         Route::get('/dashboard-panitia', function () {
             return view('dashboard-panitia');
         })->name('dashboard-panitia');

@@ -24,21 +24,18 @@ class FrontendAuthController extends Controller
 
             $user = Auth::user();
             
-            // Check if user has input_peserta role
-            if ($user->hasRole('input_peserta')) {
-                if ($user->schoolInfo && $user->schoolInfo->slug) {
-                    return redirect('/s/' . $user->schoolInfo->slug . '/dashboard-panitia');
-                }
+            // Check if user has authorized roles
+            if ($user->hasAnyRole(['input_peserta', 'superadmin', 'admin_sekolah'])) {
                 return redirect(public_url('/dashboard-panitia'));
             }
             
-            // If not input_peserta, log them out and show error
+            // If not authorized, log them out and show error
             Auth::logout();
             $request->session()->invalidate();
             $request->session()->regenerateToken();
             
             return back()->withErrors([
-                'email' => 'Anda tidak memiliki akses sebagai panitia/inputer.',
+                'email' => 'Anda tidak memiliki akses ke halaman ini.',
             ])->onlyInput('email');
         }
 

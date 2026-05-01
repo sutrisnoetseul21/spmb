@@ -32,19 +32,23 @@
 
         <div class="header-actions">
             @if(Auth::check())
-                <div style="display: flex; gap: 1rem; align-items: center; flex-wrap: wrap;">
-                    @if(Auth::user()->hasRole('input_peserta'))
-                        <a href="{{ public_url('/pendaftaran') }}" class="admin-link" style="background: #e0e7ff; color: #4338ca;">
-                            <span>📋</span>
-                            <span>Input Pendaftar</span>
-                        </a>
-                    @else
-                        <a href="{{ url('/admin') }}" class="admin-link">
-                            <span>🔒</span>
-                            <span>Dashboard Admin</span>
-                        </a>
-                    @endif
-                    <form method="POST" action="{{ public_url('/logout-panitia') }}" style="display:inline;">
+            <div style="display: flex; gap: 1rem; align-items: center; flex-wrap: wrap;">
+                @if(Auth::user()->hasAnyRole(['input_peserta', 'superadmin', 'admin_sekolah']))
+                    <a href="{{ public_url('/pendaftaran') }}" class="admin-link" style="background: #e0e7ff; color: #4338ca;">
+                        <span>📋</span>
+                        <span>Input Pendaftar</span>
+                    </a>
+                @endif
+                
+                @if(Auth::user()->hasAnyRole(['superadmin', 'admin_sekolah']))
+                    <a href="{{ url('/admin') }}" class="admin-link">
+                        <span>🔒</span>
+                        <span>Dashboard Admin</span>
+                    </a>
+                @endif
+
+                <form method="POST" action="{{ public_url('/logout-panitia') }}" style="display:inline;">
+
                         @csrf
                         <button type="submit" class="admin-link" style="background: #fee2e2; color: #b91c1c; border:none; cursor:pointer;">
                             <span>🚪</span>
@@ -53,9 +57,9 @@
                     </form>
                 </div>
             @else
-                <a href="{{ url('/admin') }}" class="admin-link">
+                <a href="{{ public_url('/login-panitia') }}" class="admin-link">
                     <span>🔒</span>
-                    <span>Login SPMB</span>
+                    <span>Login</span>
                 </a>
             @endif
         </div>
