@@ -3,29 +3,62 @@
 namespace App\Livewire;
 
 use App\Models\SchoolInfo;
-use Filament\Forms\Concerns\InteractsWithForms;
-use Filament\Forms\Contracts\HasForms;
-use Filament\Forms\Form;
-use Filament\Forms;
 use Livewire\Component;
-use Filament\Notifications\Notification;
-use Filament\Forms\Components\FileUpload;
+use Livewire\WithFileUploads;
+use Illuminate\Support\Facades\Storage;
 
-class SchoolInfoManager extends Component implements HasForms
+class SchoolInfoManager extends Component
 {
-    use InteractsWithForms;
+    use WithFileUploads;
 
-    public ?array $data = [];
     public ?SchoolInfo $school = null;
     public bool $isEditing = false;
 
+    // Form Properties (Pure Livewire)
+    public string $akreditasi = '';
+    public string $kepala_sekolah = '';
+    public $logo; // For temporary file
+    public ?string $existingLogo = null;
+    
+    public string $alamat = '';
+    public string $telepon = '';
+    public string $email = '';
+    public string $website = '';
+    public string $kecamatan = '';
+    public string $kabupaten_kota = '';
+    public string $kode_pos = '';
+    public int $daya_tampung = 0;
+
+    protected $rules = [
+        'akreditasi' => 'nullable|string|max:255',
+        'kepala_sekolah' => 'nullable|string|max:255',
+        'logo' => 'nullable|image|max:1024', // 1MB Max
+        'alamat' => 'required|string|max:500',
+        'telepon' => 'required|string|max:20',
+        'email' => 'required|email|max:255',
+        'website' => 'nullable|url|max:255',
+        'kecamatan' => 'nullable|string|max:255',
+        'kabupaten_kota' => 'nullable|string|max:255',
+        'kode_pos' => 'nullable|string|max:10',
+        'daya_tampung' => 'required|integer|min:1',
+    ];
+
     public function mount(): void
     {
-        // Get the current school from the app context (multi-domain aware)
         $this->school = app()->bound('currentSchool') ? app('currentSchool') : SchoolInfo::first();
 
         if ($this->school) {
-            $this->form->fill($this->school->toArray());
+            $this->akreditasi = $this->school->akreditasi ?? '';
+            $this->kepala_sekolah = $this->school->kepala_sekolah ?? '';
+            $this->existingLogo = $this->school->logo;
+            $this->alamat = $this->school->alamat ?? '';
+            $this->telepon = $this->school->telepon ?? '';
+            $this->email = $this->school->email ?? '';
+            $this->website = $this->school->website ?? '';
+            $this->kecamatan = $this->school->kecamatan ?? '';
+            $this->kabupaten_kota = $this->school->kabupaten_kota ?? '';
+            $this->kode_pos = $this->school->kode_pos ?? '';
+            $this->daya_tampung = $this->school->daya_tampung ?? 0;
         }
     }
 
@@ -35,134 +68,45 @@ class SchoolInfoManager extends Component implements HasForms
             return;
         }
         $this->isEditing = !$this->isEditing;
-    }
-
-    public function form(Form $form): Form
-    {
-        $hasPermission = auth()->user()->hasAnyRole(['superadmin', 'admin_sekolah']);
-        $canEdit = $hasPermission && $this->isEditing;
-
-        return $form
-            ->schema([
-                Forms\Components\Section::make('Identitas Utama')
-                    ->description('Informasi dasar pengenal sekolah.')
-                    ->schema([
-                        Forms\Components\Grid::make(2)
-                            ->schema([
-                                Forms\Components\TextInput::make('nama_sekolah')
-                                    ->label('Nama Sekolah')
-                                    ->disabled()
-                                    ->dehydrated(false),
-                                Forms\Components\TextInput::make('npsn')
-                                    ->label('NPSN')
-                                    ->disabled()
-                                    ->dehydrated(false),
-                            ]),
-                        Forms\Components\Grid::make(3)
-                            ->schema([
-                                Forms\Components\TextInput::make('akreditasi')
-                                    ->label('Akreditasi')
-                                    ->placeholder('Contoh: A (Unggul)')
-                                    ->disabled(!$canEdit),
-                                Forms\Components\TextInput::make('kepala_sekolah')
-                                    ->label('Kepala Sekolah')
-                                    ->placeholder('Nama Lengkap beserta Gelar')
-                                    ->disabled(!$canEdit),
-                                Forms\Components\FileUpload::make('logo')
-                                    ->label('Logo Sekolah')
-                                    ->image()
-                                    ->directory('school-logos')
-                                    ->disabled(!$canEdit),
-                            ]),
-                    ]),
-
-                Forms\Components\Section::make('Kontak & Alamat')
-                    ->description('Informasi untuk komunikasi dengan calon pendaftar.')
-                    ->schema([
-                        Forms\Components\TextInput::make('alamat')
-                            ->label('Alamat Lengkap')
-                            ->required()
-                            ->columnSpanFull()
-                            ->disabled(!$canEdit),
-                        Forms\Components\Grid::make(3)
-                            ->schema([
-                                Forms\Components\TextInput::make('telepon')
-                                    ->label('No. WhatsApp / Telepon')
-                                    ->tel()
-                                    ->required()
-                                    ->disabled(!$canEdit),
-                                Forms\Components\TextInput::make('email')
-                                    ->label('Email Resmi')
-                                    ->email()
-                                    ->required()
-                                    ->disabled(!$canEdit),
-                                Forms\Components\TextInput::make('website')
-                                    ->label('Situs Web')
-                                    ->url()
-                                    ->disabled(!$canEdit),
-                            ]),
-                        Forms\Components\Grid::make(3)
-                            ->schema([
-                                Forms\Components\TextInput::make('kecamatan')
-                                    ->label('Kecamatan')
-                                    ->disabled(!$canEdit),
-                                Forms\Components\TextInput::make('kabupaten_kota')
-                                    ->label('Kabupaten/Kota')
-                                    ->disabled(!$canEdit),
-                                Forms\Components\TextInput::make('kode_pos')
-                                    ->label('Kode Pos')
-                                    ->disabled(!$canEdit),
-                            ]),
-                    ]),
-
-                Forms\Components\Section::make('Kapasitas Pendaftaran')
-                    ->description('Pengaturan teknis untuk PPDB.')
-                    ->schema([
-                        Forms\Components\Grid::make(2)
-                            ->schema([
-                                Forms\Components\TextInput::make('daya_tampung')
-                                    ->label('Total Daya Tampung')
-                                    ->helperText('Jumlah total siswa yang akan diterima tahun ini.')
-                                    ->numeric()
-                                    ->required()
-                                    ->disabled(!$canEdit),
-                            ]),
-                    ]),
-            ])
-            ->statePath('data')
-            ->model($this->school);
+        if (!$this->isEditing) {
+            $this->resetErrorBag();
+        }
     }
 
     public function save(): void
     {
         if (!auth()->user()->hasAnyRole(['superadmin', 'admin_sekolah'])) {
-            Notification::make()
-                ->title('Akses Ditolak')
-                ->body('Anda tidak memiliki izin untuk mengubah informasi sekolah.')
-                ->danger()
-                ->send();
             return;
         }
 
-        try {
-            $data = $this->form->getState();
-            
-            if ($this->school) {
-                $this->school->update($data);
-                $this->isEditing = false;
-                
-                Notification::make()
-                    ->title('Berhasil Disimpan')
-                    ->body('Informasi sekolah telah diperbarui.')
-                    ->success()
-                    ->send();
+        $this->validate();
+
+        $data = [
+            'akreditasi' => $this->akreditasi,
+            'kepala_sekolah' => $this->kepala_sekolah,
+            'alamat' => $this->alamat,
+            'telepon' => $this->telepon,
+            'email' => $this->email,
+            'website' => $this->website,
+            'kecamatan' => $this->kecamatan,
+            'kabupaten_kota' => $this->kabupaten_kota,
+            'kode_pos' => $this->kode_pos,
+            'daya_tampung' => $this->daya_tampung,
+        ];
+
+        if ($this->logo) {
+            // Delete old logo if exists
+            if ($this->existingLogo) {
+                Storage::disk('public')->delete($this->existingLogo);
             }
-        } catch (\Exception $e) {
-            Notification::make()
-                ->title('Gagal Menyimpan')
-                ->body('Terjadi kesalahan: ' . $e->getMessage())
-                ->danger()
-                ->send();
+            $data['logo'] = $this->logo->store('school-logos', 'public');
+            $this->existingLogo = $data['logo'];
+        }
+
+        if ($this->school) {
+            $this->school->update($data);
+            $this->isEditing = false;
+            $this->dispatch('school-info-saved');
         }
     }
 

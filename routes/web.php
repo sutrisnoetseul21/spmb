@@ -209,6 +209,10 @@ function registerPublicRoutes(): void
             return view('pendaftaran');
         })->name('pendaftaran');
 
+        Route::get('/pendaftaranv2', function () {
+            return view('pendaftaranv2');
+        })->name('pendaftaranv2');
+
         Route::get('/pendaftaran/edit/{student}', function (\App\Models\Student $student) {
             return view('pendaftaran-edit', ['student' => $student]);
         })->name('pendaftaran.edit');
@@ -227,6 +231,10 @@ function registerPublicRoutes(): void
         Route::get('/informasi-sekolah', function () {
             return view('informasi-sekolah');
         })->name('informasi-sekolah');
+
+        Route::get('/jalur-pendaftaran', function () {
+            return view('jalur-pendaftaran');
+        })->name('jalur-pendaftaran');
     });
 }
 
