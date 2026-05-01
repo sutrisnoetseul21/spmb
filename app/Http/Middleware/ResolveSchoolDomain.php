@@ -23,6 +23,11 @@ class ResolveSchoolDomain
             $school = SchoolInfo::where('slug', $request->route('schoolSlug'))->first();
         }
 
+        // 3. Last Fallback: Ambil sekolah pertama jika belum ada yang terpilih (Mode Single School)
+        if (!$school) {
+            $school = SchoolInfo::first();
+        }
+
         // Bind ke container & share ke view
         app()->instance('currentSchool', $school);
         view()->share('currentSchool', $school);
