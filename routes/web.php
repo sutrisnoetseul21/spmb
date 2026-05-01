@@ -27,7 +27,61 @@ function registerPublicRoutes(): void
 
     // --- REKAPITULASI ---
     Route::get('/rekapitulasi', function () {
-        return view('rekapitulasi');
+        $activeYear = \App\Models\AcademicYear::where('is_aktif', true)->first();
+        $currentSchool = app()->bound('currentSchool') ? app('currentSchool') : null;
+
+        $totalDT = 0;
+        $totalPendaftar = 0;
+        $distribusiJalur = collect();
+
+        if ($activeYear) {
+            $schoolQuery = \App\Models\SchoolInfo::whereHas('academicYears', fn ($q) => $q->where('academic_years.id', $activeYear->id));
+
+            if ($currentSchool) {
+                $schoolQuery->where('id', $currentSchool->id);
+            }
+
+            $schools = $schoolQuery->get();
+            $totalDT = $schools->sum('daya_tampung');
+
+            // Pendaftar
+            $pendaftarQuery = \App\Models\Student::where('academic_year_id', $activeYear->id)
+                ->whereIn('status_seleksi', ['verified', 'accepted', 'reserve']);
+
+            if ($currentSchool) {
+                $pendaftarQuery->where('school_info_id', $currentSchool->id);
+            }
+
+            $totalPendaftar = $pendaftarQuery->count();
+
+            // Distribusi per jalur
+            $pathQuery = \App\Models\AdmissionPath::where('academic_year_id', $activeYear->id)->where('status', true);
+            if ($currentSchool) {
+                $pathQuery->where('school_info_id', $currentSchool->id);
+            }
+            $paths = $pathQuery->get();
+
+            $pathGroups = $paths->groupBy('nama');
+            foreach ($pathGroups as $nama => $group) {
+                $totalKuota = $group->sum('kuota');
+                $avgPersen = round($group->avg('kuota_persen'));
+                $pathIds = $group->pluck('id');
+                $count = \App\Models\Student::whereIn('admission_path_id', $pathIds)
+                    ->whereIn('status_seleksi', ['verified', 'accepted', 'reserve'])
+                    ->count();
+
+                $distribusiJalur->push([
+                    'nama' => $nama,
+                    'persen' => $avgPersen,
+                    'kuota' => $totalKuota,
+                    'pendaftar' => $count,
+                ]);
+            }
+        }
+
+        $rasioGlobal = $totalDT > 0 ? round($totalPendaftar / $totalDT, 2) : 0;
+
+        return view('rekapitulasi', compact('totalDT', 'totalPendaftar', 'rasioGlobal', 'distribusiJalur', 'activeYear'));
     });
 
     // --- KUOTA PENDAFTARAN ---
@@ -135,87 +189,9 @@ function registerPublicRoutes(): void
         return view('peringkat', compact('schools', 'paths', 'selectedSchool', 'rankingPerJalur', 'searchResult', 'activeYear'));
     });
 
-    // --- STATISTIK ---
+    // --- STATISTIK (Redirected to Rekapitulasi) ---
     Route::get('/statistik', function () {
-        $activeYear = \App\Models\AcademicYear::where('is_aktif', true)->first();
-        $currentSchool = app()->bound('currentSchool') ? app('currentSchool') : null;
-
-        $totalDT = 0;
-        $totalPendaftar = 0;
-        $distribusiJalur = collect();
-        $top5 = collect();
-
-        if ($activeYear) {
-            $schoolQuery = \App\Models\SchoolInfo::whereHas('academicYears', fn ($q) => $q->where('academic_years.id', $activeYear->id));
-
-            if ($currentSchool) {
-                $schoolQuery->where('id', $currentSchool->id);
-            }
-
-            $schools = $schoolQuery->get();
-            $totalDT = $schools->sum('daya_tampung');
-
-            // Pendaftar
-            $pendaftarQuery = \App\Models\Student::where('academic_year_id', $activeYear->id)
-                ->whereIn('status_seleksi', ['verified', 'accepted', 'reserve']);
-
-            if ($currentSchool) {
-                $pendaftarQuery->where('school_info_id', $currentSchool->id);
-            }
-
-            $totalPendaftar = $pendaftarQuery->count();
-
-            // Distribusi per jalur
-            $pathQuery = \App\Models\AdmissionPath::where('academic_year_id', $activeYear->id)->where('status', true);
-            if ($currentSchool) {
-                $pathQuery->where('school_info_id', $currentSchool->id);
-            }
-            $paths = $pathQuery->get();
-
-            $pathGroups = $paths->groupBy('nama');
-            foreach ($pathGroups as $nama => $group) {
-                $totalKuota = $group->sum('kuota');
-                $avgPersen = round($group->avg('kuota_persen'));
-                $pathIds = $group->pluck('id');
-                $count = \App\Models\Student::whereIn('admission_path_id', $pathIds)
-                    ->whereIn('status_seleksi', ['verified', 'accepted', 'reserve'])
-                    ->count();
-
-                $distribusiJalur->push([
-                    'nama' => $nama,
-                    'persen' => $avgPersen,
-                    'kuota' => $totalKuota,
-                    'pendaftar' => $count,
-                ]);
-            }
-
-            // Top 5 sekolah terpopuler
-            $top5 = $schools->map(function ($school) use ($activeYear) {
-                $schoolPaths = \App\Models\AdmissionPath::where('school_info_id', $school->id)
-                    ->where('academic_year_id', $activeYear->id)
-                    ->where('status', true)->get();
-
-                $totalKuota = $schoolPaths->sum('kuota');
-                $pathIds = $schoolPaths->pluck('id');
-                $pendaftar = \App\Models\Student::whereIn('admission_path_id', $pathIds)
-                    ->whereIn('status_seleksi', ['verified', 'accepted', 'reserve'])
-                    ->count();
-
-                $rasio = $totalKuota > 0 ? round($pendaftar / $totalKuota, 2) : 0;
-
-                return [
-                    'nama' => $school->nama_sekolah,
-                    'kuota' => $totalKuota,
-                    'pendaftar' => $pendaftar,
-                    'rasio' => $rasio,
-                    'status' => $pendaftar >= $totalKuota ? 'Terlampaui' : 'Belum Penuh',
-                ];
-            })->sortByDesc('pendaftar')->take(5)->values();
-        }
-
-        $rasioGlobal = $totalDT > 0 ? round($totalPendaftar / $totalDT, 2) : 0;
-
-        return view('statistik', compact('totalDT', 'totalPendaftar', 'rasioGlobal', 'distribusiJalur', 'top5', 'activeYear'));
+        return redirect(public_url('/rekapitulasi'));
     });
 
     // --- LOGIN PANITIA ---

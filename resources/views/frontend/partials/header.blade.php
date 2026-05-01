@@ -17,7 +17,7 @@
         @if(get_setting('enable_peringkat', true))
             <a href="{{ public_url('/peringkat') }}" class="nav-link">Peringkat</a>
         @endif
-        <a href="{{ public_url('/statistik') }}" class="nav-link">Statistik</a>
+
     </nav>
     @if(Auth::check())
         <div style="display: flex; gap: 1rem; align-items: center;">
@@ -42,10 +42,6 @@
         </div>
     @else
         <div style="display: flex; gap: 1rem;">
-            <a href="{{ public_url('/login-panitia') }}" class="admin-link" style="background: #e0e7ff; color: #4338ca;">
-                <span>👨‍💻</span>
-                <span>Login Panitia</span>
-            </a>
             <a href="{{ url('/admin') }}" class="admin-link">
                 <span>🔒</span>
                 <span>Login SPMB</span>
