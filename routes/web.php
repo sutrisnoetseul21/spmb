@@ -50,6 +50,9 @@ function registerPublicRoutes(): void
 
     // --- PERINGKAT ---
     Route::get('/peringkat', function (\Illuminate\Http\Request $request) {
+        if (!get_setting('enable_peringkat', true)) {
+            abort(404, 'Halaman peringkat saat ini sedang dinonaktifkan.');
+        }
         $activeYear = \App\Models\AcademicYear::where('is_aktif', true)->first();
         $currentSchool = app()->bound('currentSchool') ? app('currentSchool') : null;
 

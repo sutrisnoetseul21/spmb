@@ -11,6 +11,7 @@ use Filament\Forms\Components\Section;
 use Filament\Forms\Components\Tabs;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
 use Filament\Forms\Concerns\InteractsWithForms;
 use Filament\Forms\Contracts\HasForms;
 use Filament\Forms\Form;
@@ -197,6 +198,17 @@ class PengaturanAplikasi extends Page implements HasForms
                                             ->placeholder('Misal: Seluruh proses pendaftaran dilakukan secara online. Pastikan koneksi internet Anda stabil...')
                                             ->rows(3)
                                             ->columnSpanFull(),
+                                    ]),
+                            ]),
+                        Tabs\Tab::make('Pengaturan Fitur')
+                            ->schema([
+                                Section::make('Fitur Peringkat Pendaftar')
+                                    ->description('Atur apakah halaman peringkat pendaftar dapat diakses oleh publik.')
+                                    ->schema([
+                                        Toggle::make('enable_peringkat')
+                                            ->label('Aktifkan Halaman Peringkat')
+                                            ->helperText('Jika dinonaktifkan, menu Peringkat akan disembunyikan dari navigasi.')
+                                            ->default(true),
                                     ]),
                             ]),
                     ])
