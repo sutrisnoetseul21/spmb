@@ -18,43 +18,7 @@
             color: #1e293b;
         }
 
-        /* ===== Header (sama dengan welcome) ===== */
-        .header {
-            position: sticky; top: 0; width: 100%;
-            padding: 0.75rem 2rem;
-            display: flex; justify-content: space-between; align-items: center;
-            z-index: 50;
-            background: linear-gradient(90deg, #00b4d8 0%, #0077b6 100%);
-            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
-        }
-        .header-brand {
-            display: flex; align-items: center; gap: 0.75rem;
-            background: white; padding: 0.25rem 0.75rem; border-radius: 0.5rem;
-        }
-        .header-logo { height: 2.5rem; width: auto; }
-        .header-logo-fallback {
-            height: 2.25rem; width: 2.25rem;
-            background: linear-gradient(135deg, var(--primary), color-mix(in srgb, var(--primary) 70%, #8b5cf6));
-            border-radius: 0.5rem; display: flex; align-items: center; justify-content: center;
-            font-weight: 800; font-size: 0.875rem; color: white;
-        }
-        .header-title { font-weight: 800; font-size: 1.125rem; color: #0f172a; }
-        .admin-link {
-            display: flex; align-items: center; gap: 0.375rem;
-            padding: 0.5rem 1.25rem; border-radius: 0.5rem;
-            font-size: 0.875rem; font-weight: 700; color: #000;
-            background: #ffcc00; text-decoration: none;
-            transition: all 0.2s ease; box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-        }
-        .admin-link:hover { background: #e6b800; transform: translateY(-1px); }
-        .header-nav { display: none; gap: 1.5rem; align-items: center; }
-        @media (min-width: 768px) { .header-nav { display: flex; } }
-        .nav-link {
-            font-size: 0.875rem; font-weight: 700;
-            color: rgba(255,255,255,0.9); text-decoration: none;
-            transition: color 0.2s ease;
-        }
-        .nav-link:hover { color: white; }
+
 
         /* ===== Page Container ===== */
         .page-container {

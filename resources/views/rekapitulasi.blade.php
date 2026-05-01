@@ -17,19 +17,7 @@
             font-family: 'Plus Jakarta Sans', sans-serif;
             background: var(--bg); color: #0f172a; line-height: 1.5;
         }
-        .header {
-            position: sticky; top: 0; width: 100%; padding: 0.75rem 2rem;
-            display: flex; justify-content: space-between; align-items: center;
-            z-index: 50; background: linear-gradient(90deg, #00b4d8 0%, #0077b6 100%);
-            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
-        }
-        .header-brand { background: white; padding: 0.25rem 0.75rem; border-radius: 0.5rem; display: flex; align-items: center; gap: 0.75rem; }
-        .header-logo { height: 2.5rem; }
-        .header-logo-fallback { width: 2.25rem; height: 2.25rem; background: var(--primary); border-radius: 0.5rem; color: white; display: flex; align-items: center; justify-content: center; font-weight: 800; }
-        .header-title { font-weight: 800; font-size: 1.125rem; color: #0f172a; }
-        .nav-link { font-size: 0.875rem; font-weight: 700; color: rgba(255,255,255,0.9); text-decoration: none; margin: 0 0.75rem; transition: color 0.2s; }
-        .nav-link:hover { color: white; }
-        .admin-link { padding: 0.5rem 1rem; border-radius: 0.5rem; font-size: 0.875rem; font-weight: 700; background: #ffcc00; color: #000; text-decoration: none; }
+
         
         .page-header-rekap {
             text-align: center; padding: 4rem 1.5rem 3rem; background: white; border-bottom: 1px solid #e2e8f0; margin-bottom: 3rem;

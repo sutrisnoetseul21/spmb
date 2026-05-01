@@ -77,57 +77,7 @@
             mask-image: radial-gradient(ellipse 60% 60% at 50% 50%, black 30%, transparent 70%);
         }
 
-        /* ===== Header (Original Blue Style) ===== */
-        .header {
-            position: fixed;
-            top: 0;
-            width: 100%;
-            padding: 0.75rem 2rem;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            z-index: 100;
-            background: linear-gradient(90deg, #00b4d8 0%, #0077b6 100%);
-            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
-        }
-        .header-brand {
-            display: flex;
-            align-items: center;
-            gap: 0.75rem;
-            background: white;
-            padding: 0.25rem 0.75rem;
-            border-radius: 0.5rem;
-            text-decoration: none;
-        }
-        .header-logo {
-            height: 2.5rem;
-            width: auto;
-        }
-        .header-title {
-            font-weight: 800;
-            font-size: 1.125rem;
-            letter-spacing: -0.01em;
-            color: #0f172a;
-        }
-        .admin-link {
-            display: flex;
-            align-items: center;
-            gap: 0.375rem;
-            padding: 0.5rem 1.25rem;
-            border-radius: 0.5rem;
-            font-size: 0.875rem;
-            font-weight: 700;
-            color: #000;
-            background: #ffcc00;
-            text-decoration: none;
-            transition: all 0.2s ease;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-            border: none;
-        }
-        .admin-link:hover {
-            background: #e6b800;
-            transform: translateY(-1px);
-        }
+
 
         /* ===== New Hero Style (Based on Request) ===== */
         .hero-custom {
