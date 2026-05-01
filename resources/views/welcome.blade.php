@@ -154,6 +154,7 @@
             z-index: 10;
             max-width: 900px;
             padding: 2rem;
+            padding-top: 150px;
         }
         .hero-welcome { font-size: 1.5rem; font-weight: 600; margin-bottom: 0.5rem; text-shadow: 0 2px 4px rgba(0,0,0,0.5); }
         .hero-main-title { font-size: clamp(2rem, 6vw, 3.5rem); font-weight: 800; margin-bottom: 0.5rem; text-shadow: 0 2px 8px rgba(0,0,0,0.5); line-height: 1.2; }
