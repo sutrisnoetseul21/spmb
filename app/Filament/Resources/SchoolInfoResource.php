@@ -18,13 +18,13 @@ class SchoolInfoResource extends Resource
     protected static ?string $model = SchoolInfo::class;
 
     protected static ?string $navigationIcon = 'heroicon-o-building-library';
-    protected static ?string $navigationLabel = 'Informasi Sekolah';
-    protected static ?string $navigationGroup = 'Data Master';
-    protected static ?int $navigationSort = 2;
-    protected static ?string $slug = 'informasi-sekolah';
+    protected static ?string $navigationLabel = 'Pengaturan Sekolah';
+    protected static ?string $navigationGroup = 'Pengaturan';
+    protected static ?int $navigationSort = 1;
+    protected static ?string $slug = 'pengaturan-sekolah';
 
-    protected static ?string $modelLabel = 'Informasi Sekolah';
-    protected static ?string $pluralModelLabel = 'Informasi Sekolah';
+    protected static ?string $modelLabel = 'Pengaturan Sekolah';
+    protected static ?string $pluralModelLabel = 'Pengaturan Sekolah';
 
     public static function form(Form $form): Form
     {
