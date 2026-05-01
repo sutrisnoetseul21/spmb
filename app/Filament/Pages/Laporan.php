@@ -23,6 +23,7 @@ class Laporan extends Page
 
     public ?string $school_info_id = null;
     public ?string $admission_path_id = null;
+    public ?string $selected_date = null;
 
     public function mount()
     {
@@ -32,14 +33,31 @@ class Laporan extends Page
         }
     }
 
+    protected function getAvailableDateOptions(?string $schoolId = null): array
+    {
+        return Student::query()
+            ->when($schoolId, fn ($query) => $query->where('school_info_id', $schoolId))
+            ->selectRaw('DATE(tanggal_mendaftar) as report_date')
+            ->whereNotNull('tanggal_mendaftar')
+            ->distinct()
+            ->orderByDesc('report_date')
+            ->pluck('report_date')
+            ->mapWithKeys(fn ($date) => [
+                $date => Carbon::parse($date)->format('d M Y'),
+            ])
+            ->all();
+    }
+
     protected function getViewData(): array
     {
         $schoolId = $this->school_info_id;
         $pathId = $this->admission_path_id;
+        $date = $this->selected_date;
 
         $baseQuery = Student::query()
             ->when($schoolId, fn($q) => $q->where('school_info_id', $schoolId))
-            ->when($pathId, fn($q) => $q->where('admission_path_id', $pathId));
+            ->when($pathId, fn($q) => $q->where('admission_path_id', $pathId))
+            ->when($date, fn($q) => $q->whereDate('tanggal_mendaftar', $date));
 
         $totalPendaftar = $baseQuery->count();
         
@@ -53,8 +71,9 @@ class Laporan extends Page
         $dailyRaw = Student::query()
             ->when($schoolId, fn($q) => $q->where('school_info_id', $schoolId))
             ->when($pathId, fn($q) => $q->where('admission_path_id', $pathId))
+            ->when($date, fn($q) => $q->whereDate('tanggal_mendaftar', $date))
             ->select(
-                DB::raw('DATE(created_at) as date'),
+                DB::raw('DATE(tanggal_mendaftar) as date'),
                 'admission_path_id',
                 DB::raw('count(*) as count')
             )
@@ -65,7 +84,7 @@ class Laporan extends Page
         $firstRegistration = Student::query()
             ->when($schoolId, fn($q) => $q->where('school_info_id', $schoolId))
             ->when($pathId, fn($q) => $q->where('admission_path_id', $pathId))
-            ->min('created_at');
+            ->min('tanggal_mendaftar');
             
         $dailyStats = [];
 
@@ -75,6 +94,7 @@ class Laporan extends Page
             // Group by date first
             $groupedByDate = [];
             foreach ($dailyRaw as $item) {
+                if (!$item->date) continue;
                 $groupedByDate[$item->date][$item->admission_path_id] = $item->count;
             }
 
@@ -102,7 +122,6 @@ class Laporan extends Page
         $distanceRanges = DistanceRange::all();
         $scoreRanges = ScoreRange::all();
 
-        // If a specific path is selected, we only show that one.
         $pathsToReport = $pathId 
             ? AdmissionPath::where('id', $pathId)->get()
             : $paths;
@@ -114,7 +133,9 @@ class Laporan extends Page
             if ($path->dasar_seleksi === 'jarak') {
                 $type = 'jarak';
                 foreach($distanceRanges as $range) {
-                    $query = Student::where('admission_path_id', $path->id);
+                    $query = Student::where('admission_path_id', $path->id)
+                        ->when($date, fn($q) => $q->whereDate('tanggal_mendaftar', $date));
+
                     if ($range->min_distance !== null) {
                         $query->where('jarak_sekolah_meter', '>=', $range->min_distance);
                     }
@@ -129,8 +150,9 @@ class Laporan extends Page
             } elseif ($path->dasar_seleksi === 'nilai') {
                 $type = 'nilai';
                 foreach($scoreRanges as $range) {
-                    $query = StudentGrade::whereHas('student', function($q) use ($path) {
-                        $q->where('admission_path_id', $path->id);
+                    $query = StudentGrade::whereHas('student', function($q) use ($path, $date) {
+                        $q->where('admission_path_id', $path->id)
+                          ->when($date, fn($q2) => $q2->whereDate('tanggal_mendaftar', $date));
                     });
                     if ($range->min_score !== null) {
                         $query->where('skor_akhir', '>=', $range->min_score);
@@ -146,8 +168,10 @@ class Laporan extends Page
             } else {
                 $type = 'lainnya';
                 $stats[] = [
-                    'name' => 'Total Pendaftar Keseluruhan',
-                    'count' => Student::where('admission_path_id', $path->id)->count(),
+                    'name' => 'Total Pendaftar',
+                    'count' => Student::where('admission_path_id', $path->id)
+                        ->when($date, fn($q) => $q->whereDate('tanggal_mendaftar', $date))
+                        ->count(),
                 ];
             }
 
@@ -163,6 +187,7 @@ class Laporan extends Page
             'paths' => $paths,
             'dailyStats' => $dailyStats,
             'pathStats' => $pathStats,
+            'availableDates' => $this->getAvailableDateOptions($schoolId),
         ];
     }
 }

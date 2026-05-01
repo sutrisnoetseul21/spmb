@@ -40,6 +40,17 @@
                 </x-filament::input.select>
             </x-filament::input.wrapper>
         </div>
+
+        <div style="min-width: 220px;">
+            <x-filament::input.wrapper label="Filter Tanggal">
+                <x-filament::input.select wire:model.live="selected_date">
+                    <option value="">Semua Tanggal (Rekapitulasi)</option>
+                    @foreach($availableDates as $val => $label)
+                        <option value="{{ $val }}">{{ $label }}</option>
+                    @endforeach
+                </x-filament::input.select>
+            </x-filament::input.wrapper>
+        </div>
     </div>
 
     <div class="grid grid-cols-1 gap-6">
