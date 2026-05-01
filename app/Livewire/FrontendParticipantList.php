@@ -84,6 +84,51 @@ class FrontendParticipantList extends Component
         };
     }
 
+    public function canEdit(Student $student): bool
+    {
+        $user = auth()->user();
+        
+        // Superadmin can edit
+        if ($user->hasRole('superadmin')) return true;
+        
+        // Admin sekolah can edit
+        if ($user->hasRole('admin_sekolah')) return true;
+        
+        // Inputer can edit if they created it
+        if ($user->hasRole('input_peserta') && $student->created_by === $user->id) return true;
+        
+        return false;
+    }
+
+    public function canDelete(Student $student): bool
+    {
+        $user = auth()->user();
+        
+        // Superadmin can delete
+        if ($user->hasRole('superadmin')) return true;
+        
+        // Inputer can delete if they created it
+        if ($user->hasRole('input_peserta') && $student->created_by === $user->id) return true;
+        
+        // Admin sekolah CANNOT delete (as per instructions)
+        return false;
+    }
+
+    public function deleteParticipant(int $id): void
+    {
+        $student = Student::find($id);
+        
+        if (!$student) return;
+
+        if (!$this->canDelete($student)) {
+            $this->dispatch('notify', ['type' => 'error', 'message' => 'Anda tidak memiliki akses untuk menghapus data ini.']);
+            return;
+        }
+
+        $student->delete();
+        $this->dispatch('notify', ['type' => 'success', 'message' => 'Data peserta berhasil dihapus.']);
+    }
+
     protected function getParticipantsQuery(): Builder
     {
         $schoolId = auth()->user()->school_info_id ?: \App\Models\SchoolInfo::first()?->id;

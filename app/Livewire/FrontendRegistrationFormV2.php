@@ -17,21 +17,48 @@ class FrontendRegistrationFormV2 extends Component implements HasForms
     use InteractsWithForms;
 
     public ?array $data = [];
+    public ?Student $student = null;
+    public bool $readonly = false;
 
-    public function mount(): void
+    public function mount(?Student $student = null, bool $readonly = false): void
     {
-        $schoolId = auth()->user()->school_info_id ?: \App\Models\SchoolInfo::first()?->id;
-        $schoolName = \App\Models\SchoolInfo::find($schoolId)?->nama_sekolah ?? '-';
+        $this->readonly = $readonly;
+        if ($student && $student->exists) {
+            $this->student = $student;
+            
+            $formData = $student->toArray();
+            
+            // Format dates for Filament form
+            if ($student->tanggal_mendaftar) {
+                $formData['tanggal_mendaftar'] = $student->tanggal_mendaftar->format('Y-m-d');
+            }
+            
+            // Fill relationships
+            $formData['parent_data'] = $student->parent?->toArray() ?? [];
+            $formData['grade_data'] = $student->grade?->toArray() ?? [];
+            $formData['achievements_data'] = $student->achievements->toArray() ?? [];
+            $formData['documents_data'] = $student->documents->toArray() ?? [];
+            $formData['welfares_data'] = $student->welfares->toArray() ?? [];
+            
+            // Display names
+            $formData['school_info_name_display'] = $student->schoolInfo?->nama_sekolah ?? '-';
+            $formData['academic_year_name_display'] = $student->academicYear?->nama ?? '-';
+            
+            $this->form->fill($formData);
+        } else {
+            $schoolId = auth()->user()->school_info_id ?: \App\Models\SchoolInfo::first()?->id;
+            $schoolName = \App\Models\SchoolInfo::find($schoolId)?->nama_sekolah ?? '-';
 
-        $this->form->fill([
-            'school_info_id' => $schoolId,
-            'school_info_name_display' => $schoolName,
-            'academic_year_id' => AcademicYear::where('is_aktif', true)->first()?->id,
-            'academic_year_name_display' => AcademicYear::where('is_aktif', true)->first()?->nama ?? '-',
-            'tanggal_mendaftar' => now()->format('Y-m-d'),
-            'status_seleksi' => 'draft',
-            'created_by' => auth()->id(),
-        ]);
+            $this->form->fill([
+                'school_info_id' => $schoolId,
+                'school_info_name_display' => $schoolName,
+                'academic_year_id' => AcademicYear::where('is_aktif', true)->first()?->id,
+                'academic_year_name_display' => AcademicYear::where('is_aktif', true)->first()?->nama ?? '-',
+                'tanggal_mendaftar' => now()->format('Y-m-d'),
+                'status_seleksi' => 'draft',
+                'created_by' => auth()->id(),
+            ]);
+        }
     }
 
     public function form(Form $form): Form
@@ -93,13 +120,21 @@ class FrontendRegistrationFormV2 extends Component implements HasForms
                                             $schedule = \App\Models\PpdbSchedule::where('academic_year_id', $activeYear?->id)
                                                 ->first();
                                                 
-                                            if (!$schedule) return [];
-                                            
                                             $dates = [];
-                                            if ($schedule->tgl_pendaftaran_1) $dates[$schedule->tgl_pendaftaran_1->format('Y-m-d')] = $schedule->tgl_pendaftaran_1->locale('id')->isoFormat('dddd, D MMMM YYYY');
-                                            if ($schedule->tgl_pendaftaran_2) $dates[$schedule->tgl_pendaftaran_2->format('Y-m-d')] = $schedule->tgl_pendaftaran_2->locale('id')->isoFormat('dddd, D MMMM YYYY');
-                                            if ($schedule->tgl_pendaftaran_3) $dates[$schedule->tgl_pendaftaran_3->format('Y-m-d')] = $schedule->tgl_pendaftaran_3->locale('id')->isoFormat('dddd, D MMMM YYYY');
+                                            if ($schedule) {
+                                                if ($schedule->tgl_pendaftaran_1) $dates[$schedule->tgl_pendaftaran_1->format('Y-m-d')] = $schedule->tgl_pendaftaran_1->locale('id')->isoFormat('dddd, D MMMM YYYY');
+                                                if ($schedule->tgl_pendaftaran_2) $dates[$schedule->tgl_pendaftaran_2->format('Y-m-d')] = $schedule->tgl_pendaftaran_2->locale('id')->isoFormat('dddd, D MMMM YYYY');
+                                                if ($schedule->tgl_pendaftaran_3) $dates[$schedule->tgl_pendaftaran_3->format('Y-m-d')] = $schedule->tgl_pendaftaran_3->locale('id')->isoFormat('dddd, D MMMM YYYY');
+                                            }
                                             
+                                            // Ensure current value is in options if editing
+                                            if ($this->student && $this->student->tanggal_mendaftar) {
+                                                $currentDate = $this->student->tanggal_mendaftar->format('Y-m-d');
+                                                if (!isset($dates[$currentDate])) {
+                                                    $dates[$currentDate] = $this->student->tanggal_mendaftar->locale('id')->isoFormat('dddd, D MMMM YYYY') . ' (Database)';
+                                                }
+                                            }
+
                                             return $dates;
                                         })
                                         ->default(now()->format('Y-m-d'))
@@ -107,7 +142,13 @@ class FrontendRegistrationFormV2 extends Component implements HasForms
                                 ]),
                             Forms\Components\Select::make('status_seleksi')
                                 ->label('Status Pendaftaran')
-                                ->options(['draft' => 'Draft', 'verified' => 'Verifikasi'])
+                                ->options([
+                                    'draft' => 'Draft', 
+                                    'verified' => 'Verifikasi',
+                                    'accepted' => 'Diterima',
+                                    'rejected' => 'Ditolak',
+                                    'withdrawn' => 'Mengundurkan Diri',
+                                ])
                                 ->default('draft')
                                 ->required(),
                             Forms\Components\Hidden::make('school_info_id'),
@@ -381,7 +422,8 @@ class FrontendRegistrationFormV2 extends Component implements HasForms
                 ])
                 ->skippable()
                 ->contained(false)
-                ->submitAction(view('livewire.partials.wizard-submit-button')),
+                ->disabled($this->readonly)
+                ->submitAction(!$this->readonly ? view('livewire.partials.wizard-submit-button') : null),
             ])
             ->columns(1)
             ->statePath('data')
@@ -395,13 +437,23 @@ class FrontendRegistrationFormV2 extends Component implements HasForms
         DB::transaction(function () use ($data) {
             $studentData = \Illuminate\Support\Arr::except($data, ['parent_data', 'grade_data', 'achievements_data', 'documents_data', 'welfares_data']);
             
-            $student = Student::create($studentData);
+            if ($this->student) {
+                $this->student->update($studentData);
+                $student = $this->student;
+                
+                // Clear existing relationships for complex types (optional but safer for simple logic)
+                $student->achievements()->delete();
+                $student->documents()->delete();
+                $student->welfares()->delete();
+            } else {
+                $student = Student::create($studentData);
+            }
 
             if (!empty($data['parent_data'])) {
-                $student->parent()->create($data['parent_data']);
+                $student->parent()->updateOrCreate(['student_id' => $student->id], $data['parent_data']);
             }
             if (!empty($data['grade_data'])) {
-                $student->grade()->create($data['grade_data']);
+                $student->grade()->updateOrCreate(['student_id' => $student->id], $data['grade_data']);
             }
             if (!empty($data['achievements_data'])) {
                 foreach ($data['achievements_data'] as $ach) {
@@ -420,12 +472,19 @@ class FrontendRegistrationFormV2 extends Component implements HasForms
             }
         });
 
-        session()->flash('success', 'Data pendaftar berhasil disimpan!');
+        session()->flash('success', $this->student ? 'Data pendaftar berhasil diperbarui!' : 'Data pendaftar berhasil disimpan!');
         
-        // Reset form
+        if ($this->student) {
+            return redirect(public_url('/daftar-peserta'));
+        }
+
+        // Reset form for new registrations
+        $schoolId = auth()->user()->school_info_id ?: \App\Models\SchoolInfo::first()?->id;
+        $schoolName = \App\Models\SchoolInfo::find($schoolId)?->nama_sekolah ?? '-';
+
         $this->form->fill([
-            'school_info_id' => auth()->user()->school_info_id,
-            'school_info_name_display' => auth()->user()?->schoolInfo?->nama_sekolah ?? '-',
+            'school_info_id' => $schoolId,
+            'school_info_name_display' => $schoolName,
             'academic_year_id' => AcademicYear::where('is_aktif', true)->first()?->id,
             'academic_year_name_display' => AcademicYear::where('is_aktif', true)->first()?->nama ?? '-',
             'tanggal_mendaftar' => now()->format('Y-m-d'),

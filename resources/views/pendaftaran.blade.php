@@ -602,6 +602,11 @@
             font-weight: 600 !important;
         }
 
+        .filament-form-wrapper select.fi-select-input option {
+            background-color: #ffffff !important;
+            color: #1f2937 !important;
+        }
+
         .filament-form-wrapper select.fi-select-input {
             background-image: linear-gradient(45deg, transparent 50%, #0f5bd7 50%), linear-gradient(135deg, #0f5bd7 50%, transparent 50%) !important;
             background-position: calc(100% - 1.15rem) calc(50% - 0.18rem), calc(100% - 0.8rem) calc(50% - 0.18rem) !important;

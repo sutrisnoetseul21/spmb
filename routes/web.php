@@ -209,6 +209,14 @@ function registerPublicRoutes(): void
             return view('pendaftaran');
         })->name('pendaftaran');
 
+        Route::get('/pendaftaran/edit/{student}', function (\App\Models\Student $student) {
+            return view('pendaftaran-edit', ['student' => $student]);
+        })->name('pendaftaran.edit');
+
+        Route::get('/pendaftaran/view/{student}', function (\App\Models\Student $student) {
+            return view('pendaftaran-view', ['student' => $student]);
+        })->name('pendaftaran.view');
+
 
         Route::get('/daftar-peserta', function () {
             return view('daftar-peserta');
