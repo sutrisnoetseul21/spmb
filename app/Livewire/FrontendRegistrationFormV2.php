@@ -83,9 +83,23 @@ class FrontendRegistrationFormV2 extends Component implements HasForms
                                         ->helperText('Diisi manual oleh Panitia Seleksi/Verifikator.')
                                         ->maxLength(20)
                                         ->unique('students', 'no_pendaftaran', ignoreRecord: true, modifyRuleUsing: fn ($rule, $get) => $rule->where('school_info_id', $get('school_info_id'))),
-                                    Forms\Components\DatePicker::make('tanggal_mendaftar')
+                                    Forms\Components\Select::make('tanggal_mendaftar')
                                         ->label('Tanggal Mendaftar')
-                                        ->default(now())
+                                        ->options(function () {
+                                            $activeYear = \App\Models\AcademicYear::where('is_aktif', true)->first();
+                                            $schedule = \App\Models\PpdbSchedule::where('academic_year_id', $activeYear?->id)
+                                                ->first();
+                                                
+                                            if (!$schedule) return [];
+                                            
+                                            $dates = [];
+                                            if ($schedule->tgl_pendaftaran_1) $dates[$schedule->tgl_pendaftaran_1->format('Y-m-d')] = $schedule->tgl_pendaftaran_1->locale('id')->isoFormat('dddd, D MMMM YYYY');
+                                            if ($schedule->tgl_pendaftaran_2) $dates[$schedule->tgl_pendaftaran_2->format('Y-m-d')] = $schedule->tgl_pendaftaran_2->locale('id')->isoFormat('dddd, D MMMM YYYY');
+                                            if ($schedule->tgl_pendaftaran_3) $dates[$schedule->tgl_pendaftaran_3->format('Y-m-d')] = $schedule->tgl_pendaftaran_3->locale('id')->isoFormat('dddd, D MMMM YYYY');
+                                            
+                                            return $dates;
+                                        })
+                                        ->default(now()->format('Y-m-d'))
                                         ->required(),
                                 ]),
                             Forms\Components\Select::make('status_seleksi')

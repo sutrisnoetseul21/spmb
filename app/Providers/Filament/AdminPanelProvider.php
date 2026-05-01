@@ -38,9 +38,14 @@ class AdminPanelProvider extends PanelProvider
                 return get_setting('site_name', 'PPDB Admin');
             })
             ->brandLogo(get_setting('site_logo') ? asset('storage/' . get_setting('site_logo')) : null)
+            ->font('Plus Jakarta Sans', url: 'https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap')
             ->colors([
-                'primary' => get_setting('primary_color') ? \Filament\Support\Colors\Color::hex(get_setting('primary_color')) : Color::Amber,
+                'primary' => get_setting('primary_color') ? \Filament\Support\Colors\Color::hex(get_setting('primary_color')) : Color::Blue,
             ])
+            ->renderHook(
+                'panels::head.done',
+                fn (): string => '<link rel="stylesheet" href="' . asset('resources/css/filament-custom.css') . '">',
+            )
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\\Filament\\Resources')
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\\Filament\\Pages')
             ->pages([

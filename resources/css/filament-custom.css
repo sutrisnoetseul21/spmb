@@ -1,0 +1,118 @@
+
+/* ── Plus Jakarta Sans Font ── */
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+.fi-body {
+    font-family: 'Plus Jakarta Sans', sans-serif !important;
+}
+
+/* ── Customizing Wizard Stepper to match Pendaftaran V2 ── */
+.fi-fo-wizard-header {
+    background: linear-gradient(180deg, rgba(250, 252, 255, 0.98) 0%, #ffffff 100%) !important;
+    border-radius: 1.35rem !important;
+    border: 1.5px solid #d7e6f7 !important;
+    box-shadow: 0 24px 48px -34px rgba(15, 23, 42, 0.34) !important;
+    padding: 1.6rem 2rem !important;
+    margin-bottom: 2rem !important;
+}
+
+.fi-fo-wizard-header-step-icon-ctn {
+    width: 3rem !important;
+    height: 3rem !important;
+    border-radius: 1rem !important;
+    background: #ffffff !important;
+    border: 1.5px solid #d9e6f5 !important;
+    box-shadow: 0 18px 28px -24px rgba(37, 99, 235, 0.22) !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    transition: all 0.3s ease !important;
+}
+
+.fi-fo-wizard-header-step.fi-active .fi-fo-wizard-header-step-icon-ctn,
+.fi-fo-wizard-header-step.fi-completed .fi-fo-wizard-header-step-icon-ctn {
+    background: linear-gradient(135deg, #2563eb 0%, #14b8a6 100%) !important;
+    border-color: transparent !important;
+    box-shadow: 0 0 0 5px rgba(37, 99, 235, 0.12), 0 20px 34px -22px rgba(20, 184, 166, 0.65) !important;
+}
+
+.fi-fo-wizard-header-step.fi-active .fi-fo-wizard-header-step-icon-ctn svg,
+.fi-fo-wizard-header-step.fi-completed .fi-fo-wizard-header-step-icon-ctn svg {
+    color: #ffffff !important;
+}
+
+.fi-fo-wizard-header-step-label {
+    font-size: 0.75rem !important;
+    font-weight: 700 !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.06em !important;
+}
+
+/* ── INPUT FIELDS — SOLID WHITE MODERN ── */
+.fi-input-wrp, .fi-select-wrp, .fi-textarea-wrp {
+    border-radius: 1rem !important;
+    border: 1.5px solid #d7e6f7 !important;
+    background: linear-gradient(180deg, #ffffff 0%, #fbfdff 100%) !important;
+    box-shadow: 0 16px 28px -28px rgba(37, 99, 235, 0.28) !important;
+    transition: all 0.2s ease !important;
+}
+
+.fi-input-wrp:focus-within, .fi-select-wrp:focus-within, .fi-textarea-wrp:focus-within {
+    border-color: #7cb7ff !important;
+    box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.1), 0 20px 32px -26px rgba(20, 184, 166, 0.44) !important;
+}
+
+/* ── SELECT OPTIONS (Choices.js) ── */
+/* This part targets the dropdown options to match the "Pendaftaran V2" style */
+.choices__list--dropdown, .choices__list[aria-expanded] {
+    margin-top: 0.75rem !important;
+    border: 1.5px solid #cfe0ff !important;
+    border-radius: 1rem !important;
+    background: linear-gradient(180deg, #ffffff 0%, #f7fbff 100%) !important;
+    box-shadow: 0 28px 46px -30px rgba(37, 99, 235, 0.4) !important;
+    padding: 0.4rem !important;
+}
+
+.choices__item--choice {
+    border-radius: 0.9rem !important;
+    padding: 0.85rem 0.95rem !important;
+    color: #1e293b !important;
+    font-weight: 700 !important;
+    margin-bottom: 0.2rem !important;
+    border: 1px solid transparent !important;
+    transition: all 0.18s ease !important;
+}
+
+.choices__item--choice.choices__item--selectable.is-highlighted {
+    background: linear-gradient(135deg, rgba(37, 99, 235, 0.1) 0%, rgba(20, 184, 166, 0.12) 100%) !important;
+    color: #0f4ab8 !important;
+    border-color: #cfe0ff !important;
+}
+
+.choices__item--choice.is-selected {
+    background: linear-gradient(135deg, #2563eb 0%, #14b8a6 100%) !important;
+    color: #ffffff !important;
+    box-shadow: 0 18px 28px -22px rgba(20, 184, 166, 0.62) !important;
+}
+
+/* ── LABELS & FIELDSETS ── */
+.fi-fo-field-wrp-label label {
+    font-weight: 700 !important;
+    font-size: 0.77rem !important;
+    color: #48627d !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.06em !important;
+}
+
+.fi-fo-fieldset {
+    border-radius: 1.1rem !important;
+    border: 1.5px solid #dce8f6 !important;
+    background: linear-gradient(180deg, #ffffff 0%, #f8fbff 100%) !important;
+    box-shadow: 0 20px 34px -30px rgba(37, 99, 235, 0.28) !important;
+}
+
+/* ── WIZARD BUTTONS ── */
+.fi-fo-wizard .fi-btn {
+    border-radius: 0.95rem !important;
+    font-weight: 700 !important;
+}

@@ -27,7 +27,7 @@ class CreateStudentV2 extends CreateRecord
                             Forms\Components\Grid::make(2)
                                 ->schema([
                                     Forms\Components\Hidden::make('school_info_id')
-                                        ->default(fn () => \App\Models\SchoolInfo::first()?->id)
+                                        ->default(fn () => \App\Models\SchoolInfo::first()?->id ?? 1)
                                         ->required()
                                         ->dehydrated(),
                                     Forms\Components\Select::make('academic_year_id')
@@ -55,7 +55,6 @@ class CreateStudentV2 extends CreateRecord
                                             }
                                         })
                                         ->preload()
-                                        ->searchable()
                                         ->required(),
                                     Forms\Components\Select::make('school_of_origin_id')
                                         ->label('Sekolah Asal (SD/MI)')
@@ -65,7 +64,6 @@ class CreateStudentV2 extends CreateRecord
                                                 $query->where('school_info_id', $schoolId);
                                             }
                                         })
-                                        ->searchable()
                                         ->preload()
                                         ->required()
                                         ->createOptionForm([
@@ -105,14 +103,6 @@ class CreateStudentV2 extends CreateRecord
                                             if ($schedule->tgl_pendaftaran_2) $dates[$schedule->tgl_pendaftaran_2->format('Y-m-d')] = $schedule->tgl_pendaftaran_2->locale('id')->isoFormat('dddd, D MMMM YYYY');
                                             if ($schedule->tgl_pendaftaran_3) $dates[$schedule->tgl_pendaftaran_3->format('Y-m-d')] = $schedule->tgl_pendaftaran_3->locale('id')->isoFormat('dddd, D MMMM YYYY');
                                             
-                                            if (empty($dates) && $schedule->tgl_pendaftaran_mulai && $schedule->tgl_pendaftaran_selesai) {
-                                                $start = $schedule->tgl_pendaftaran_mulai;
-                                                $end = $schedule->tgl_pendaftaran_selesai;
-                                                while ($start <= $end) {
-                                                    $dates[$start->format('Y-m-d')] = $start->locale('id')->isoFormat('dddd, D MMMM YYYY');
-                                                    $start = $start->copy()->addDay();
-                                                }
-                                            }
                                             return $dates;
                                         })
                                         ->default(now()->format('Y-m-d'))
