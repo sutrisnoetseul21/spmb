@@ -177,7 +177,7 @@ class FrontendRegistrationFormV2 extends Component implements HasForms
                                         ->schema([
                                             Forms\Components\TextInput::make('nama_ayah')->label('Nama'),
                                             Forms\Components\TextInput::make('nik_ayah')->label('NIK')->maxLength(16),
-                                            Forms\Components\TextInput::make('tahun_lahir_ayah')->label('Thn Lahir')->numeric()->maxLength(4),
+                                            Forms\Components\TextInput::make('tahun_lahir_ayah')->label('Thn Lahir')->numeric()->maxLength(4)->minValue(1940)->maxValue(now()->year - 20)->nullable()->validationMessages(['min' => 'Tahun lahir minimal 1940', 'max' => 'Tahun lahir maksimal ' . (now()->year - 20)]),
                                             Forms\Components\Select::make('pendidikan_ayah')->options(['SD' => 'SD', 'SMP' => 'SMP', 'SMA' => 'SMA', 'S1' => 'S1', 'S2' => 'S2'])->label('Pendidikan'),
                                             Forms\Components\Select::make('pekerjaan_ayah')->options(['PNS' => 'PNS', 'Wiraswasta' => 'Wiraswasta', 'Petani' => 'Petani', 'Buruh' => 'Buruh', 'Lainnya' => 'Lainnya'])->label('Pekerjaan'),
                                             Forms\Components\Select::make('penghasilan_ayah')->options(['<500k' => '< 500rb', '500k-1m' => '500rb-1jt', '1m-2m' => '1jt-2jt', '>2m' => '> 2jt'])->label('Penghasilan'),
@@ -186,7 +186,7 @@ class FrontendRegistrationFormV2 extends Component implements HasForms
                                         ->schema([
                                             Forms\Components\TextInput::make('nama_ibu')->label('Nama'),
                                             Forms\Components\TextInput::make('nik_ibu')->label('NIK')->maxLength(16),
-                                            Forms\Components\TextInput::make('tahun_lahir_ibu')->label('Thn Lahir')->numeric()->maxLength(4),
+                                            Forms\Components\TextInput::make('tahun_lahir_ibu')->label('Thn Lahir')->numeric()->maxLength(4)->minValue(1940)->maxValue(now()->year - 20)->nullable()->validationMessages(['min' => 'Tahun lahir minimal 1940', 'max' => 'Tahun lahir maksimal ' . (now()->year - 20)]),
                                             Forms\Components\Select::make('pendidikan_ibu')->options(['SD' => 'SD', 'SMP' => 'SMP', 'SMA' => 'SMA', 'S1' => 'S1', 'S2' => 'S2'])->label('Pendidikan'),
                                             Forms\Components\Select::make('pekerjaan_ibu')->options(['Ibu Rumah Tangga' => 'Ibu Rumah Tangga', 'PNS' => 'PNS', 'Wiraswasta' => 'Wiraswasta', 'Lainnya' => 'Lainnya'])->label('Pekerjaan'),
                                             Forms\Components\Select::make('penghasilan_ibu')->options(['<500k' => '< 500rb', '500k-1m' => '500rb-1jt', '1m-2m' => '1jt-2jt', '>2m' => '> 2jt'])->label('Penghasilan'),
@@ -195,7 +195,7 @@ class FrontendRegistrationFormV2 extends Component implements HasForms
                                         ->schema([
                                             Forms\Components\TextInput::make('nama_wali')->label('Nama'),
                                             Forms\Components\TextInput::make('nik_wali')->label('NIK'),
-                                            Forms\Components\TextInput::make('tahun_lahir_wali')->label('Thn Lahir'),
+                                            Forms\Components\TextInput::make('tahun_lahir_wali')->label('Thn Lahir')->numeric()->maxValue(now()->year - 20)->minValue(1940)->nullable()->validationMessages(['min' => 'Tahun lahir minimal 1940', 'max' => 'Tahun lahir maksimal ' . (now()->year - 20)]),
                                             Forms\Components\Select::make('pendidikan_wali')->options(['SD' => 'SD', 'SMP' => 'SMP', 'SMA' => 'SMA', 'S1' => 'S1'])->label('Pendidikan'),
                                             Forms\Components\Select::make('pekerjaan_wali')->options(['PNS' => 'PNS', 'Wiraswasta' => 'Wiraswasta', 'Lainnya' => 'Lainnya'])->label('Pekerjaan'),
                                             Forms\Components\Select::make('penghasilan_wali')->options(['<500k' => '< 500rb', '>2m' => '> 2jt'])->label('Penghasilan'),
@@ -227,24 +227,28 @@ class FrontendRegistrationFormV2 extends Component implements HasForms
                                         ->numeric()
                                         ->live(onBlur: true)
                                         ->afterStateUpdated(function (Forms\Set $set, Forms\Get $get) {
-                                            $total = (float)($get('rata_rata_rapor') ?? 0) + (float)($get('nilai_tka_mtk') ?? 0) + (float)($get('nilai_tka_bindo') ?? 0) + (float)($get('skor_prestasi') ?? 0);
-                                            $set('skor_akhir', $total);
+                                            $bobotRapot = (float)(\App\Models\AppSetting::where('key', 'bobot_rapot')->first()?->value ?? 25);
+                                            $bobotTka = (float)(\App\Models\AppSetting::where('key', 'bobot_tka')->first()?->value ?? 75);
+
+                                            $rapor = (float)($get('rata_rata_rapor') ?? 0) * ($bobotRapot / 100);
+                                            $tka = (float)($get('nilai_tka') ?? 0) * ($bobotTka / 100);
+                                            $prestasi = (float)($get('skor_prestasi') ?? 0);
+
+                                            $set('skor_akhir', $rapor + $tka + $prestasi);
                                         }),
-                                    Forms\Components\TextInput::make('nilai_tka_mtk')
-                                        ->label('Nilai TKA MTK')
+                                    Forms\Components\TextInput::make('nilai_tka')
+                                        ->label('Nilai TKA')
                                         ->numeric()
                                         ->live(onBlur: true)
                                         ->afterStateUpdated(function (Forms\Set $set, Forms\Get $get) {
-                                            $total = (float)($get('rata_rata_rapor') ?? 0) + (float)($get('nilai_tka_mtk') ?? 0) + (float)($get('nilai_tka_bindo') ?? 0) + (float)($get('skor_prestasi') ?? 0);
-                                            $set('skor_akhir', $total);
-                                        }),
-                                    Forms\Components\TextInput::make('nilai_tka_bindo')
-                                        ->label('Nilai TKA B.Indo')
-                                        ->numeric()
-                                        ->live(onBlur: true)
-                                        ->afterStateUpdated(function (Forms\Set $set, Forms\Get $get) {
-                                            $total = (float)($get('rata_rata_rapor') ?? 0) + (float)($get('nilai_tka_mtk') ?? 0) + (float)($get('nilai_tka_bindo') ?? 0) + (float)($get('skor_prestasi') ?? 0);
-                                            $set('skor_akhir', $total);
+                                            $bobotRapot = (float)(\App\Models\AppSetting::where('key', 'bobot_rapot')->first()?->value ?? 25);
+                                            $bobotTka = (float)(\App\Models\AppSetting::where('key', 'bobot_tka')->first()?->value ?? 75);
+
+                                            $rapor = (float)($get('rata_rata_rapor') ?? 0) * ($bobotRapot / 100);
+                                            $tka = (float)($get('nilai_tka') ?? 0) * ($bobotTka / 100);
+                                            $prestasi = (float)($get('skor_prestasi') ?? 0);
+
+                                            $set('skor_akhir', $rapor + $tka + $prestasi);
                                         }),
                                     Forms\Components\TextInput::make('skor_prestasi')
                                         ->label('Rekap Skor Prestasi')
@@ -267,21 +271,33 @@ class FrontendRegistrationFormV2 extends Component implements HasForms
                                             Forms\Components\Select::make('tingkat')->options([
                                                 'Sekolah' => 'Sekolah', 'Kecamatan' => 'Kecamatan', 'Kabupaten' => 'Kabupaten', 'Provinsi' => 'Provinsi', 'Nasional' => 'Nasional', 'Internasional' => 'Internasional'
                                             ])->required(),
-                                            Forms\Components\TextInput::make('tahun')->numeric()->label('Tahun'),
+                                            Forms\Components\TextInput::make('tahun')->numeric()->label('Tahun')->minValue(1940)->maxValue(now()->year)->validationMessages(['min' => 'Tahun minimal 1940', 'max' => 'Tahun tidak boleh melebihi tahun sekarang']),
                                             Forms\Components\Select::make('peringkat')->options(['Juara 1' => 'Juara 1', 'Juara 2' => 'Juara 2', 'Juara 3' => 'Juara 3', 'Harapan' => 'Harapan']),
                                             Forms\Components\TextInput::make('skor')->label('Skor')->numeric()->default(0)->live(onBlur: true),
+                                            Forms\Components\FileUpload::make('file_piagam')
+                                                ->label('Upload Piagam/Sertifikat')
+                                                ->disk('public')
+                                                ->directory('student-achievements')
+                                                ->visibility('public')
+                                                ->required(fn ($get) => (float)($get('skor') ?? 0) > 0)
+                                                ->helperText('Wajib diupload jika ada skor prestasi.'),
                                         ])
-                                        ->columns(3)
+                                        ->columns(2)
                                         ->defaultItems(0)
                                         ->live()
                                         ->afterStateUpdated(function (Forms\Set $set, Forms\Get $get) {
                                             $achievements = $get('achievements_data') ?? [];
                                             $skorPrestasi = array_reduce($achievements, fn ($carry, $item) => $carry + (float)($item['skor'] ?? 0), 0);
+                                            
                                             $set('grade_data.skor_prestasi', $skorPrestasi);
-                                            $rapor = (float)($get('grade_data.rata_rata_rapor') ?? 0);
-                                            $mtk = (float)($get('grade_data.nilai_tka_mtk') ?? 0);
-                                            $bindo = (float)($get('grade_data.nilai_tka_bindo') ?? 0);
-                                            $set('grade_data.skor_akhir', $rapor + $mtk + $bindo + $skorPrestasi);
+                                            
+                                            $bobotRapot = (float)(\App\Models\AppSetting::where('key', 'bobot_rapot')->first()?->value ?? 25);
+                                            $bobotTka = (float)(\App\Models\AppSetting::where('key', 'bobot_tka')->first()?->value ?? 75);
+
+                                            $rapor = (float)($get('grade_data.rata_rata_rapor') ?? 0) * ($bobotRapot / 100);
+                                            $tka = (float)($get('grade_data.nilai_tka') ?? 0) * ($bobotTka / 100);
+
+                                            $set('grade_data.skor_akhir', $rapor + $tka + $skorPrestasi);
                                         }),
                                 ]),
                         ]),
