@@ -62,6 +62,9 @@ class PengaturanSekolah extends Page implements HasForms
                                     ->label('NPSN')
                                     ->required()
                                     ->maxLength(255),
+                                TextInput::make('kepala_sekolah')
+                                    ->label('Kepala Sekolah')
+                                    ->maxLength(255),
                             ]),
                     ]),
                 Section::make('Lokasi & Kontak')

@@ -222,6 +222,12 @@ function registerPublicRoutes(): void
             return view('daftar-peserta');
         })->name('daftar-peserta');
     });
+
+    Route::middleware(['auth', 'role:superadmin'])->group(function () {
+        Route::get('/informasi-sekolah', function () {
+            return view('informasi-sekolah');
+        })->name('informasi-sekolah');
+    });
 }
 
 // ============================================================
