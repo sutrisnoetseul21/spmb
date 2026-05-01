@@ -25,6 +25,11 @@ function registerPublicRoutes(): void
         return view('informasi');
     });
 
+    // --- REKAPITULASI ---
+    Route::get('/rekapitulasi', function () {
+        return view('rekapitulasi');
+    });
+
     // --- KUOTA PENDAFTARAN ---
     Route::get('/kuota-pendaftaran', function () {
         $activeYear = \App\Models\AcademicYear::where('is_aktif', true)->first();

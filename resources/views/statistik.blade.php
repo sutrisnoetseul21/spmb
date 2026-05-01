@@ -309,57 +309,10 @@
         </div>
         @endif
 
-        <!-- Top 5 Sekolah Terpopuler -->
-        @if($top5->count() > 0)
-        <div class="section-card">
-            <h2 class="section-title">Tingkat Persaingan 5 Sekolah Terpopuler</h2>
-            <p class="section-desc">Data persaingan real-time menunjukkan sekolah mana yang paling diminati calon siswa.</p>
-
-            <div style="overflow-x: auto;">
-                <table class="top5-table">
-                    <thead>
-                        <tr>
-                            <th>Peringkat</th>
-                            <th>Sekolah Tujuan</th>
-                            <th>Daya Tampung (Kuota)</th>
-                            <th>Total Pendaftar</th>
-                            <th>Rasio Persaingan</th>
-                            <th>Status Kuota</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @foreach($top5 as $i => $s)
-                        <tr>
-                            <td><strong>{{ $i + 1 }}</strong></td>
-                            <td><strong>{{ $s['nama'] }}</strong></td>
-                            <td>{{ number_format($s['kuota']) }}</td>
-                            <td>{{ number_format($s['pendaftar']) }}</td>
-                            <td>
-                                @php
-                                    $rasioClass = 'rasio-longgar';
-                                    $rasioLabel = 'Longgar';
-                                    if ($s['rasio'] >= 2) { $rasioClass = 'rasio-ketat'; $rasioLabel = 'Ketat'; }
-                                    elseif ($s['rasio'] >= 1.3) { $rasioClass = 'rasio-sedang'; $rasioLabel = 'Sedang'; }
-                                @endphp
-                                <span class="{{ $rasioClass }}">{{ $s['rasio'] }}:1 ({{ $rasioLabel }})</span>
-                            </td>
-                            <td>
-                                <span class="status-badge-sm {{ $s['status'] === 'Terlampaui' ? 'status-terlampaui' : 'status-belum' }}">
-                                    {{ $s['status'] }}
-                                </span>
-                            </td>
-                        </tr>
-                        @endforeach
-                    </tbody>
-                </table>
-            </div>
-        </div>
-        @endif
-
         <!-- CTA -->
         <div class="cta-section">
-            <p>Data ini menunjukkan persaingan yang tinggi. Segera cek posisi peringkat Anda!</p>
-            <a href="{{ public_url('/peringkat') }}">🏆 CEK POSISI PERINGKAT SAYA</a>
+            <p>Data ini menunjukkan persaingan yang tinggi. Segera cek sebaran pendaftar di menu rekapitulasi!</p>
+            <a href="{{ public_url('/rekapitulasi') }}">📊 LIHAT REKAPITULASI PENDAFTARAN</a>
         </div>
     </div>
 
