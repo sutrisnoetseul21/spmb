@@ -10,7 +10,7 @@
 
 <div class="participant-table-shell">
     <div class="participant-search-banner">
-        <h2>Daftar Peserta SPMB {{ strtoupper(auth()->user()?->schoolInfo?->nama_sekolah ?? 'SEKOLAH') }}</h2>
+        <h2>Daftar Peserta SPMB {{ strtoupper(app()->bound('currentSchool') ? app('currentSchool')->nama_sekolah : (auth()->user()?->schoolInfo?->nama_sekolah ?? 'SEKOLAH')) }}</h2>
         <div class="participant-search-form">
             <label class="participant-search participant-search--banner">
                 <svg viewBox="0 0 24 24" aria-hidden="true">

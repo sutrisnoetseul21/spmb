@@ -20,9 +20,12 @@ class FrontendRegistrationFormV2 extends Component implements HasForms
 
     public function mount(): void
     {
+        $schoolId = auth()->user()->school_info_id ?: \App\Models\SchoolInfo::first()?->id;
+        $schoolName = \App\Models\SchoolInfo::find($schoolId)?->nama_sekolah ?? '-';
+
         $this->form->fill([
-            'school_info_id' => auth()->user()->school_info_id,
-            'school_info_name_display' => auth()->user()?->schoolInfo?->nama_sekolah ?? '-',
+            'school_info_id' => $schoolId,
+            'school_info_name_display' => $schoolName,
             'academic_year_id' => AcademicYear::where('is_aktif', true)->first()?->id,
             'academic_year_name_display' => AcademicYear::where('is_aktif', true)->first()?->nama ?? '-',
             'tanggal_mendaftar' => now()->format('Y-m-d'),
@@ -46,7 +49,7 @@ class FrontendRegistrationFormV2 extends Component implements HasForms
                                 ->schema([
                                     Forms\Components\TextInput::make('school_info_name_display')
                                         ->label('Sekolah Tujuan')
-                                        ->default(fn () => auth()->user()?->schoolInfo?->nama_sekolah ?? '-')
+                                        ->default(fn () => app()->bound('currentSchool') ? app('currentSchool')->nama_sekolah : (auth()->user()?->schoolInfo?->nama_sekolah ?? '-'))
                                         ->disabled()
                                         ->dehydrated(false),
                                     Forms\Components\TextInput::make('academic_year_name_display')
@@ -60,7 +63,7 @@ class FrontendRegistrationFormV2 extends Component implements HasForms
                                     Forms\Components\Select::make('admission_path_id')
                                         ->label('Jalur Pendaftaran')
                                         ->relationship('admissionPath', 'nama', function (Builder $query, Forms\Get $get) {
-                                            $schoolId = $get('school_info_id') ?? auth()->user()->school_info_id;
+                                            $schoolId = $get('school_info_id') ?: (auth()->user()->school_info_id ?: \App\Models\SchoolInfo::first()?->id);
                                             $activeYear = \App\Models\AcademicYear::where('is_aktif', true)->first();
                                             if ($schoolId) $query->where('school_info_id', $schoolId);
                                             if ($activeYear) $query->where('academic_year_id', $activeYear->id);
@@ -70,7 +73,7 @@ class FrontendRegistrationFormV2 extends Component implements HasForms
                                     Forms\Components\Select::make('school_of_origin_id')
                                         ->label('Sekolah Asal (SD/MI)')
                                         ->relationship('schoolOfOrigin', 'nama', function (Builder $query, Forms\Get $get) {
-                                            $schoolId = $get('school_info_id') ?? auth()->user()->school_info_id;
+                                            $schoolId = $get('school_info_id') ?: (auth()->user()->school_info_id ?: \App\Models\SchoolInfo::first()?->id);
                                             if ($schoolId) $query->where('school_info_id', $schoolId);
                                         })
                                         ->preload()
@@ -430,7 +433,7 @@ class FrontendRegistrationFormV2 extends Component implements HasForms
             'created_by' => auth()->id(),
         ]);
         
-        return redirect(public_url('/pendaftaranv2'));
+        return redirect(public_url('/pendaftaran'));
     }
 
     public function render()

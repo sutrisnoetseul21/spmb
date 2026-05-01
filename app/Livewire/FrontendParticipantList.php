@@ -86,6 +86,7 @@ class FrontendParticipantList extends Component
 
     protected function getParticipantsQuery(): Builder
     {
+        $schoolId = auth()->user()->school_info_id ?: \App\Models\SchoolInfo::first()?->id;
         $search = trim($this->search);
 
         return Student::query()
@@ -93,7 +94,7 @@ class FrontendParticipantList extends Component
                 'admissionPath:id,nama',
                 'schoolOfOrigin:id,nama',
             ])
-            ->where('school_info_id', auth()->user()->school_info_id)
+            ->where('school_info_id', $schoolId)
             ->whereHas('academicYear', fn (Builder $query) => $query->where('is_aktif', true))
             ->when($this->pathFilter !== '', fn (Builder $query) => $query->where('admission_path_id', $this->pathFilter))
             ->when($this->statusFilter !== '', fn (Builder $query) => $query->where('status_seleksi', $this->statusFilter))
@@ -139,13 +140,13 @@ class FrontendParticipantList extends Component
 
     public function render()
     {
-        $activeYearId = Student::query()
-            ->where('school_info_id', auth()->user()->school_info_id)
-            ->whereHas('academicYear', fn (Builder $query) => $query->where('is_aktif', true))
-            ->value('academic_year_id');
+        $schoolId = auth()->user()->school_info_id ?: \App\Models\SchoolInfo::first()?->id;
+
+        $activeYear = \App\Models\AcademicYear::where('is_aktif', true)->first();
+        $activeYearId = $activeYear?->id;
 
         $pathOptions = AdmissionPath::query()
-            ->where('school_info_id', auth()->user()->school_info_id)
+            ->where('school_info_id', $schoolId)
             ->when($activeYearId, fn (Builder $query) => $query->where('academic_year_id', $activeYearId))
             ->orderBy('nama')
             ->pluck('nama', 'id');
