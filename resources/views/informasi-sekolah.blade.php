@@ -10,20 +10,16 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    <link rel="stylesheet" href="{{ asset('css/panitia-header.css') }}">
     @livewireStyles
     
     <style>
         :root {
-            --primary: #2563eb;
-            --primary-light: #eff6ff;
             --text: #0f172a;
             --muted: #64748b;
             --bg: #f8fbff;
             --line: #e2e8f0;
-            --header-from: #00b4d8;
-            --header-to: #0077b6;
             --card-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.01);
         }
 

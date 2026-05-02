@@ -118,7 +118,10 @@ class SchoolInfoManager extends Component
         );
 
         $this->isEditing = false;
+        
         $this->dispatch('school-info-saved');
+
+        session()->flash('message', 'Informasi sekolah berhasil diperbarui.');
     }
 
     public function render()
