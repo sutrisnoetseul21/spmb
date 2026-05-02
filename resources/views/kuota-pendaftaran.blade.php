@@ -3,10 +3,12 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Kuota Pendaftaran - {{ (isset($currentSchool) && $currentSchool) ? $currentSchool->nama_sekolah : get_setting('site_name', 'SPMB') }}</title>
+    <title>Daya Tampung - {{ (isset($currentSchool) && $currentSchool) ? $currentSchool->nama_sekolah : get_setting('site_name', 'SPMB') }}</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
     <style>
         *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
         :root { 
@@ -25,49 +27,12 @@
             line-height: 1.5;
         }
 
-        /* ===== Header (Consistent) ===== */
-        .header {
-            position: sticky; top: 0; width: 100%;
-            padding: 0.75rem 2rem;
-            display: flex; justify-content: space-between; align-items: center;
-            z-index: 50;
-            background: linear-gradient(90deg, #00b4d8 0%, #0077b6 100%);
-            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
-        }
-        .header-brand {
-            display: flex; align-items: center; gap: 0.75rem;
-            background: white; padding: 0.25rem 0.75rem; border-radius: 0.5rem;
-        }
-        .header-logo { height: 2.5rem; width: auto; }
-        .header-logo-fallback {
-            height: 2.25rem; width: 2.25rem;
-            background: linear-gradient(135deg, var(--primary), #00b4d8);
-            border-radius: 0.5rem; display: flex; align-items: center; justify-content: center;
-            font-weight: 800; font-size: 0.875rem; color: white;
-        }
-        .header-title { font-weight: 800; font-size: 1.125rem; color: #0f172a; }
-        .admin-link {
-            display: flex; align-items: center; gap: 0.375rem;
-            padding: 0.5rem 1.25rem; border-radius: 0.5rem;
-            font-size: 0.875rem; font-weight: 700; color: #000;
-            background: #ffcc00; text-decoration: none;
-            transition: all 0.2s ease; box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-        }
-        .admin-link:hover { background: #e6b800; transform: translateY(-1px); }
-        .header-nav { display: none; gap: 1.5rem; align-items: center; }
-        @media (min-width: 768px) { .header-nav { display: flex; } }
-        .nav-link {
-            font-size: 0.875rem; font-weight: 700;
-            color: rgba(255,255,255,0.9); text-decoration: none;
-            transition: color 0.2s ease;
-        }
-        .nav-link:hover { color: white; }
 
         /* ===== Page Container ===== */
         .page-container {
             max-width: 72rem;
             margin: 0 auto;
-            padding: 3rem 1.5rem 5rem;
+            padding: 7rem 1.5rem 5rem;
         }
 
         /* ===== Section Title ===== */
@@ -249,7 +214,7 @@
 
         @if($school)
         <div class="section-header">
-            <h1 class="page-title">Kuota dan Daya Tampung</h1>
+            <h1 class="page-title">Daya Tampung Siswa</h1>
             <p style="font-size: 1.25rem; font-weight: 700; color: var(--primary); margin-top: 0.5rem;">Seleksi Penerimaan Murid Baru (SPMB)</p>
             <p style="font-size: 1.125rem; font-weight: 800; color: #0f172a; margin-top: 0.25rem;">{{ $school->nama_sekolah }}</p>
             <p style="font-size: 1rem; font-weight: 600; color: var(--text-muted); margin-top: 0.25rem;">Tahun Pelajaran {{ $activeYear->nama }}</p>
@@ -275,7 +240,7 @@
 
         <!-- Detail Path Section -->
         <div class="path-grid-header">
-            <h2>Rincian Kuota Per Jalur</h2>
+            <h2>Rincian Daya Tampung Per Jalur</h2>
         </div>
 
         <div class="path-grid">
@@ -312,7 +277,7 @@
 
         <!-- Info Box -->
         <div class="info-box">
-            <h3><span>ℹ️</span> Catatan Penting Mengenai Kuota:</h3>
+            <h3><span>ℹ️</span> Catatan Penting Mengenai Daya Tampung:</h3>
             <ul>
                 <li>Jumlah kuota Prestasi, Afirmasi, dan Pindah Tugas dihitung berdasarkan pembulatan ke bawah.</li>
                 <li>Sisa kuota dari Jalur Prestasi, Afirmasi, dan Pindah Tugas (jika tidak terpenuhi) akan dialihkan ke kuota <strong>"Jalur Zonasi"</strong>.</li>
@@ -324,7 +289,7 @@
         @else
         <div class="empty-state">
             <div style="font-size: 4rem; margin-bottom: 1rem;">📭</div>
-            <h2>Belum Ada Data Kuota</h2>
+            <h2>Belum Ada Data Daya Tampung</h2>
             <p style="color: var(--text-muted);">Data kuota sekolah untuk tahun pelajaran ini belum tersedia atau belum dikonfigurasi oleh admin.</p>
         </div>
         @endif

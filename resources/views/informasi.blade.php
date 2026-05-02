@@ -7,6 +7,8 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
     <style>
         *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
         :root { --primary: {{ get_setting('primary_color', '#6366f1') }}; }
@@ -24,7 +26,7 @@
         .page-container {
             max-width: 56rem;
             margin: 0 auto;
-            padding: 2rem 1rem 4rem;
+            padding: 6rem 1rem 4rem; /* Increased top padding for sticky header */
         }
 
         /* Page Title */

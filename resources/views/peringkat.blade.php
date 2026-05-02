@@ -7,6 +7,8 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
     <style>
         *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
         :root { --primary: {{ get_setting('primary_color', '#6366f1') }}; }
@@ -24,7 +26,7 @@
         .page-container {
             max-width: 64rem;
             margin: 0 auto;
-            padding: 2rem 1rem 4rem;
+            padding: 7rem 1rem 4rem;
         }
         .page-title {
             text-align: center;
@@ -274,7 +276,7 @@
                             <span class="jalur-badge">{{ $path->dasar_seleksi === 'jarak' ? '📍 Jarak' : '📝 Nilai' }}</span>
                         </div>
                         <div class="jalur-stats">
-                            <span>Kuota: <strong>{{ $path->kuota }}</strong></span>
+                            <span>Daya Tampung: <strong>{{ $path->kuota }}</strong></span>
                             <span>Pendaftar: <strong>{{ $students->count() }}</strong></span>
                         </div>
                     </div>
@@ -297,7 +299,7 @@
                                     @foreach($students as $student)
                                         @if(!$batasInserted && $student->ranking > $path->kuota)
                                             <tr class="batas-row">
-                                                <td colspan="5">--- BATAS AMAN KUOTA DITERIMA (PERINGKAT {{ $path->kuota }}) ---</td>
+                                                <td colspan="5">--- BATAS AMAN DAYA TAMPUNG DITERIMA (PERINGKAT {{ $path->kuota }}) ---</td>
                                             </tr>
                                             @php $batasInserted = true; @endphp
                                         @endif

@@ -185,6 +185,11 @@ Route::middleware('school.resolve')->group(function () {
         return view('peringkat', compact('schools', 'paths', 'selectedSchool', 'rankingPerJalur', 'searchResult', 'activeYear'));
     });
 
+    // --- PENGUMUMAN ---
+    Route::get('/pengumuman', function () {
+        return view('pengumuman');
+    });
+
     // --- STATISTIK (Redirected to Rekapitulasi) ---
     Route::get('/statistik', function () {
         return redirect(public_url('/rekapitulasi'));

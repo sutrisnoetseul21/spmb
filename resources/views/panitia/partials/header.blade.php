@@ -10,8 +10,8 @@
                 @endif
             </div>
             <div>
-                <div class="font-extrabold leading-none text-lg">SPMB</div>
-                <div class="text-[10px] opacity-80 font-bold uppercase tracking-wider">Panitia Portal</div>
+                <div class="font-extrabold leading-none text-lg">PORTAL SPMB</div>
+                <div class="text-[10px] opacity-80 font-bold uppercase tracking-wider">{{ (isset($currentSchool) && $currentSchool) ? strtoupper($currentSchool->nama_sekolah) : 'PENDAFTARAN' }}</div>
             </div>
         </div>
 

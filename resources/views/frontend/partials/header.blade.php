@@ -10,8 +10,8 @@
                 @endif
             </div>
             <div>
-                <div class="font-extrabold leading-none text-lg">{{ (isset($currentSchool) && $currentSchool) ? $currentSchool->nama_sekolah : get_setting('site_name', 'SPMB') }}</div>
-                <div class="text-[10px] opacity-80 font-bold uppercase tracking-wider">Portal Pendaftaran</div>
+                <div class="font-extrabold leading-none text-lg">PORTAL SPMB</div>
+                <div class="text-[10px] opacity-80 font-bold uppercase tracking-wider">{{ (isset($currentSchool) && $currentSchool) ? strtoupper($currentSchool->nama_sekolah) : 'PENDAFTARAN' }}</div>
             </div>
         </a>
 
@@ -24,16 +24,16 @@
                 Informasi
             </a>
             <a href="{{ public_url('/rekapitulasi') }}" class="nav-item {{ request()->is('rekapitulasi*') ? 'active' : '' }}">
-                Rekapitulasi
-            </a>
-            <a href="{{ public_url('/kuota-pendaftaran') }}" class="nav-item {{ request()->is('kuota-pendaftaran*') ? 'active' : '' }}">
-                Kuota
+                Statistik
             </a>
             @if(get_setting('enable_peringkat', true))
                 <a href="{{ public_url('/peringkat') }}" class="nav-item {{ request()->is('peringkat*') ? 'active' : '' }}">
                     Peringkat
                 </a>
             @endif
+            <a href="{{ public_url('/pengumuman') }}" class="nav-item {{ request()->is('pengumuman*') ? 'active' : '' }}">
+                Pengumuman
+            </a>
         </nav>
 
         <!-- User Actions -->
@@ -106,11 +106,11 @@
             <nav class="flex flex-col gap-2">
                 <a href="{{ public_url('/') }}" class="mobile-nav-item {{ request()->is('/') ? 'active' : '' }}">Beranda</a>
                 <a href="{{ public_url('/informasi') }}" class="mobile-nav-item {{ request()->is('informasi*') ? 'active' : '' }}">Informasi</a>
-                <a href="{{ public_url('/rekapitulasi') }}" class="mobile-nav-item {{ request()->is('rekapitulasi*') ? 'active' : '' }}">Rekapitulasi</a>
-                <a href="{{ public_url('/kuota-pendaftaran') }}" class="mobile-nav-item {{ request()->is('kuota-pendaftaran*') ? 'active' : '' }}">Kuota</a>
+                <a href="{{ public_url('/rekapitulasi') }}" class="mobile-nav-item {{ request()->is('rekapitulasi*') ? 'active' : '' }}">Statistik</a>
                 @if(get_setting('enable_peringkat', true))
                     <a href="{{ public_url('/peringkat') }}" class="mobile-nav-item {{ request()->is('peringkat*') ? 'active' : '' }}">Peringkat</a>
                 @endif
+                <a href="{{ public_url('/pengumuman') }}" class="mobile-nav-item {{ request()->is('pengumuman*') ? 'active' : '' }}">Pengumuman</a>
             </nav>
 
             <div class="mt-auto pt-6 border-t border-slate-100">

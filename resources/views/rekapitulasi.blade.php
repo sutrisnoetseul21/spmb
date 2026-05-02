@@ -3,10 +3,12 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Rekapitulasi Pendaftaran - {{ get_setting('site_name', 'SPMB') }}</title>
+    <title>Statistik Pendaftaran - {{ (isset($currentSchool) && $currentSchool) ? $currentSchool->nama_sekolah : get_setting('site_name', 'SPMB') }}</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
     <style>
         *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
         :root { 
@@ -20,7 +22,7 @@
 
         
         .page-header-rekap {
-            text-align: center; padding: 4rem 1.5rem 3rem; background: white; border-bottom: 1px solid #e2e8f0; margin-bottom: 3rem;
+            text-align: center; padding: 8rem 1.5rem 3rem; background: white; border-bottom: 1px solid #e2e8f0; margin-bottom: 3rem;
         }
         .page-header-rekap h1 { font-size: 2.5rem; font-weight: 800; color: #0f172a; letter-spacing: -0.02em; margin-bottom: 0.5rem; }
         .page-header-rekap p { font-size: 1.125rem; color: #64748b; font-weight: 500; }
@@ -86,8 +88,8 @@
     @include('frontend.partials.header')
 
     <div class="page-header-rekap">
-        <h1>Rekapitulasi Pendaftaran</h1>
-        <p>Transparansi data sebaran pendaftar secara real-time</p>
+        <h1>Statistik Pendaftaran</h1>
+        <p>Pantau daya tampung dan sebaran pendaftar secara real-time</p>
     </div>
 
     <div class="page-content">
@@ -129,10 +131,19 @@
                 @endphp
                 @foreach($distribusiJalur as $i => $jalur)
                 <div class="bar-row">
-                    <div class="bar-label">{{ $jalur['nama'] }} ({{ $jalur['persen'] }}%)</div>
+                    <div class="bar-label">
+                        <div class="font-bold">{{ $jalur['nama'] }}</div>
+                        <div class="text-[10px] text-slate-400">Kuota: {{ number_format($jalur['kuota']) }} Siswa</div>
+                    </div>
                     <div class="bar-track">
-                        <div class="bar-fill {{ $colors[$i % count($colors)] }}" style="width: {{ $maxPendaftar > 0 ? max(($jalur['pendaftar'] / $maxPendaftar) * 100, 8) : 8 }}%;">
-                            {{ number_format($jalur['pendaftar']) }} Pendaftar
+                        @php
+                            $pendaftar = $jalur['pendaftar'];
+                            $kuota = $jalur['kuota'] ?: 1;
+                            $fillWidth = ($pendaftar / $maxPendaftar) * 100;
+                            // Jika melebihi kuota, warnanya bisa beda atau tetap
+                        @endphp
+                        <div class="bar-fill {{ $colors[$i % count($colors)] }}" style="width: {{ max($fillWidth, 8) }}%;">
+                            {{ number_format($pendaftar) }} Pendaftar ({{ round(($pendaftar/$kuota)*100) }}%)
                         </div>
                     </div>
                 </div>
