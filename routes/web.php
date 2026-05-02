@@ -7,14 +7,10 @@ use App\Http\Controllers\StudentPrintController;
 use Illuminate\Support\Facades\Route;
 
 // ============================================================
-// Helper: Mendapatkan data berdasarkan currentSchool (atau semua)
+// Route Group: Domain-based (Production) — middleware deteksi domain
 // ============================================================
-
-/**
- * Register semua route publik (bisa dipanggil dari domain atau /s/{slug})
- */
-function registerPublicRoutes(): void
-{
+Route::middleware('school.resolve')->group(function () {
+    
     // --- BERANDA ---
     Route::get('/', function () {
         return view('welcome');
@@ -236,20 +232,6 @@ function registerPublicRoutes(): void
             return view('jalur-pendaftaran');
         })->name('jalur-pendaftaran');
     });
-}
-
-// ============================================================
-// Route Group: Domain-based (Production) — middleware deteksi domain
-// ============================================================
-Route::middleware('school.resolve')->group(function () {
-    registerPublicRoutes();
-});
-
-// ============================================================
-// Route Group: Path-based /s/{slug} (Development/Testing)
-// ============================================================
-Route::prefix('/s/{schoolSlug}')->middleware('school.resolve')->group(function () {
-    registerPublicRoutes();
 });
 
 // ============================================================
