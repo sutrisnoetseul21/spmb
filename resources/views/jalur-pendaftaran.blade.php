@@ -10,6 +10,8 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
     @livewireStyles
     
     <style>
@@ -34,73 +36,6 @@
             min-height: 100vh;
         }
 
-        /* Topbar matching Pendaftaran */
-        .topbar-shell {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            z-index: 100;
-            background: linear-gradient(90deg, #00b4d8 0%, #0077b6 100%);
-            box-shadow: 0 10px 24px -18px rgba(15, 23, 42, 0.45);
-        }
-
-        .topbar {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            max-width: min(1080px, calc(100% - 2rem));
-            margin: 0 auto;
-            padding: 0.75rem 0;
-        }
-
-        .brand-card {
-            display: flex;
-            align-items: center;
-            gap: 1rem;
-            padding: 0.45rem 1.1rem;
-            background: #ffffff;
-            border-radius: 1rem;
-            border: 1px solid #e2e8f0;
-        }
-
-        .brand-logo {
-            width: 2.5rem;
-            height: 2.5rem;
-            background: linear-gradient(135deg, #2563eb, #14b8a6);
-            color: #ffffff;
-            border-radius: 0.8rem;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-weight: 800;
-            font-size: 1.1rem;
-        }
-
-        .brand-meta { display: grid; line-height: 1.2; }
-        .brand-title { font-size: 1.1rem; font-weight: 800; color: #0f172a; }
-        .brand-subtitle { font-size: 0.78rem; font-weight: 700; color: #64748b; }
-
-        .topbar-actions { display: flex; align-items: center; gap: 0.85rem; }
-        .user-pill {
-            padding: 0.65rem 1rem;
-            background: #ffffff;
-            border: 1px solid #e2e8f0;
-            border-radius: 999px;
-            font-size: 0.8rem;
-            font-weight: 700;
-            color: #334155;
-        }
-
-        .top-link {
-            display: inline-flex;
-            align-items: center;
-            gap: 0.4rem;
-            color: #fff;
-            text-decoration: none;
-            font-weight: 700;
-            font-size: 0.85rem;
-        }
 
         /* Hero */
         .hero-shell {
@@ -147,25 +82,7 @@
     </style>
 </head>
 <body class="antialiased">
-    <div class="topbar-shell">
-        <div class="topbar">
-            <div class="brand-card">
-                <div class="brand-logo">P</div>
-                <div class="brand-meta">
-                    <div class="brand-title">Jalur Pendaftaran</div>
-                    <div class="brand-subtitle">{{ (isset($currentSchool) && $currentSchool) ? strtoupper($currentSchool->nama_sekolah) : 'ADMIN PANEL' }}</div>
-                </div>
-            </div>
-
-            <div class="topbar-actions">
-                <div class="user-pill">Petugas: {{ Auth::user()->name }}</div>
-                <a href="{{ url('/dashboard-panitia') }}" class="top-link">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
-                    Beranda
-                </a>
-            </div>
-        </div>
-    </div>
+    @include('panitia.partials.header')
 
     <div class="hero-shell">
         <div class="hero-inner">

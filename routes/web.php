@@ -226,9 +226,21 @@ Route::middleware('school.resolve')->group(function () {
             return view('panitia.pindah-jalur');
         })->name('pindah-jalur');
 
-        Route::get('/live-ranking-panitia', function () {
+        Route::get('/live-ranking', function () {
             return view('panitia.live-ranking');
-        })->name('live-ranking-panitia');
+        })->name('live-ranking');
+
+        Route::get('/asal-sekolah', function () {
+            return view('panitia.asal-sekolah');
+        })->name('asal-sekolah');
+
+        Route::get('/rekap-laporan', function () {
+            return view('panitia.rekap-laporan');
+        })->name('rekap-laporan');
+
+        Route::get('/cabut-berkas', function () {
+            return view('panitia.cabut-berkas');
+        })->name('cabut-berkas');
     });
 
     Route::middleware(['auth', 'role:superadmin'])->group(function () {

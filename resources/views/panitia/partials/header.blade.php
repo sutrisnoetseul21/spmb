@@ -21,12 +21,12 @@
                 Beranda
             </a>
             <a href="{{ public_url('/pendaftaran') }}" class="nav-item {{ request()->is('pendaftaran') ? 'active' : '' }}">
-                Input Data
+                Pendaftaran
             </a>
             <a href="{{ public_url('/pindah-jalur') }}" class="nav-item {{ request()->is('pindah-jalur') ? 'active' : '' }}">
                 Pindah Jalur
             </a>
-            <a href="{{ public_url('/live-ranking-panitia') }}" class="nav-item {{ request()->is('live-ranking-panitia') ? 'active' : '' }}">
+            <a href="{{ public_url('/live-ranking') }}" class="nav-item {{ request()->is('live-ranking*') ? 'active' : '' }}">
                 Live Ranking
             </a>
         </nav>

@@ -8,6 +8,8 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
     @livewireStyles
 
     <style>
@@ -81,116 +83,6 @@
             margin: 0 auto;
         }
 
-        .topbar-shell {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            z-index: 80;
-            background: linear-gradient(90deg, #00b4d8 0%, #0077b6 100%);
-            box-shadow: 0 10px 24px -18px rgba(15, 23, 42, 0.45);
-        }
-
-        .topbar {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 1rem;
-            width: min(1180px, calc(100% - 2rem));
-            margin: 0 auto;
-            padding: 0.75rem 0;
-        }
-
-        .brand-card {
-            display: inline-flex;
-            align-items: center;
-            gap: 0.85rem;
-            background: rgba(255,255,255,0.98);
-            border-radius: 1rem;
-            padding: 0.7rem 1rem;
-            border: 1px solid rgba(255,255,255,0.72);
-            box-shadow: 0 18px 34px -24px rgba(15, 23, 42, 0.35);
-            backdrop-filter: blur(12px);
-        }
-
-        .brand-logo {
-            width: 2.75rem;
-            height: 2.75rem;
-            border-radius: 0.9rem;
-            background: linear-gradient(135deg, #2563eb, #14b8a6);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: #fff;
-            font-weight: 800;
-            font-size: 0.95rem;
-            box-shadow: 0 16px 28px -18px rgba(37, 99, 235, 0.7);
-        }
-
-        .brand-meta {
-            display: grid;
-            gap: 0.12rem;
-        }
-
-        .brand-title {
-            font-size: 1.35rem;
-            font-weight: 800;
-            color: var(--text);
-            line-height: 1;
-        }
-
-        .brand-subtitle {
-            font-size: 0.9rem;
-            font-weight: 700;
-            color: #334155;
-            letter-spacing: 0.01em;
-        }
-
-        .topbar-actions {
-            display: flex;
-            align-items: center;
-            gap: 0.85rem;
-        }
-
-        .user-pill {
-            display: inline-flex;
-            align-items: center;
-            gap: 0.5rem;
-            padding: 0.7rem 1rem;
-            border-radius: 999px;
-            background: rgba(255,255,255,0.98);
-            font-size: 0.86rem;
-            font-weight: 700;
-            color: #1e293b;
-            border: 1px solid rgba(255,255,255,0.68);
-            box-shadow: 0 16px 32px -22px rgba(15, 23, 42, 0.35);
-            backdrop-filter: blur(10px);
-        }
-
-        .top-link,
-        .logout-link {
-            display: inline-flex;
-            align-items: center;
-            gap: 0.45rem;
-            color: #fff;
-            text-decoration: none;
-            font-weight: 700;
-            font-size: 0.95rem;
-        }
-
-        .logout-form button {
-            display: inline-flex;
-            align-items: center;
-            gap: 0.45rem;
-            border: none;
-            background: rgba(255, 239, 239, 0.98);
-            color: #b91c1c;
-            font-weight: 800;
-            border-radius: 0.75rem;
-            padding: 0.7rem 1rem;
-            cursor: pointer;
-            box-shadow: 0 16px 28px -22px rgba(185, 28, 28, 0.46);
-        }
 
         .hero-copy {
             display: none;
@@ -254,18 +146,6 @@
                 padding-bottom: 5.5rem;
             }
 
-            .topbar {
-                flex-direction: column;
-                align-items: stretch;
-                width: calc(100% - 1.25rem);
-                margin: 0 auto;
-                padding: 0.65rem 0;
-            }
-
-            .topbar-actions {
-                justify-content: space-between;
-                flex-wrap: wrap;
-            }
 
         }
 
@@ -767,30 +647,7 @@
     </style>
 </head>
 <body class="antialiased">
-    <div class="topbar-shell">
-        <div class="topbar">
-            <div class="brand-card">
-                @if(get_setting('site_logo'))
-                    <img src="{{ asset('storage/' . get_setting('site_logo')) }}" alt="Logo" style="height: 2.75rem; width: auto;">
-                @else
-                    <div class="brand-logo">S</div>
-                @endif
-                <div class="brand-meta">
-                    <div class="brand-title">{{ get_setting('site_name', 'SPMB') }}</div>
-                    <div class="brand-subtitle">{{ (isset($currentSchool) && $currentSchool) ? strtoupper($currentSchool->nama_sekolah) : 'PORTAL PENDAFTARAN' }}</div>
-                </div>
-            </div>
-
-            <div class="topbar-actions">
-                <div class="user-pill">Petugas: {{ Auth::user()->name }}</div>
-                <a href="{{ public_url('/dashboard-panitia') }}" class="top-link">Beranda</a>
-                <form method="POST" action="{{ public_url('/logout-panitia') }}" class="logout-form">
-                    @csrf
-                    <button type="submit">Keluar</button>
-                </form>
-            </div>
-        </div>
-    </div>
+    @include('panitia.partials.header')
 
     <div class="hero-shell">
         <div class="hero-inner">
