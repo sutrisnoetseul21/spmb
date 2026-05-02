@@ -15,6 +15,8 @@ class SchoolInfoManager extends Component
     public bool $isEditing = false;
 
     // Form Properties (Pure Livewire)
+    public string $nama_sekolah = '';
+    public string $npsn = '';
     public string $akreditasi = '';
     public string $kepala_sekolah = '';
     public $logo; // For temporary file
@@ -30,6 +32,8 @@ class SchoolInfoManager extends Component
     public int $daya_tampung = 0;
 
     protected $rules = [
+        'nama_sekolah' => 'required|string|max:255',
+        'npsn' => 'required|string|max:20',
         'akreditasi' => 'nullable|string|max:255',
         'kepala_sekolah' => 'nullable|string|max:255',
         'logo' => 'nullable|image|max:1024', // 1MB Max
@@ -48,6 +52,8 @@ class SchoolInfoManager extends Component
         $this->school = app()->bound('currentSchool') ? app('currentSchool') : SchoolInfo::first();
 
         if ($this->school) {
+            $this->nama_sekolah = $this->school->nama_sekolah ?? '';
+            $this->npsn = $this->school->npsn ?? '';
             $this->akreditasi = $this->school->akreditasi ?? '';
             $this->kepala_sekolah = $this->school->kepala_sekolah ?? '';
             $this->existingLogo = $this->school->logo;
@@ -82,6 +88,8 @@ class SchoolInfoManager extends Component
         $this->validate();
 
         $data = [
+            'nama_sekolah' => $this->nama_sekolah,
+            'npsn' => $this->npsn,
             'akreditasi' => $this->akreditasi,
             'kepala_sekolah' => $this->kepala_sekolah,
             'alamat' => $this->alamat,
@@ -103,11 +111,14 @@ class SchoolInfoManager extends Component
             $this->existingLogo = $data['logo'];
         }
 
-        if ($this->school) {
-            $this->school->update($data);
-            $this->isEditing = false;
-            $this->dispatch('school-info-saved');
-        }
+        // Use updateOrCreate if school record doesn't exist
+        $this->school = SchoolInfo::updateOrCreate(
+            ['id' => $this->school?->id],
+            $data
+        );
+
+        $this->isEditing = false;
+        $this->dispatch('school-info-saved');
     }
 
     public function render()

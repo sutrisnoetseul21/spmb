@@ -28,11 +28,11 @@
             <div class="form-grid">
                 <div class="form-group">
                     <label>Nama Sekolah</label>
-                    <input type="text" value="{{ $school->nama_sekolah }}" disabled class="form-input disabled">
+                    <input type="text" wire:model="nama_sekolah" {{ !$isEditing ? 'disabled' : '' }} class="form-input {{ !$isEditing ? 'disabled' : '' }}" placeholder="Nama Resmi Sekolah">
                 </div>
                 <div class="form-group">
                     <label>NPSN</label>
-                    <input type="text" value="{{ $school->npsn }}" disabled class="form-input disabled">
+                    <input type="text" wire:model="npsn" {{ !$isEditing ? 'disabled' : '' }} class="form-input {{ !$isEditing ? 'disabled' : '' }}" placeholder="Nomor Pokok Sekolah Nasional">
                 </div>
             </div>
 

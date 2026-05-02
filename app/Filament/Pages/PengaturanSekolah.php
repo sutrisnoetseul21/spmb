@@ -32,10 +32,13 @@ class PengaturanSekolah extends Page implements HasForms
 
     public function mount(): void
     {
-        $this->school = SchoolInfo::first();
+        $this->school = SchoolInfo::first() ?? new SchoolInfo();
         
-        if ($this->school) {
+        if ($this->school->exists) {
             $this->form->fill($this->school->toArray());
+            
+            // Ensure relationships are filled if needed
+            $this->data['academicYears'] = $this->school->academicYears->pluck('id')->toArray();
         }
     }
 
@@ -130,18 +133,14 @@ class PengaturanSekolah extends Page implements HasForms
         try {
             $data = $this->form->getState();
             
-            if ($this->school) {
+            if ($this->school->exists) {
                 $this->school->update($data);
-                // Sync relationships manually if needed, but 'relationship' in form should handle it if statePath is not used for that field.
-                // Since we use statePath('data'), we might need to handle sync.
-                if (isset($data['academicYears'])) {
-                    $this->school->academicYears()->sync($data['academicYears']);
-                }
             } else {
                 $this->school = SchoolInfo::create($data);
-                if (isset($data['academicYears'])) {
-                    $this->school->academicYears()->sync($data['academicYears']);
-                }
+            }
+
+            if (isset($data['academicYears'])) {
+                $this->school->academicYears()->sync($data['academicYears']);
             }
 
             Notification::make()
