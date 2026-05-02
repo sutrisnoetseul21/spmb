@@ -654,5 +654,58 @@
         
         .mb-4 { margin-bottom: 1.5rem; }
         .mt-4 { margin-top: 1.5rem; }
+
+        /* Responsiveness for Mobile */
+        @media (max-width: 768px) {
+            .form-grid, .form-grid-3 {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+            }
+            .form-card {
+                padding: 1.5rem;
+                border-radius: 1.5rem;
+            }
+            .step-title {
+                font-size: 1.25rem;
+                margin-bottom: 1.5rem;
+            }
+            .wizard-stepper {
+                margin-bottom: 2rem;
+            }
+            .step-label {
+                display: none; /* Sembunyikan teks label di HP agar tidak sempit */
+            }
+            .step-line {
+                left: calc(50% + 15px);
+                width: calc(100% - 30px);
+            }
+            .score-summary {
+                flex-direction: column;
+                gap: 1rem;
+            }
+            .wizard-actions {
+                flex-direction: column-reverse;
+                gap: 1rem;
+            }
+            .btn-prev, .btn-next, .btn-submit {
+                width: 100%;
+                justify-content: center;
+            }
+            .parent-card {
+                padding: 1rem;
+            }
+            .section-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 1rem;
+            }
+            .toggle-group {
+                width: 100%;
+            }
+            .btn-toggle {
+                flex: 1;
+                text-align: center;
+            }
+        }
     </style>
 </div>
