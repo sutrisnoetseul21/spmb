@@ -221,6 +221,14 @@ Route::middleware('school.resolve')->group(function () {
         Route::get('/daftar-peserta', function () {
             return view('daftar-peserta');
         })->name('daftar-peserta');
+
+        Route::get('/pindah-jalur', function () {
+            return view('panitia.pindah-jalur');
+        })->name('pindah-jalur');
+
+        Route::get('/live-ranking-panitia', function () {
+            return view('panitia.live-ranking');
+        })->name('live-ranking-panitia');
     });
 
     Route::middleware(['auth', 'role:superadmin'])->group(function () {
