@@ -202,11 +202,11 @@ Route::middleware('school.resolve')->group(function () {
         })->name('dashboard-panitia');
         
         Route::get('/pendaftaran', function () {
-            return view('pendaftaran');
+            return view('pendaftaranv2');
         })->name('pendaftaran');
 
         Route::get('/pendaftaranv2', function () {
-            return view('pendaftaranv2');
+            return view('pendaftaran');
         })->name('pendaftaranv2');
 
         Route::get('/pendaftaran/edit/{student}', function (\App\Models\Student $student) {

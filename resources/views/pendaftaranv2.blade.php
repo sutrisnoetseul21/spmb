@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Pendaftaran Peserta (V2) - {{ get_setting('site_name', 'SPMB') }}</title>
+    <title>Pendaftaran Peserta - {{ get_setting('site_name', 'SPMB') }}</title>
     
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -151,7 +151,7 @@
                 <div class="brand-logo">P</div>
                 <div class="brand-meta">
                     <div class="brand-title">Pendaftaran Peserta</div>
-                    <div class="brand-subtitle">VERSI 2 - MURNI LIVEWIRE</div>
+                    <div class="brand-subtitle">{{ (isset($currentSchool) && $currentSchool) ? strtoupper($currentSchool->nama_sekolah) : 'PORTAL PENDAFTARAN' }}</div>
                 </div>
             </div>
 
