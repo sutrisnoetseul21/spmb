@@ -15,7 +15,7 @@
     <!-- Main Content Area -->
     <div class="bg-white rounded-3xl border border-slate-200 shadow-xl shadow-slate-200/50 overflow-hidden">
         <!-- Header with Search -->
-        <div class="p-6 sm:p-8 border-b border-slate-100 bg-slate-50/50 flex flex-col md:flex-row md:items-center justify-between gap-6">
+        <div class="p-6 sm:p-8 border-b border-slate-200 bg-slate-50/50 flex flex-col md:flex-row md:items-center justify-between gap-6">
             <div>
                 <h3 class="text-xl font-black text-slate-900 tracking-tight">Live Ranking: {{ $path?->nama ?? '-' }}</h3>
                 <p class="text-xs font-bold text-slate-400 mt-1 uppercase tracking-widest">Seleksi Berdasarkan: <span class="text-blue-600">{{ $path?->dasar_seleksi == 'nilai' ? 'Total Nilai' : 'Jarak Terdekat' }}</span> • Kuota: {{ $path?->kuota ?? 0 }}</p>
@@ -30,7 +30,7 @@
                 <input
                     type="search"
                     wire:model.live.debounce.300ms="search"
-                    class="w-full pl-11 pr-4 py-3.5 bg-white border-2 border-slate-100 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 rounded-2xl font-bold text-sm placeholder:text-slate-400 transition-all shadow-sm"
+                    class="w-full pl-11 pr-4 py-3.5 bg-white border-2 border-slate-300 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 rounded-2xl font-bold text-sm placeholder:text-slate-400 transition-all shadow-sm"
                     placeholder="Cari siswa dalam jalur ini..."
                 >
             </div>
@@ -40,7 +40,7 @@
         <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse">
                 <thead>
-                    <tr class="bg-slate-50 border-b border-slate-100">
+                    <tr class="bg-slate-50 border-b border-slate-200">
                         <th class="px-8 py-5 text-[10px] font-black text-slate-400 uppercase tracking-widest text-center w-24">Rank</th>
                         <th class="px-8 py-5 text-[10px] font-black text-slate-400 uppercase tracking-widest">Siswa</th>
                         <th class="px-8 py-5 text-[10px] font-black text-slate-400 uppercase tracking-widest text-center">Kriteria</th>
@@ -51,7 +51,7 @@
                     @forelse($students as $student)
                         <tr class="hover:bg-slate-50/80 transition-all group">
                             <td class="px-8 py-6 whitespace-nowrap text-center">
-                                <div class="inline-flex items-center justify-center w-12 h-12 rounded-2xl text-lg font-black {{ $student->is_safe ? 'bg-blue-50 text-blue-700 border-2 border-blue-100' : 'bg-slate-100 text-slate-400 border-2 border-slate-200' }}">
+                                <div class="inline-flex items-center justify-center w-12 h-12 rounded-2xl text-lg font-black {{ $student->is_safe ? 'bg-blue-50 text-blue-700 border-2 border-blue-100' : 'bg-slate-100 text-slate-400 border-2 border-slate-300' }}">
                                     {{ $student->rank_number }}
                                 </div>
                             </td>
@@ -98,7 +98,7 @@
 
         <!-- Footer / Pagination -->
         @if($students->hasPages())
-            <div class="px-8 py-6 bg-slate-50 border-t border-slate-100">
+            <div class="px-8 py-6 bg-slate-50 border-t border-slate-200">
                 {{ $students->links() }}
             </div>
         @endif

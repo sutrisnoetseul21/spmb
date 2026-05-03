@@ -103,7 +103,7 @@
                 @empty
                     <tr>
                         <td colspan="5" class="px-6 py-16 text-center bg-slate-50/50">
-                            <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-white shadow-sm border border-slate-100 text-slate-300 mb-4">
+                            <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-white shadow-sm border border-slate-200 text-slate-300 mb-4">
                                 <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
                             </div>
                             <h3 class="text-base font-extrabold text-slate-900 mb-1">Tidak menemukan siswa</h3>
@@ -159,7 +159,7 @@
                 x-transition:leave="ease-in duration-200"
                 x-transition:leave-start="opacity-100 translate-y-0 sm:scale-100"
                 x-transition:leave-end="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
-                class="inline-block align-middle bg-white rounded-3xl text-left overflow-hidden shadow-2xl transform transition-all sm:my-8 sm:max-w-lg sm:w-full border border-slate-100"
+                class="inline-block align-middle bg-white rounded-3xl text-left overflow-hidden shadow-2xl transform transition-all sm:my-8 sm:max-w-lg sm:w-full border border-slate-200"
             >
                 @if($this->selectedStudent)
                 <div class="bg-white px-6 pt-8 pb-6 sm:px-8 sm:pt-10">
@@ -242,7 +242,7 @@
 
     <!-- Migration History Section -->
     <div class="mt-12 bg-white rounded-3xl border border-slate-200 shadow-xl shadow-slate-200/50 overflow-hidden animate-in fade-in slide-in-from-bottom-4 duration-700">
-        <div class="p-6 border-b border-slate-100 flex items-center gap-3 bg-slate-50/50">
+        <div class="p-6 border-b border-slate-200 flex items-center gap-3 bg-slate-50/50">
             <div class="w-10 h-10 rounded-xl bg-blue-600 flex items-center justify-center text-white shadow-lg shadow-blue-200">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
             </div>
@@ -253,7 +253,7 @@
         </div>
         <div class="overflow-x-auto">
             <table class="w-full text-left">
-                <thead class="bg-slate-50/30 border-b border-slate-100">
+                <thead class="bg-slate-50/30 border-b border-slate-200">
                     <tr>
                         <th class="px-6 py-4 text-[10px] font-black text-slate-400 uppercase tracking-widest">Waktu / Panitia</th>
                         <th class="px-6 py-4 text-[10px] font-black text-slate-400 uppercase tracking-widest">Siswa</th>
@@ -291,7 +291,7 @@
                 </tbody>
             </table>
         </div>
-        <div class="px-6 py-4 bg-slate-50 border-t border-slate-100">
+        <div class="px-6 py-4 bg-slate-50 border-t border-slate-200">
             {{ $histories->links() }}
         </div>
     </div>

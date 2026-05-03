@@ -203,28 +203,28 @@
 
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-16">
             <!-- Total DT -->
-            <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-100 hover:shadow-lg hover:-translate-y-1 transition-all duration-300">
+            <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 hover:shadow-lg hover:-translate-y-1 transition-all duration-300">
                 <div class="w-12 h-12 bg-amber-50 rounded-xl flex items-center justify-center text-2xl mb-4">🏫</div>
                 <p class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">Daya Tampung</p>
                 <p class="text-3xl font-extrabold text-slate-800">{{ number_format($totalDT) }}</p>
                 <p class="text-xs text-slate-400 mt-1">Kursi tersedia</p>
             </div>
             <!-- Total Pendaftar -->
-            <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-100 hover:shadow-lg hover:-translate-y-1 transition-all duration-300">
+            <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 hover:shadow-lg hover:-translate-y-1 transition-all duration-300">
                 <div class="w-12 h-12 bg-blue-50 rounded-xl flex items-center justify-center text-2xl mb-4">👥</div>
                 <p class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">Total Pendaftar</p>
                 <p class="text-3xl font-extrabold text-blue-600">{{ number_format($totalPendaftar) }}</p>
                 <p class="text-xs text-slate-400 mt-1">Peserta terverifikasi</p>
             </div>
             <!-- Sisa Kursi -->
-            <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-100 hover:shadow-lg hover:-translate-y-1 transition-all duration-300">
+            <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 hover:shadow-lg hover:-translate-y-1 transition-all duration-300">
                 <div class="w-12 h-12 bg-emerald-50 rounded-xl flex items-center justify-center text-2xl mb-4">💺</div>
                 <p class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">Sisa Kursi</p>
                 <p class="text-3xl font-extrabold {{ $sisaKursi > 0 ? 'text-emerald-600' : 'text-red-600' }}">{{ number_format($sisaKursi) }}</p>
                 <p class="text-xs text-slate-400 mt-1">Masih tersedia</p>
             </div>
             <!-- Rasio -->
-            <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-100 hover:shadow-lg hover:-translate-y-1 transition-all duration-300">
+            <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 hover:shadow-lg hover:-translate-y-1 transition-all duration-300">
                 <div class="w-12 h-12 bg-purple-50 rounded-xl flex items-center justify-center text-2xl mb-4">📈</div>
                 <p class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">Rasio Persaingan</p>
                 <p class="text-3xl font-extrabold text-purple-600">{{ $rasio }} : 1</p>
@@ -258,7 +258,7 @@
                     $persen = $path->kuota > 0 ? min(round(($pendaftarJalur / $path->kuota) * 100), 100) : 0;
                     $sisaJalur = max($path->kuota - $pendaftarJalur, 0);
                 @endphp
-                <div class="bg-white rounded-2xl overflow-hidden shadow-sm border border-slate-100 hover:shadow-lg hover:-translate-y-1 transition-all duration-300">
+                <div class="bg-white rounded-2xl overflow-hidden shadow-sm border border-slate-200 hover:shadow-lg hover:-translate-y-1 transition-all duration-300">
                     <div class="h-1.5" style="background: linear-gradient(90deg, {{ $color['from'] }}, {{ $color['to'] }});"></div>
                     <div class="p-6">
                         <div class="flex items-center justify-between mb-4">
@@ -342,7 +342,7 @@
                 ];
                 $c = $colorMap[$item['color']] ?? $colorMap['blue'];
             @endphp
-            <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-100 hover:shadow-lg hover:-translate-y-1 transition-all duration-300 text-center">
+            <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 hover:shadow-lg hover:-translate-y-1 transition-all duration-300 text-center">
                 <div class="w-14 h-14 {{ $c['bg'] }} rounded-2xl flex items-center justify-center text-2xl mx-auto mb-4 {{ $c['border'] }} border-2">
                     {{ $item['icon'] }}
                 </div>
@@ -361,15 +361,15 @@
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-16 max-w-3xl mx-auto">
-            <a href="{{ public_url('/informasi') }}" class="bg-white rounded-2xl p-5 shadow-sm border border-slate-100 hover:shadow-lg hover:-translate-y-1 transition-all duration-300 text-center group">
+            <a href="{{ public_url('/informasi') }}" class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 hover:shadow-lg hover:-translate-y-1 transition-all duration-300 text-center group">
                 <div class="w-12 h-12 bg-blue-50 rounded-xl flex items-center justify-center text-xl mx-auto mb-3 group-hover:scale-110 transition-transform">📋</div>
                 <p class="font-bold text-slate-700 text-sm">Informasi</p>
             </a>
-            <a href="{{ public_url('/rekapitulasi') }}" class="bg-white rounded-2xl p-5 shadow-sm border border-slate-100 hover:shadow-lg hover:-translate-y-1 transition-all duration-300 text-center group">
+            <a href="{{ public_url('/rekapitulasi') }}" class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 hover:shadow-lg hover:-translate-y-1 transition-all duration-300 text-center group">
                 <div class="w-12 h-12 bg-emerald-50 rounded-xl flex items-center justify-center text-xl mx-auto mb-3 group-hover:scale-110 transition-transform">📊</div>
                 <p class="font-bold text-slate-700 text-sm">Statistik</p>
             </a>
-            <a href="{{ public_url('/pengumuman') }}" class="bg-white rounded-2xl p-5 shadow-sm border border-slate-100 hover:shadow-lg hover:-translate-y-1 transition-all duration-300 text-center group">
+            <a href="{{ public_url('/pengumuman') }}" class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 hover:shadow-lg hover:-translate-y-1 transition-all duration-300 text-center group">
                 <div class="w-12 h-12 bg-purple-50 rounded-xl flex items-center justify-center text-xl mx-auto mb-3 group-hover:scale-110 transition-transform">📢</div>
                 <p class="font-bold text-slate-700 text-sm">Pengumuman</p>
             </a>

@@ -2,7 +2,7 @@
     <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
         <!-- 1. Cetak Bukti Pendaftaran -->
         <div class="bg-white rounded-3xl border border-slate-200 shadow-xl shadow-slate-200/50 overflow-hidden flex flex-col group hover:border-blue-300 transition-all duration-300">
-            <div class="p-6 border-b border-slate-100 flex items-center gap-4 bg-blue-50/50">
+            <div class="p-6 border-b border-slate-200 flex items-center gap-4 bg-blue-50/50">
                 <div class="w-12 h-12 rounded-2xl bg-blue-600 flex items-center justify-center text-white shadow-lg shadow-blue-200 group-hover:scale-110 transition-transform">
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
                 </div>
@@ -21,7 +21,7 @@
                             type="text" 
                             wire:model.live.debounce.300ms="searchStudent"
                             @focus="open = true"
-                            class="w-full pl-4 pr-4 py-3 bg-slate-50 border-2 border-slate-100 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 rounded-2xl font-bold text-sm transition-all"
+                            class="w-full pl-4 pr-4 py-3 bg-slate-50 border-2 border-slate-300 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 rounded-2xl font-bold text-sm transition-all"
                             placeholder="Ketik minimal 3 karakter..."
                         >
                         @if($selectedStudentId)
@@ -51,7 +51,7 @@
                     <p class="text-[10px] font-bold text-red-500 italic">{{ session('error_pendaftaran') }}</p>
                 @endif
             </div>
-            <div class="p-6 bg-slate-50 border-t border-slate-100">
+            <div class="p-6 bg-slate-50 border-t border-slate-200">
                 <button 
                     wire:click="printPendaftaran"
                     class="w-full py-3.5 bg-blue-600 hover:bg-blue-700 text-white rounded-2xl font-black text-xs uppercase tracking-[0.2em] shadow-lg shadow-blue-200 active:scale-95 transition-all flex items-center justify-center gap-2"
@@ -64,7 +64,7 @@
 
         <!-- 2. Cetak Laporan Harian -->
         <div class="bg-white rounded-3xl border border-slate-200 shadow-xl shadow-slate-200/50 overflow-hidden flex flex-col group hover:border-emerald-300 transition-all duration-300">
-            <div class="p-6 border-b border-slate-100 flex items-center gap-4 bg-emerald-50/50">
+            <div class="p-6 border-b border-slate-200 flex items-center gap-4 bg-emerald-50/50">
                 <div class="w-12 h-12 rounded-2xl bg-emerald-600 flex items-center justify-center text-white shadow-lg shadow-emerald-200 group-hover:scale-110 transition-transform">
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
                 </div>
@@ -80,7 +80,7 @@
                     <label class="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2">Pilih Tanggal Laporan</label>
                     <select 
                         wire:model="reportDate"
-                        class="w-full px-4 py-3 bg-slate-50 border-2 border-slate-100 focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 rounded-2xl font-bold text-sm transition-all"
+                        class="w-full px-4 py-3 bg-slate-50 border-2 border-slate-300 focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 rounded-2xl font-bold text-sm transition-all"
                     >
                         @forelse($availableDates as $date)
                             <option value="{{ $date }}">{{ \Carbon\Carbon::parse($date)->translatedFormat('d F Y') }}</option>
@@ -94,7 +94,7 @@
                     <p class="text-[10px] font-bold text-red-500 italic">{{ session('error_harian') }}</p>
                 @endif
             </div>
-            <div class="p-6 bg-slate-50 border-t border-slate-100">
+            <div class="p-6 bg-slate-50 border-t border-slate-200">
                 <button 
                     wire:click="printLaporanHarian"
                     class="w-full py-3.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-2xl font-black text-xs uppercase tracking-[0.2em] shadow-lg shadow-emerald-200 active:scale-95 transition-all flex items-center justify-center gap-2"
@@ -107,7 +107,7 @@
 
         <!-- 3. Cetak Rekapitulasi Total -->
         <div class="bg-white rounded-3xl border border-slate-200 shadow-xl shadow-slate-200/50 overflow-hidden flex flex-col group hover:border-amber-300 transition-all duration-300">
-            <div class="p-6 border-b border-slate-100 flex items-center gap-4 bg-amber-50/50">
+            <div class="p-6 border-b border-slate-200 flex items-center gap-4 bg-amber-50/50">
                 <div class="w-12 h-12 rounded-2xl bg-amber-500 flex items-center justify-center text-white shadow-lg shadow-amber-200 group-hover:scale-110 transition-transform">
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
                 </div>
@@ -119,7 +119,7 @@
             <div class="p-6 flex-1 space-y-4">
                 <p class="text-xs font-medium text-slate-500 leading-relaxed">Mencetak ringkasan total pendaftar dari semua jalur untuk kebutuhan pelaporan pimpinan sekolah.</p>
             </div>
-            <div class="p-6 bg-slate-50 border-t border-slate-100">
+            <div class="p-6 bg-slate-50 border-t border-slate-200">
                 <button 
                     wire:click="printRekapTotal"
                     class="w-full py-3.5 bg-amber-500 hover:bg-amber-600 text-white rounded-2xl font-black text-xs uppercase tracking-[0.2em] shadow-lg shadow-amber-200 active:scale-95 transition-all flex items-center justify-center gap-2"
@@ -132,7 +132,7 @@
 
         <!-- 4. Cetak Pengumuman Seleksi -->
         <div class="bg-white rounded-3xl border border-slate-200 shadow-xl shadow-slate-200/50 overflow-hidden flex flex-col group hover:border-rose-300 transition-all duration-300">
-            <div class="p-6 border-b border-slate-100 flex items-center gap-4 bg-rose-50/50">
+            <div class="p-6 border-b border-slate-200 flex items-center gap-4 bg-rose-50/50">
                 <div class="w-12 h-12 rounded-2xl bg-rose-600 flex items-center justify-center text-white shadow-lg shadow-rose-200 group-hover:scale-110 transition-transform">
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z"/></svg>
                 </div>
@@ -149,20 +149,20 @@
                     <div class="grid grid-cols-2 gap-2">
                         <button 
                             wire:click="$set('announcementStatus', 'accepted')"
-                            class="px-4 py-3 rounded-2xl text-[10px] font-black uppercase tracking-widest border-2 transition-all {{ $announcementStatus == 'accepted' ? 'bg-rose-600 border-rose-600 text-white shadow-lg shadow-rose-200' : 'bg-slate-50 border-slate-100 text-slate-500 hover:bg-slate-100' }}"
+                            class="px-4 py-3 rounded-2xl text-[10px] font-black uppercase tracking-widest border-2 transition-all {{ $announcementStatus == 'accepted' ? 'bg-rose-600 border-rose-600 text-white shadow-lg shadow-rose-200' : 'bg-slate-50 border-slate-200 text-slate-500 hover:bg-slate-100' }}"
                         >
                             Diterima
                         </button>
                         <button 
                             wire:click="$set('announcementStatus', 'reserve')"
-                            class="px-4 py-3 rounded-2xl text-[10px] font-black uppercase tracking-widest border-2 transition-all {{ $announcementStatus == 'reserve' ? 'bg-rose-600 border-rose-600 text-white shadow-lg shadow-rose-200' : 'bg-slate-50 border-slate-100 text-slate-500 hover:bg-slate-100' }}"
+                            class="px-4 py-3 rounded-2xl text-[10px] font-black uppercase tracking-widest border-2 transition-all {{ $announcementStatus == 'reserve' ? 'bg-rose-600 border-rose-600 text-white shadow-lg shadow-rose-200' : 'bg-slate-50 border-slate-200 text-slate-500 hover:bg-slate-100' }}"
                         >
                             Cadangan
                         </button>
                     </div>
                 </div>
             </div>
-            <div class="p-6 bg-slate-50 border-t border-slate-100">
+            <div class="p-6 bg-slate-50 border-t border-slate-200">
                 <button 
                     wire:click="printPengumuman"
                     class="w-full py-3.5 bg-rose-600 hover:bg-rose-700 text-white rounded-2xl font-black text-xs uppercase tracking-[0.2em] shadow-lg shadow-rose-200 active:scale-95 transition-all flex items-center justify-center gap-2"

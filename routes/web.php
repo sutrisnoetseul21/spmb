@@ -255,6 +255,10 @@ Route::middleware('school.resolve')->group(function () {
         Route::get('/cetak-berkas', function () {
             return view('panitia.cetak-berkas');
         })->name('cetak-berkas');
+
+        Route::get('/pengaturan-spmb', function () {
+            return view('panitia.pengaturan-spmb');
+        })->name('pengaturan-spmb');
     });
 
     Route::middleware(['auth', 'role:superadmin'])->group(function () {

@@ -30,7 +30,7 @@
         </div>
 
         <!-- Summary Cards Overlay -->
-        <div class="grid grid-cols-2 lg:grid-cols-4 divide-x divide-slate-100 border-b border-slate-100">
+        <div class="grid grid-cols-2 lg:grid-cols-4 divide-x divide-slate-100 border-b border-slate-200">
             <div class="p-6 sm:p-8 hover:bg-slate-50/50 transition-colors">
                 <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">Total Pendaftar</p>
                 <h3 class="text-3xl font-black text-slate-900">{{ number_format($summary['total']) }}</h3>
@@ -94,13 +94,13 @@
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
         <!-- Daily Progress -->
         <div class="lg:col-span-2 bg-white rounded-3xl border border-slate-200 shadow-xl shadow-slate-200/50 overflow-hidden">
-            <div class="p-6 border-b border-slate-100 flex items-center justify-between">
+            <div class="p-6 border-b border-slate-200 flex items-center justify-between">
                 <h3 class="text-lg font-black text-slate-900 tracking-tight">Statistik Pendaftaran Harian</h3>
                 <span class="px-3 py-1 bg-slate-100 text-slate-500 rounded-lg text-[10px] font-black uppercase tracking-widest">Update Otomatis</span>
             </div>
             <div class="overflow-x-auto">
                 <table class="w-full text-left">
-                    <thead class="bg-slate-50/50 border-b border-slate-100">
+                    <thead class="bg-slate-50/50 border-b border-slate-200">
                         <tr>
                             <th class="px-6 py-4 text-[10px] font-black text-slate-400 uppercase tracking-widest">Tanggal</th>
                             @foreach($paths as $path)
@@ -140,7 +140,7 @@
         <div class="space-y-6">
             @foreach($distributionStats as $dist)
                 <div class="bg-white rounded-3xl border border-slate-200 shadow-xl shadow-slate-200/50 overflow-hidden">
-                    <div class="p-6 border-b border-slate-100 bg-slate-50/50">
+                    <div class="p-6 border-b border-slate-200 bg-slate-50/50">
                         <div class="flex items-center gap-3">
                             <div class="w-10 h-10 rounded-xl bg-white shadow-sm border border-slate-200 flex items-center justify-center text-blue-600">
                                 @if($dist['type'] === 'jarak')
@@ -163,7 +163,7 @@
                                     <span class="text-xs font-bold text-slate-600">{{ $stat['name'] }}</span>
                                     <span class="text-xs font-black text-slate-900">{{ number_format($stat['count']) }}</span>
                                 </div>
-                                <div class="w-full h-2.5 bg-slate-50 rounded-full overflow-hidden border border-slate-100 shadow-inner">
+                                <div class="w-full h-2.5 bg-slate-50 rounded-full overflow-hidden border border-slate-200 shadow-inner">
                                     <div 
                                         class="h-full rounded-full bg-gradient-to-r transition-all duration-1000 shadow-sm"
                                         style="width: {{ ($stat['count'] / $maxCount) * 100 }}%; 
