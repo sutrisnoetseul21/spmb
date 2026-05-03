@@ -10,7 +10,7 @@
 
 <div class="bg-white rounded-2xl border border-slate-200 shadow-xl shadow-slate-200/50 overflow-hidden">
     <!-- Header & Search Section -->
-    <div class="bg-gradient-to-br from-blue-600 to-indigo-600 p-6 sm:p-8 text-white text-center">
+    <div class="bg-gradient-to-br from-[#0f5bd7] via-[#1497de] to-[#14b8a6] p-6 sm:p-8 text-white text-center">
         <h2 class="text-xl sm:text-2xl font-extrabold mb-2 tracking-tight">
             Daftar Peserta SPMB {{ strtoupper((app()->bound('currentSchool') && app('currentSchool')) ? app('currentSchool')->nama_sekolah : (auth()->user()?->schoolInfo?->nama_sekolah ?? 'SEKOLAH')) }}
         </h2>
@@ -201,7 +201,7 @@
                 @for ($page = $pageStart; $page <= $pageEnd; $page++)
                     <button
                         type="button"
-                        class="w-10 h-10 flex items-center justify-center rounded-xl text-sm font-bold transition-all shadow-sm {{ $participants->currentPage() === $page ? 'bg-gradient-to-br from-blue-600 to-indigo-600 text-white shadow-blue-200' : 'bg-white border border-slate-200 text-slate-700 hover:border-blue-400' }}"
+                        class="w-10 h-10 flex items-center justify-center rounded-xl text-sm font-bold transition-all shadow-sm {{ $participants->currentPage() === $page ? 'bg-gradient-to-br from-[#0f5bd7] to-[#14b8a6] text-white shadow-blue-200' : 'bg-white border border-slate-200 text-slate-700 hover:border-blue-400' }}"
                         wire:click="gotoPage({{ $page }})"
                     >
                         {{ $page }}

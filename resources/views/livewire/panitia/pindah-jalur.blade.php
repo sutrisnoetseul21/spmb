@@ -1,10 +1,242 @@
-<div class="p-6">
-    <div class="bg-white rounded-2xl p-8 shadow-sm border border-slate-200">
-        <h2 class="text-2xl font-extrabold text-slate-800 mb-2">Pindah Jalur Pendaftaran</h2>
-        <p class="text-slate-500 mb-6">Halaman ini digunakan untuk memindahkan peserta antar jalur pendaftaran secara manual.</p>
+<div class="bg-white rounded-2xl border border-slate-200 shadow-xl shadow-slate-200/50 overflow-hidden" x-data="{ openModal: @entangle('showModal') }">
+    <!-- Header & Search Section -->
+    <div class="bg-gradient-to-br from-[#0f5bd7] via-[#1497de] to-[#14b8a6] p-6 sm:p-8 text-white text-center">
+        <h2 class="text-xl sm:text-2xl font-extrabold mb-2 tracking-tight">
+            Pindah Jalur Pendaftaran
+        </h2>
+        <p class="text-blue-100 text-sm mb-6 max-w-lg mx-auto">Cari siswa yang sudah terverifikasi untuk memindahkan jalur pendaftarannya secara manual dan aman.</p>
         
-        <div class="p-12 border-2 border-dashed border-slate-200 rounded-xl text-center">
-            <span class="text-slate-400 font-medium italic">Fitur Pindah Jalur (Pure Livewire) sedang dalam pengembangan.</span>
+        <div class="flex flex-wrap justify-center gap-3">
+            <div class="relative w-full max-w-lg group">
+                <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-blue-300 group-focus-within:text-blue-500">
+                    <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                    </svg>
+                </div>
+                <input
+                    type="search"
+                    wire:model.live.debounce.300ms="search"
+                    class="w-full pl-11 pr-4 py-3.5 bg-white text-slate-900 border-2 border-transparent focus:border-amber-400 focus:ring-4 focus:ring-amber-400/20 rounded-xl font-bold text-sm placeholder:text-slate-400 placeholder:font-medium transition-all shadow-lg"
+                    placeholder="Cari nama, NISN, atau nomor pendaftaran..."
+                >
+            </div>
+            <button 
+                type="button" 
+                class="px-6 py-3.5 bg-amber-400 hover:bg-amber-500 text-slate-900 font-extrabold text-sm rounded-xl uppercase tracking-wider shadow-lg transform active:scale-95 transition-all" 
+                wire:click="$set('search', '')"
+            >
+                Reset
+            </button>
+        </div>
+    </div>
+
+    <!-- Alert Success/Error -->
+    @if(session()->has('success'))
+        <div class="m-6 p-4 bg-emerald-50 border border-emerald-100 rounded-xl flex items-center gap-3 text-emerald-700 animate-in fade-in duration-500">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            <p class="text-sm font-bold">{{ session('success') }}</p>
+        </div>
+    @endif
+
+    @if(session()->has('error'))
+        <div class="m-6 p-4 bg-rose-50 border border-rose-100 rounded-xl flex items-center gap-3 text-rose-700 animate-in fade-in duration-500">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z"/></svg>
+            <p class="text-sm font-bold">{{ session('error') }}</p>
+        </div>
+    @endif
+
+    <!-- Table Section -->
+    <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+            <thead>
+                <tr class="bg-slate-50 border-b border-slate-200">
+                    <th class="px-6 py-4 text-xs font-extrabold text-slate-500 uppercase tracking-widest">No. Daftar / NISN</th>
+                    <th class="px-6 py-4 text-xs font-extrabold text-slate-500 uppercase tracking-widest">Nama Lengkap</th>
+                    <th class="px-6 py-4 text-xs font-extrabold text-slate-500 uppercase tracking-widest">Jalur Saat Ini</th>
+                    <th class="px-6 py-4 text-xs font-extrabold text-slate-500 uppercase tracking-widest">Status</th>
+                    <th class="px-6 py-4 text-xs font-extrabold text-slate-500 uppercase tracking-widest text-center">Aksi</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+                @forelse ($students as $student)
+                    <tr class="hover:bg-slate-50/80 transition-colors">
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <div class="text-sm font-extrabold text-blue-600">{{ $student->no_pendaftaran }}</div>
+                            <div class="text-[10px] text-slate-400 font-bold tracking-wider">{{ $student->nisn }}</div>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm font-bold text-slate-900">{{ $student->nama_lengkap }}</td>
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <span class="inline-flex items-center px-3 py-1 rounded-full text-[10px] font-extrabold bg-slate-100 text-slate-600 border border-slate-200 uppercase tracking-tight">
+                                {{ $student->admissionPath?->nama ?? '-' }}
+                            </span>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            @php
+                                $statusClass = match($student->status_seleksi) {
+                                    'verified' => 'bg-amber-50 text-amber-700 border-amber-200',
+                                    'accepted' => 'bg-emerald-50 text-emerald-700 border-emerald-200',
+                                    'reserve' => 'bg-blue-50 text-blue-700 border-blue-200',
+                                    default => 'bg-slate-50 text-slate-500 border-slate-200',
+                                };
+                                $statusLabel = match($student->status_seleksi) {
+                                    'verified' => 'Terverifikasi',
+                                    'accepted' => 'Diterima',
+                                    'reserve' => 'Cadangan',
+                                    default => $student->status_seleksi,
+                                };
+                            @endphp
+                            <span class="inline-flex items-center px-3 py-1 rounded-full text-[10px] font-extrabold border {{ $statusClass }} uppercase tracking-tight">
+                                {{ $statusLabel }}
+                            </span>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-center">
+                            <button 
+                                type="button" 
+                                wire:click="openMoveModal({{ $student->id }})"
+                                class="inline-flex items-center gap-2 px-4 py-2 bg-amber-400 hover:bg-amber-500 text-slate-900 rounded-lg text-[11px] font-black uppercase tracking-wider shadow-sm transform hover:-translate-y-0.5 transition-all"
+                            >
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7.5 21L3 16.5m0 0L7.5 12M3 16.5h13.5m0-13.5L21 7.5m0 0L16.5 12M21 7.5H7.5"/></svg>
+                                Pindah Jalur
+                            </button>
+                        </td>
+                    </tr>
+                @empty
+                    <tr>
+                        <td colspan="5" class="px-6 py-16 text-center bg-slate-50/50">
+                            <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-white shadow-sm border border-slate-100 text-slate-300 mb-4">
+                                <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                            </div>
+                            <h3 class="text-base font-extrabold text-slate-900 mb-1">Tidak menemukan siswa</h3>
+                            <p class="text-sm text-slate-500 max-w-xs mx-auto">Coba gunakan kata kunci lain atau pastikan status siswa sudah terverifikasi.</p>
+                        </td>
+                    </tr>
+                @endforelse
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Pagination Footer -->
+    <div class="px-6 py-6 bg-slate-50 border-t border-slate-200 flex flex-col md:flex-row items-center justify-between gap-6">
+        <div class="text-sm font-bold text-slate-600 text-center md:text-left">
+            Menampilkan <span class="text-blue-600">{{ $students->firstItem() ?? 0 }}</span> sampai <span class="text-blue-600">{{ $students->lastItem() ?? 0 }}</span> dari <span class="text-blue-600">{{ $students->total() }}</span> siswa
+        </div>
+
+        <div class="flex items-center gap-2">
+            {{ $students->links() }}
+        </div>
+    </div>
+
+    <!-- Modal Pindah Jalur (Alpine.js + Livewire) -->
+    <div 
+        x-show="openModal" 
+        x-cloak
+        class="fixed inset-0 z-[100] overflow-y-auto" 
+        aria-labelledby="modal-title" role="dialog" aria-modal="true"
+    >
+        <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
+            <!-- Backdrop -->
+            <div 
+                x-show="openModal"
+                x-transition:enter="ease-out duration-300"
+                x-transition:enter-start="opacity-0"
+                x-transition:enter-end="opacity-100"
+                x-transition:leave="ease-in duration-200"
+                x-transition:leave-start="opacity-100"
+                x-transition:leave-end="opacity-0"
+                class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm transition-opacity" 
+                @click="openModal = false"
+                aria-hidden="true"
+            ></div>
+
+            <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
+
+            <!-- Modal Content -->
+            <div 
+                x-show="openModal"
+                x-transition:enter="ease-out duration-300"
+                x-transition:enter-start="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
+                x-transition:enter-end="opacity-100 translate-y-0 sm:scale-100"
+                x-transition:leave="ease-in duration-200"
+                x-transition:leave-start="opacity-100 translate-y-0 sm:scale-100"
+                x-transition:leave-end="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
+                class="inline-block align-middle bg-white rounded-3xl text-left overflow-hidden shadow-2xl transform transition-all sm:my-8 sm:max-w-lg sm:w-full border border-slate-100"
+            >
+                @if($this->selectedStudent)
+                <div class="bg-white px-6 pt-8 pb-6 sm:px-8 sm:pt-10">
+                    <div class="flex items-center justify-between mb-8">
+                        <div>
+                            <h3 class="text-xl font-black text-slate-900 leading-tight">Konfirmasi Pindah Jalur</h3>
+                            <p class="text-slate-500 text-sm font-medium mt-1">Siswa: {{ $this->selectedStudent->nama_lengkap }}</p>
+                        </div>
+                        <button @click="openModal = false" class="p-2 bg-slate-100 text-slate-400 hover:text-slate-600 rounded-xl transition-colors">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M6 18L18 6M6 6l12 12"/></svg>
+                        </button>
+                    </div>
+
+                    <div class="space-y-6">
+                        <!-- Student Mini Info -->
+                        <div class="p-4 bg-blue-50 rounded-2xl border border-blue-100 grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="text-[10px] font-black text-blue-400 uppercase tracking-widest block">No. Daftar</label>
+                                <span class="text-xs font-bold text-blue-700">{{ $this->selectedStudent->no_pendaftaran }}</span>
+                            </div>
+                            <div>
+                                <label class="text-[10px] font-black text-blue-400 uppercase tracking-widest block">Jalur Sekarang</label>
+                                <span class="text-xs font-bold text-blue-700">{{ $this->selectedStudent->admissionPath?->nama ?? '-' }}</span>
+                            </div>
+                        </div>
+
+                        <!-- Target Path -->
+                        <div class="space-y-2">
+                            <label class="text-xs font-extrabold text-slate-700 ml-1">Pilih Jalur Tujuan</label>
+                            <select wire:model="targetPathId" class="w-full px-4 py-3 bg-slate-50 border-slate-200 rounded-xl font-bold text-slate-700 focus:ring-4 focus:ring-blue-100 focus:border-blue-500 transition-all">
+                                <option value="">-- Pilih Jalur Baru --</option>
+                                @foreach($this->availablePaths as $path)
+                                    <option value="{{ $path->id }}">{{ $path->nama }}</option>
+                                @endforeach
+                            </select>
+                            @error('targetPathId') <p class="text-[10px] font-bold text-rose-500 ml-1 mt-1">{{ $message }}</p> @enderror
+                        </div>
+
+                        <!-- Reason -->
+                        <div class="space-y-2">
+                            <label class="text-xs font-extrabold text-slate-700 ml-1">Alasan Pindah Jalur</label>
+                            <textarea 
+                                wire:model="reason" 
+                                class="w-full px-4 py-3 bg-slate-50 border-slate-200 rounded-xl font-bold text-slate-700 focus:ring-4 focus:ring-blue-100 focus:border-blue-500 transition-all" 
+                                rows="3" 
+                                placeholder="Jelaskan alasan memindahkan jalur siswa ini..."
+                            ></textarea>
+                            @error('reason') <p class="text-[10px] font-bold text-rose-500 ml-1 mt-1">{{ $message }}</p> @enderror
+                        </div>
+
+                        <!-- Checkboxes -->
+                        <div class="space-y-3 pt-2">
+                            <label class="flex items-start gap-3 p-3 bg-slate-50 rounded-xl border border-slate-200 cursor-pointer hover:bg-slate-100 transition-all">
+                                <input type="checkbox" wire:model="confirmation" class="mt-1 w-4 h-4 text-blue-600 rounded border-slate-300 focus:ring-blue-500">
+                                <span class="text-xs font-bold text-slate-600 leading-relaxed">Yakin ingin memindahkan jalur pendaftaran siswa ini?</span>
+                            </label>
+                            @error('confirmation') <p class="text-[10px] font-bold text-rose-500 ml-1">{{ $message }}</p> @enderror
+
+                            <label class="flex items-start gap-3 p-3 bg-slate-50 rounded-xl border border-slate-200 cursor-pointer hover:bg-slate-100 transition-all">
+                                <input type="checkbox" wire:model="agreement" class="mt-1 w-4 h-4 text-blue-600 rounded border-slate-300 focus:ring-blue-500">
+                                <span class="text-xs font-bold text-slate-600 leading-relaxed">Pindah jalur ini dilakukan atas persetujuan calon peserta didik/orang tua.</span>
+                            </label>
+                            @error('agreement') <p class="text-[10px] font-bold text-rose-500 ml-1">{{ $message }}</p> @enderror
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-slate-50 px-6 py-6 sm:px-8 flex flex-col-reverse sm:flex-row gap-3">
+                    <button @click="openModal = false" type="button" class="flex-1 px-6 py-3 bg-white border border-slate-200 rounded-xl text-xs font-black text-slate-600 hover:bg-slate-100 transition-all uppercase tracking-widest">
+                        Batal
+                    </button>
+                    <button wire:click="save" type="button" class="flex-[2] px-6 py-3 bg-gradient-to-br from-[#0f5bd7] to-[#14b8a6] rounded-xl text-xs font-black text-white shadow-xl shadow-blue-200 hover:brightness-110 transition-all uppercase tracking-widest">
+                        Pindahkan Jalur
+                    </button>
+                </div>
+                @endif
+            </div>
         </div>
     </div>
 </div>

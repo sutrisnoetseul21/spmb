@@ -1,0 +1,160 @@
+<?php
+
+namespace App\Livewire\Panitia;
+
+use App\Models\Student;
+use App\Models\AdmissionPath;
+use App\Models\AcademicYear;
+use Livewire\Component;
+use Livewire\WithPagination;
+use Illuminate\Support\Facades\DB;
+
+class CabutBerkas extends Component
+{
+    use WithPagination;
+
+    public $search = '';
+    public $perPage = 10;
+    public $viewMode = 'active'; // active | withdrawn
+
+    // Modal state for Withdrawal
+    public $showWithdrawModal = false;
+    public $selectedStudentId;
+    public $reason = '';
+    public $confirmation = false;
+
+    // Modal state for Restoration
+    public $showRestoreModal = false;
+
+    protected $updatesQueryString = ['search', 'viewMode'];
+
+    public function updatingSearch()
+    {
+        $this->resetPage();
+    }
+
+    public function updatingViewMode()
+    {
+        $this->resetPage();
+        $this->search = '';
+    }
+
+    public function openWithdrawModal($studentId)
+    {
+        $this->selectedStudentId = $studentId;
+        $this->reason = '';
+        $this->confirmation = false;
+        $this->showWithdrawModal = true;
+    }
+
+    public function openRestoreModal($studentId)
+    {
+        $this->selectedStudentId = $studentId;
+        $this->showRestoreModal = true;
+    }
+
+    public function closeModals()
+    {
+        $this->showWithdrawModal = false;
+        $this->showRestoreModal = false;
+    }
+
+    public function getSelectedStudentProperty()
+    {
+        return Student::find($this->selectedStudentId);
+    }
+
+    public function executeWithdrawal()
+    {
+        $this->validate([
+            'reason' => 'required|min:10',
+            'confirmation' => 'accepted',
+        ], [
+            'reason.required' => 'Alasan pencabutan wajib diisi.',
+            'reason.min' => 'Alasan pencabutan minimal 10 karakter.',
+            'confirmation.accepted' => 'Persetujuan wajib dicentang.',
+        ]);
+
+        $student = Student::find($this->selectedStudentId);
+        if (!$student) return;
+
+        try {
+            DB::beginTransaction();
+
+            $note = "Pencabutan berkas pada " . now()->format('d/m/Y H:i') . ".\nAlasan: " . $this->reason . "\nOleh: " . auth()->user()->name;
+            $updatedVerificationNote = $student->catatan_verifikasi ? $student->catatan_verifikasi . "\n\n" . $note : $note;
+
+            $student->update([
+                'status_seleksi' => 'withdrawn',
+                'alasan_cabut_berkas' => $this->reason,
+                'catatan_verifikasi' => $updatedVerificationNote,
+            ]);
+
+            DB::commit();
+
+            session()->flash('success', "Berkas {$student->nama_lengkap} berhasil dicabut.");
+            $this->closeModals();
+
+        } catch (\Exception $e) {
+            DB::rollBack();
+            session()->flash('error', "Gagal mencabut berkas: " . $e->getMessage());
+        }
+    }
+
+    public function executeRestoration()
+    {
+        $student = Student::find($this->selectedStudentId);
+        if (!$student) return;
+
+        try {
+            DB::beginTransaction();
+
+            $note = "Pencabutan berkas DIBATALKAN (Dipulihkan) pada " . now()->format('d/m/Y H:i') . ".\nOleh: " . auth()->user()->name;
+            $updatedVerificationNote = $student->catatan_verifikasi ? $student->catatan_verifikasi . "\n\n" . $note : $note;
+
+            $student->update([
+                'status_seleksi' => 'verified', // Default back to verified
+                'alasan_cabut_berkas' => null,
+                'catatan_verifikasi' => $updatedVerificationNote,
+            ]);
+
+            DB::commit();
+
+            session()->flash('success', "Pendaftaran {$student->nama_lengkap} berhasil dipulihkan.");
+            $this->closeModals();
+
+        } catch (\Exception $e) {
+            DB::rollBack();
+            session()->flash('error', "Gagal memulihkan berkas: " . $e->getMessage());
+        }
+    }
+
+    public function render()
+    {
+        $user = auth()->user();
+        
+        $query = Student::query()
+            ->when($user->school_info_id, fn($q) => $q->where('school_info_id', $user->school_info_id))
+            ->when($this->search, function($q) {
+                $q->where(function($sub) {
+                    $sub->where('nama_lengkap', 'like', '%' . $this->search . '%')
+                       ->orWhere('no_pendaftaran', 'like', '%' . $this->search . '%')
+                       ->orWhere('nisn', 'like', '%' . $this->search . '%');
+                });
+            })
+            ->with(['admissionPath']);
+
+        if ($this->viewMode === 'active') {
+            $query->where('status_seleksi', '!=', 'withdrawn');
+        } else {
+            $query->where('status_seleksi', 'withdrawn');
+        }
+
+        $students = $query->orderBy($this->viewMode === 'active' ? 'nama_lengkap' : 'updated_at', 'desc')
+            ->paginate($this->perPage);
+
+        return view('livewire.panitia.cabut-berkas', [
+            'students' => $students
+        ]);
+    }
+}
