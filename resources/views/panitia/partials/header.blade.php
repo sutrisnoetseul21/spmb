@@ -1,7 +1,7 @@
-<header class="hdr">
+<header class="hdr" x-data="{ mobileMenuOpen: false }">
     <div class="hdr-inner">
         <!-- Logo & Brand -->
-        <div class="hdr-brand">
+        <a href="{{ url('/') }}" class="hdr-brand">
             <div class="hdr-logo-box">
                 @if(get_setting('site_logo'))
                     <img src="{{ asset('storage/' . get_setting('site_logo')) }}" alt="Logo" class="hdr-logo-img">
@@ -13,9 +13,9 @@
                 <div class="hdr-title">PORTAL SPMB</div>
                 <div class="hdr-subtitle">{{ (isset($currentSchool) && $currentSchool) ? strtoupper($currentSchool->nama_sekolah) : 'PENDAFTARAN' }}</div>
             </div>
-        </div>
+        </a>
 
-        <!-- Navigation Menu -->
+        <!-- Navigation Menu (Desktop) -->
         <nav class="hdr-nav">
             <a href="{{ public_url('/dashboard-panitia') }}" class="nav-item {{ request()->is('dashboard-panitia') ? 'active' : '' }}">
                 Beranda
@@ -35,10 +35,24 @@
         <div class="hdr-actions">
             <div class="user-dropdown" x-data="{ open: false }">
                 <button class="hdr-user-btn" @click="open = !open">
-                    {{ Auth::user()->name }}
+                    <span class="hdr-user-name">{{ Auth::user()->name }}</span>
                     <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" style="opacity: 0.7; transition: transform 0.3s;" :style="open ? 'transform: rotate(180deg)' : ''"><polyline points="6 9 12 15 18 9"></polyline></svg>
                 </button>
                 <div class="hdr-dropdown-menu" x-show="open" @click.away="open = false" x-transition x-cloak>
+                    <a href="{{ url('/') }}" class="hdr-dropdown-item">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+                        Beranda Utama
+                    </a>
+                    
+                    @if(Auth::user()->hasAnyRole(['superadmin', 'admin_sekolah']))
+                        <a href="{{ url('/admin') }}" class="hdr-dropdown-item hdr-dropdown-item-blue" style="color: #2563eb;">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+                            Panel Admin
+                        </a>
+                    @endif
+
+                    <div class="hdr-dropdown-divider"></div>
+
                     <a href="{{ url('/admin/profile') }}" class="hdr-dropdown-item">
                         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
                         Profil
@@ -56,6 +70,49 @@
                         </button>
                     </form>
                 </div>
+            </div>
+
+            <!-- Mobile Menu Toggle -->
+            <button class="hdr-mobile-toggle" @click="mobileMenuOpen = !mobileMenuOpen">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+            </button>
+        </div>
+    </div>
+
+    <!-- Mobile Navigation Drawer -->
+    <div x-show="mobileMenuOpen" x-transition.opacity class="mobile-overlay" x-cloak>
+        <div class="mobile-backdrop" @click="mobileMenuOpen = false"></div>
+        <div class="mobile-drawer" x-show="mobileMenuOpen" x-transition:enter="transition ease-out duration-300" x-transition:enter-start="translate-x-full" x-transition:enter-end="translate-x-0">
+            <div class="mobile-drawer-header">
+                <span class="mobile-drawer-title">Menu Panitia</span>
+                <button @click="mobileMenuOpen = false" class="mobile-drawer-close">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                </button>
+            </div>
+            
+            <nav class="mobile-drawer-nav">
+                <a href="{{ public_url('/dashboard-panitia') }}" class="mobile-nav-item {{ request()->is('dashboard-panitia') ? 'active' : '' }}">Beranda</a>
+                <a href="{{ public_url('/pendaftaran') }}" class="mobile-nav-item {{ request()->is('pendaftaran') ? 'active' : '' }}">Pendaftaran</a>
+                <a href="{{ public_url('/pindah-jalur') }}" class="mobile-nav-item {{ request()->is('pindah-jalur') ? 'active' : '' }}">Pindah Jalur</a>
+                <a href="{{ public_url('/live-ranking') }}" class="mobile-nav-item {{ request()->is('live-ranking*') ? 'active' : '' }}">Live Ranking</a>
+            </nav>
+
+            <div class="mobile-drawer-footer">
+                <div class="mobile-user-info">
+                    <div class="mobile-user-avatar">
+                        {{ substr(Auth::user()->name, 0, 1) }}
+                    </div>
+                    <div class="mobile-user-meta">
+                        <p class="mobile-user-name">{{ Auth::user()->name }}</p>
+                        <p class="mobile-user-email">{{ Auth::user()->email }}</p>
+                    </div>
+                </div>
+                <form method="POST" action="{{ public_url('/logout-panitia') }}" style="margin-top: 1rem;">
+                    @csrf
+                    <button type="submit" class="mobile-login-btn" style="width: 100%; border: none; cursor: pointer;">
+                        Keluar
+                    </button>
+                </form>
             </div>
         </div>
     </div>

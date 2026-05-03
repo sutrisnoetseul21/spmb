@@ -1,17 +1,12 @@
-@import 'tailwindcss';
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
 
-@source '../../vendor/filament/**/*.blade.php';
-@source '../../vendor/filament/forms/resources/views/**/*.blade.php';
-@source '../../vendor/filament/support/resources/views/**/*.blade.php';
-@source '../**/*.blade.php';
-@source '../**/*.js';
-
-@theme {
-    --font-sans: 'Plus Jakarta Sans', 'Instrument Sans', ui-sans-serif, system-ui, sans-serif;
-    
-    /* School Branding Colors */
-    --header-from: #0077b6;
-    --header-to: #00b4d8;
-    --primary: #2563eb;
-    --primary-light: #eff6ff;
+@layer base {
+    :root {
+        --header-from: #0077b6;
+        --header-to: #00b4d8;
+        --primary: #2563eb;
+        --primary-light: #eff6ff;
+    }
 }
