@@ -26,6 +26,7 @@ class FrontendRegistrationV3 extends Component
     public $admission_path_id;
     public $school_of_origin_id;
     public $status_seleksi = 'draft';
+    public $searchOriginSchool = '';
     
     // Step 2: Data Diri
     public $nama_lengkap;
@@ -93,6 +94,10 @@ class FrontendRegistrationV3 extends Component
     public $school_name;
     public $academic_year_id;
     public $academic_year_name;
+    
+    // Quick Add School
+    public $showQuickSchoolModal = false;
+    public $new_school_nama, $new_school_npsn;
 
     public function mount(): void
     {
@@ -330,6 +335,40 @@ class FrontendRegistrationV3 extends Component
         }
     }
 
+    public function saveQuickSchool()
+    {
+        $this->validate([
+            'new_school_nama' => 'required|min:3',
+            'new_school_npsn' => 'nullable|numeric|digits:8',
+        ]);
+
+        $school = SchoolOfOrigin::create([
+            'nama' => $this->new_school_nama,
+            'npsn' => $this->new_school_npsn,
+            'school_info_id' => $this->school_info_id,
+            'academic_year_id' => $this->academic_year_id,
+        ]);
+
+        $this->school_of_origin_id = $school->id;
+        $this->searchOriginSchool = $school->nama;
+        $this->showQuickSchoolModal = false;
+        $this->reset(['new_school_nama', 'new_school_npsn']);
+        
+        session()->flash('success', 'Sekolah baru berhasil ditambahkan!');
+    }
+
+    public function selectSchool($id, $nama)
+    {
+        $this->school_of_origin_id = $id;
+        $this->searchOriginSchool = $nama;
+    }
+
+    public function clearSchool()
+    {
+        $this->school_of_origin_id = null;
+        $this->searchOriginSchool = '';
+    }
+
     public function render()
     {
         $activeYear = AcademicYear::where('is_aktif', true)->first();
@@ -344,7 +383,11 @@ class FrontendRegistrationV3 extends Component
 
         return view('livewire.frontend-registration-v3', [
             'admissionPaths' => AdmissionPath::where('school_info_id', $this->school_info_id)->where('academic_year_id', $this->academic_year_id)->get(),
-            'schoolsOfOrigin' => SchoolOfOrigin::orderBy('nama')->get(),
+            'schoolsOfOrigin' => SchoolOfOrigin::where('nama', 'like', '%' . $this->searchOriginSchool . '%')
+                                ->orWhere('npsn', 'like', '%' . $this->searchOriginSchool . '%')
+                                ->orderBy('nama')
+                                ->take(100)
+                                ->get(),
             'registrationDates' => $registrationDates,
         ]);
     }
