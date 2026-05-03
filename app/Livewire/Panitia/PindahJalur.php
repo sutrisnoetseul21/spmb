@@ -135,10 +135,21 @@ class PindahJalur extends Component
             })
             ->with(['admissionPath', 'schoolOfOrigin'])
             ->orderBy('nama_lengkap')
-            ->paginate($this->perPage);
+            ->paginate($this->perPage, ['*'], 'studentPage');
+
+        $histories = PathChangeHistory::query()
+            ->whereHas('student', function($q) use ($user) {
+                if ($user->school_info_id) {
+                    $q->where('school_info_id', $user->school_info_id);
+                }
+            })
+            ->with(['student', 'oldPath', 'newPath', 'user'])
+            ->latest()
+            ->paginate(5, ['*'], 'historyPage');
 
         return view('livewire.panitia.pindah-jalur', [
-            'students' => $students
+            'students' => $students,
+            'histories' => $histories
         ]);
     }
 }

@@ -1,0 +1,180 @@
+<div class="space-y-8 animate-in fade-in duration-700">
+    <!-- Header & Quick Filters -->
+    <div class="bg-white rounded-3xl border border-slate-200 shadow-xl shadow-slate-200/50 overflow-hidden">
+        <div class="bg-gradient-to-br from-[#0f5bd7] via-[#1497de] to-[#14b8a6] p-6 sm:p-10 text-white">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
+                <div>
+                    <h2 class="text-2xl sm:text-3xl font-black tracking-tight leading-tight">Rekapitulasi Pendaftaran</h2>
+                    <p class="text-blue-100 font-medium mt-1">Pantau perkembangan data pendaftar secara real-time dan akurat.</p>
+                </div>
+                
+                <div class="flex flex-wrap gap-3">
+                    <div class="relative min-w-[200px]">
+                        <select wire:model.live="admission_path_id" class="w-full bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl px-4 py-3 text-sm font-bold text-white focus:bg-white focus:text-slate-900 transition-all outline-none">
+                            <option value="">Semua Jalur</option>
+                            @foreach($paths as $path)
+                                <option value="{{ $path->id }}">{{ $path->nama }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div class="relative min-w-[180px]">
+                        <select wire:model.live="selected_date" class="w-full bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl px-4 py-3 text-sm font-bold text-white focus:bg-white focus:text-slate-900 transition-all outline-none">
+                            <option value="">Semua Tanggal</option>
+                            @foreach($availableDates as $val => $label)
+                                <option value="{{ $val }}">{{ $label }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Summary Cards Overlay -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 divide-x divide-slate-100 border-b border-slate-100">
+            <div class="p-6 sm:p-8 hover:bg-slate-50/50 transition-colors">
+                <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">Total Pendaftar</p>
+                <h3 class="text-3xl font-black text-slate-900">{{ number_format($summary['total']) }}</h3>
+                <div class="text-[10px] font-bold text-slate-400 mt-1">Sejak awal pembukaan</div>
+            </div>
+            <div class="p-6 sm:p-8 hover:bg-slate-50/50 transition-colors">
+                <p class="text-[10px] font-black text-blue-400 uppercase tracking-widest mb-1">Pendaftar Hari Ini</p>
+                <h3 class="text-3xl font-black text-blue-600">{{ number_format($summary['hari_ini']) }}</h3>
+                <div class="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-500 mt-1">
+                    <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path d="M4.5 19.5l15-15m0 0H8.25m11.25 0v11.25"/></svg>
+                    Update Real-time
+                </div>
+            </div>
+            <div class="p-6 sm:p-8 hover:bg-slate-50/50 transition-colors">
+                <p class="text-[10px] font-black text-indigo-400 uppercase tracking-widest mb-1">Laki-laki (L)</p>
+                <h3 class="text-3xl font-black text-indigo-600">{{ number_format($summary['laki']) }}</h3>
+                <div class="text-[10px] font-bold text-slate-400 mt-1">Persentase: {{ $summary['total'] > 0 ? round(($summary['laki'] / $summary['total']) * 100) : 0 }}%</div>
+            </div>
+            <div class="p-6 sm:p-8 hover:bg-slate-50/50 transition-colors">
+                <p class="text-[10px] font-black text-pink-400 uppercase tracking-widest mb-1">Perempuan (P)</p>
+                <h3 class="text-3xl font-black text-pink-500">{{ number_format($summary['perempuan']) }}</h3>
+                <div class="text-[10px] font-bold text-slate-400 mt-1">Persentase: {{ $summary['total'] > 0 ? round(($summary['perempuan'] / $summary['total']) * 100) : 0 }}%</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Path Capacity Progress -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        @foreach($pathRecaps as $recap)
+            <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-lg shadow-slate-200/40 relative overflow-hidden group hover:-translate-y-1 transition-all">
+                <div class="flex items-center justify-between mb-4">
+                    <h4 class="text-xs font-black text-slate-900 uppercase tracking-widest">{{ $recap['path']->nama }}</h4>
+                    <span class="text-[10px] font-black {{ $recap['percentage'] >= 90 ? 'text-rose-600' : ($recap['percentage'] >= 70 ? 'text-amber-600' : 'text-emerald-600') }}">
+                        {{ $recap['percentage'] }}% TERISI
+                    </span>
+                </div>
+                
+                <div class="flex items-end justify-between mb-2">
+                    <div>
+                        <span class="text-2xl font-black text-slate-900">{{ $recap['registered'] }}</span>
+                        <span class="text-xs font-bold text-slate-400">/ {{ $recap['kuota'] }}</span>
+                    </div>
+                    <div class="text-[10px] font-bold text-slate-500 uppercase tracking-tighter">Sisa: {{ $recap['remaining'] }}</div>
+                </div>
+
+                <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden border border-slate-50 shadow-inner">
+                    <div 
+                        class="h-full rounded-full transition-all duration-1000 shadow-sm {{ $recap['percentage'] >= 90 ? 'bg-rose-500' : ($recap['percentage'] >= 70 ? 'bg-amber-400' : 'bg-emerald-500') }}"
+                        style="width: {{ $recap['percentage'] }}%"
+                    ></div>
+                </div>
+                
+                <!-- Background Decoration -->
+                <div class="absolute -right-2 -bottom-2 opacity-[0.03] transform rotate-12 group-hover:scale-110 transition-transform">
+                    <svg class="w-20 h-20" fill="currentColor" viewBox="0 0 24 24"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5s-3 1.34-3 3 1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5s-3 1.34-3 3 1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
+                </div>
+            </div>
+        @endforeach
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <!-- Daily Progress -->
+        <div class="lg:col-span-2 bg-white rounded-3xl border border-slate-200 shadow-xl shadow-slate-200/50 overflow-hidden">
+            <div class="p-6 border-b border-slate-100 flex items-center justify-between">
+                <h3 class="text-lg font-black text-slate-900 tracking-tight">Statistik Pendaftaran Harian</h3>
+                <span class="px-3 py-1 bg-slate-100 text-slate-500 rounded-lg text-[10px] font-black uppercase tracking-widest">Update Otomatis</span>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="w-full text-left">
+                    <thead class="bg-slate-50/50 border-b border-slate-100">
+                        <tr>
+                            <th class="px-6 py-4 text-[10px] font-black text-slate-400 uppercase tracking-widest">Tanggal</th>
+                            @foreach($paths as $path)
+                                <th class="px-6 py-4 text-[10px] font-black text-slate-400 uppercase tracking-widest text-center">{{ $path->nama }}</th>
+                            @endforeach
+                            <th class="px-6 py-4 text-[10px] font-black text-slate-900 uppercase tracking-widest text-center">Total</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100">
+                        @forelse($dailyStats as $stat)
+                            <tr class="hover:bg-slate-50/50 transition-colors">
+                                <td class="px-6 py-4 whitespace-nowrap text-sm font-bold text-slate-700">{{ $stat['tanggal'] }}</td>
+                                @foreach($paths as $path)
+                                    <td class="px-6 py-4 whitespace-nowrap text-center">
+                                        <span class="text-sm font-extrabold {{ $stat['paths'][$path->id] > 0 ? 'text-slate-900' : 'text-slate-300' }}">
+                                            {{ $stat['paths'][$path->id] }}
+                                        </span>
+                                    </td>
+                                @endforeach
+                                <td class="px-6 py-4 whitespace-nowrap text-center">
+                                    <span class="inline-flex items-center justify-center min-w-[40px] px-2 py-1 bg-blue-50 text-blue-700 rounded-lg text-sm font-black border border-blue-100">
+                                        {{ $stat['total_hari_ini'] }}
+                                    </span>
+                                </td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="{{ $paths->count() + 2 }}" class="px-6 py-12 text-center text-slate-400 font-bold italic">Belum ada data pendaftaran</td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Distribution Sidebars -->
+        <div class="space-y-6">
+            @foreach($distributionStats as $dist)
+                <div class="bg-white rounded-3xl border border-slate-200 shadow-xl shadow-slate-200/50 overflow-hidden">
+                    <div class="p-6 border-b border-slate-100 bg-slate-50/50">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-xl bg-white shadow-sm border border-slate-200 flex items-center justify-center text-blue-600">
+                                @if($dist['type'] === 'jarak')
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z"/><path d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25s-7.5-4.108-7.5-11.25a7.5 7.5 0 1115 0z"/></svg>
+                                @else
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M16.5 18.75h-9m9 0a3 3 0 013 3h-15a3 3 0 013-3m9 0v-3.375c0-.621-.503-1.125-1.125-1.125h-.871M7.5 18.75v-3.375c0-.621.504-1.125 1.125-1.125h.872m5.007 0H9.497m5.007 0a4.242 4.242 0 01.972-6.593l.574-.31a.45.45 0 00-.142-.851h-5.803a.45.45 0 00-.142.851l.574.31a4.242 4.242 0 01.972 6.593"/></svg>
+                                @endif
+                            </div>
+                            <div>
+                                <h4 class="text-sm font-black text-slate-900 leading-tight">{{ $dist['path']->nama }}</h4>
+                                <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-0.5">Distribusi {{ $dist['type'] === 'jarak' ? 'Jarak' : 'Nilai' }}</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="p-6 space-y-5">
+                        @php $maxCount = collect($dist['stats'])->max('count') ?: 1; @endphp
+                        @foreach($dist['stats'] as $stat)
+                            <div class="group">
+                                <div class="flex items-center justify-between mb-1.5 px-1">
+                                    <span class="text-xs font-bold text-slate-600">{{ $stat['name'] }}</span>
+                                    <span class="text-xs font-black text-slate-900">{{ number_format($stat['count']) }}</span>
+                                </div>
+                                <div class="w-full h-2.5 bg-slate-50 rounded-full overflow-hidden border border-slate-100 shadow-inner">
+                                    <div 
+                                        class="h-full rounded-full bg-gradient-to-r transition-all duration-1000 shadow-sm"
+                                        style="width: {{ ($stat['count'] / $maxCount) * 100 }}%; 
+                                               background-image: linear-gradient(to right, {{ $dist['type'] === 'jarak' ? '#3b82f6, #60a5fa' : '#8b5cf6, #a78bfa' }});"
+                                    ></div>
+                                </div>
+                            </div>
+                        @endforeach
+                    </div>
+                </div>
+            @endforeach
+        </div>
+    </div>
+</div>

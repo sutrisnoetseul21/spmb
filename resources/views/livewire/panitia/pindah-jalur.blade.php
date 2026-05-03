@@ -239,4 +239,60 @@
             </div>
         </div>
     </div>
+
+    <!-- Migration History Section -->
+    <div class="mt-12 bg-white rounded-3xl border border-slate-200 shadow-xl shadow-slate-200/50 overflow-hidden animate-in fade-in slide-in-from-bottom-4 duration-700">
+        <div class="p-6 border-b border-slate-100 flex items-center gap-3 bg-slate-50/50">
+            <div class="w-10 h-10 rounded-xl bg-blue-600 flex items-center justify-center text-white shadow-lg shadow-blue-200">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            </div>
+            <div>
+                <h3 class="text-lg font-black text-slate-900 tracking-tight">Riwayat Perpindahan Jalur</h3>
+                <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Log audit pemindahan jalur manual</p>
+            </div>
+        </div>
+        <div class="overflow-x-auto">
+            <table class="w-full text-left">
+                <thead class="bg-slate-50/30 border-b border-slate-100">
+                    <tr>
+                        <th class="px-6 py-4 text-[10px] font-black text-slate-400 uppercase tracking-widest">Waktu / Panitia</th>
+                        <th class="px-6 py-4 text-[10px] font-black text-slate-400 uppercase tracking-widest">Siswa</th>
+                        <th class="px-6 py-4 text-[10px] font-black text-slate-400 uppercase tracking-widest">Perubahan Jalur</th>
+                        <th class="px-6 py-4 text-[10px] font-black text-slate-400 uppercase tracking-widest">Alasan</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                    @forelse($histories as $history)
+                        <tr class="hover:bg-slate-50/50 transition-colors">
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <div class="text-xs font-black text-slate-700">{{ $history->created_at->format('d M Y H:i') }}</div>
+                                <div class="text-[10px] font-bold text-blue-500 uppercase tracking-tighter">{{ $history->user?->name ?? 'System' }}</div>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <div class="text-xs font-bold text-slate-900">{{ $history->student?->nama_lengkap }}</div>
+                                <div class="text-[10px] font-bold text-slate-400">{{ $history->student?->no_pendaftaran }}</div>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <div class="flex items-center gap-2">
+                                    <span class="px-2 py-0.5 bg-slate-100 text-slate-500 rounded text-[9px] font-black border border-slate-200 uppercase">{{ $history->oldPath?->nama ?? '-' }}</span>
+                                    <svg class="w-3 h-3 text-slate-300" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path d="M17.25 8.25L21 12m0 0l-3.75 3.75M21 12H3"/></svg>
+                                    <span class="px-2 py-0.5 bg-blue-50 text-blue-600 rounded text-[9px] font-black border border-blue-100 uppercase">{{ $history->newPath?->nama ?? '-' }}</span>
+                                </div>
+                            </td>
+                            <td class="px-6 py-4">
+                                <p class="text-[11px] font-medium text-slate-600 max-w-xs italic">{{ $history->alasan }}</p>
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="4" class="px-6 py-10 text-center text-slate-400 font-bold italic text-sm">Belum ada riwayat perpindahan</td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+        <div class="px-6 py-4 bg-slate-50 border-t border-slate-100">
+            {{ $histories->links() }}
+        </div>
+    </div>
 </div>
