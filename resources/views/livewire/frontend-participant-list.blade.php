@@ -8,131 +8,130 @@
     $pageEnd = min($participants->lastPage(), $participants->currentPage() + 1);
 @endphp
 
-<div class="participant-table-shell">
-    <div class="participant-search-banner">
-        <h2>Daftar Peserta SPMB {{ strtoupper((app()->bound('currentSchool') && app('currentSchool')) ? app('currentSchool')->nama_sekolah : (auth()->user()?->schoolInfo?->nama_sekolah ?? 'SEKOLAH')) }}</h2>
-        <div class="participant-search-form">
-            <label class="participant-search participant-search--banner">
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                    <path d="M10.5 4a6.5 6.5 0 1 0 0 13a6.5 6.5 0 0 0 0-13Zm0-2a8.5 8.5 0 1 1 5.33 15.12l4.02 4.03a1 1 0 0 1-1.41 1.41l-4.03-4.02A8.5 8.5 0 0 1 10.5 2Z" fill="currentColor"/>
-                </svg>
+<div class="bg-white rounded-2xl border border-slate-200 shadow-xl shadow-slate-200/50 overflow-hidden">
+    <!-- Header & Search Section -->
+    <div class="bg-gradient-to-br from-blue-600 to-indigo-600 p-6 sm:p-8 text-white text-center">
+        <h2 class="text-xl sm:text-2xl font-extrabold mb-2 tracking-tight">
+            Daftar Peserta SPMB {{ strtoupper((app()->bound('currentSchool') && app('currentSchool')) ? app('currentSchool')->nama_sekolah : (auth()->user()?->schoolInfo?->nama_sekolah ?? 'SEKOLAH')) }}
+        </h2>
+        <p class="text-blue-100 text-sm mb-6 max-w-lg mx-auto">Cari berdasarkan nama, nomor pendaftaran, atau sekolah asal untuk menemukan data peserta dengan cepat.</p>
+        
+        <div class="flex flex-wrap justify-center gap-3">
+            <div class="relative w-full max-w-lg group">
+                <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-blue-300 group-focus-within:text-blue-500">
+                    <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                    </svg>
+                </div>
                 <input
                     type="search"
                     wire:model.live.debounce.300ms="search"
-                    placeholder="Masukkan nama siswa, nomor pendaftaran, atau sekolah asal"
+                    class="w-full pl-11 pr-4 py-3.5 bg-white text-slate-900 border-2 border-transparent focus:border-amber-400 focus:ring-4 focus:ring-amber-400/20 rounded-xl font-bold text-sm placeholder:text-slate-400 placeholder:font-medium transition-all shadow-lg"
+                    placeholder="Masukkan nama, nomor pendaftaran, atau sekolah asal..."
                 >
-            </label>
-            <button type="button" class="participant-search-reset" wire:click="$set('search', '')">
+            </div>
+            <button 
+                type="button" 
+                class="px-6 py-3.5 bg-amber-400 hover:bg-amber-500 text-slate-900 font-extrabold text-sm rounded-xl uppercase tracking-wider shadow-lg transform active:scale-95 transition-all" 
+                wire:click="$set('search', '')"
+            >
                 Reset
             </button>
         </div>
     </div>
 
-    <div class="participant-filter-bar">
-        <select wire:model.live="pathFilter" class="participant-filter-select">
-            <option value="">Semua Jalur Pendaftaran</option>
-            @foreach ($pathOptions as $pathId => $pathName)
-                <option value="{{ $pathId }}">{{ $pathName }}</option>
-            @endforeach
-        </select>
+    <!-- Filter Bar -->
+    <div class="p-4 sm:p-6 bg-slate-50 border-b border-slate-200 flex flex-col sm:flex-row gap-4">
+        <div class="flex-1">
+            <select wire:model.live="pathFilter" class="w-full bg-white border-slate-200 rounded-xl text-sm font-bold text-slate-700 focus:ring-4 focus:ring-blue-100 focus:border-blue-500 transition-all">
+                <option value="">Semua Jalur Pendaftaran</option>
+                @foreach ($pathOptions as $pathId => $pathName)
+                    <option value="{{ $pathId }}">{{ $pathName }}</option>
+                @endforeach
+            </select>
+        </div>
 
-        <select wire:model.live="statusFilter" class="participant-filter-select">
-            <option value="">Semua Status Seleksi</option>
-            @foreach ($statusOptions as $statusValue => $statusLabel)
-                <option value="{{ $statusValue }}">{{ $statusLabel }}</option>
-            @endforeach
-        </select>
+        <div class="flex-1">
+            <select wire:model.live="statusFilter" class="w-full bg-white border-slate-200 rounded-xl text-sm font-bold text-slate-700 focus:ring-4 focus:ring-blue-100 focus:border-blue-500 transition-all">
+                <option value="">Semua Status Seleksi</option>
+                @foreach ($statusOptions as $statusValue => $statusLabel)
+                    <option value="{{ $statusValue }}">{{ $statusLabel }}</option>
+                @endforeach
+            </select>
+        </div>
     </div>
 
-    <div class="participant-table-wrap">
-        <table class="participant-table">
-            <colgroup>
-                <col style="width: 10rem;">
-                <col style="width: 18rem;">
-                <col style="width: 16rem;">
-                <col style="width: 12rem;">
-                <col style="width: 10rem;">
-                <col style="width: 11rem;">
-            </colgroup>
+    <!-- Table Section -->
+    <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
             <thead>
-                <tr>
-                    <th>
-                        <button type="button" class="sort-button" wire:click="sortBy('no_pendaftaran')">
-                            <span>No. Pendaftaran</span>
-                            <span class="sort-indicator {{ $sortField === 'no_pendaftaran' ? 'is-active' : '' }}">
-                                {{ $sortField === 'no_pendaftaran' ? ($sortDirection === 'asc' ? '↑' : '↓') : '↕' }}
+                <tr class="bg-white border-b border-slate-200">
+                    <th class="px-6 py-4">
+                        <button type="button" class="group inline-flex items-center gap-2 text-xs font-extrabold text-slate-500 uppercase tracking-widest hover:text-blue-600 transition-colors" wire:click="sortBy('no_pendaftaran')">
+                            No. Pendaftaran
+                            <span class="p-1 rounded-md bg-slate-100 group-hover:bg-blue-50 transition-colors">
+                                @if($sortField === 'no_pendaftaran')
+                                    <svg class="w-3 h-3 text-blue-600" fill="currentColor" viewBox="0 0 24 24"><path d="{{ $sortDirection === 'asc' ? 'M12 4l-8 8h16l-8-8z' : 'M12 20l8-8H4l8 8z' }}"/></svg>
+                                @else
+                                    <svg class="w-3 h-3 text-slate-400" fill="currentColor" viewBox="0 0 24 24"><path d="M12 4l-8 8h16l-8-8zm0 16l8-8H4l8 8z"/></svg>
+                                @endif
                             </span>
                         </button>
                     </th>
-                    <th>
-                        <button type="button" class="sort-button" wire:click="sortBy('nama_lengkap')">
-                            <span>Nama Lengkap</span>
-                            <span class="sort-indicator {{ $sortField === 'nama_lengkap' ? 'is-active' : '' }}">
-                                {{ $sortField === 'nama_lengkap' ? ($sortDirection === 'asc' ? '↑' : '↓') : '↕' }}
+                    <th class="px-6 py-4">
+                        <button type="button" class="group inline-flex items-center gap-2 text-xs font-extrabold text-slate-500 uppercase tracking-widest hover:text-blue-600 transition-colors" wire:click="sortBy('nama_lengkap')">
+                            Nama Lengkap
+                            <span class="p-1 rounded-md bg-slate-100 group-hover:bg-blue-50 transition-colors">
+                                @if($sortField === 'nama_lengkap')
+                                    <svg class="w-3 h-3 text-blue-600" fill="currentColor" viewBox="0 0 24 24"><path d="{{ $sortDirection === 'asc' ? 'M12 4l-8 8h16l-8-8z' : 'M12 20l8-8H4l8 8z' }}"/></svg>
+                                @else
+                                    <svg class="w-3 h-3 text-slate-400" fill="currentColor" viewBox="0 0 24 24"><path d="M12 4l-8 8h16l-8-8zm0 16l8-8H4l8 8z"/></svg>
+                                @endif
                             </span>
                         </button>
                     </th>
-                    <th>
-                        <button type="button" class="sort-button" wire:click="sortBy('asal_sekolah')">
-                            <span>Asal Sekolah</span>
-                            <span class="sort-indicator {{ $sortField === 'asal_sekolah' ? 'is-active' : '' }}">
-                                {{ $sortField === 'asal_sekolah' ? ($sortDirection === 'asc' ? '↑' : '↓') : '↕' }}
-                            </span>
-                        </button>
-                    </th>
-                    <th>
-                        <button type="button" class="sort-button" wire:click="sortBy('jalur_masuk')">
-                            <span>Jalur Masuk</span>
-                            <span class="sort-indicator {{ $sortField === 'jalur_masuk' ? 'is-active' : '' }}">
-                                {{ $sortField === 'jalur_masuk' ? ($sortDirection === 'asc' ? '↑' : '↓') : '↕' }}
-                            </span>
-                        </button>
-                    </th>
-                    <th>
-                        <button type="button" class="sort-button" wire:click="sortBy('status_seleksi')">
-                            <span>Status</span>
-                            <span class="sort-indicator {{ $sortField === 'status_seleksi' ? 'is-active' : '' }}">
-                                {{ $sortField === 'status_seleksi' ? ($sortDirection === 'asc' ? '↑' : '↓') : '↕' }}
-                            </span>
-                        </button>
-                    </th>
-                    <th>Aksi</th>
+                    <th class="px-6 py-4 text-xs font-extrabold text-slate-500 uppercase tracking-widest">Asal Sekolah</th>
+                    <th class="px-6 py-4 text-xs font-extrabold text-slate-500 uppercase tracking-widest">Jalur</th>
+                    <th class="px-6 py-4 text-xs font-extrabold text-slate-500 uppercase tracking-widest">Status</th>
+                    <th class="px-6 py-4 text-xs font-extrabold text-slate-500 uppercase tracking-widest text-center">Aksi</th>
                 </tr>
             </thead>
-            <tbody>
+            <tbody class="divide-y divide-slate-100">
                 @forelse ($participants as $participant)
-                    <tr>
-                        <td class="cell-no">{{ $participant->no_pendaftaran }}</td>
-                        <td class="cell-name">{{ $participant->nama_lengkap }}</td>
-                        <td>
-                            <span class="cell-ellipsis" title="{{ $participant->schoolOfOrigin?->nama ?? '-' }}">
-                                {{ $participant->schoolOfOrigin?->nama ?? '-' }}
-                            </span>
+                    <tr class="hover:bg-slate-50/80 transition-colors">
+                        <td class="px-6 py-4 whitespace-nowrap text-sm font-extrabold text-blue-600">{{ $participant->no_pendaftaran }}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm font-bold text-slate-900">{{ $participant->nama_lengkap }}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-600 font-medium truncate max-w-[12rem]" title="{{ $participant->schoolOfOrigin?->nama ?? '-' }}">
+                            {{ $participant->schoolOfOrigin?->nama ?? '-' }}
                         </td>
-                        <td>
-                            <span class="participant-badge participant-badge--path">
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <span class="inline-flex items-center px-3 py-1 rounded-full text-[11px] font-extrabold bg-blue-50 text-blue-700 border border-blue-100 uppercase tracking-tight">
                                 {{ $participant->admissionPath?->nama ?? '-' }}
                             </span>
                         </td>
-                        <td>
-                            <span class="participant-badge {{ $this->statusClass($participant->status_seleksi) }}">
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            @php
+                                $statusClass = match($participant->status_seleksi) {
+                                    'verified' => 'bg-amber-50 text-amber-700 border-amber-200',
+                                    'accepted' => 'bg-emerald-50 text-emerald-700 border-emerald-200',
+                                    'rejected' => 'bg-rose-50 text-rose-700 border-rose-200',
+                                    'draft' => 'bg-slate-100 text-slate-600 border-slate-200',
+                                    default => 'bg-blue-50 text-blue-700 border-blue-200',
+                                };
+                            @endphp
+                            <span class="inline-flex items-center px-3 py-1 rounded-full text-[11px] font-extrabold border {{ $statusClass }} uppercase tracking-tight">
                                 {{ $this->statusLabel($participant->status_seleksi) }}
                             </span>
                         </td>
-                        <td class="cell-actions">
+                        <td class="px-6 py-4 whitespace-nowrap">
                             <div class="flex items-center justify-center gap-2">
-                                <a href="{{ route('pendaftaran.view', $participant) }}" class="action-btn btn-info" title="Lihat Detail">
-                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" style="width: 1.1rem; height: 1.1rem;">
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z" />
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                                    </svg>
+                                <a href="{{ route('pendaftaran.view', $participant) }}" class="p-2 bg-blue-500 hover:bg-blue-600 text-white rounded-lg shadow-sm transform hover:-translate-y-0.5 transition-all" title="Lihat Detail">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
                                 </a>
 
                                 @if($this->canEdit($participant))
-                                <a href="{{ route('pendaftaran.edit', $participant) }}" class="action-btn btn-warning" title="Edit Data">
-                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" style="width: 1.1rem; height: 1.1rem;">
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0115.75 21H5.25A2.25 2.25 0 013 18.75V8.25A2.25 2.25 0 015.25 6H10" />
-                                    </svg>
+                                <a href="{{ route('pendaftaran.edit', $participant) }}" class="p-2 bg-amber-400 hover:bg-amber-500 text-slate-900 rounded-lg shadow-sm transform hover:-translate-y-0.5 transition-all" title="Edit Data">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
                                 </a>
                                 @endif
 
@@ -141,37 +140,27 @@
                                     type="button" 
                                     wire:click="deleteParticipant({{ $participant->id }})" 
                                     wire:confirm="Apakah Anda yakin ingin menghapus data {{ $participant->nama_lengkap }}?"
-                                    class="action-btn btn-danger" 
+                                    class="p-2 bg-rose-500 hover:bg-rose-600 text-white rounded-lg shadow-sm transform hover:-translate-y-0.5 transition-all" 
                                     title="Hapus Data"
                                 >
-                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" style="width: 1.1rem; height: 1.1rem;">
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" />
-                                    </svg>
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
                                 </button>
                                 @endif
 
-                                <a
-                                    href="{{ route('admin.students.print', $participant) }}"
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    class="action-btn btn-secondary"
-                                    title="Cetak Berkas"
-                                >
-                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" style="width: 1.1rem; height: 1.1rem;">
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M6.72 13.89l-4.72-4.72m0 0l4.72-4.72M2 9.17h12a6.75 6.75 0 016.75 6.75v3" />
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 9V3" />
-                                    </svg>
+                                <a href="{{ route('admin.students.print', $participant) }}" target="_blank" class="p-2 bg-slate-600 hover:bg-slate-700 text-white rounded-lg shadow-sm transform hover:-translate-y-0.5 transition-all" title="Cetak Berkas">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
                                 </a>
                             </div>
                         </td>
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="6">
-                            <div class="participant-empty">
-                                <div class="participant-empty-title">Belum ada data yang cocok</div>
-                                <p>Periksa nama siswa, nomor pendaftaran, sekolah asal, atau filter tabel yang dipilih.</p>
+                        <td colspan="6" class="px-6 py-12 text-center bg-slate-50/50">
+                            <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-slate-100 text-slate-400 mb-4">
+                                <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                             </div>
+                            <h3 class="text-base font-extrabold text-slate-900 mb-1">Belum ada data yang cocok</h3>
+                            <p class="text-sm text-slate-500 max-w-xs mx-auto">Periksa kembali kata kunci pencarian atau filter yang Anda pilih.</p>
                         </td>
                     </tr>
                 @endforelse
@@ -179,29 +168,30 @@
         </table>
     </div>
 
-    <div class="participant-footer">
-        <div class="participant-footer-left">
+    <!-- Pagination Footer -->
+    <div class="px-6 py-6 bg-slate-50 border-t border-slate-200 flex flex-col md:flex-row items-center justify-between gap-6">
+        <div class="text-sm font-bold text-slate-600 text-center md:text-left">
             @if ($total > 0)
-                Showing {{ $firstItem }} to {{ $lastItem }} of {{ $total }} {{ Str::plural('result', $total) }}
+                Menampilkan <span class="text-blue-600">{{ $firstItem }}</span> sampai <span class="text-blue-600">{{ $lastItem }}</span> dari <span class="text-blue-600">{{ $total }}</span> data
             @else
-                Showing 0 result
+                Tidak ada data
             @endif
         </div>
 
-        <div class="participant-footer-center">
-            <label for="participant-per-page">Per page</label>
-            <select id="participant-per-page" wire:model.live="perPage" class="participant-select">
+        <div class="flex items-center gap-3 bg-white px-4 py-2 rounded-xl border border-slate-200 shadow-sm">
+            <label for="per-page" class="text-xs font-extrabold text-slate-500 uppercase tracking-wider">Per Halaman</label>
+            <select id="per-page" wire:model.live="perPage" class="border-none bg-transparent text-sm font-bold text-slate-900 focus:ring-0 cursor-pointer">
                 <option value="10">10</option>
                 <option value="25">25</option>
                 <option value="50">50</option>
             </select>
         </div>
 
-        <div class="participant-footer-right">
+        <div class="flex items-center gap-2">
             @if ($participants->lastPage() > 1)
                 <button
                     type="button"
-                    class="pagination-button"
+                    class="px-4 py-2 bg-white border border-slate-200 rounded-xl text-sm font-bold text-slate-700 hover:border-blue-400 hover:text-blue-600 disabled:opacity-50 disabled:cursor-not-allowed shadow-sm transition-all"
                     wire:click="previousPage"
                     @disabled($participants->onFirstPage())
                 >
@@ -211,7 +201,7 @@
                 @for ($page = $pageStart; $page <= $pageEnd; $page++)
                     <button
                         type="button"
-                        class="pagination-button {{ $participants->currentPage() === $page ? 'is-active' : '' }}"
+                        class="w-10 h-10 flex items-center justify-center rounded-xl text-sm font-bold transition-all shadow-sm {{ $participants->currentPage() === $page ? 'bg-gradient-to-br from-blue-600 to-indigo-600 text-white shadow-blue-200' : 'bg-white border border-slate-200 text-slate-700 hover:border-blue-400' }}"
                         wire:click="gotoPage({{ $page }})"
                     >
                         {{ $page }}
@@ -220,14 +210,14 @@
 
                 <button
                     type="button"
-                    class="pagination-button"
+                    class="px-4 py-2 bg-white border border-slate-200 rounded-xl text-sm font-bold text-slate-700 hover:border-blue-400 hover:text-blue-600 disabled:opacity-50 disabled:cursor-not-allowed shadow-sm transition-all"
                     wire:click="nextPage"
                     @disabled(! $participants->hasMorePages())
                 >
                     Next
                 </button>
             @else
-                <span class="participant-page-indicator">Halaman 1 dari 1</span>
+                <span class="px-4 py-2 bg-slate-100 rounded-xl text-xs font-bold text-slate-500">Halaman 1 dari 1</span>
             @endif
         </div>
     </div>
