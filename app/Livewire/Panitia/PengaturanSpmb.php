@@ -9,23 +9,31 @@ use App\Models\AcademicYear;
 use App\Models\DistanceRange;
 use App\Models\ScoreRange;
 use App\Models\SchoolOfOrigin;
+use App\Models\AppSetting;
 use Livewire\Component;
 use Livewire\WithPagination;
+use Livewire\WithFileUploads;
 use Illuminate\Support\Facades\Auth;
 
 class PengaturanSpmb extends Component
 {
-    use WithPagination;
+    use WithPagination, WithFileUploads;
 
     public $activeTab = 'informasi';
     
     // Tab: Informasi Sekolah
     public $schoolInfoId;
-    public $nama_sekolah, $npsn, $alamat_sekolah, $telepon, $email_sekolah, $website, $visi, $misi;
+    public $nama_sekolah, $npsn, $alamat, $kelurahan, $kecamatan, $kabupaten_kota, $provinsi, $kode_pos, $telepon, $email, $website, $kepala_sekolah, $daya_tampung;
+    public $logo, $currentLogo;
 
     // Tab: Jadwal
     public $scheduleId;
-    public $tgl_pendaftaran_1, $tgl_pendaftaran_3, $tgl_analisis_mulai, $tgl_analisis_selesai, $tgl_pengumuman, $tgl_daftar_ulang_1, $tgl_daftar_ulang_2;
+    public $tgl_pendaftaran_1, $tgl_pendaftaran_2, $tgl_pendaftaran_3;
+    public $tgl_analisis_mulai, $tgl_analisis_selesai;
+    public $tgl_pengumuman;
+    public $tgl_daftar_ulang_1, $tgl_daftar_ulang_2;
+    public $tgl_awal_tahun;
+    public $is_aktif_jadwal, $keterangan_jadwal;
 
     // Tab: Jalur (State for modal)
     public $showPathModal = false;
@@ -36,10 +44,16 @@ class PengaturanSpmb extends Component
     public $showRangeModal = false;
     public $rangeType; // 'distance' or 'score'
     public $rangeId;
-    public $range_label, $range_min, $range_max, $range_point;
+    public $range_name, $range_min, $range_max;
+
+    // Tab: Perhitungan Nilai
+    public $bobot_rapot, $bobot_tka;
 
     // Tab: Asal Sekolah
     public $searchSchool = '';
+    public $showSchoolModal = false;
+    public $schoolId;
+    public $school_nama, $school_npsn, $school_alamat, $school_kecamatan, $school_kabupaten;
 
     protected $rules = [
         'nama_sekolah' => 'required|min:5',
@@ -52,17 +66,23 @@ class PengaturanSpmb extends Component
         $activeYear = AcademicYear::where('is_aktif', true)->first();
         
         // Load School Info
-        $school = SchoolInfo::find($user->school_info_id);
+        $school = SchoolInfo::where('id', $user->school_info_id)->first() ?? SchoolInfo::first();
         if ($school) {
             $this->schoolInfoId = $school->id;
             $this->nama_sekolah = $school->nama_sekolah;
             $this->npsn = $school->npsn;
-            $this->alamat_sekolah = $school->alamat_sekolah;
+            $this->alamat = $school->alamat;
+            $this->kelurahan = $school->kelurahan;
+            $this->kecamatan = $school->kecamatan;
+            $this->kabupaten_kota = $school->kabupaten_kota;
+            $this->provinsi = $school->provinsi;
+            $this->kode_pos = $school->kode_pos;
             $this->telepon = $school->telepon;
-            $this->email_sekolah = $school->email_sekolah;
+            $this->email = $school->email;
             $this->website = $school->website;
-            $this->visi = $school->visi;
-            $this->misi = $school->misi;
+            $this->kepala_sekolah = $school->kepala_sekolah;
+            $this->daya_tampung = $school->daya_tampung;
+            $this->currentLogo = $school->logo;
         }
 
         // Load Schedule
@@ -74,14 +94,22 @@ class PengaturanSpmb extends Component
             if ($schedule) {
                 $this->scheduleId = $schedule->id;
                 $this->tgl_pendaftaran_1 = $schedule->tgl_pendaftaran_1?->format('Y-m-d');
+                $this->tgl_pendaftaran_2 = $schedule->tgl_pendaftaran_2?->format('Y-m-d');
                 $this->tgl_pendaftaran_3 = $schedule->tgl_pendaftaran_3?->format('Y-m-d');
                 $this->tgl_analisis_mulai = $schedule->tgl_analisis_mulai?->format('Y-m-d');
                 $this->tgl_analisis_selesai = $schedule->tgl_analisis_selesai?->format('Y-m-d');
                 $this->tgl_pengumuman = $schedule->tgl_pengumuman?->format('Y-m-d');
                 $this->tgl_daftar_ulang_1 = $schedule->tgl_daftar_ulang_1?->format('Y-m-d');
                 $this->tgl_daftar_ulang_2 = $schedule->tgl_daftar_ulang_2?->format('Y-m-d');
+                $this->tgl_awal_tahun = $schedule->tgl_awal_tahun?->format('Y-m-d');
+                $this->is_aktif_jadwal = $schedule->is_aktif;
+                $this->keterangan_jadwal = $schedule->keterangan;
             }
         }
+
+        // Load Scoring Config
+        $this->bobot_rapot = AppSetting::where('key', 'bobot_rapot')->first()?->value ?? 25;
+        $this->bobot_tka = AppSetting::where('key', 'bobot_tka')->first()?->value ?? 75;
     }
 
     public function setTab($tab)
@@ -97,16 +125,33 @@ class PengaturanSpmb extends Component
             'npsn' => 'required',
         ]);
 
-        SchoolInfo::find($this->schoolInfoId)->update([
+        $school = SchoolInfo::find($this->schoolInfoId);
+        
+        $updateData = [
             'nama_sekolah' => $this->nama_sekolah,
             'npsn' => $this->npsn,
-            'alamat_sekolah' => $this->alamat_sekolah,
+            'alamat' => $this->alamat,
+            'kelurahan' => $this->kelurahan,
+            'kecamatan' => $this->kecamatan,
+            'kabupaten_kota' => $this->kabupaten_kota,
+            'provinsi' => $this->provinsi,
+            'kode_pos' => $this->kode_pos,
             'telepon' => $this->telepon,
-            'email_sekolah' => $this->email_sekolah,
+            'email' => $this->email,
             'website' => $this->website,
-            'visi' => $this->visi,
-            'misi' => $this->misi,
-        ]);
+            'kepala_sekolah' => $this->kepala_sekolah,
+            'daya_tampung' => $this->daya_tampung,
+        ];
+
+        if ($this->logo) {
+            $logoName = 'logo_' . time() . '.' . $this->logo->extension();
+            $this->logo->storeAs('public/school', $logoName);
+            $updateData['logo'] = 'school/' . $logoName;
+            $this->currentLogo = $updateData['logo'];
+            $this->logo = null;
+        }
+
+        $school->update($updateData);
 
         session()->flash('success', 'Profil sekolah berhasil diperbarui.');
     }
@@ -116,16 +161,22 @@ class PengaturanSpmb extends Component
         $activeYear = AcademicYear::where('is_aktif', true)->first();
         if (!$activeYear) return;
 
+        $schoolId = $user->school_info_id ?? SchoolInfo::first()?->id;
+
         PpdbSchedule::updateOrCreate(
-            ['academic_year_id' => $activeYear->id, 'school_info_id' => Auth::user()->school_info_id],
+            ['academic_year_id' => $activeYear->id, 'school_info_id' => $schoolId],
             [
                 'tgl_pendaftaran_1' => $this->tgl_pendaftaran_1,
+                'tgl_pendaftaran_2' => $this->tgl_pendaftaran_2,
                 'tgl_pendaftaran_3' => $this->tgl_pendaftaran_3,
                 'tgl_analisis_mulai' => $this->tgl_analisis_mulai,
                 'tgl_analisis_selesai' => $this->tgl_analisis_selesai,
                 'tgl_pengumuman' => $this->tgl_pengumuman,
                 'tgl_daftar_ulang_1' => $this->tgl_daftar_ulang_1,
                 'tgl_daftar_ulang_2' => $this->tgl_daftar_ulang_2,
+                'tgl_awal_tahun' => $this->tgl_awal_tahun,
+                'is_aktif' => $this->is_aktif_jadwal,
+                'keterangan' => $this->keterangan_jadwal,
             ]
         );
 
@@ -147,6 +198,8 @@ class PengaturanSpmb extends Component
             $this->reset(['path_nama', 'path_kuota', 'path_kuota_persen', 'path_dasar_seleksi', 'path_status']);
             $this->path_status = true;
             $this->path_dasar_seleksi = 'jarak';
+            $this->path_kuota = 0;
+            $this->path_kuota_persen = 0;
         }
         $this->showPathModal = true;
     }
@@ -156,15 +209,17 @@ class PengaturanSpmb extends Component
         $this->validate([
             'path_nama' => 'required',
             'path_kuota' => 'required|numeric',
+            'path_kuota_persen' => 'nullable|numeric',
             'path_dasar_seleksi' => 'required',
         ]);
 
         $activeYear = AcademicYear::where('is_aktif', true)->first();
+        $schoolId = Auth::user()->school_info_id ?? SchoolInfo::first()?->id;
         
         AdmissionPath::updateOrCreate(
             ['id' => $this->pathId],
             [
-                'school_info_id' => Auth::user()->school_info_id,
+                'school_info_id' => $schoolId,
                 'academic_year_id' => $activeYear->id,
                 'nama' => $this->path_nama,
                 'kuota' => $this->path_kuota,
@@ -178,17 +233,159 @@ class PengaturanSpmb extends Component
         session()->flash('success', 'Jalur pendaftaran berhasil disimpan.');
     }
 
+    public function saveScoringConfig()
+    {
+        $this->validate([
+            'bobot_rapot' => 'required|numeric|min:0|max:100',
+            'bobot_tka' => 'required|numeric|min:0|max:100',
+        ]);
+
+        if ((int)$this->bobot_rapot + (int)$this->bobot_tka !== 100) {
+            session()->flash('error', 'Total bobot harus 100%!');
+            return;
+        }
+
+        AppSetting::updateOrCreate(['key' => 'bobot_rapot'], ['value' => $this->bobot_rapot, 'type' => 'number']);
+        AppSetting::updateOrCreate(['key' => 'bobot_tka'], ['value' => $this->bobot_tka, 'type' => 'number']);
+
+        session()->flash('success', 'Pengaturan bobot penilaian berhasil disimpan.');
+    }
+
+    // Modal Range Handlers
+    public function openRangeModal($type, $id = null)
+    {
+        $this->rangeType = $type;
+        $this->rangeId = $id;
+
+        if ($id) {
+            $model = $type == 'distance' ? DistanceRange::find($id) : ScoreRange::find($id);
+            $this->range_name = $model->name;
+            $this->range_min = ($type == 'distance') ? $model->min_distance : $model->min_score;
+            $this->range_max = ($type == 'distance') ? $model->max_distance : $model->max_score;
+        } else {
+            $this->reset(['range_name', 'range_min', 'range_max']);
+        }
+        $this->showRangeModal = true;
+    }
+
+    public function saveRange()
+    {
+        $this->validate([
+            'range_name' => 'required',
+            'range_min' => 'nullable|numeric',
+            'range_max' => 'nullable|numeric',
+        ]);
+
+        $activeYear = AcademicYear::where('is_aktif', true)->first();
+        $schoolId = Auth::user()->school_info_id ?? SchoolInfo::first()?->id;
+
+        if ($this->rangeType == 'distance') {
+            DistanceRange::updateOrCreate(
+                ['id' => $this->rangeId],
+                [
+                    'name' => $this->range_name, 
+                    'min_distance' => $this->range_min, 
+                    'max_distance' => $this->range_max,
+                    'school_info_id' => $schoolId,
+                    'academic_year_id' => $activeYear?->id
+                ]
+            );
+        } else {
+            ScoreRange::updateOrCreate(
+                ['id' => $this->rangeId],
+                [
+                    'name' => $this->range_name, 
+                    'min_score' => $this->range_min, 
+                    'max_score' => $this->range_max,
+                    'school_info_id' => $schoolId,
+                    'academic_year_id' => $activeYear?->id
+                ]
+            );
+        }
+
+        $this->showRangeModal = false;
+        session()->flash('success', 'Range berhasil disimpan.');
+    }
+
+    public function deleteRange($type, $id)
+    {
+        if ($type == 'distance') {
+            DistanceRange::find($id)->delete();
+        } else {
+            ScoreRange::find($id)->delete();
+        }
+        session()->flash('success', 'Range berhasil dihapus.');
+    }
+
+    // Modal School Handlers
+    public function openSchoolModal($id = null)
+    {
+        $this->schoolId = $id;
+
+        if ($id) {
+            $school = SchoolOfOrigin::find($id);
+            $this->school_nama = $school->nama;
+            $this->school_npsn = $school->npsn;
+            $this->school_alamat = $school->alamat;
+            $this->school_kecamatan = $school->kecamatan;
+            $this->school_kabupaten = $school->kabupaten_kota;
+        } else {
+            $this->reset(['school_nama', 'school_npsn', 'school_alamat', 'school_kecamatan', 'school_kabupaten']);
+        }
+        $this->showSchoolModal = true;
+    }
+
+    public function saveSchool()
+    {
+        $this->validate([
+            'school_nama' => 'required',
+            'school_npsn' => 'required|numeric',
+        ]);
+
+        $activeYear = AcademicYear::where('is_aktif', true)->first();
+        $schoolId = Auth::user()->school_info_id ?? SchoolInfo::first()?->id;
+
+        SchoolOfOrigin::updateOrCreate(
+            ['id' => $this->schoolId],
+            [
+                'nama' => $this->school_nama,
+                'npsn' => $this->school_npsn,
+                'alamat' => $this->school_alamat,
+                'kecamatan' => $this->school_kecamatan,
+                'kabupaten_kota' => $this->school_kabupaten,
+                'school_info_id' => $schoolId,
+                'academic_year_id' => $activeYear?->id
+            ]
+        );
+
+        $this->showSchoolModal = false;
+        session()->flash('success', 'Sekolah asal berhasil disimpan.');
+    }
+
+    public function deleteSchool($id)
+    {
+        SchoolOfOrigin::find($id)->delete();
+        session()->flash('success', 'Sekolah asal berhasil dihapus.');
+    }
+
     public function render()
     {
         $user = Auth::user();
         $activeYear = AcademicYear::where('is_aktif', true)->first();
+        
+        $schoolId = $user->school_info_id ?? SchoolInfo::first()?->id;
 
-        $paths = AdmissionPath::where('school_info_id', $user->school_info_id)
+        $paths = AdmissionPath::where('school_info_id', $schoolId)
             ->when($activeYear, fn($q) => $q->where('academic_year_id', $activeYear->id))
             ->get();
 
-        $distanceRanges = DistanceRange::where('school_info_id', $user->school_info_id)->orderBy('min_distance')->get();
-        $scoreRanges = ScoreRange::where('school_info_id', $user->school_info_id)->orderBy('min_score')->get();
+        $distanceRanges = DistanceRange::where(function($q) use ($schoolId) {
+                $q->where('school_info_id', $schoolId)->orWhereNull('school_info_id');
+            })->orderBy('min_distance')->get();
+            
+        $scoreRanges = ScoreRange::where(function($q) use ($schoolId) {
+                $q->where('school_info_id', $schoolId)->orWhereNull('school_info_id');
+            })->orderBy('min_score')->get();
 
         $schoolsOfOrigin = SchoolOfOrigin::where(function($q) {
                 $q->where('nama', 'like', '%' . $this->searchSchool . '%')
