@@ -29,6 +29,16 @@ class AdminPanelProvider extends PanelProvider
             ->default()
             ->id('admin')
             ->path('admin')
+            ->userMenuItems([
+                \Filament\Navigation\MenuItem::make()
+                    ->label('Beranda Utama')
+                    ->url('/')
+                    ->icon('heroicon-o-home'),
+                \Filament\Navigation\MenuItem::make()
+                    ->label('Dashboard Panitia')
+                    ->url('/dashboard-panitia')
+                    ->icon('heroicon-o-squares-2x2'),
+            ])
             ->login()
             ->brandLogo(fn () => new \Illuminate\Support\HtmlString('
                 <div class="flex items-center gap-3">
