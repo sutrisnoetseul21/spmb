@@ -360,7 +360,7 @@
             <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-800">Menu Utama</h2>
         </div>
 
-        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4 mb-16">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-16 max-w-3xl mx-auto">
             <a href="{{ public_url('/informasi') }}" class="bg-white rounded-2xl p-5 shadow-sm border border-slate-100 hover:shadow-lg hover:-translate-y-1 transition-all duration-300 text-center group">
                 <div class="w-12 h-12 bg-blue-50 rounded-xl flex items-center justify-center text-xl mx-auto mb-3 group-hover:scale-110 transition-transform">📋</div>
                 <p class="font-bold text-slate-700 text-sm">Informasi</p>
@@ -369,19 +369,9 @@
                 <div class="w-12 h-12 bg-emerald-50 rounded-xl flex items-center justify-center text-xl mx-auto mb-3 group-hover:scale-110 transition-transform">📊</div>
                 <p class="font-bold text-slate-700 text-sm">Statistik</p>
             </a>
-            @if(get_setting('enable_peringkat', true))
-            <a href="{{ public_url('/peringkat') }}" class="bg-white rounded-2xl p-5 shadow-sm border border-slate-100 hover:shadow-lg hover:-translate-y-1 transition-all duration-300 text-center group">
-                <div class="w-12 h-12 bg-amber-50 rounded-xl flex items-center justify-center text-xl mx-auto mb-3 group-hover:scale-110 transition-transform">🏆</div>
-                <p class="font-bold text-slate-700 text-sm">Peringkat</p>
-            </a>
-            @endif
             <a href="{{ public_url('/pengumuman') }}" class="bg-white rounded-2xl p-5 shadow-sm border border-slate-100 hover:shadow-lg hover:-translate-y-1 transition-all duration-300 text-center group">
                 <div class="w-12 h-12 bg-purple-50 rounded-xl flex items-center justify-center text-xl mx-auto mb-3 group-hover:scale-110 transition-transform">📢</div>
                 <p class="font-bold text-slate-700 text-sm">Pengumuman</p>
-            </a>
-            <a href="{{ url('/login') }}" class="bg-white rounded-2xl p-5 shadow-sm border border-slate-100 hover:shadow-lg hover:-translate-y-1 transition-all duration-300 text-center group">
-                <div class="w-12 h-12 bg-red-50 rounded-xl flex items-center justify-center text-xl mx-auto mb-3 group-hover:scale-110 transition-transform">🔐</div>
-                <p class="font-bold text-slate-700 text-sm">Login</p>
             </a>
         </div>
 
@@ -390,11 +380,8 @@
             <h2 class="text-2xl sm:text-3xl font-extrabold mb-3">Siap Mendaftar?</h2>
             <p class="text-slate-300 mb-8 max-w-md mx-auto">Baca informasi lengkap, periksa kuota jalur, dan daftarkan diri Anda sekarang juga sebelum kuota terpenuhi.</p>
             <div class="flex flex-col sm:flex-row gap-4 justify-center">
-                <a href="{{ public_url('/informasi') }}" class="inline-flex items-center justify-center gap-2 bg-yellow-400 hover:bg-yellow-500 text-slate-900 px-8 py-3.5 rounded-full font-extrabold shadow-lg shadow-yellow-400/20 hover:scale-105 active:scale-95 transition-all">
-                    📄 Baca Informasi
-                </a>
-                <a href="{{ public_url('/peringkat') }}" class="inline-flex items-center justify-center gap-2 bg-white/10 hover:bg-white/20 border border-white/20 text-white px-8 py-3.5 rounded-full font-extrabold backdrop-blur-md hover:scale-105 active:scale-95 transition-all">
-                    🏆 Cek Peringkat
+                <a href="{{ route('login-siswa') }}" class="inline-flex items-center justify-center gap-3 bg-yellow-400 hover:bg-yellow-500 text-slate-900 px-10 py-4 rounded-full font-black shadow-xl shadow-yellow-400/20 hover:scale-105 active:scale-95 transition-all">
+                    <span class="text-xl">🔐</span> Login Siswa Baru
                 </a>
             </div>
         </div>

@@ -21,6 +21,11 @@ Route::middleware('school.resolve')->group(function () {
         return view('informasi');
     });
 
+    // --- LOGIN SISWA BARU (PORTAL) ---
+    Route::get('/login-siswa', function () {
+        return view('login-siswa');
+    })->name('login-siswa');
+
     // --- REKAPITULASI ---
     Route::get('/rekapitulasi', function () {
         $activeYear = \App\Models\AcademicYear::where('is_aktif', true)->first();
@@ -246,6 +251,10 @@ Route::middleware('school.resolve')->group(function () {
         Route::get('/cabut-berkas', function () {
             return view('panitia.cabut-berkas');
         })->name('cabut-berkas');
+
+        Route::get('/cetak-berkas', function () {
+            return view('panitia.cetak-berkas');
+        })->name('cetak-berkas');
     });
 
     Route::middleware(['auth', 'role:superadmin'])->group(function () {

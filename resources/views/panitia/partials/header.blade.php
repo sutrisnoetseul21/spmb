@@ -29,6 +29,9 @@
             <a href="{{ public_url('/live-ranking') }}" class="nav-item {{ request()->is('live-ranking*') ? 'active' : '' }}">
                 Live Ranking
             </a>
+            <a href="{{ public_url('/cetak-berkas') }}" class="nav-item {{ request()->is('cetak-berkas') ? 'active' : '' }}">
+                Cetak Berkas
+            </a>
         </nav>
 
         <!-- User Actions -->
@@ -95,6 +98,7 @@
                 <a href="{{ public_url('/pendaftaran') }}" class="mobile-nav-item {{ request()->is('pendaftaran') ? 'active' : '' }}">Pendaftaran</a>
                 <a href="{{ public_url('/pindah-jalur') }}" class="mobile-nav-item {{ request()->is('pindah-jalur') ? 'active' : '' }}">Pindah Jalur</a>
                 <a href="{{ public_url('/live-ranking') }}" class="mobile-nav-item {{ request()->is('live-ranking*') ? 'active' : '' }}">Live Ranking</a>
+                <a href="{{ public_url('/cetak-berkas') }}" class="mobile-nav-item {{ request()->is('cetak-berkas') ? 'active' : '' }}">Cetak Berkas</a>
             </nav>
 
             <div class="mobile-drawer-footer">

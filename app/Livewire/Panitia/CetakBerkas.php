@@ -1,0 +1,113 @@
+<?php
+
+namespace App\Livewire\Panitia;
+
+use App\Models\Student;
+use App\Models\AdmissionPath;
+use App\Models\AcademicYear;
+use Livewire\Component;
+use Carbon\Carbon;
+use Illuminate\Support\Facades\Auth;
+
+class CetakBerkas extends Component
+{
+    public $searchStudent = '';
+    public $searchResults = [];
+    public $selectedStudentId = null;
+    
+    public $reportDate = '';
+    public $announcementStatus = 'accepted';
+
+    public function updatedSearchStudent($value)
+    {
+        if (strlen($value) < 3) {
+            $this->searchResults = [];
+            return;
+        }
+
+        $user = Auth::user();
+        $this->searchResults = Student::query()
+            ->where('status_seleksi', '!=', 'withdrawn')
+            ->when($user->school_info_id, fn($q) => $q->where('school_info_id', $user->school_info_id))
+            ->where(function($q) use ($value) {
+                $q->where('nisn', 'like', "%{$value}%")
+                  ->orWhere('no_pendaftaran', 'like', "%{$value}%")
+                  ->orWhere('nama_lengkap', 'like', "%{$value}%");
+            })
+            ->limit(10)
+            ->get()
+            ->toArray();
+    }
+
+    public function selectStudent($id, $name)
+    {
+        $this->selectedStudentId = $id;
+        $this->searchStudent = $name;
+        $this->searchResults = [];
+    }
+
+    public function getAvailableDatesProperty()
+    {
+        $user = Auth::user();
+        return Student::query()
+            ->when($user->school_info_id, fn($q) => $q->where('school_info_id', $user->school_info_id))
+            ->selectRaw('DATE(created_at) as report_date')
+            ->distinct()
+            ->orderByDesc('report_date')
+            ->pluck('report_date')
+            ->all();
+    }
+
+    public function mount()
+    {
+        $dates = $this->availableDates;
+        if (count($dates) > 0) {
+            $this->reportDate = $dates[0];
+        }
+    }
+
+    public function printPendaftaran()
+    {
+        if (!$this->selectedStudentId) {
+            session()->flash('error_pendaftaran', 'Pilih siswa terlebih dahulu.');
+            return;
+        }
+
+        return redirect()->route('admin.students.print', $this->selectedStudentId);
+    }
+
+    public function printLaporanHarian()
+    {
+        if (!$this->reportDate) {
+            session()->flash('error_harian', 'Pilih tanggal terlebih dahulu.');
+            return;
+        }
+
+        return redirect()->route('admin.daily-report.print', [
+            'tanggal' => $this->reportDate,
+            'school_info_id' => Auth::user()->school_info_id,
+        ]);
+    }
+
+    public function printRekapTotal()
+    {
+        return redirect()->route('admin.summary-report.print', [
+            'school_info_id' => Auth::user()->school_info_id,
+        ]);
+    }
+
+    public function printPengumuman()
+    {
+        return redirect()->route('admin.announcement.print', [
+            'school_info_id' => Auth::user()->school_info_id,
+            'status' => $this->announcementStatus,
+        ]);
+    }
+
+    public function render()
+    {
+        return view('livewire.panitia.cetak-berkas', [
+            'availableDates' => $this->availableDates
+        ]);
+    }
+}
