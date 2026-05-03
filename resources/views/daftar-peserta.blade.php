@@ -24,23 +24,8 @@
 <body class="antialiased bg-slate-50 font-['Plus_Jakarta_Sans'] text-slate-900">
     @include('panitia.partials.header')
 
-    <!-- Hero Section -->
-    <div class="relative bg-white border-b border-slate-200 overflow-hidden">
-        <div class="absolute inset-0 bg-grid-slate-100 [mask-image:linear-gradient(0deg,white,rgba(255,255,255,0.6))] -z-10"></div>
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-16">
-            <div class="max-w-2xl">
-                <h1 class="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight mb-4">
-                    Daftar Peserta Terdaftar
-                </h1>
-                <p class="text-lg text-slate-600 leading-relaxed">
-                    Kelola dan pantau seluruh data calon peserta didik secara real-time. Tampilan modern dan responsif untuk memudahkan validasi data pendaftaran.
-                </p>
-            </div>
-        </div>
-    </div>
-
     <!-- Main Content -->
-    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
         <div class="w-full">
             @livewire('frontend-participant-list')
         </div>
