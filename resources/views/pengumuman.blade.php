@@ -60,7 +60,7 @@
             <h1>Pengumuman Hasil Seleksi</h1>
             <p>Halaman pengumuman hasil seleksi akan dibuka sesuai dengan jadwal yang telah ditentukan. Pastikan Anda terus memantau peringkat Anda di menu Peringkat.</p>
             
-            <div class="flex flex-col sm:flex-row gap-4 justify-center">
+            <div style="display: flex; flex-direction: column; gap: 1rem; justify-content: center; align-items: center;">
                 <a href="{{ public_url('/peringkat') }}" class="btn-check">
                     <span>🏆</span>
                     <span>Cek Peringkat Saat Ini</span>
@@ -73,7 +73,7 @@
         </div>
     </div>
 
-    <footer class="text-center p-8 text-slate-400 text-xs">
+    <footer style="text-align: center; padding: 2rem; color: #94a3b8; font-size: 0.75rem;">
         &copy; {{ date('Y') }} {{ (isset($currentSchool) && $currentSchool) ? $currentSchool->nama_sekolah : get_setting('site_name', 'SPMB') }}
     </footer>
 </body>

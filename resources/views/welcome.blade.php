@@ -153,72 +153,73 @@
         .nav-link { font-size: 0.875rem; font-weight: 700; color: rgba(255, 255, 255, 0.9); text-decoration: none; transition: color 0.2s ease; }
         .nav-link:hover { color: white; }
 
-        /* ===== Main Content (Original Cards) ===== */
-        .main {
-            position: relative;
-            z-index: 10;
-            width: 100%;
-            max-width: 1200px;
-            padding: 4rem 2rem;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            text-align: center;
-        }
+        /* ===== New Sections (Vanilla CSS) ===== */
+        .section-container { position: relative; z-index: 10; max-width: 1200px; margin: 0 auto; padding: 4rem 1.5rem; }
+        .section-header-custom { text-align: center; margin-bottom: 2.5rem; }
+        .section-badge { display: inline-block; padding: 0.375rem 1rem; border-radius: 999px; font-size: 0.75rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.75rem; }
+        .badge-blue { background: #eff6ff; color: #1d4ed8; }
+        .badge-emerald { background: #ecfdf5; color: #047857; }
+        .badge-amber { background: #fffbeb; color: #b45309; }
+        .badge-slate { background: #f1f5f9; color: #475569; }
+        
+        .section-title-custom { font-size: clamp(1.5rem, 4vw, 2.25rem); font-weight: 800; color: #0f172a; margin-bottom: 0.5rem; }
+        .section-desc-custom { color: #64748b; font-size: 0.9375rem; }
 
-        .section-title { font-size: 2rem; font-weight: 800; margin-bottom: 3rem; color: #1e293b; }
+        /* Stats Grid */
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.25rem; margin-bottom: 4rem; }
+        .stat-card-custom { background: white; padding: 1.75rem; border-radius: 1.25rem; border: 1px solid rgba(0,0,0,0.04); box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); transition: all 0.3s ease; }
+        .stat-card-custom:hover { transform: translateY(-5px); box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1); border-color: var(--primary); }
+        .stat-icon-box { width: 3rem; height: 3rem; border-radius: 0.75rem; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; margin-bottom: 1.25rem; }
+        .stat-label-custom { font-size: 0.75rem; font-weight: 800; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.25rem; }
+        .stat-value-custom { font-size: 2rem; font-weight: 800; color: #0f172a; }
+        .stat-subtext-custom { font-size: 0.75rem; color: #94a3b8; margin-top: 0.25rem; }
 
-        .cards-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 1.5rem;
-            width: 100%;
-        }
-        .card {
-            background: white;
-            padding: 2rem;
-            border-radius: 1.25rem;
-            text-decoration: none;
-            transition: all 0.3s ease;
-            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            border: 1px solid rgba(0,0,0,0.03);
-        }
-        .card:hover { transform: translateY(-8px); box-shadow: 0 15px 30px rgba(0,0,0,0.1); border-color: var(--primary); }
-        .card-icon { width: 3.5rem; height: 3.5rem; border-radius: 1rem; display: flex; align-items: center; justify-content: center; margin-bottom: 1.25rem; }
-        .card-icon-informasi { background: #eff6ff; color: #3b82f6; }
-        .card-icon-kuota { background: #fff7ed; color: #f97316; }
-        .card-icon-peringkat { background: #f0fdf4; color: #22c55e; }
-        .card-icon-statistik { background: #faf5ff; color: #a855f7; }
-        .card-label { font-size: 1rem; font-weight: 700; color: #334155; }
+        /* Paths Grid */
+        .paths-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.25rem; margin-bottom: 4rem; }
+        .path-card-custom { background: white; border-radius: 1.25rem; overflow: hidden; border: 1px solid rgba(0,0,0,0.04); box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); transition: all 0.3s ease; display: flex; flex-direction: column; }
+        .path-card-custom:hover { transform: translateY(-5px); box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1); }
+        .path-accent-line { height: 6px; width: 100%; }
+        .path-body { padding: 1.5rem; }
+        .path-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; }
+        .path-icon-sm { width: 2.5rem; height: 2.5rem; border-radius: 0.625rem; display: flex; align-items: center; justify-content: center; font-size: 1.25rem; }
+        .path-status-badge { padding: 0.25rem 0.625rem; border-radius: 999px; font-size: 0.6875rem; font-weight: 800; }
+        .path-name-custom { font-size: 1.125rem; font-weight: 800; color: #0f172a; margin-bottom: 1rem; }
+        .progress-track { width: 100%; height: 0.625rem; background: #f1f5f9; border-radius: 999px; margin-bottom: 0.75rem; overflow: hidden; }
+        .progress-fill { height: 100%; border-radius: 999px; transition: width 0.7s ease; }
+        .path-meta { display: flex; justify-content: space-between; font-size: 0.75rem; color: #64748b; }
+        .path-status-text { font-size: 0.75rem; font-weight: 800; margin-top: 0.75rem; }
 
-        /* Google Button */
-        .google-btn {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 0.875rem;
-            width: 100%;
-            max-width: 24rem;
-            padding: 0.9375rem 1.75rem;
-            margin-top: 3rem;
-            background: white;
-            color: #334155;
-            border: 1.5px solid rgba(0,0,0,0.08);
-            border-radius: 0.875rem;
-            font-size: 1rem;
-            font-weight: 700;
-            text-decoration: none;
-            transition: all 0.3s ease;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
-        }
-        .google-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(0,0,0,0.1); }
-        .google-btn svg { width: 1.375rem; height: 1.375rem; }
+        /* Timeline Grid */
+        .timeline-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.25rem; margin-bottom: 4rem; }
+        .timeline-card-custom { background: white; padding: 1.5rem; border-radius: 1.25rem; border: 1px solid rgba(0,0,0,0.04); box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); text-align: center; transition: all 0.3s ease; }
+        .timeline-card-custom:hover { transform: translateY(-5px); box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1); }
+        .timeline-icon-box { width: 3.5rem; height: 3.5rem; border-radius: 1rem; border: 2px solid; display: flex; align-items: center; justify-content: center; font-size: 1.75rem; margin: 0 auto 1.25rem; }
+        .timeline-step { display: inline-block; padding: 0.2rem 0.75rem; border-radius: 999px; font-size: 0.625rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.75rem; }
+        .timeline-title-custom { font-size: 1rem; font-weight: 800; color: #0f172a; margin-bottom: 0.5rem; }
+        .timeline-date-custom { font-size: 0.8125rem; font-weight: 600; color: #64748b; }
+
+        /* Menu Grid */
+        .menu-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 1rem; margin-bottom: 4rem; }
+        .menu-card-custom { background: white; padding: 1.25rem; border-radius: 1.25rem; border: 1px solid rgba(0,0,0,0.04); box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); text-align: center; text-decoration: none; transition: all 0.3s ease; display: flex; flex-direction: column; align-items: center; }
+        .menu-card-custom:hover { transform: translateY(-5px); box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1); border-color: var(--primary); }
+        .menu-icon-box { width: 3rem; height: 3rem; border-radius: 0.875rem; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; margin-bottom: 0.75rem; transition: transform 0.3s ease; }
+        .menu-card-custom:hover .menu-icon-box { transform: scale(1.1); }
+        .menu-label-custom { font-size: 0.875rem; font-weight: 800; color: #334155; }
+
+        /* CTA Section */
+        .cta-box-custom { background: linear-gradient(135deg, #1e293b, #0f172a); border-radius: 2rem; padding: 3rem 1.5rem; text-align: center; color: white; box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1); }
+        .cta-title-custom { font-size: clamp(1.5rem, 5vw, 2.25rem); font-weight: 800; margin-bottom: 0.75rem; }
+        .cta-desc-custom { color: #94a3b8; font-size: 1rem; max-width: 480px; margin: 0 auto 2rem; }
+        .cta-btns-row { display: flex; flex-direction: column; gap: 1rem; justify-content: center; align-items: center; }
+        @media (min-width: 640px) { .cta-btns-row { flex-direction: row; } }
+        .cta-btn-main { background: #facc15; color: #0f172a; padding: 0.875rem 2rem; border-radius: 999px; font-weight: 800; text-decoration: none; box-shadow: 0 10px 15px -3px rgba(250, 204, 21, 0.2); transition: all 0.3s ease; }
+        .cta-btn-main:hover { background: #eab308; transform: translateY(-2px); box-shadow: 0 10px 15px -3px rgba(250, 204, 21, 0.4); }
+        .cta-btn-outline { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); color: white; padding: 0.875rem 2rem; border-radius: 999px; font-weight: 800; text-decoration: none; backdrop-filter: blur(8px); transition: all 0.3s ease; }
+        .cta-btn-outline:hover { background: rgba(255,255,255,0.1); transform: translateY(-2px); }
 
         /* ===== Footer ===== */
-        .footer { width: 100%; padding: 2.5rem; text-align: center; font-size: 0.875rem; color: #94a3b8; background: #1e293b; z-index: 10; }
+        .footer { width: 100%; padding: 2.5rem; text-align: center; font-size: 0.875rem; color: #94a3b8; background: #1e293b; z-index: 10; border-top: 1px solid rgba(255,255,255,0.05); }
+        .footer p { margin-top: 0.5rem; opacity: 0.6; }
     </style>
 </head>
 <body>
@@ -264,90 +265,90 @@
         $sisaKursi = max($totalDT - $totalPendaftar, 0);
     @endphp
 
-    <section class="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 py-12">
+    <section class="section-container">
         <!-- Section: Statistik Ringkas -->
-        <div class="text-center mb-10">
-            <span class="inline-block px-4 py-1.5 bg-blue-50 text-blue-700 rounded-full text-xs font-bold uppercase tracking-widest mb-3">📊 Data Real-Time</span>
-            <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-800">Statistik Pendaftaran</h2>
-            <p class="text-slate-500 mt-2 text-sm">Data diperbarui secara otomatis setiap kali ada pendaftar baru</p>
+        <div class="section-header-custom">
+            <span class="section-badge badge-blue">📊 Data Real-Time</span>
+            <h2 class="section-title-custom">Statistik Pendaftaran</h2>
+            <p class="section-desc-custom">Data diperbarui secara otomatis setiap kali ada pendaftar baru</p>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-16">
+        <div class="stats-grid">
             <!-- Total DT -->
-            <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-100 hover:shadow-lg hover:-translate-y-1 transition-all duration-300">
-                <div class="w-12 h-12 bg-amber-50 rounded-xl flex items-center justify-center text-2xl mb-4">🏫</div>
-                <p class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">Daya Tampung</p>
-                <p class="text-3xl font-extrabold text-slate-800">{{ number_format($totalDT) }}</p>
-                <p class="text-xs text-slate-400 mt-1">Kursi tersedia</p>
+            <div class="stat-card-custom">
+                <div class="stat-icon-box" style="background: #fff7ed; color: #f59e0b;">🏫</div>
+                <p class="stat-label-custom">Daya Tampung</p>
+                <p class="stat-value-custom">{{ number_format($totalDT) }}</p>
+                <p class="stat-subtext-custom">Kursi tersedia</p>
             </div>
             <!-- Total Pendaftar -->
-            <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-100 hover:shadow-lg hover:-translate-y-1 transition-all duration-300">
-                <div class="w-12 h-12 bg-blue-50 rounded-xl flex items-center justify-center text-2xl mb-4">👥</div>
-                <p class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">Total Pendaftar</p>
-                <p class="text-3xl font-extrabold text-blue-600">{{ number_format($totalPendaftar) }}</p>
-                <p class="text-xs text-slate-400 mt-1">Peserta terverifikasi</p>
+            <div class="stat-card-custom">
+                <div class="stat-icon-box" style="background: #eff6ff; color: #3b82f6;">👥</div>
+                <p class="stat-label-custom">Total Pendaftar</p>
+                <p class="stat-value-custom" style="color: #2563eb;">{{ number_format($totalPendaftar) }}</p>
+                <p class="stat-subtext-custom">Peserta terverifikasi</p>
             </div>
             <!-- Sisa Kursi -->
-            <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-100 hover:shadow-lg hover:-translate-y-1 transition-all duration-300">
-                <div class="w-12 h-12 bg-emerald-50 rounded-xl flex items-center justify-center text-2xl mb-4">💺</div>
-                <p class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">Sisa Kursi</p>
-                <p class="text-3xl font-extrabold {{ $sisaKursi > 0 ? 'text-emerald-600' : 'text-red-600' }}">{{ number_format($sisaKursi) }}</p>
-                <p class="text-xs text-slate-400 mt-1">Masih tersedia</p>
+            <div class="stat-card-custom">
+                <div class="stat-icon-box" style="background: #ecfdf5; color: #10b981;">💺</div>
+                <p class="stat-label-custom">Sisa Kursi</p>
+                <p class="stat-value-custom" style="color: {{ $sisaKursi > 0 ? '#059669' : '#dc2626' }};">{{ number_format($sisaKursi) }}</p>
+                <p class="stat-subtext-custom">Masih tersedia</p>
             </div>
             <!-- Rasio -->
-            <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-100 hover:shadow-lg hover:-translate-y-1 transition-all duration-300">
-                <div class="w-12 h-12 bg-purple-50 rounded-xl flex items-center justify-center text-2xl mb-4">📈</div>
-                <p class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">Rasio Persaingan</p>
-                <p class="text-3xl font-extrabold text-purple-600">{{ $rasio }} : 1</p>
-                <p class="text-xs text-slate-400 mt-1">Pendaftar per kursi</p>
+            <div class="stat-card-custom">
+                <div class="stat-icon-box" style="background: #faf5ff; color: #a855f7;">📈</div>
+                <p class="stat-label-custom">Rasio Persaingan</p>
+                <p class="stat-value-custom" style="color: #7c3aed;">{{ $rasio }} : 1</p>
+                <p class="stat-subtext-custom">Pendaftar per kursi</p>
             </div>
         </div>
 
         <!-- Section: Daya Tampung Per Jalur -->
         @if($admissionPaths->count() > 0)
-        <div class="text-center mb-10">
-            <span class="inline-block px-4 py-1.5 bg-emerald-50 text-emerald-700 rounded-full text-xs font-bold uppercase tracking-widest mb-3">🎯 Jalur Pendaftaran</span>
-            <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-800">Daya Tampung Per Jalur</h2>
-            <p class="text-slate-500 mt-2 text-sm">Pantau ketersediaan kursi pada setiap jalur pendaftaran</p>
+        <div class="section-header-custom">
+            <span class="section-badge badge-emerald">🎯 Jalur Pendaftaran</span>
+            <h2 class="section-title-custom">Daya Tampung Per Jalur</h2>
+            <p class="section-desc-custom">Pantau ketersediaan kursi pada setiap jalur pendaftaran</p>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-{{ min($admissionPaths->count(), 4) }} gap-5 mb-16">
+        <div class="paths-grid">
             @php
-                $jalurColors = [
-                    ['from' => '#3b82f6', 'to' => '#2563eb', 'bg' => 'bg-blue-50', 'text' => 'text-blue-700', 'icon' => '📍'],
-                    ['from' => '#ef4444', 'to' => '#dc2626', 'bg' => 'bg-red-50', 'text' => 'text-red-700', 'icon' => '🤝'],
-                    ['from' => '#10b981', 'to' => '#059669', 'bg' => 'bg-emerald-50', 'text' => 'text-emerald-700', 'icon' => '🏆'],
-                    ['from' => '#f59e0b', 'to' => '#d97706', 'bg' => 'bg-amber-50', 'text' => 'text-amber-700', 'icon' => '🚚'],
-                    ['from' => '#8b5cf6', 'to' => '#7c3aed', 'bg' => 'bg-purple-50', 'text' => 'text-purple-700', 'icon' => '📌'],
+                $jalurStyles = [
+                    ['from' => '#3b82f6', 'to' => '#2563eb', 'bg' => '#eff6ff', 'text' => '#1d4ed8', 'icon' => '📍'],
+                    ['from' => '#ef4444', 'to' => '#dc2626', 'bg' => '#fef2f2', 'text' => '#b91c1c', 'icon' => '🤝'],
+                    ['from' => '#10b981', 'to' => '#059669', 'bg' => '#ecfdf5', 'text' => '#047857', 'icon' => '🏆'],
+                    ['from' => '#f59e0b', 'to' => '#d97706', 'bg' => '#fffbeb', 'text' => '#b45309', 'icon' => '🚚'],
+                    ['from' => '#8b5cf6', 'to' => '#7c3aed', 'bg' => '#f5f3ff', 'text' => '#6d28d9', 'icon' => '📌'],
                 ];
             @endphp
             @foreach($admissionPaths as $i => $path)
                 @php
-                    $color = $jalurColors[$i % count($jalurColors)];
+                    $style = $jalurStyles[$i % count($jalurStyles)];
                     $pendaftarJalur = \App\Models\Student::where('admission_path_id', $path->id)
                         ->whereIn('status_seleksi', ['verified', 'accepted', 'reserve'])->count();
                     $persen = $path->kuota > 0 ? min(round(($pendaftarJalur / $path->kuota) * 100), 100) : 0;
                     $sisaJalur = max($path->kuota - $pendaftarJalur, 0);
                 @endphp
-                <div class="bg-white rounded-2xl overflow-hidden shadow-sm border border-slate-100 hover:shadow-lg hover:-translate-y-1 transition-all duration-300">
-                    <div class="h-1.5" style="background: linear-gradient(90deg, {{ $color['from'] }}, {{ $color['to'] }});"></div>
-                    <div class="p-6">
-                        <div class="flex items-center justify-between mb-4">
-                            <div class="w-10 h-10 {{ $color['bg'] }} rounded-lg flex items-center justify-center text-xl">{{ $color['icon'] }}</div>
-                            <span class="text-xs font-bold {{ $color['text'] }} {{ $color['bg'] }} px-2.5 py-1 rounded-full">{{ $persen }}% terisi</span>
+                <div class="path-card-custom">
+                    <div class="path-accent-line" style="background: linear-gradient(90deg, {{ $style['from'] }}, {{ $style['to'] }});"></div>
+                    <div class="path-body">
+                        <div class="path-top">
+                            <div class="path-icon-sm" style="background: {{ $style['bg'] }}; color: {{ $style['text'] }};">{{ $style['icon'] }}</div>
+                            <span class="path-status-badge" style="background: {{ $style['bg'] }}; color: {{ $style['text'] }};">{{ $persen }}% terisi</span>
                         </div>
-                        <h3 class="font-extrabold text-slate-800 text-lg mb-3">{{ $path->nama }}</h3>
-                        <div class="w-full bg-slate-100 rounded-full h-2.5 mb-3">
-                            <div class="h-2.5 rounded-full transition-all duration-700" style="width: {{ $persen }}%; background: linear-gradient(90deg, {{ $color['from'] }}, {{ $color['to'] }});"></div>
+                        <h3 class="path-name-custom">{{ $path->nama }}</h3>
+                        <div class="progress-track">
+                            <div class="progress-fill" style="width: {{ $persen }}%; background: linear-gradient(90deg, {{ $style['from'] }}, {{ $style['to'] }});"></div>
                         </div>
-                        <div class="flex justify-between text-xs text-slate-500">
-                            <span><strong class="text-slate-700">{{ $pendaftarJalur }}</strong> pendaftar</span>
-                            <span>dari <strong class="text-slate-700">{{ $path->kuota }}</strong> kursi</span>
+                        <div class="path-meta">
+                            <span><strong>{{ $pendaftarJalur }}</strong> pendaftar</span>
+                            <span>dari <strong>{{ $path->kuota }}</strong> kursi</span>
                         </div>
                         @if($sisaJalur > 0)
-                            <p class="text-xs text-emerald-600 font-bold mt-2">✅ Sisa {{ $sisaJalur }} kursi</p>
+                            <p class="path-status-text" style="color: #059669;">✅ Sisa {{ $sisaJalur }} kursi</p>
                         @else
-                            <p class="text-xs text-red-600 font-bold mt-2">⛔ Kuota penuh</p>
+                            <p class="path-status-text" style="color: #dc2626;">⛔ Kuota penuh</p>
                         @endif
                     </div>
                 </div>
@@ -395,76 +396,77 @@
             }
         @endphp
 
+        <!-- Section: Jadwal Penting -->
         @if(count($jadwalItems) > 0)
-        <div class="text-center mb-10">
-            <span class="inline-block px-4 py-1.5 bg-amber-50 text-amber-700 rounded-full text-xs font-bold uppercase tracking-widest mb-3">📅 Timeline</span>
-            <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-800">Jadwal Penting SPMB</h2>
-            <p class="text-slate-500 mt-2 text-sm">Catat dan jangan lewatkan setiap tahapan pendaftaran</p>
+        <div class="section-header-custom">
+            <span class="section-badge badge-amber">📅 Timeline</span>
+            <h2 class="section-title-custom">Jadwal Penting SPMB</h2>
+            <p class="section-desc-custom">Catat dan jangan lewatkan setiap tahapan pendaftaran</p>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-16">
-            @foreach($jadwalItems as $idx => $item)
+        <div class="timeline-grid">
             @php
-                $colorMap = [
-                    'blue' => ['bg' => 'bg-blue-50', 'text' => 'text-blue-700', 'border' => 'border-blue-200'],
-                    'amber' => ['bg' => 'bg-amber-50', 'text' => 'text-amber-700', 'border' => 'border-amber-200'],
-                    'emerald' => ['bg' => 'bg-emerald-50', 'text' => 'text-emerald-700', 'border' => 'border-emerald-200'],
-                    'purple' => ['bg' => 'bg-purple-50', 'text' => 'text-purple-700', 'border' => 'border-purple-200'],
+                $timelineStyles = [
+                    'blue' => ['bg' => '#eff6ff', 'text' => '#1d4ed8', 'border' => '#bfdbfe'],
+                    'amber' => ['bg' => '#fffbeb', 'text' => '#b45309', 'border' => '#fde68a'],
+                    'emerald' => ['bg' => '#ecfdf5', 'text' => '#047857', 'border' => '#a7f3d0'],
+                    'purple' => ['bg' => '#f5f3ff', 'text' => '#6d28d9', 'border' => '#ddd6fe'],
                 ];
-                $c = $colorMap[$item['color']] ?? $colorMap['blue'];
             @endphp
-            <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-100 hover:shadow-lg hover:-translate-y-1 transition-all duration-300 text-center">
-                <div class="w-14 h-14 {{ $c['bg'] }} rounded-2xl flex items-center justify-center text-2xl mx-auto mb-4 {{ $c['border'] }} border-2">
-                    {{ $item['icon'] }}
+            @foreach($jadwalItems as $idx => $item)
+                @php $ts = $timelineStyles[$item['color']] ?? $timelineStyles['blue']; @endphp
+                <div class="timeline-card-custom">
+                    <div class="timeline-icon-box" style="background: {{ $ts['bg'] }}; color: {{ $ts['text'] }}; border-color: {{ $ts['border'] }};">
+                        {{ $item['icon'] }}
+                    </div>
+                    <div class="timeline-step" style="background: {{ $ts['bg'] }}; color: {{ $ts['text'] }};">Tahap {{ $idx + 1 }}</div>
+                    <h3 class="timeline-title-custom">{{ $item['title'] }}</h3>
+                    <p class="timeline-date-custom">{{ $item['date'] }}</p>
                 </div>
-                <div class="inline-block px-3 py-1 {{ $c['bg'] }} {{ $c['text'] }} rounded-full text-[10px] font-bold uppercase tracking-wider mb-3">Tahap {{ $idx + 1 }}</div>
-                <h3 class="font-extrabold text-slate-800 mb-2">{{ $item['title'] }}</h3>
-                <p class="text-sm font-semibold text-slate-500">{{ $item['date'] }}</p>
-            </div>
             @endforeach
         </div>
         @endif
 
-        <!-- Section: Quick Links / Menu Utama -->
-        <div class="text-center mb-10">
-            <span class="inline-block px-4 py-1.5 bg-slate-100 text-slate-600 rounded-full text-xs font-bold uppercase tracking-widest mb-3">🔗 Akses Cepat</span>
-            <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-800">Menu Utama</h2>
+        <!-- Section: Akses Cepat -->
+        <div class="section-header-custom">
+            <span class="section-badge badge-slate">🔗 Akses Cepat</span>
+            <h2 class="section-title-custom">Menu Utama</h2>
         </div>
 
-        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4 mb-16">
-            <a href="{{ public_url('/informasi') }}" class="bg-white rounded-2xl p-5 shadow-sm border border-slate-100 hover:shadow-lg hover:-translate-y-1 transition-all duration-300 text-center group">
-                <div class="w-12 h-12 bg-blue-50 rounded-xl flex items-center justify-center text-xl mx-auto mb-3 group-hover:scale-110 transition-transform">📋</div>
-                <p class="font-bold text-slate-700 text-sm">Informasi</p>
+        <div class="menu-grid">
+            <a href="{{ public_url('/informasi') }}" class="menu-card-custom">
+                <div class="menu-icon-box" style="background: #eff6ff;">📋</div>
+                <p class="menu-label-custom">Informasi</p>
             </a>
-            <a href="{{ public_url('/rekapitulasi') }}" class="bg-white rounded-2xl p-5 shadow-sm border border-slate-100 hover:shadow-lg hover:-translate-y-1 transition-all duration-300 text-center group">
-                <div class="w-12 h-12 bg-emerald-50 rounded-xl flex items-center justify-center text-xl mx-auto mb-3 group-hover:scale-110 transition-transform">📊</div>
-                <p class="font-bold text-slate-700 text-sm">Statistik</p>
+            <a href="{{ public_url('/rekapitulasi') }}" class="menu-card-custom">
+                <div class="menu-icon-box" style="background: #ecfdf5;">📊</div>
+                <p class="menu-label-custom">Statistik</p>
             </a>
             @if(get_setting('enable_peringkat', true))
-            <a href="{{ public_url('/peringkat') }}" class="bg-white rounded-2xl p-5 shadow-sm border border-slate-100 hover:shadow-lg hover:-translate-y-1 transition-all duration-300 text-center group">
-                <div class="w-12 h-12 bg-amber-50 rounded-xl flex items-center justify-center text-xl mx-auto mb-3 group-hover:scale-110 transition-transform">🏆</div>
-                <p class="font-bold text-slate-700 text-sm">Peringkat</p>
+            <a href="{{ public_url('/peringkat') }}" class="menu-card-custom">
+                <div class="menu-icon-box" style="background: #fffbeb;">🏆</div>
+                <p class="menu-label-custom">Peringkat</p>
             </a>
             @endif
-            <a href="{{ public_url('/pengumuman') }}" class="bg-white rounded-2xl p-5 shadow-sm border border-slate-100 hover:shadow-lg hover:-translate-y-1 transition-all duration-300 text-center group">
-                <div class="w-12 h-12 bg-purple-50 rounded-xl flex items-center justify-center text-xl mx-auto mb-3 group-hover:scale-110 transition-transform">📢</div>
-                <p class="font-bold text-slate-700 text-sm">Pengumuman</p>
+            <a href="{{ public_url('/pengumuman') }}" class="menu-card-custom">
+                <div class="menu-icon-box" style="background: #f5f3ff;">📢</div>
+                <p class="menu-label-custom">Pengumuman</p>
             </a>
-            <a href="{{ url('/login') }}" class="bg-white rounded-2xl p-5 shadow-sm border border-slate-100 hover:shadow-lg hover:-translate-y-1 transition-all duration-300 text-center group">
-                <div class="w-12 h-12 bg-red-50 rounded-xl flex items-center justify-center text-xl mx-auto mb-3 group-hover:scale-110 transition-transform">🔐</div>
-                <p class="font-bold text-slate-700 text-sm">Login</p>
+            <a href="{{ url('/login') }}" class="menu-card-custom">
+                <div class="menu-icon-box" style="background: #fef2f2;">🔐</div>
+                <p class="menu-label-custom">Login</p>
             </a>
         </div>
 
         <!-- CTA Section -->
-        <div class="bg-gradient-to-br from-slate-800 to-slate-900 rounded-3xl p-10 sm:p-14 text-center text-white shadow-2xl">
-            <h2 class="text-2xl sm:text-3xl font-extrabold mb-3">Siap Mendaftar?</h2>
-            <p class="text-slate-300 mb-8 max-w-md mx-auto">Baca informasi lengkap, periksa kuota jalur, dan daftarkan diri Anda sekarang juga sebelum kuota terpenuhi.</p>
-            <div class="flex flex-col sm:flex-row gap-4 justify-center">
-                <a href="{{ public_url('/informasi') }}" class="inline-flex items-center justify-center gap-2 bg-yellow-400 hover:bg-yellow-500 text-slate-900 px-8 py-3.5 rounded-full font-extrabold shadow-lg shadow-yellow-400/20 hover:scale-105 active:scale-95 transition-all">
+        <div class="cta-box-custom">
+            <h2 class="cta-title-custom">Siap Mendaftar?</h2>
+            <p class="cta-desc-custom">Baca informasi lengkap, periksa kuota jalur, dan daftarkan diri Anda sekarang juga sebelum kuota terpenuhi.</p>
+            <div class="cta-btns-row">
+                <a href="{{ public_url('/informasi') }}" class="cta-btn-main">
                     📄 Baca Informasi
                 </a>
-                <a href="{{ public_url('/peringkat') }}" class="inline-flex items-center justify-center gap-2 bg-white/10 hover:bg-white/20 border border-white/20 text-white px-8 py-3.5 rounded-full font-extrabold backdrop-blur-md hover:scale-105 active:scale-95 transition-all">
+                <a href="{{ public_url('/peringkat') }}" class="cta-btn-outline">
                     🏆 Cek Peringkat
                 </a>
             </div>
