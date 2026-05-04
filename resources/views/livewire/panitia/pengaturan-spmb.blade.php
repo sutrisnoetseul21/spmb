@@ -9,6 +9,8 @@
                 ['id' => 'jalur', 'label' => 'Jalur & Kuota', 'icon' => '🎯'],
                 ['id' => 'seleksi', 'label' => 'Range dan Bobot', 'icon' => '⚙️'],
                 ['id' => 'sekolah_asal', 'label' => 'Sekolah Asal', 'icon' => '🏢'],
+                ['id' => 'pengumuman', 'label' => 'Pengumuman', 'icon' => '📢'],
+                ['id' => 'tab_baru', 'label' => 'Fitur Baru', 'icon' => '🚀'],
             ];
         @endphp
         @foreach($tabs as $tab)
@@ -622,6 +624,24 @@
                     </tbody>
                 </table>
             </div>
+        </div>
+        @endif
+        
+        <!-- Tab 7: Pengumuman -->
+        @if($activeTab === 'pengumuman')
+        <div class="p-12 text-center space-y-4 animate-in fade-in zoom-in duration-500">
+            <div class="text-6xl">📢</div>
+            <h3 class="text-xl font-black text-slate-900">Pengaturan Pengumuman</h3>
+            <p class="text-slate-500 max-w-sm mx-auto font-medium">Halaman konfigurasi pengumuman kelulusan dan hasil seleksi (Coming Soon).</p>
+        </div>
+        @endif
+
+        <!-- Tab 8: Tab Baru -->
+        @if($activeTab === 'tab_baru')
+        <div class="p-12 text-center space-y-4 animate-in fade-in zoom-in duration-500">
+            <div class="text-6xl">🚀</div>
+            <h3 class="text-xl font-black text-slate-900">Fitur Baru</h3>
+            <p class="text-slate-500 max-w-sm mx-auto font-medium">Space kosong untuk pengembangan fitur selanjutnya sesuai kebutuhan Anda.</p>
         </div>
         @endif
     </div>

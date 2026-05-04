@@ -1,7 +1,54 @@
 <div x-data="{ activeTab: 'pendaftaran' }" class="max-w-6xl mx-auto py-8 px-4">
+    <!-- Quick Summary Header (Unified Single Box - Clean Version) -->
+    @if($readonly && isset($student))
+    <div class="mb-10 bg-gradient-to-r from-[#0f5bd7] via-[#1497de] to-[#14b8a6] rounded-[2.5rem] p-8 shadow-2xl shadow-blue-200 animate-in fade-in slide-in-from-top-4 duration-700 relative overflow-hidden">
+        <!-- Abstract Decorations -->
+        <div class="absolute top-0 right-0 -mr-16 -mt-16 w-64 h-64 bg-white/10 rounded-full blur-3xl"></div>
+        <div class="absolute bottom-0 left-0 -ml-16 -mb-16 w-48 h-48 bg-black/10 rounded-full blur-2xl"></div>
+
+        <div class="relative z-10 flex flex-col md:flex-row md:items-end justify-between gap-8">
+            <div class="space-y-4">
+                <div class="inline-flex items-center gap-2 px-3 py-1 bg-white/20 text-white rounded-lg text-[9px] font-black uppercase tracking-widest border border-white/30 backdrop-blur-sm">
+                    <span class="w-1.5 h-1.5 bg-white rounded-full animate-pulse"></span>
+                    Mode View Data Peserta
+                </div>
+                <h1 class="text-4xl font-black text-white tracking-tight">{{ $student->nama_lengkap }}</h1>
+                
+                <div class="flex flex-wrap gap-3 pt-2">
+                    <!-- Value Only Badges -->
+                    <div class="px-5 py-3 bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl flex items-center justify-center">
+                        <span class="text-xs font-black text-white uppercase tracking-wider">{{ $student->no_pendaftaran ?? '-' }}</span>
+                    </div>
+                    <div class="px-5 py-3 bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl flex items-center justify-center">
+                        <span class="text-xs font-black text-white uppercase tracking-wider">{{ $student->admissionPath?->nama ?? '-' }}</span>
+                    </div>
+                    <div class="px-6 py-3 bg-white text-indigo-600 rounded-2xl shadow-lg shadow-black/10 flex items-center justify-center">
+                        <span class="text-[10px] font-black uppercase tracking-[0.2em]">
+                            {{ $student->status_seleksi == 'verified' ? 'TERVERIFIKASI' : strtoupper($student->status_seleksi ?? 'DRAFT') }}
+                        </span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="flex flex-col items-end gap-2">
+                <!-- Restored the "Bagus" Indigo Box -->
+                <div class="w-20 h-20 bg-indigo-600 rounded-[2rem] flex items-center justify-center text-white text-4xl font-black shadow-xl shadow-indigo-900/20 border-4 border-white/20">
+                    {{ substr($student->nama_lengkap, 0, 1) }}
+                </div>
+                <div class="text-right">
+                    <p class="text-[9px] font-black text-white/60 uppercase tracking-widest">Tgl Daftar</p>
+                    <p class="text-xs font-black text-white">
+                        {{ ($student->tanggal_mendaftar ?? $student->created_at)?->isoFormat('D MMMM YYYY') }}
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+    @endif
+
     @if (session()->has('success'))
-        <div class="fixed top-6 right-6 z-[100] bg-emerald-500 text-white px-6 py-4 rounded-2xl shadow-2xl shadow-emerald-200 font-bold flex items-center gap-3 animate-in fade-in slide-in-from-right-10 duration-300" x-data="{ show: true }" x-show="show" x-init="setTimeout(() => show = false, 4000)">
-            <span>✅</span>
+        <div x-data="{ show: true }" x-show="show" x-init="setTimeout(() => show = false, 4000)" class="fixed right-6 top-6 z-[100] flex items-center gap-3 rounded-2xl bg-emerald-500 px-6 py-4 text-sm font-bold text-white shadow-2xl shadow-emerald-200 animate-in fade-in slide-in-from-right-10">
+            <span class="text-xl">✅</span>
             {{ session('success') }}
         </div>
     @endif
@@ -25,7 +72,7 @@
         </button>
     </div>
 
-    <!-- Content Area -->
+    <!-- Content Area (Rest of the code) -->
     <div class="bg-white rounded-[2.5rem] border border-slate-100 shadow-2xl shadow-slate-200/50 p-8 md:p-12">
         
         <!-- Tab 1: Pendaftaran -->
@@ -41,11 +88,11 @@
             <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
                 <div>
                     <label class="block text-[10px] font-black text-slate-500 uppercase tracking-widest mb-2 ml-1">Sekolah Tujuan</label>
-                    <input type="text" value="{{ $data['school_info_name_display'] }}" disabled class="w-full px-5 py-4 bg-slate-50 border-2 border-slate-100 rounded-2xl text-sm font-bold text-slate-400 cursor-not-allowed">
+                    <input type="text" value="{{ $data['school_info_name_display'] ?? '-' }}" disabled class="w-full px-5 py-4 bg-slate-50 border-2 border-slate-100 rounded-2xl text-sm font-bold text-slate-400 cursor-not-allowed">
                 </div>
                 <div>
                     <label class="block text-[10px] font-black text-slate-500 uppercase tracking-widest mb-2 ml-1">Tahun Pelajaran</label>
-                    <input type="text" value="{{ $data['academic_year_name_display'] }}" disabled class="w-full px-5 py-4 bg-slate-50 border-2 border-slate-100 rounded-2xl text-sm font-bold text-slate-400 cursor-not-allowed">
+                    <input type="text" value="{{ $data['academic_year_name_display'] ?? '-' }}" disabled class="w-full px-5 py-4 bg-slate-50 border-2 border-slate-100 rounded-2xl text-sm font-bold text-slate-400 cursor-not-allowed">
                 </div>
                 <div>
                     <label class="block text-[10px] font-black text-slate-500 uppercase tracking-widest mb-2 ml-1">Jalur Pendaftaran</label>
@@ -225,16 +272,16 @@
                     <div class="flex flex-col items-center text-center space-y-4">
                         <div class="w-16 h-16 bg-white rounded-2xl shadow-sm flex items-center justify-center text-3xl">
                             @php
-                                $ext = pathinfo($doc['file_path'], PATHINFO_EXTENSION);
-                                $icon = in_array($ext, ['jpg','jpeg','png']) ? '🖼️' : '📄';
+                                $ext = pathinfo($doc['file_path'] ?? '', PATHINFO_EXTENSION);
+                                $icon = in_array(strtolower($ext), ['jpg','jpeg','png']) ? '🖼️' : '📄';
                             @endphp
                             {{ $icon }}
                         </div>
                         <div>
-                            <h4 class="text-xs font-black text-slate-900 uppercase tracking-widest">{{ $doc['jenis_dokumen'] }}</h4>
+                            <h4 class="text-xs font-black text-slate-900 uppercase tracking-widest">{{ $doc['jenis_dokumen'] ?? 'DOKUMEN' }}</h4>
                             <p class="text-[10px] font-bold text-slate-400 mt-1 uppercase tracking-tight">Klik untuk mengunduh</p>
                         </div>
-                        <a href="{{ Storage::url($doc['file_path']) }}" target="_blank" class="px-5 py-2.5 bg-white border border-slate-200 rounded-xl text-[10px] font-black text-slate-600 hover:bg-indigo-600 hover:text-white hover:border-indigo-600 transition-all">
+                        <a href="{{ Storage::url($doc['file_path'] ?? '#') }}" target="_blank" class="px-5 py-2.5 bg-white border border-slate-200 rounded-xl text-[10px] font-black text-slate-600 hover:bg-indigo-600 hover:text-white hover:border-indigo-600 transition-all">
                             LIHAT BERKAS
                         </a>
                     </div>

@@ -1,4 +1,3 @@
-
 <div class="bg-white rounded-3xl shadow-2xl shadow-slate-200/60 border border-slate-100 overflow-hidden">
     <!-- Stepper Navigation -->
     <div class="bg-slate-50 border-b border-slate-100 px-6 py-8 sm:px-10">
@@ -140,11 +139,12 @@
                     </div>
                     <div class="space-y-2">
                         <label class="text-sm font-extrabold text-slate-700 ml-1">Tanggal Mendaftar</label>
-                        <select wire:model="tanggal_mendaftar" class="w-full px-4 py-3 bg-white border-2 border-slate-300 rounded-xl font-bold text-slate-700 focus:ring-4 focus:ring-blue-100 focus:border-blue-500 transition-all">
+                        <select wire:model="tanggal_mendaftar" class="w-full px-4 py-3 bg-white border-2 border-slate-300 rounded-xl font-bold text-slate-700 focus:ring-4 focus:ring-blue-100 focus:border-blue-500 transition-all @error('tanggal_mendaftar') border-red-500 bg-red-50 @enderror">
                             @foreach($registrationDates as $val => $label)
                                 <option value="{{ $val }}">{{ $label }}</option>
                             @endforeach
                         </select>
+                        @error('tanggal_mendaftar') <p class="text-xs font-bold text-red-500 mt-1 ml-1">{{ $message }}</p> @enderror
                     </div>
                     <div class="space-y-2">
                         <label class="text-sm font-extrabold text-slate-700 ml-1">Status Seleksi</label>

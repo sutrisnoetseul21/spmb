@@ -112,7 +112,23 @@ class FrontendRegistrationV3 extends Component
         $this->school_name = $school?->nama_sekolah ?? '-';
         $this->academic_year_id = $year?->id;
         $this->academic_year_name = $year?->nama ?? '-';
-        $this->tanggal_mendaftar = now()->format('Y-m-d');
+        
+        $schedule = \App\Models\PpdbSchedule::where('academic_year_id', $year?->id)->first();
+        $registrationDates = [];
+        if ($schedule) {
+            if ($schedule->tgl_pendaftaran_1) $registrationDates[] = $schedule->tgl_pendaftaran_1->format('Y-m-d');
+            if ($schedule->tgl_pendaftaran_2) $registrationDates[] = $schedule->tgl_pendaftaran_2->format('Y-m-d');
+            if ($schedule->tgl_pendaftaran_3) $registrationDates[] = $schedule->tgl_pendaftaran_3->format('Y-m-d');
+        }
+
+        $today = now()->format('Y-m-d');
+        if (in_array($today, $registrationDates)) {
+            $this->tanggal_mendaftar = $today;
+        } elseif (!empty($registrationDates)) {
+            $this->tanggal_mendaftar = $registrationDates[0];
+        } else {
+            $this->tanggal_mendaftar = $today;
+        }
 
         // AUTO-FILL dari Google Session jika ada
         if (session()->has('google_auth_data')) {

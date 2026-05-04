@@ -30,20 +30,13 @@
         <div class="absolute top-0 right-0 -mr-20 -mt-20 w-96 h-96 bg-blue-500 rounded-full blur-[100px] opacity-20"></div>
         <div class="absolute bottom-0 left-0 -ml-20 -mb-20 w-80 h-80 bg-cyan-400 rounded-full blur-[100px] opacity-10"></div>
         
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 sm:py-28 relative z-10">
-            <div class="text-center">
-                <h1 class="text-4xl sm:text-5xl font-extrabold text-white tracking-tight mb-6">
-                    View Data Peserta
-                </h1>
-                <p class="text-lg sm:text-xl text-blue-100 max-w-2xl mx-auto font-medium leading-relaxed">
-                    Menampilkan informasi lengkap pendaftaran untuk <strong>{{ $student->nama_lengkap }}</strong>. Seluruh data di halaman ini bersifat hanya baca (Read-only).
-                </p>
-            </div>
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 sm:py-24 relative z-10">
+            <div class="h-24 sm:h-28"></div>
         </div>
     </div>
 
     <!-- Main Content -->
-    <main class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 -mt-16 sm:-mt-24 pb-20 relative z-20">
+    <main class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 -mt-44 sm:-mt-52 pb-20 relative z-20">
         @livewire('frontend-registration-form-v2', ['student' => $student, 'readonly' => true])
 
         <footer class="mt-12 text-center text-slate-500 text-sm font-bold">
