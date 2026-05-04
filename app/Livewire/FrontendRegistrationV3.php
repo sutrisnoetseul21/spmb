@@ -99,6 +99,10 @@ class FrontendRegistrationV3 extends Component
     public $showQuickSchoolModal = false;
     public $new_school_nama, $new_school_npsn;
 
+    // System Settings
+    public $isAutoNumbering = false;
+    public $autoNumberPrefix = '';
+
     public function mount(): void
     {
         $school = app()->bound('currentSchool') ? app('currentSchool') : SchoolInfo::first();
@@ -109,6 +113,18 @@ class FrontendRegistrationV3 extends Component
         $this->academic_year_id = $year?->id;
         $this->academic_year_name = $year?->nama ?? '-';
         $this->tanggal_mendaftar = now()->format('Y-m-d');
+
+        // Load Settings
+        $this->isAutoNumbering = AppSetting::where('key', 'reg_no_auto')->first()?->value == '1';
+        $this->autoNumberPrefix = AppSetting::where('key', 'reg_no_prefix')->first()?->value ?? '';
+        
+        if ($this->isAutoNumbering) {
+            $this->no_pendaftaran = 'Otomatis (Sistem)';
+        } else {
+            if (!empty($this->autoNumberPrefix)) {
+                $this->no_pendaftaran = $this->autoNumberPrefix;
+            }
+        }
     }
 
     public function addAchievement()
@@ -213,6 +229,19 @@ class FrontendRegistrationV3 extends Component
                 'admission_path_id' => 'required',
                 'school_of_origin_id' => 'required',
                 'tanggal_mendaftar' => 'required|date',
+                'no_pendaftaran' => [
+                    'nullable',
+                    function ($attribute, $value, $fail) {
+                        if ($value) {
+                            $exists = \App\Models\Student::where('no_pendaftaran', $value)
+                                ->where('academic_year_id', $this->academic_year_id)
+                                ->exists();
+                            if ($exists) {
+                                $fail('Nomor Pendaftaran ini sudah digunakan oleh pendaftar lain.');
+                            }
+                        }
+                    },
+                ],
             ]);
         } elseif ($this->currentStep == 2) {
             $this->validate([
@@ -229,10 +258,26 @@ class FrontendRegistrationV3 extends Component
 
     public function save()
     {
-        $this->validate(); // Now this will use rules() method
-
+        $this->validateStep();
+        
+        DB::beginTransaction();
         try {
-            DB::beginTransaction();
+            if ($this->isAutoNumbering) {
+                // Generate next number based on prefix + sequence
+                $lastStudent = Student::where('academic_year_id', $this->academic_year_id)
+                    ->where('no_pendaftaran', 'like', $this->autoNumberPrefix . '%')
+                    ->orderBy('id', 'desc')
+                    ->first();
+                
+                $nextNumber = 1;
+                if ($lastStudent) {
+                    $lastNo = str_replace($this->autoNumberPrefix, '', $lastStudent->no_pendaftaran);
+                    // Extract numeric part in case there's any non-numeric suffix
+                    preg_match('/\d+/', $lastNo, $matches);
+                    $nextNumber = isset($matches[0]) ? (int)$matches[0] + 1 : 1;
+                }
+                $this->no_pendaftaran = $this->autoNumberPrefix . str_pad($nextNumber, 3, '0', STR_PAD_LEFT);
+            }
 
             $studentData = [
                 'no_pendaftaran' => $this->no_pendaftaran,

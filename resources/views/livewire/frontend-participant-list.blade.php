@@ -37,6 +37,15 @@
             >
                 Reset
             </button>
+            <a 
+                href="{{ route('pendaftaran') }}" 
+                class="px-6 py-3.5 bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold text-sm rounded-xl uppercase tracking-wider shadow-lg transform active:scale-95 transition-all flex items-center gap-2"
+            >
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
+                </svg>
+                Tambah Siswa Baru
+            </a>
         </div>
     </div>
 

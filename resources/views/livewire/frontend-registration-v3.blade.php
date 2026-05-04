@@ -133,7 +133,10 @@
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-6">
                     <div class="space-y-2">
                         <label class="text-sm font-extrabold text-slate-700 ml-1">No. Pendaftaran</label>
-                        <input type="text" wire:model="no_pendaftaran" class="w-full px-4 py-3 bg-white border-2 border-slate-300 rounded-xl font-bold text-slate-700 focus:ring-4 focus:ring-blue-100 focus:border-blue-500 transition-all" placeholder="Otomatis">
+                        <input type="text" wire:model="no_pendaftaran" 
+                               class="w-full px-4 py-3 bg-white border-2 border-slate-300 rounded-xl font-bold text-slate-700 focus:ring-4 focus:ring-blue-100 focus:border-blue-500 transition-all {{ $isAutoNumbering ? 'bg-slate-50 cursor-not-allowed opacity-70' : '' }}" 
+                               placeholder="{{ $isAutoNumbering ? 'Otomatis (Sistem)' : 'Ketik Nomor...' }}"
+                               {{ $isAutoNumbering ? 'readonly' : '' }}>
                     </div>
                     <div class="space-y-2">
                         <label class="text-sm font-extrabold text-slate-700 ml-1">Tanggal Mendaftar</label>
@@ -486,11 +489,11 @@
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-6 mb-10">
                     <div class="p-6 bg-white border border-2 border-slate-300 rounded-2xl shadow-sm space-y-3">
                         <label class="text-[10px] font-extrabold text-slate-400 uppercase tracking-widest block">Rata-rata Rapor</label>
-                        <input type="number" step="0.01" wire:model.live="grade_data.rata_rata_rapor" class="w-full text-2xl font-black text-slate-900 border-none p-0 focus:ring-0 bg-transparent">
+                        <input type="number" step="0.01" wire:model.blur="grade_data.rata_rata_rapor" class="w-full text-2xl font-black text-slate-900 border-none p-0 focus:ring-0 bg-transparent">
                     </div>
                     <div class="p-6 bg-white border border-2 border-slate-300 rounded-2xl shadow-sm space-y-3">
                         <label class="text-[10px] font-extrabold text-slate-400 uppercase tracking-widest block text-red-100">Nilai SHTKA</label>
-                        <input type="number" step="0.01" wire:model.live="grade_data.nilai_tka" class="w-full text-2xl font-black text-slate-900 border-none p-0 focus:ring-0 bg-transparent">
+                        <input type="number" step="0.01" wire:model.blur="grade_data.nilai_tka" class="w-full text-2xl font-black text-slate-900 border-none p-0 focus:ring-0 bg-transparent">
                     </div>
                     <div class="p-6 bg-blue-600 border border-blue-500 rounded-2xl shadow-lg shadow-blue-100 space-y-3">
                         <label class="text-[10px] font-extrabold text-blue-100 uppercase tracking-widest block">Total Skor Akhir</label>
@@ -547,7 +550,7 @@
                                     </div>
                                     <div class="space-y-2">
                                         <label class="text-sm font-extrabold text-slate-700 ml-1">Skor Tambahan</label>
-                                        <input type="number" wire:model.live="achievements_data.{{ $index }}.skor" class="w-full px-4 py-3 bg-white border-2 border-slate-300 rounded-xl font-bold text-blue-600 focus:ring-4 focus:ring-blue-100 focus:border-blue-500 transition-all">
+                                        <input type="number" wire:model.blur="achievements_data.{{ $index }}.skor" class="w-full px-4 py-3 bg-white border-2 border-slate-300 rounded-xl font-bold text-blue-600 focus:ring-4 focus:ring-blue-100 focus:border-blue-500 transition-all">
                                     </div>
                                 </div>
                             </div>

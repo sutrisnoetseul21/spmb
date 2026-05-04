@@ -54,6 +54,10 @@ class PengaturanSpmb extends Component
     public $showSchoolModal = false;
     public $schoolId;
     public $school_nama, $school_npsn, $school_alamat, $school_kecamatan, $school_kabupaten;
+    
+    // Tab: Konfig Aplikasi
+    public $reg_no_auto = false;
+    public $reg_no_prefix = '';
 
     protected $rules = [
         'nama_sekolah' => 'required|min:5',
@@ -110,6 +114,10 @@ class PengaturanSpmb extends Component
         // Load Scoring Config
         $this->bobot_rapot = AppSetting::where('key', 'bobot_rapot')->first()?->value ?? 25;
         $this->bobot_tka = AppSetting::where('key', 'bobot_tka')->first()?->value ?? 75;
+
+        // Load App Settings
+        $this->reg_no_auto = AppSetting::where('key', 'reg_no_auto')->first()?->value == '1';
+        $this->reg_no_prefix = AppSetting::where('key', 'reg_no_prefix')->first()?->value ?? '';
     }
 
     public function setTab($tab)
@@ -366,6 +374,14 @@ class PengaturanSpmb extends Component
     {
         SchoolOfOrigin::find($id)->delete();
         session()->flash('success', 'Sekolah asal berhasil dihapus.');
+    }
+
+    public function saveSystemConfig()
+    {
+        AppSetting::updateOrCreate(['key' => 'reg_no_auto'], ['value' => $this->reg_no_auto ? '1' : '0', 'type' => 'boolean']);
+        AppSetting::updateOrCreate(['key' => 'reg_no_prefix'], ['value' => $this->reg_no_prefix, 'type' => 'string']);
+        
+        session()->flash('success', 'Pengaturan sistem aplikasi berhasil disimpan!');
     }
 
     public function render()
