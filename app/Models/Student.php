@@ -85,4 +85,9 @@ class Student extends Authenticatable
     {
         return $this->belongsTo(SchoolOfOrigin::class);
     }
+
+    public function statusChangeHistories(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(StatusChangeHistory::class);
+    }
 }

@@ -62,11 +62,6 @@
                 <span>📝</span> Draft
             </div>
         </button>
-        <button wire:click="setTab('withdrawn')" class="flex-1 min-w-[150px] py-4 px-6 text-[11px] font-black uppercase tracking-widest border-b-2 transition-all {{ $currentTab === 'withdrawn' ? 'border-indigo-500 text-indigo-500 bg-indigo-50/30' : 'border-transparent text-slate-400 hover:text-slate-600 hover:bg-slate-50' }}">
-            <div class="flex items-center justify-center gap-2">
-                <span>🔙</span> Cabut Berkas
-            </div>
-        </button>
         <button wire:click="setTab('deleted')" class="flex-1 min-w-[150px] py-4 px-6 text-[11px] font-black uppercase tracking-widest border-b-2 transition-all {{ $currentTab === 'deleted' ? 'border-rose-500 text-rose-500 bg-rose-50/30' : 'border-transparent text-slate-400 hover:text-slate-600 hover:bg-slate-50' }}">
             <div class="flex items-center justify-center gap-2">
                 <span>🗑️</span> Dihapus
@@ -185,6 +180,15 @@
                         <td class="px-6 py-4 whitespace-nowrap">
                             <div class="flex items-center justify-center gap-2">
                                 @if(!$participant->trashed())
+                                    <button 
+                                        type="button" 
+                                        wire:click="openStatusModal({{ $participant->id }})" 
+                                        class="p-2 bg-emerald-500 hover:bg-emerald-600 text-white rounded-lg shadow-sm transform hover:-translate-y-0.5 transition-all" 
+                                        title="Ubah Status Peserta" 
+                                    >
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V1M17.5 2.5l-10 10L15 15l10-10z"/></svg>
+                                    </button>
+
                                     <a href="{{ route('pendaftaran.view', $participant) }}" class="p-2 bg-blue-500 hover:bg-blue-600 text-white rounded-lg shadow-sm transform hover:-translate-y-0.5 transition-all" title="Lihat Detail">
                                         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
                                     </a>
@@ -431,6 +435,131 @@
                         BATAL
                     </button>
                 </div>
+            </div>
+        </div>
+    </div>
+    @endif
+    <!-- Status Update Modal -->
+    @if($showStatusModal)
+    <div class="fixed inset-0 z-[60] overflow-y-auto" aria-labelledby="modal-title" role="dialog" aria-modal="true">
+        <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
+            <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm transition-opacity" aria-hidden="true" wire:click="$set('showStatusModal', false)"></div>
+
+            <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
+
+            <div class="inline-block align-bottom bg-white rounded-3xl text-left overflow-hidden shadow-2xl transform transition-all sm:my-8 sm:align-middle sm:max-w-2xl sm:w-full animate-in zoom-in-95 duration-300 border border-slate-200">
+                @if($this->selectedStudent)
+                <div class="bg-white px-6 pt-8 pb-6 sm:px-8 sm:pt-10">
+                    <div class="flex items-center justify-between mb-8">
+                        <div class="flex items-center gap-4">
+                            <div class="w-12 h-12 rounded-2xl bg-emerald-50 flex items-center justify-center text-emerald-600 shadow-sm border border-emerald-100">
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V1"/></svg>
+                            </div>
+                            <div>
+                                <h3 class="text-xl font-black text-slate-900 leading-tight">Ubah Status Seleksi</h3>
+                                <p class="text-slate-500 text-sm font-medium mt-1">Siswa: <span class="text-blue-600 font-bold">{{ $this->selectedStudent->nama_lengkap }}</span></p>
+                            </div>
+                        </div>
+                        <button wire:click="$set('showStatusModal', false)" class="p-2 bg-slate-100 text-slate-400 hover:text-slate-600 rounded-xl transition-colors">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M6 18L18 6M6 6l12 12"/></svg>
+                        </button>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                        <!-- Left: Status Selection -->
+                        <div class="space-y-4">
+                            <label class="text-[10px] font-black text-slate-400 uppercase tracking-widest block ml-1">Pilih Status Baru</label>
+                            <div class="space-y-2">
+                                @foreach($statusOptions as $val => $label)
+                                    <label class="relative flex items-center p-3 rounded-xl border-2 cursor-pointer transition-all {{ $selectedStatus === $val ? 'border-blue-500 bg-blue-50/50' : 'border-slate-50 hover:border-slate-200 bg-slate-50/50' }}">
+                                        <input type="radio" wire:model.live="selectedStatus" value="{{ $val }}" class="w-4 h-4 text-blue-600 border-slate-300 focus:ring-blue-500">
+                                        <span class="ml-3 flex flex-col">
+                                            <span class="text-xs font-black {{ $selectedStatus === $val ? 'text-blue-700' : 'text-slate-700' }}">{{ $label }}</span>
+                                        </span>
+                                    </label>
+                                @endforeach
+                            </div>
+                        </div>
+
+                        <!-- Right: Reason & Checklists -->
+                        <div class="space-y-5">
+                            <!-- Reason -->
+                            <div class="space-y-2">
+                                <label class="text-[10px] font-black text-slate-400 uppercase tracking-widest block ml-1">Alasan Perubahan</label>
+                                <textarea 
+                                    wire:model="statusReason" 
+                                    rows="3" 
+                                    class="w-full px-4 py-3 bg-slate-50 border-2 border-slate-200 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 rounded-2xl font-bold text-sm transition-all placeholder:text-slate-300"
+                                    placeholder="Jelaskan alasan perubahan status..."
+                                ></textarea>
+                                @error('statusReason') <p class="text-[10px] font-bold text-rose-500 ml-1">{{ $message }}</p> @enderror
+                            </div>
+
+                            <!-- Checkboxes -->
+                            <div class="space-y-3">
+                                <label class="text-[10px] font-black text-slate-400 uppercase tracking-widest block ml-1">Konfirmasi Panitia</label>
+                                
+                                @if($this->selectedStudent->status_seleksi === 'draft' && $selectedStatus === 'verified')
+                                    <label class="flex items-start gap-3 p-3 bg-blue-50 rounded-xl border border-blue-100 cursor-pointer hover:bg-blue-100/50 transition-all">
+                                        <input type="checkbox" wire:model="statusCheckboxes" value="verified_correct" class="mt-1 w-4 h-4 text-blue-600 rounded border-blue-300 focus:ring-blue-500">
+                                        <span class="text-[11px] font-bold text-blue-700 leading-relaxed">Saya menyatakan bahwa panitia sudah mengecek data-data siswa dengan benar dan valid.</span>
+                                    </label>
+                                @elseif($this->selectedStudent->status_seleksi === 'verified' && $selectedStatus === 'draft')
+                                    <label class="flex items-start gap-3 p-3 bg-amber-50 rounded-xl border border-amber-100 cursor-pointer hover:bg-amber-100/50 transition-all">
+                                        <input type="checkbox" wire:model="statusCheckboxes" value="return_to_draft" class="mt-1 w-4 h-4 text-amber-600 rounded border-amber-300 focus:ring-amber-500">
+                                        <span class="text-[11px] font-bold text-amber-700 leading-relaxed">Kembalikan ke status Draft untuk perbaikan data oleh siswa atau panitia.</span>
+                                    </label>
+                                @else
+                                    <label class="flex items-start gap-3 p-3 bg-slate-50 rounded-xl border border-slate-200 cursor-pointer hover:bg-slate-100 transition-all">
+                                        <input type="checkbox" wire:model="statusCheckboxes" value="confirmed" class="mt-1 w-4 h-4 text-blue-600 rounded border-slate-300 focus:ring-blue-500">
+                                        <span class="text-[11px] font-bold text-slate-600 leading-relaxed">Konfirmasi perubahan status ini sudah sesuai dengan prosedur.</span>
+                                    </label>
+                                @endif
+                                @error('statusCheckboxes') <p class="text-[10px] font-bold text-rose-500 ml-1">{{ $message }}</p> @enderror
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- History Section -->
+                    <div class="mt-10 border-t border-slate-100 pt-6">
+                        <div class="flex items-center gap-2 mb-4">
+                            <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                            <h4 class="text-[10px] font-black text-slate-400 uppercase tracking-widest">Riwayat Perubahan Status</h4>
+                        </div>
+                        <div class="space-y-3 max-h-40 overflow-y-auto pr-2 custom-scrollbar">
+                            @forelse($this->statusHistories as $history)
+                                <div class="p-3 bg-slate-50 rounded-xl border border-slate-100">
+                                    <div class="flex justify-between items-start mb-1">
+                                        <div class="flex items-center gap-2">
+                                            <span class="text-[9px] font-black px-1.5 py-0.5 rounded bg-slate-200 text-slate-600 uppercase">{{ $history->old_status }}</span>
+                                            <svg class="w-3 h-3 text-slate-300" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path d="M17.25 8.25L21 12m0 0l-3.75 3.75M21 12H3"/></svg>
+                                            <span class="text-[9px] font-black px-1.5 py-0.5 rounded bg-blue-100 text-blue-700 uppercase">{{ $history->new_status }}</span>
+                                        </div>
+                                        <span class="text-[9px] font-bold text-slate-400">{{ $history->created_at->format('d/m/Y H:i') }}</span>
+                                    </div>
+                                    <p class="text-[10px] text-slate-600 font-medium italic">"{{ $history->alasan }}"</p>
+                                    <div class="mt-1 text-[9px] font-black text-blue-500 uppercase tracking-tighter">— {{ $history->user?->name ?? 'System' }}</div>
+                                </div>
+                            @empty
+                                <p class="text-[10px] text-slate-400 italic text-center py-2">Belum ada riwayat perubahan.</p>
+                            @endforelse
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-slate-50 px-8 py-6 sm:flex sm:flex-row-reverse gap-3">
+                    <button 
+                        type="button" 
+                        wire:click="updateStatus" 
+                        class="w-full inline-flex justify-center rounded-2xl border border-transparent shadow-lg bg-emerald-600 shadow-emerald-200 hover:bg-emerald-700 px-8 py-3.5 text-xs font-black text-white uppercase tracking-widest transition-all sm:w-auto active:scale-95"
+                    >
+                        SIMPAN PERUBAHAN
+                    </button>
+                    <button type="button" wire:click="$set('showStatusModal', false)" class="mt-3 w-full inline-flex justify-center rounded-2xl border-2 border-slate-200 px-6 py-3.5 bg-white text-xs font-black text-slate-600 uppercase tracking-widest hover:bg-slate-50 transition-all sm:mt-0 sm:w-auto">
+                        BATAL
+                    </button>
+                </div>
+                @endif
             </div>
         </div>
     </div>

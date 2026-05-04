@@ -24,14 +24,20 @@ class FrontendParticipantList extends Component
     public string $sortField = 'created_at';
     public string $sortDirection = 'desc';
     
-    public string $currentTab = 'verified'; // verified, draft, withdrawn, deleted
+    public string $currentTab = 'verified'; // verified, draft, deleted
     public bool $showDeleteModal = false;
+    public bool $showStatusModal = false;
     public $selectedStudentId; // Can be single ID or array of IDs for bulk
+    public string $selectedStatus = '';
     public string $deleteReason = '';
     
     public array $selectedParticipants = [];
     public bool $selectAll = false;
     public bool $confirmDeleteCheck = false;
+
+    // Status Modal Properties
+    public string $statusReason = '';
+    public array $statusCheckboxes = [];
 
     public function updatingSearch(): void
     {
@@ -101,7 +107,6 @@ class FrontendParticipantList extends Component
             'accepted' => 'Diterima',
             'rejected' => 'Ditolak',
             'reserve' => 'Cadangan',
-            'withdrawn' => 'Cabut Berkas',
             default => ucfirst(str_replace('_', ' ', $state)),
         };
     }
@@ -114,7 +119,6 @@ class FrontendParticipantList extends Component
             'accepted' => 'participant-badge--accepted',
             'rejected' => 'participant-badge--rejected',
             'reserve' => 'participant-badge--reserve',
-            'withdrawn' => 'participant-badge--withdrawn',
             default => 'participant-badge--draft',
         };
     }
@@ -198,6 +202,88 @@ class FrontendParticipantList extends Component
         $this->showDeleteModal = true;
     }
 
+    public function openStatusModal(int $id): void
+    {
+        $student = Student::find($id);
+        if ($student) {
+            $this->selectedStudentId = $id;
+            $this->selectedStatus = $student->status_seleksi;
+            $this->statusReason = '';
+            $this->statusCheckboxes = [];
+            $this->showStatusModal = true;
+        }
+    }
+
+    public function getSelectedStudentProperty()
+    {
+        return Student::find($this->selectedStudentId);
+    }
+
+    public function getStatusHistoriesProperty()
+    {
+        if (!$this->selectedStudentId) return collect();
+        return \App\Models\StatusChangeHistory::where('student_id', $this->selectedStudentId)
+            ->with('user')
+            ->latest()
+            ->get();
+    }
+
+    public function updateStatus(): void
+    {
+        $student = Student::find($this->selectedStudentId);
+        if (!$student) return;
+
+        $oldStatus = $student->status_seleksi;
+        $newStatus = $this->selectedStatus;
+
+        if ($oldStatus === $newStatus) {
+            $this->showStatusModal = false;
+            return;
+        }
+
+        // Validation based on status change
+        $rules = [
+            'statusReason' => 'required|min:5',
+            'statusCheckboxes' => 'required|array|min:1',
+        ];
+        $messages = [
+            'statusReason.required' => 'Alasan perubahan status wajib diisi.',
+            'statusReason.min' => 'Alasan minimal 5 karakter.',
+            'statusCheckboxes.required' => 'Anda harus menyetujui pernyataan konfirmasi.',
+            'statusCheckboxes.min' => 'Anda harus menyetujui pernyataan konfirmasi.',
+        ];
+
+        $this->validate($rules, $messages);
+
+        try {
+            \Illuminate\Support\Facades\DB::beginTransaction();
+
+            $note = "[" . now()->format('d/m/Y H:i') . "] Status diubah dari {$this->statusLabel($oldStatus)} ke {$this->statusLabel($newStatus)}.\nAlasan: " . $this->statusReason;
+            $updatedVerificationNote = $student->catatan_verifikasi ? $student->catatan_verifikasi . "\n\n" . $note : $note;
+
+            $student->update([
+                'status_seleksi' => $newStatus,
+                'catatan_verifikasi' => $updatedVerificationNote
+            ]);
+
+            \App\Models\StatusChangeHistory::create([
+                'student_id' => $student->id,
+                'old_status' => $oldStatus,
+                'new_status' => $newStatus,
+                'changed_by_user_id' => auth()->id(),
+                'alasan' => $this->statusReason,
+            ]);
+
+            \Illuminate\Support\Facades\DB::commit();
+
+            $this->showStatusModal = false;
+            $this->dispatch('notify', ['type' => 'success', 'message' => 'Status peserta berhasil diperbarui.']);
+        } catch (\Exception $e) {
+            \Illuminate\Support\Facades\DB::rollBack();
+            $this->dispatch('notify', ['type' => 'error', 'message' => 'Gagal memperbarui status: ' . $e->getMessage()]);
+        }
+    }
+
     public function bulkVerify(): void
     {
         if (empty($this->selectedParticipants)) return;
@@ -214,6 +300,15 @@ class FrontendParticipantList extends Component
         $this->selectedParticipants = [];
         $this->selectAll = false;
         $this->dispatch('notify', ['type' => 'success', 'message' => "$count peserta berhasil diverifikasi."]);
+    }
+
+    public function verifyParticipant(int $id): void
+    {
+        $student = Student::find($id);
+        if ($student && $student->status_seleksi === 'draft') {
+            $student->update(['status_seleksi' => 'verified']);
+            $this->dispatch('notify', ['type' => 'success', 'message' => 'Peserta berhasil diverifikasi.']);
+        }
     }
 
     public function restoreParticipant(int $id): void
@@ -248,11 +343,9 @@ class FrontendParticipantList extends Component
             $query->onlyTrashed();
         } else {
             if ($this->currentTab === 'verified') {
-                $query->whereIn('status_seleksi', ['verified', 'accepted', 'rejected', 'reserve']);
+                $query->where('status_seleksi', 'verified');
             } elseif ($this->currentTab === 'draft') {
                 $query->where('status_seleksi', 'draft');
-            } elseif ($this->currentTab === 'withdrawn') {
-                $query->where('status_seleksi', 'withdrawn');
             }
         }
 
@@ -315,10 +408,6 @@ class FrontendParticipantList extends Component
         $statusOptions = collect([
             'draft' => 'Draft',
             'verified' => 'Verifikasi',
-            'accepted' => 'Diterima',
-            'rejected' => 'Ditolak',
-            'reserve' => 'Cadangan',
-            'withdrawn' => 'Cabut Berkas',
         ]);
 
         $participants = $this->applySorting($this->getParticipantsQuery())

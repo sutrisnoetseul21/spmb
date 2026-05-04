@@ -29,7 +29,7 @@ Route::middleware('school.resolve')->group(function () {
     // Google OAuth Routes
     Route::get('/auth/google', [\App\Http\Controllers\StudentAuthController::class, 'redirectToGoogle'])->name('auth.google');
     Route::get('/auth/google/callback', [\App\Http\Controllers\StudentAuthController::class, 'handleGoogleCallback']);
-    Route::post('/logout-siswa', [\App\Http\Controllers\StudentAuthController::class, 'logout'])->name('logout-siswa');
+    Route::match(['get', 'post'], '/logout-siswa', [\App\Http\Controllers\StudentAuthController::class, 'logout'])->name('logout-siswa');
 
     // --- DASHBOARD SISWA (PORTAL MANDIRI) ---
     // Akses diatur di dalam komponen Livewire (cek session & auth guard)
@@ -214,7 +214,7 @@ Route::middleware('school.resolve')->group(function () {
     // --- LOGIN PANITIA ---
     Route::get('/login-panitia', [\App\Http\Controllers\FrontendAuthController::class, 'showLoginForm'])->name('login-panitia');
     Route::post('/login-panitia', [\App\Http\Controllers\FrontendAuthController::class, 'login']);
-    Route::post('/logout-panitia', [\App\Http\Controllers\FrontendAuthController::class, 'logout'])->name('logout-panitia');
+    Route::match(['get', 'post'], '/logout-panitia', [\App\Http\Controllers\FrontendAuthController::class, 'logout'])->name('logout-panitia');
 
     // --- PENDAFTARAN SISWA MANDIRI ---
     Route::get('/pendaftaran-siswa', function () {
