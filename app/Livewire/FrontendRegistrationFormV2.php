@@ -90,12 +90,15 @@ class FrontendRegistrationFormV2 extends Component
                     'no_reg_akta' => $this->data['no_reg_akta'] ?? null,
                     'nama_lengkap' => $this->data['nama_lengkap'] ?? null,
                     'jenis_kelamin' => $this->data['jenis_kelamin'] ?? null,
+                    'agama' => $this->data['agama'] ?? null,
                     'tempat_lahir' => $this->data['tempat_lahir'] ?? null,
                     'tanggal_lahir' => $this->data['tanggal_lahir'] ?? null,
                     'jumlah_saudara_kandung' => $this->data['jumlah_saudara_kandung'] ?? 0,
                     'anak_ke' => $this->data['anak_ke'] ?? 1,
+                    'email' => $this->data['email'] ?? null,
+                    'no_hp' => $this->data['no_hp'] ?? null,
                 ]);
-            } elseif ($section === 'keluarga') {
+            } elseif ($section === 'alamat') {
                 $student->update([
                     'alamat_jalan' => $this->data['alamat_jalan'] ?? null,
                     'dusun' => $this->data['dusun'] ?? null,
@@ -110,13 +113,12 @@ class FrontendRegistrationFormV2 extends Component
                     'mode_transportasi' => $this->data['mode_transportasi'] ?? null,
                     'no_hp_ortu' => $this->data['no_hp_ortu'] ?? null,
                     'no_telp_rumah' => $this->data['no_telp_rumah'] ?? null,
-                    'email' => $this->data['email'] ?? null,
                 ]);
-                
+            } elseif ($section === 'orangtua') {
                 if (!empty($this->data['parent_data'])) {
                     $student->parent()->updateOrCreate(['student_id' => $student->id], $this->data['parent_data']);
                 }
-            } elseif ($section === 'akademik') {
+            } elseif ($section === 'periodik') {
                 $student->update([
                     'tinggi_badan' => $this->data['tinggi_badan'] ?? null,
                     'berat_badan' => $this->data['berat_badan'] ?? null,
@@ -124,7 +126,7 @@ class FrontendRegistrationFormV2 extends Component
                     'jarak_sekolah_meter' => $this->data['jarak_sekolah_meter'] ?? null,
                     'waktu_tempuh_menit' => $this->data['waktu_tempuh_menit'] ?? null,
                 ]);
-                
+            } elseif ($section === 'akademik') {
                 if (!empty($this->data['grade_data'])) {
                     $student->grade()->updateOrCreate(['student_id' => $student->id], $this->data['grade_data']);
                 }

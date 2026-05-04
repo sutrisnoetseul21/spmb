@@ -19,7 +19,7 @@ class MandiriRegistrationV3 extends Component
 
     // Wizard State
     public int $currentStep = 1;
-    public int $totalSteps = 6;
+    public int $totalSteps = 7;
     
     // Step 1: Pendaftaran
     public $no_pendaftaran;
@@ -267,23 +267,48 @@ class MandiriRegistrationV3 extends Component
                 'nisn' => [
                     'required', 'numeric', 'digits:10',
                     function ($attribute, $value, $fail) {
-                        if (Student::where('nisn', $value)->where('academic_year_id', $this->academic_year_id)->exists()) {
-                            $fail('NISN ini sudah terdaftar di sistem.');
+                        $exists = Student::where('nisn', $value)->first();
+                        if ($exists) {
+                            $fail('NISN ini sudah terdaftar dengan No Pendaftaran: ' . $exists->no_pendaftaran);
                         }
                     }
                 ],
                 'nik' => [
                     'required', 'numeric', 'digits:16',
                     function ($attribute, $value, $fail) {
-                        if (Student::where('nik', $value)->exists()) {
-                            $fail('NIK ini sudah terdaftar di sistem.');
+                        $exists = Student::where('nik', $value)->first();
+                        if ($exists) {
+                            $fail('NIK ini sudah terdaftar dengan No Pendaftaran: ' . $exists->no_pendaftaran);
                         }
                     }
                 ],
+                'email' => [
+                    'required',
+                    'email',
+                    function ($attribute, $value, $fail) {
+                        if ($value) {
+                            $exists = Student::where('email', $value)->first();
+                            if ($exists) {
+                                $fail("Email ini sudah digunakan oleh No Pendaftaran: " . $exists->no_pendaftaran);
+                            }
+                        }
+                    },
+                ],
                 'jenis_kelamin' => 'required|in:L,P',
+                'agama' => 'required|string|max:255',
                 'tempat_lahir' => 'required|string|max:255',
                 'tanggal_lahir' => 'required|date',
+                'anak_ke' => 'required|numeric|min:1',
                 'no_hp' => 'required|string',
+            ]);
+        } elseif ($this->currentStep == 4) {
+            $this->validate([
+                'parent_data.nama_ayah' => 'required|string|max:255',
+                'parent_data.pendidikan_ayah' => 'required|string|max:255',
+                'parent_data.penghasilan_ayah' => 'required|string|max:255',
+                'parent_data.nama_ibu' => 'required|string|max:255',
+                'parent_data.pendidikan_ibu' => 'required|string|max:255',
+                'parent_data.penghasilan_ibu' => 'required|string|max:255',
             ]);
         }
     }
@@ -345,6 +370,11 @@ class MandiriRegistrationV3 extends Component
                 'no_hp' => $this->no_hp,
                 'no_hp_ortu' => $this->no_hp_ortu,
                 'email' => $this->email,
+                'tinggi_badan' => $this->tinggi_badan,
+                'berat_badan' => $this->berat_badan,
+                'lingkar_kepala' => $this->lingkar_kepala,
+                'jarak_sekolah_meter' => $this->jarak_sekolah_meter,
+                'waktu_tempuh_menit' => $this->waktu_tempuh_menit,
                 'google_id' => $googleData['google_id'] ?? null,
                 'avatar' => $googleData['avatar'] ?? null,
                 'punya_kip' => $this->punya_kip,

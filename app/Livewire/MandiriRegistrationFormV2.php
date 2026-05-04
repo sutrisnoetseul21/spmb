@@ -1,0 +1,143 @@
+<?php
+
+namespace App\Livewire;
+
+use App\Models\Student;
+use App\Models\AcademicYear;
+use App\Models\AdmissionPath;
+use App\Models\SchoolOfOrigin;
+use App\Models\SchoolInfo;
+use Illuminate\Support\Facades\DB;
+use Livewire\Component;
+use Livewire\WithFileUploads;
+
+class MandiriRegistrationFormV2 extends Component
+{
+    use WithFileUploads;
+
+    public ?Student $student = null;
+    public bool $readonly = false;
+    public string $activeTab = 'pendaftaran';
+    public array $data = [];
+    
+    // Select options
+    public $admissionPaths = [];
+    public $schoolsOfOrigin = [];
+
+    public function mount(?Student $student = null, bool $readonly = false): void
+    {
+        $this->student = $student;
+        $this->readonly = $readonly;
+
+        if ($student && $student->exists) {
+            $this->data = $student->toArray();
+            
+            // Format relationships
+            $this->data['parent_data'] = $student->parent?->toArray() ?? [];
+            $this->data['grade_data'] = $student->grade?->toArray() ?? [];
+            $this->data['achievements_data'] = $student->achievements->toArray() ?? [];
+            $this->data['documents_data'] = $student->documents->toArray() ?? [];
+            $this->data['welfares_data'] = $student->welfares->toArray() ?? [];
+            
+            // Display names
+            $this->data['school_info_name_display'] = $student->schoolInfo?->nama_sekolah ?? '-';
+            $this->data['academic_year_name_display'] = $student->academicYear?->nama ?? '-';
+            
+            // Ensure dates are string for inputs
+            if ($student->tanggal_mendaftar) {
+                $this->data['tanggal_mendaftar'] = $student->tanggal_mendaftar->format('Y-m-d');
+            }
+            if ($student->tanggal_lahir) {
+                $this->data['tanggal_lahir'] = $student->tanggal_lahir->format('Y-m-d');
+            }
+        }
+
+        $this->loadOptions();
+    }
+
+    public function loadOptions()
+    {
+        $schoolId = $this->student?->school_info_id ?: (auth()->user()->school_info_id ?: SchoolInfo::first()?->id);
+        $activeYear = AcademicYear::where('is_aktif', true)->first();
+
+        $this->admissionPaths = AdmissionPath::where('school_info_id', $schoolId)
+            ->where('academic_year_id', $activeYear?->id)
+            ->get();
+
+        $this->schoolsOfOrigin = SchoolOfOrigin::where('school_info_id', $schoolId)->get();
+    }
+
+    public function saveSection(string $section)
+    {
+        if ($this->readonly) return;
+
+        $student = $this->student;
+
+        DB::transaction(function () use ($student, $section) {
+            if ($section === 'pendaftaran') {
+                $student->update([
+                    'admission_path_id' => $this->data['admission_path_id'] ?? null,
+                    'school_of_origin_id' => $this->data['school_of_origin_id'] ?? null,
+                    'no_pendaftaran' => $this->data['no_pendaftaran'] ?? null,
+                    'tanggal_mendaftar' => $this->data['tanggal_mendaftar'] ?? null,
+                    'status_seleksi' => $this->data['status_seleksi'] ?? 'draft',
+                ]);
+            } elseif ($section === 'identitas') {
+                $student->update([
+                    'nisn' => $this->data['nisn'] ?? null,
+                    'nik' => $this->data['nik'] ?? null,
+                    'no_kk' => $this->data['no_kk'] ?? null,
+                    'no_reg_akta' => $this->data['no_reg_akta'] ?? null,
+                    'nama_lengkap' => $this->data['nama_lengkap'] ?? null,
+                    'jenis_kelamin' => $this->data['jenis_kelamin'] ?? null,
+                    'agama' => $this->data['agama'] ?? null,
+                    'tempat_lahir' => $this->data['tempat_lahir'] ?? null,
+                    'tanggal_lahir' => $this->data['tanggal_lahir'] ?? null,
+                    'jumlah_saudara_kandung' => $this->data['jumlah_saudara_kandung'] ?? 0,
+                    'anak_ke' => $this->data['anak_ke'] ?? 1,
+                    'email' => $this->data['email'] ?? null,
+                    'no_hp' => $this->data['no_hp'] ?? null,
+                ]);
+            } elseif ($section === 'alamat') {
+                $student->update([
+                    'alamat_jalan' => $this->data['alamat_jalan'] ?? null,
+                    'dusun' => $this->data['dusun'] ?? null,
+                    'rt' => $this->data['rt'] ?? null,
+                    'rw' => $this->data['rw'] ?? null,
+                    'desa_kelurahan' => $this->data['desa_kelurahan'] ?? null,
+                    'kecamatan' => $this->data['kecamatan'] ?? null,
+                    'kabupaten_kota' => $this->data['kabupaten_kota'] ?? null,
+                    'provinsi' => $this->data['provinsi'] ?? null,
+                    'kodepos' => $this->data['kodepos'] ?? null,
+                    'tempat_tinggal' => $this->data['tempat_tinggal'] ?? null,
+                    'mode_transportasi' => $this->data['mode_transportasi'] ?? null,
+                    'no_hp_ortu' => $this->data['no_hp_ortu'] ?? null,
+                    'no_telp_rumah' => $this->data['no_telp_rumah'] ?? null,
+                ]);
+            } elseif ($section === 'orangtua') {
+                if (!empty($this->data['parent_data'])) {
+                    $student->parent()->updateOrCreate(['student_id' => $student->id], $this->data['parent_data']);
+                }
+            } elseif ($section === 'periodik') {
+                $student->update([
+                    'tinggi_badan' => $this->data['tinggi_badan'] ?? null,
+                    'berat_badan' => $this->data['berat_badan'] ?? null,
+                    'lingkar_kepala' => $this->data['lingkar_kepala'] ?? null,
+                    'jarak_sekolah_meter' => $this->data['jarak_sekolah_meter'] ?? null,
+                    'waktu_tempuh_menit' => $this->data['waktu_tempuh_menit'] ?? null,
+                ]);
+            } elseif ($section === 'akademik') {
+                if (!empty($this->data['grade_data'])) {
+                    $student->grade()->updateOrCreate(['student_id' => $student->id], $this->data['grade_data']);
+                }
+            }
+        });
+
+        session()->flash('success', 'Bagian ' . ucfirst($section) . ' berhasil diperbarui!');
+    }
+
+    public function render()
+    {
+        return view('livewire.mandiri-registration-form-v2');
+    }
+}

@@ -89,7 +89,7 @@
                         <div class="flex items-center justify-between mb-8">
                             <h2 class="text-xl font-black text-slate-900">Biodata Peserta</h2>
                             @if($student && $student->status_seleksi === 'draft')
-                                <a href="{{ route('pendaftaran.edit', $student->id) }}" class="px-4 py-2 bg-[#0077b6] text-white rounded-xl text-xs font-bold hover:bg-blue-700 transition-all">Edit Data</a>
+                                <a href="{{ route('pendaftaran-siswa.edit', $student->id) }}" class="px-4 py-2 bg-[#0077b6] text-white rounded-xl text-xs font-bold hover:bg-blue-700 transition-all">Edit Data</a>
                             @endif
                         </div>
 

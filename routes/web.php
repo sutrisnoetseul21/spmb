@@ -221,6 +221,10 @@ Route::middleware('school.resolve')->group(function () {
         return view('pendaftaran-siswa');
     })->name('pendaftaran-siswa');
 
+    Route::get('/pendaftaran-siswa/edit/{student}', function (\App\Models\Student $student) {
+        return view('pendaftaran-siswa-edit', ['student' => $student]);
+    })->name('pendaftaran-siswa.edit');
+
     // --- FRONTEND PANITIA ROUTES ---
     Route::middleware(['auth', 'role:input_peserta|superadmin|admin_sekolah'])->group(function () {
         Route::get('/dashboard-panitia', function () {

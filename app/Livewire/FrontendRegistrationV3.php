@@ -18,7 +18,7 @@ class FrontendRegistrationV3 extends Component
 
     // Wizard State
     public int $currentStep = 1;
-    public int $totalSteps = 6;
+    public int $totalSteps = 7;
     
     // Step 1: Pendaftaran
     public $no_pendaftaran;
@@ -269,12 +269,55 @@ class FrontendRegistrationV3 extends Component
         } elseif ($this->currentStep == 2) {
             $this->validate([
                 'nama_lengkap' => 'required|string|max:255',
-                'nisn' => 'required|numeric|digits:10',
-                'nik' => 'required|numeric|digits:16',
                 'jenis_kelamin' => 'required|in:L,P',
+                'agama' => 'required|string',
                 'tempat_lahir' => 'required|string|max:255',
                 'tanggal_lahir' => 'required|date',
+                'anak_ke' => 'required|numeric|min:1',
                 'no_hp' => 'required|string',
+                'email' => [
+                    'nullable',
+                    'email',
+                    function ($attribute, $value, $fail) {
+                        if ($value) {
+                            $exists = \App\Models\Student::where('email', $value)->first();
+                            if ($exists) {
+                                $fail("Email ini sudah digunakan oleh No Pendaftaran: " . $exists->no_pendaftaran);
+                            }
+                        }
+                    },
+                ],
+                'nisn' => [
+                    'required',
+                    'numeric',
+                    'digits:10',
+                    function ($attribute, $value, $fail) {
+                        $exists = \App\Models\Student::where('nisn', $value)->first();
+                        if ($exists) {
+                            $fail("NISN ini sudah terdaftar dengan No Pendaftaran: " . $exists->no_pendaftaran);
+                        }
+                    },
+                ],
+                'nik' => [
+                    'required',
+                    'numeric',
+                    'digits:16',
+                    function ($attribute, $value, $fail) {
+                        $exists = \App\Models\Student::where('nik', $value)->first();
+                        if ($exists) {
+                            $fail("NIK ini sudah terdaftar dengan No Pendaftaran: " . $exists->no_pendaftaran);
+                        }
+                    },
+                ],
+            ]);
+        } elseif ($this->currentStep == 4) {
+            $this->validate([
+                'parent_data.nama_ayah' => 'required|string|max:255',
+                'parent_data.pendidikan_ayah' => 'required',
+                'parent_data.penghasilan_ayah' => 'required',
+                'parent_data.nama_ibu' => 'required|string|max:255',
+                'parent_data.pendidikan_ibu' => 'required',
+                'parent_data.penghasilan_ibu' => 'required',
             ]);
         }
     }
@@ -334,6 +377,12 @@ class FrontendRegistrationV3 extends Component
                 'mode_transportasi' => $this->mode_transportasi,
                 'no_hp' => $this->no_hp,
                 'no_hp_ortu' => $this->no_hp_ortu,
+                'email' => $this->email,
+                'tinggi_badan' => $this->tinggi_badan,
+                'berat_badan' => $this->berat_badan,
+                'lingkar_kepala' => $this->lingkar_kepala,
+                'jarak_sekolah_meter' => $this->jarak_sekolah_meter,
+                'waktu_tempuh_menit' => $this->waktu_tempuh_menit,
                 'email' => $this->email,
                 'google_id' => $googleData['google_id'] ?? null,
                 'avatar' => $googleData['avatar'] ?? null,
