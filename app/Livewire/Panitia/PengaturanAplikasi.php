@@ -3,15 +3,19 @@
 namespace App\Livewire\Panitia;
 
 use App\Models\AppSetting;
+use App\Models\User;
+use App\Models\SchoolInfo;
 use Livewire\Component;
 use Livewire\WithFileUploads;
+use Livewire\WithPagination;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Hash;
 
 class PengaturanAplikasi extends Component
 {
-    use WithFileUploads;
+    use WithFileUploads, WithPagination;
 
     public $activeTab = 'umum';
     
@@ -27,7 +31,12 @@ class PengaturanAplikasi extends Component
     public $home_hero_btn2_text;
     public $home_hero_btn2_link;
     public $home_hero_slides = [];
-    public $temp_slide_images = []; // Temporary uploads for slides
+    public $temp_slide_images = [];
+
+    // Tab: Akun Input Peserta
+    public $showUserModal = false;
+    public $userId;
+    public $user_name, $user_email, $user_password, $user_password_confirmation;
 
     public function mount()
     {
@@ -58,6 +67,9 @@ class PengaturanAplikasi extends Component
     public function setTab($tab)
     {
         $this->activeTab = $tab;
+        if ($tab === 'akun') {
+            $this->resetPage();
+        }
     }
 
     public function saveUmum()
@@ -80,7 +92,7 @@ class PengaturanAplikasi extends Component
         session()->flash('success', 'Pengaturan umum berhasil diperbarui.');
     }
 
-    // --- HOME SETTINGS METHODS ---
+    // --- HOME SETTINGS ---
 
     public function addSlide()
     {
@@ -97,7 +109,6 @@ class PengaturanAplikasi extends Component
     {
         unset($this->home_hero_slides[$index]);
         $this->home_hero_slides = array_values($this->home_hero_slides);
-        unset($this->temp_slide_images[$index]);
     }
 
     public function saveHome()
@@ -108,24 +119,18 @@ class PengaturanAplikasi extends Component
             'home_hero_btn1_link' => 'required',
             'home_hero_btn2_text' => 'required',
             'home_hero_btn2_link' => 'required',
-            'temp_slide_images.*' => 'nullable|image|max:3072', // 3MB per image
         ]);
 
-        // Process slides and images
         $finalSlides = [];
         foreach ($this->home_hero_slides as $index => $slide) {
             $slideData = $slide;
-            
-            // Check if there is a new image uploaded for this slide
             if (isset($this->temp_slide_images[$index]) && $this->temp_slide_images[$index]) {
                 $path = $this->temp_slide_images[$index]->store('settings/home', 'public');
                 $slideData['image'] = $path;
             }
-            
             $finalSlides[] = $slideData;
         }
 
-        // Save all home settings
         AppSetting::updateOrCreate(['key' => 'home_marquee_text'], ['value' => $this->home_marquee_text, 'type' => 'string']);
         AppSetting::updateOrCreate(['key' => 'home_hero_btn1_text'], ['value' => $this->home_hero_btn1_text, 'type' => 'string']);
         AppSetting::updateOrCreate(['key' => 'home_hero_btn1_link'], ['value' => $this->home_hero_btn1_link, 'type' => 'string']);
@@ -134,14 +139,74 @@ class PengaturanAplikasi extends Component
         AppSetting::updateOrCreate(['key' => 'home_hero_slides'], ['value' => json_encode($finalSlides), 'type' => 'json']);
 
         $this->home_hero_slides = $finalSlides;
-        $this->temp_slide_images = []; // Clear temporary uploads
+        $this->temp_slide_images = [];
 
         Cache::flush();
         session()->flash('success', 'Tampilan Home berhasil diperbarui.');
     }
 
+    // --- AKUN INPUT PESERTA ---
+
+    public function openUserModal($id = null)
+    {
+        $this->userId = $id;
+        if ($id) {
+            $user = User::findOrFail($id);
+            $this->user_name = $user->name;
+            $this->user_email = $user->email;
+            $this->user_password = '';
+            $this->user_password_confirmation = '';
+        } else {
+            $this->reset(['user_name', 'user_email', 'user_password', 'user_password_confirmation']);
+        }
+        $this->showUserModal = true;
+    }
+
+    public function saveUser()
+    {
+        $this->validate([
+            'user_name' => 'required|string|max:255',
+            'user_email' => 'required|email|unique:users,email,' . $this->userId,
+            'user_password' => $this->userId ? 'nullable|min:8|confirmed' : 'required|min:8|confirmed',
+        ]);
+
+        $schoolId = Auth::user()->school_info_id ?? SchoolInfo::first()?->id ?? 1;
+
+        $user = User::updateOrCreate(
+            ['id' => $this->userId],
+            [
+                'name' => $this->user_name,
+                'email' => $this->user_email,
+                'school_info_id' => $schoolId,
+                'password' => $this->user_password ? Hash::make($this->user_password) : User::find($this->userId)->password,
+            ]
+        );
+
+        if (!$this->userId) {
+            $user->assignRole('input_peserta');
+        }
+
+        $this->showUserModal = false;
+        session()->flash('success', 'Akun input peserta berhasil disimpan.');
+    }
+
+    public function deleteUser($id)
+    {
+        User::findOrFail($id)->delete();
+        session()->flash('success', 'Akun input peserta berhasil dihapus.');
+    }
+
     public function render()
     {
-        return view('livewire.panitia.pengaturan-aplikasi');
+        $schoolId = Auth::user()->school_info_id ?? SchoolInfo::first()?->id ?? 1;
+        
+        $inputers = User::role('input_peserta')
+            ->where('school_info_id', $schoolId)
+            ->latest()
+            ->paginate(10);
+
+        return view('livewire.panitia.pengaturan-aplikasi', [
+            'inputers' => $inputers
+        ]);
     }
 }
