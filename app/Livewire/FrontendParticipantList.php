@@ -22,8 +22,16 @@ class FrontendParticipantList extends Component
     public string $statusFilter = '';
 
     public string $sortField = 'created_at';
-
     public string $sortDirection = 'desc';
+    
+    public string $currentTab = 'verified'; // verified, draft, withdrawn, deleted
+    public bool $showDeleteModal = false;
+    public $selectedStudentId; // Can be single ID or array of IDs for bulk
+    public string $deleteReason = '';
+    
+    public array $selectedParticipants = [];
+    public bool $selectAll = false;
+    public bool $confirmDeleteCheck = false;
 
     public function updatingSearch(): void
     {
@@ -42,6 +50,33 @@ class FrontendParticipantList extends Component
 
     public function updatingStatusFilter(): void
     {
+        $this->resetPage();
+    }
+
+    public function updatedSelectAll($value): void
+    {
+        if ($value) {
+            $this->selectedParticipants = $this->getParticipantsQuery()
+                ->paginate($this->perPage)
+                ->pluck('id')
+                ->map(fn($id) => (string)$id)
+                ->toArray();
+        } else {
+            $this->selectedParticipants = [];
+        }
+    }
+
+    public function updatedSelectedParticipants(): void
+    {
+        $this->selectAll = false;
+    }
+
+    public function setTab(string $tab): void
+    {
+        $this->currentTab = $tab;
+        $this->selectedParticipants = [];
+        $this->selectAll = false;
+        $this->statusFilter = ''; // Reset status filter when changing tab
         $this->resetPage();
     }
 
@@ -116,17 +151,82 @@ class FrontendParticipantList extends Component
 
     public function deleteParticipant(int $id): void
     {
-        $student = Student::find($id);
-        
-        if (!$student) return;
+        $this->selectedStudentId = $id;
+        $this->deleteReason = '';
+        $this->confirmDeleteCheck = false;
+        $this->showDeleteModal = true;
+    }
 
-        if (!$this->canDelete($student)) {
-            $this->dispatch('notify', ['type' => 'error', 'message' => 'Anda tidak memiliki akses untuk menghapus data ini.']);
-            return;
+    public function confirmDelete(): void
+    {
+        $this->validate([
+            'deleteReason' => 'required|min:5',
+        ], [
+            'deleteReason.required' => 'Alasan penghapusan wajib diisi.',
+            'deleteReason.min' => 'Alasan minimal 5 karakter.',
+        ]);
+
+        $ids = is_array($this->selectedStudentId) ? $this->selectedStudentId : [$this->selectedStudentId];
+        
+        foreach ($ids as $id) {
+            $student = Student::find($id);
+            if ($student && $this->canDelete($student)) {
+                $student->update([
+                    'deleted_by' => auth()->id(),
+                    'alasan_hapus' => $this->deleteReason,
+                ]);
+                $student->delete();
+            }
+        }
+        
+        $this->showDeleteModal = false;
+        $this->selectedStudentId = null;
+        $this->deleteReason = '';
+        $this->selectedParticipants = [];
+        $this->selectAll = false;
+
+        $this->dispatch('notify', ['type' => 'success', 'message' => count($ids) . ' data peserta berhasil dipindahkan ke Sampah.']);
+    }
+
+    public function bulkDelete(): void
+    {
+        if (empty($this->selectedParticipants)) return;
+        
+        $this->selectedStudentId = $this->selectedParticipants;
+        $this->deleteReason = '';
+        $this->confirmDeleteCheck = false;
+        $this->showDeleteModal = true;
+    }
+
+    public function bulkVerify(): void
+    {
+        if (empty($this->selectedParticipants)) return;
+
+        $count = 0;
+        foreach ($this->selectedParticipants as $id) {
+            $student = Student::find($id);
+            if ($student && $student->status_seleksi === 'draft') {
+                $student->update(['status_seleksi' => 'verified']);
+                $count++;
+            }
         }
 
-        $student->delete();
-        $this->dispatch('notify', ['type' => 'success', 'message' => 'Data peserta berhasil dihapus.']);
+        $this->selectedParticipants = [];
+        $this->selectAll = false;
+        $this->dispatch('notify', ['type' => 'success', 'message' => "$count peserta berhasil diverifikasi."]);
+    }
+
+    public function restoreParticipant(int $id): void
+    {
+        $student = Student::withTrashed()->find($id);
+        if ($student) {
+            $student->restore();
+            $student->update([
+                'deleted_by' => null,
+                'alasan_hapus' => null,
+            ]);
+            $this->dispatch('notify', ['type' => 'success', 'message' => 'Data peserta berhasil dipulihkan.']);
+        }
     }
 
     protected function getParticipantsQuery(): Builder
@@ -134,13 +234,29 @@ class FrontendParticipantList extends Component
         $schoolId = auth()->user()->school_info_id ?: \App\Models\SchoolInfo::first()?->id;
         $search = trim($this->search);
 
-        return Student::query()
+        $query = Student::query()
             ->with([
                 'admissionPath:id,nama',
                 'schoolOfOrigin:id,nama',
+                'deletedBy:id,name',
             ])
             ->where('school_info_id', $schoolId)
-            ->whereHas('academicYear', fn (Builder $query) => $query->where('is_aktif', true))
+            ->whereHas('academicYear', fn (Builder $query) => $query->where('is_aktif', true));
+
+        // Filter based on Tab
+        if ($this->currentTab === 'deleted') {
+            $query->onlyTrashed();
+        } else {
+            if ($this->currentTab === 'verified') {
+                $query->whereIn('status_seleksi', ['verified', 'accepted', 'rejected', 'reserve']);
+            } elseif ($this->currentTab === 'draft') {
+                $query->where('status_seleksi', 'draft');
+            } elseif ($this->currentTab === 'withdrawn') {
+                $query->where('status_seleksi', 'withdrawn');
+            }
+        }
+
+        return $query
             ->when($this->pathFilter !== '', fn (Builder $query) => $query->where('admission_path_id', $this->pathFilter))
             ->when($this->statusFilter !== '', fn (Builder $query) => $query->where('status_seleksi', $this->statusFilter))
             ->when($search !== '', function (Builder $query) use ($search): void {
