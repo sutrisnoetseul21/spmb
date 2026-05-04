@@ -190,71 +190,37 @@
                             </td>
                         @endif
                         <td class="px-6 py-4 whitespace-nowrap text-center">
-                            <div class="flex items-center justify-center gap-1.5" x-data="{ open: false }">
+                            <div class="flex items-center justify-center gap-1.5">
                                 @if(!$participant->trashed())
-                                    <!-- Primary Actions -->
-                                    <div class="flex items-center gap-1.5">
-                                        <button 
-                                            type="button" 
-                                            wire:click="openStatusModal({{ $participant->id }})" 
-                                            class="p-2 bg-emerald-500 hover:bg-emerald-600 text-white rounded-lg shadow-sm transition-all" 
-                                            title="Ubah Status" 
-                                        >
-                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V1M17.5 2.5l-10 10L15 15l10-10z"/></svg>
-                                        </button>
+                                    <button 
+                                        type="button" 
+                                        wire:click="openStatusModal({{ $participant->id }})" 
+                                        class="p-2 bg-emerald-500 hover:bg-emerald-600 text-white rounded-lg shadow-sm transform hover:-translate-y-0.5 transition-all" 
+                                        title="Ubah Status" 
+                                    >
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V1M17.5 2.5l-10 10L15 15l10-10z"/></svg>
+                                    </button>
 
-                                        <a href="{{ route('admin.students.print', $participant) }}" target="_blank" class="p-2 bg-slate-600 hover:bg-slate-700 text-white rounded-lg shadow-sm transition-all" title="Cetak Berkas">
-                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
-                                        </a>
-                                    </div>
+                                    <a href="{{ route('pendaftaran.view', $participant) }}" class="p-2 bg-blue-500 hover:bg-blue-600 text-white rounded-lg shadow-sm transform hover:-translate-y-0.5 transition-all" title="Lihat Detail">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                                    </a>
 
-                                    <!-- Dropdown Action -->
-                                    <div class="relative">
-                                        <button 
-                                            @click="open = !open" 
-                                            @click.away="open = false"
-                                            class="p-2 bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 rounded-lg shadow-sm transition-all flex items-center gap-1"
-                                        >
-                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.75a.75.75 0 110-1.5.75.75 0 010 1.5zM12 12.75a.75.75 0 110-1.5.75.75 0 010 1.5zM12 18.75a.75.75 0 110-1.5.75.75 0 010 1.5z"/></svg>
-                                        </button>
+                                    <a href="{{ route('pendaftaran.edit', $participant) }}" class="p-2 bg-amber-400 hover:bg-amber-500 text-slate-900 rounded-lg shadow-sm transform hover:-translate-y-0.5 transition-all" title="Edit Data">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+                                    </a>
 
-                                        <div 
-                                            x-show="open" 
-                                            x-transition:enter="transition ease-out duration-100"
-                                            x-transition:enter-start="transform opacity-0 scale-95"
-                                            x-transition:enter-end="transform opacity-100 scale-100"
-                                            class="absolute right-0 mt-2 w-48 bg-white rounded-xl shadow-xl border border-slate-100 z-[60] overflow-hidden"
-                                            style="display: none;"
-                                        >
-                                            <div class="p-1.5 space-y-0.5">
-                                                <div class="px-3 py-1.5 text-[10px] font-black text-slate-400 uppercase tracking-widest border-b border-slate-50 mb-1">Pilihan Aksi</div>
-                                                
-                                                <a href="{{ route('pendaftaran.view', $participant) }}" class="flex items-center gap-2 px-3 py-2 text-xs font-bold text-slate-700 hover:bg-blue-50 hover:text-blue-600 rounded-lg transition-colors">
-                                                    <span>👁️</span> Lihat Detail Full
-                                                </a>
+                                    <button 
+                                        type="button" 
+                                        wire:click="deleteParticipant({{ $participant->id }})" 
+                                        class="p-2 bg-rose-500 hover:bg-rose-600 text-white rounded-lg shadow-sm transform hover:-translate-y-0.5 transition-all" 
+                                        title="Hapus Data"
+                                    >
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                                    </button>
 
-                                                <a href="{{ route('pendaftaran.edit', $participant) }}" class="flex items-center gap-2 px-3 py-2 text-xs font-bold text-slate-700 hover:bg-amber-50 hover:text-amber-600 rounded-lg transition-colors">
-                                                    <span>✏️</span> Edit Full Form
-                                                </a>
-
-                                                <div class="h-px bg-slate-100 my-1"></div>
-                                                
-                                                <button wire:click="openQuickEdit({{ $participant->id }}, 'identitas')" class="w-full flex items-center gap-2 px-3 py-2 text-xs font-bold text-slate-700 hover:bg-indigo-50 hover:text-indigo-600 rounded-lg transition-colors text-left">
-                                                    <span>👤</span> Identitas & NIK
-                                                </button>
-
-                                                <button wire:click="openQuickEdit({{ $participant->id }}, 'nilai')" class="w-full flex items-center gap-2 px-3 py-2 text-xs font-bold text-slate-700 hover:bg-emerald-50 hover:text-emerald-600 rounded-lg transition-colors text-left">
-                                                    <span>📊</span> Update Nilai
-                                                </button>
-
-                                                <div class="h-px bg-slate-100 my-1"></div>
-
-                                                <button wire:click="deleteParticipant({{ $participant->id }})" class="w-full flex items-center gap-2 px-3 py-2 text-xs font-bold text-rose-600 hover:bg-rose-50 rounded-lg transition-colors text-left">
-                                                    <span>🗑️</span> Hapus Data
-                                                </button>
-                                            </div>
-                                        </div>
-                                    </div>
+                                    <a href="{{ route('admin.students.print', $participant) }}" target="_blank" class="p-2 bg-slate-600 hover:bg-slate-700 text-white rounded-lg shadow-sm transform hover:-translate-y-0.5 transition-all" title="Cetak Berkas">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+                                    </a>
                                 @else
                                     <button 
                                         type="button" 

@@ -1,101 +1,251 @@
-<div>
+<div x-data="{ activeTab: 'pendaftaran' }" class="max-w-6xl mx-auto py-8 px-4">
     @if (session()->has('success'))
-        <div class="registration-success">
-            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+        <div class="fixed top-6 right-6 z-[100] bg-emerald-500 text-white px-6 py-4 rounded-2xl shadow-2xl shadow-emerald-200 font-bold flex items-center gap-3 animate-in fade-in slide-in-from-right-10 duration-300" x-data="{ show: true }" x-show="show" x-init="setTimeout(() => show = false, 4000)">
+            <span>✅</span>
             {{ session('success') }}
         </div>
     @endif
 
-    <form wire:submit="create">
-        {{ $this->form }}
-    </form>
+    <!-- Tab Navigation -->
+    <div class="flex flex-wrap items-center justify-center gap-2 mb-10 bg-white p-2 rounded-2xl border border-slate-100 shadow-sm">
+        <button @click="activeTab = 'pendaftaran'" :class="activeTab === 'pendaftaran' ? 'bg-indigo-50 text-indigo-600 border-indigo-100' : 'text-slate-500 border-transparent hover:bg-slate-50'" class="px-6 py-3 text-xs font-black uppercase tracking-widest rounded-xl border transition-all">
+            1. Pendaftaran
+        </button>
+        <button @click="activeTab = 'identitas'" :class="activeTab === 'identitas' ? 'bg-indigo-50 text-indigo-600 border-indigo-100' : 'text-slate-500 border-transparent hover:bg-slate-50'" class="px-6 py-3 text-xs font-black uppercase tracking-widest rounded-xl border transition-all">
+            2. Identitas
+        </button>
+        <button @click="activeTab = 'keluarga'" :class="activeTab === 'keluarga' ? 'bg-indigo-50 text-indigo-600 border-indigo-100' : 'text-slate-500 border-transparent hover:bg-slate-50'" class="px-6 py-3 text-xs font-black uppercase tracking-widest rounded-xl border transition-all">
+            3. Keluarga & Ortu
+        </button>
+        <button @click="activeTab = 'akademik'" :class="activeTab === 'akademik' ? 'bg-indigo-50 text-indigo-600 border-indigo-100' : 'text-slate-500 border-transparent hover:bg-slate-50'" class="px-6 py-3 text-xs font-black uppercase tracking-widest rounded-xl border transition-all">
+            4. Akademik & Nilai
+        </button>
+        <button @click="activeTab = 'berkas'" :class="activeTab === 'berkas' ? 'bg-indigo-50 text-indigo-600 border-indigo-100' : 'text-slate-500 border-transparent hover:bg-slate-50'" class="px-6 py-3 text-xs font-black uppercase tracking-widest rounded-xl border transition-all">
+            5. Berkas
+        </button>
+    </div>
 
-    <style>
-        @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
-
-        .registration-success {
-            background: linear-gradient(135deg, rgba(240, 253, 250, 0.98) 0%, rgba(220, 252, 231, 0.98) 100%);
-            color: #166534;
-            padding: 1rem 1.15rem;
-            border-radius: 1.1rem;
-            margin-bottom: 1.5rem;
-            font-weight: 700;
-            font-size: 0.9rem;
-            display: flex;
-            align-items: center;
-            gap: 0.65rem;
-            border: 1.5px solid rgba(134, 239, 172, 0.95);
-            box-shadow: 0 24px 36px -28px rgba(22, 101, 52, 0.48);
-        }
-
-        .wizard-submit-btn {
-            display: inline-flex;
-            align-items: center;
-            gap: 0.5rem;
-            padding: 0.85rem 2rem;
-            background: linear-gradient(135deg, #2563eb 0%, #14b8a6 100%);
-            color: white;
-            font-weight: 800;
-            font-size: 0.95rem;
-            border: none;
-            border-radius: 0.95rem;
-            cursor: pointer;
-            transition: all 0.2s ease;
-            font-family: 'Plus Jakarta Sans', sans-serif;
-            box-shadow: 0 22px 34px -22px rgba(20, 184, 166, 0.72);
-        }
-
-        .wizard-submit-btn:hover {
-            transform: translateY(-1px);
-            filter: brightness(1.03);
-            box-shadow: 0 24px 38px -22px rgba(20, 184, 166, 0.8);
-        }
-
-        .wizard-submit-btn[disabled] {
-            opacity: 0.7;
-            cursor: wait;
-            transform: none;
-        }
-
-        /* Customize Next and Back Buttons specifically inside Wizard footer */
-        .fi-fo-wizard > div.flex.items-center.justify-between > span > button.fi-btn {
-            padding: 0.75rem 2.5rem !important;
-            border-radius: 0.8rem !important;
-            height: auto !important;
-            transition: all 0.2s ease !important;
-            border: none !important; /* Remove default border to let gradient shine */
-        }
+    <!-- Content Area -->
+    <div class="bg-white rounded-[2.5rem] border border-slate-100 shadow-2xl shadow-slate-200/50 p-8 md:p-12">
         
-        /* BACK Button (Gray by default in Filament) */
-        .fi-fo-wizard > div.flex.items-center.justify-between > span > button.fi-btn.fi-btn-color-gray {
-            background: linear-gradient(135deg, #64748b 0%, #475569 100%) !important;
-            color: white !important;
-            box-shadow: 0 10px 15px -3px rgba(71, 85, 105, 0.3) !important;
-        }
+        <!-- Tab 1: Pendaftaran -->
+        <div x-show="activeTab === 'pendaftaran'" class="space-y-8 animate-in fade-in duration-500">
+            <div class="flex items-center gap-4 border-b border-slate-50 pb-6 mb-8">
+                <div class="w-12 h-12 bg-indigo-50 rounded-2xl flex items-center justify-center text-indigo-600 text-xl">📄</div>
+                <div>
+                    <h2 class="text-xl font-black text-slate-900 tracking-tight">Informasi Pendaftaran</h2>
+                    <p class="text-xs font-bold text-slate-400 uppercase tracking-widest">Detail jalur dan waktu pendaftaran</p>
+                </div>
+            </div>
 
-        /* NEXT Button (Primary by default in Filament) */
-        .fi-fo-wizard > div.flex.items-center.justify-between > span > button.fi-btn.fi-btn-color-primary {
-            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%) !important;
-            color: white !important;
-            box-shadow: 0 10px 15px -3px rgba(37, 99, 235, 0.4) !important;
-        }
-        
-        .fi-fo-wizard > div.flex.items-center.justify-between > span > button.fi-btn .fi-btn-label {
-            font-size: 1.05rem !important;
-            font-weight: 700 !important;
-            color: white !important;
-        }
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <div>
+                    <label class="block text-[10px] font-black text-slate-500 uppercase tracking-widest mb-2 ml-1">Sekolah Tujuan</label>
+                    <input type="text" value="{{ $data['school_info_name_display'] }}" disabled class="w-full px-5 py-4 bg-slate-50 border-2 border-slate-100 rounded-2xl text-sm font-bold text-slate-400 cursor-not-allowed">
+                </div>
+                <div>
+                    <label class="block text-[10px] font-black text-slate-500 uppercase tracking-widest mb-2 ml-1">Tahun Pelajaran</label>
+                    <input type="text" value="{{ $data['academic_year_name_display'] }}" disabled class="w-full px-5 py-4 bg-slate-50 border-2 border-slate-100 rounded-2xl text-sm font-bold text-slate-400 cursor-not-allowed">
+                </div>
+                <div>
+                    <label class="block text-[10px] font-black text-slate-500 uppercase tracking-widest mb-2 ml-1">Jalur Pendaftaran</label>
+                    <select wire:model="data.admission_path_id" @disabled($readonly) class="w-full px-5 py-4 bg-slate-50 border-2 border-slate-100 rounded-2xl text-sm font-bold focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 transition-all">
+                        <option value="">Pilih Jalur</option>
+                        @foreach($admissionPaths as $path)
+                            <option value="{{ $path->id }}">{{ $path->nama }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-[10px] font-black text-slate-500 uppercase tracking-widest mb-2 ml-1">Sekolah Asal</label>
+                    <select wire:model="data.school_of_origin_id" @disabled($readonly) class="w-full px-5 py-4 bg-slate-50 border-2 border-slate-100 rounded-2xl text-sm font-bold focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 transition-all">
+                        <option value="">Pilih Sekolah</option>
+                        @foreach($schoolsOfOrigin as $school)
+                            <option value="{{ $school->id }}">{{ $school->nama }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-[10px] font-black text-slate-500 uppercase tracking-widest mb-2 ml-1">No Pendaftaran</label>
+                    <input type="text" wire:model="data.no_pendaftaran" @disabled($readonly) class="w-full px-5 py-4 bg-slate-50 border-2 border-slate-100 rounded-2xl text-sm font-bold focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 transition-all">
+                </div>
+                <div>
+                    <label class="block text-[10px] font-black text-slate-500 uppercase tracking-widest mb-2 ml-1">Status Pendaftaran</label>
+                    <select wire:model="data.status_seleksi" @disabled($readonly) class="w-full px-5 py-4 bg-slate-50 border-2 border-slate-100 rounded-2xl text-sm font-bold focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 transition-all">
+                        <option value="draft">Draft</option>
+                        <option value="verified">Verifikasi</option>
+                        <option value="accepted">Diterima</option>
+                        <option value="rejected">Ditolak</option>
+                    </select>
+                </div>
+            </div>
 
-        .fi-fo-wizard > div.flex.items-center.justify-between > span > button.fi-btn:hover {
-            transform: translateY(-2px) !important;
-            filter: brightness(1.1) !important;
-        }
+            @if(!$readonly)
+            <div class="flex justify-end pt-10 mt-10 border-t border-slate-50">
+                <button wire:click="saveSection('pendaftaran')" class="px-8 py-4 bg-indigo-600 hover:bg-indigo-700 text-white rounded-2xl text-sm font-black uppercase tracking-widest shadow-xl shadow-indigo-200 transition-all active:scale-95">
+                    Simpan Pendaftaran
+                </button>
+            </div>
+            @endif
+        </div>
 
-        /* Make sure the icons inside the buttons scale well */
-        .fi-fo-wizard > div.flex.items-center.justify-between > span > button.fi-btn svg {
-            width: 1.25rem !important;
-            height: 1.25rem !important;
-            color: white !important;
-        }
-    </style>
+        <!-- Tab 2: Identitas -->
+        <div x-show="activeTab === 'identitas'" class="space-y-8 animate-in fade-in duration-500" style="display: none;">
+            <div class="flex items-center gap-4 border-b border-slate-50 pb-6 mb-8">
+                <div class="w-12 h-12 bg-indigo-50 rounded-2xl flex items-center justify-center text-indigo-600 text-xl">👤</div>
+                <div>
+                    <h2 class="text-xl font-black text-slate-900 tracking-tight">Identitas Diri</h2>
+                    <p class="text-xs font-bold text-slate-400 uppercase tracking-widest">Data pribadi lengkap peserta</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <div>
+                    <label class="block text-[10px] font-black text-slate-500 uppercase tracking-widest mb-2 ml-1">Nama Lengkap</label>
+                    <input type="text" wire:model="data.nama_lengkap" @disabled($readonly) class="w-full px-5 py-4 bg-slate-50 border-2 border-slate-100 rounded-2xl text-sm font-bold focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 transition-all">
+                </div>
+                <div>
+                    <label class="block text-[10px] font-black text-slate-500 uppercase tracking-widest mb-2 ml-1">NISN</label>
+                    <input type="text" wire:model="data.nisn" @disabled($readonly) maxlength="10" class="w-full px-5 py-4 bg-slate-50 border-2 border-slate-100 rounded-2xl text-sm font-bold focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 transition-all">
+                </div>
+                <div>
+                    <label class="block text-[10px] font-black text-slate-500 uppercase tracking-widest mb-2 ml-1">NIK</label>
+                    <input type="text" wire:model="data.nik" @disabled($readonly) maxlength="16" class="w-full px-5 py-4 bg-slate-50 border-2 border-slate-100 rounded-2xl text-sm font-bold focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 transition-all">
+                </div>
+                <div>
+                    <label class="block text-[10px] font-black text-slate-500 uppercase tracking-widest mb-2 ml-1">Jenis Kelamin</label>
+                    <select wire:model="data.jenis_kelamin" @disabled($readonly) class="w-full px-5 py-4 bg-slate-50 border-2 border-slate-100 rounded-2xl text-sm font-bold focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 transition-all">
+                        <option value="">Pilih</option>
+                        <option value="L">Laki-laki</option>
+                        <option value="P">Perempuan</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-[10px] font-black text-slate-500 uppercase tracking-widest mb-2 ml-1">Tempat Lahir</label>
+                    <input type="text" wire:model="data.tempat_lahir" @disabled($readonly) class="w-full px-5 py-4 bg-slate-50 border-2 border-slate-100 rounded-2xl text-sm font-bold focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 transition-all">
+                </div>
+                <div>
+                    <label class="block text-[10px] font-black text-slate-500 uppercase tracking-widest mb-2 ml-1">Tanggal Lahir</label>
+                    <input type="date" wire:model="data.tanggal_lahir" @disabled($readonly) class="w-full px-5 py-4 bg-slate-50 border-2 border-slate-100 rounded-2xl text-sm font-bold focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 transition-all">
+                </div>
+            </div>
+
+            @if(!$readonly)
+            <div class="flex justify-end pt-10 mt-10 border-t border-slate-50">
+                <button wire:click="saveSection('identitas')" class="px-8 py-4 bg-indigo-600 hover:bg-indigo-700 text-white rounded-2xl text-sm font-black uppercase tracking-widest shadow-xl shadow-indigo-200 transition-all active:scale-95">
+                    Simpan Identitas
+                </button>
+            </div>
+            @endif
+        </div>
+
+        <!-- Tab 3: Keluarga & Ortu -->
+        <div x-show="activeTab === 'keluarga'" class="space-y-8 animate-in fade-in duration-500" style="display: none;">
+            <div class="flex items-center gap-4 border-b border-slate-50 pb-6 mb-8">
+                <div class="w-12 h-12 bg-indigo-50 rounded-2xl flex items-center justify-center text-indigo-600 text-xl">🏠</div>
+                <div>
+                    <h2 class="text-xl font-black text-slate-900 tracking-tight">Keluarga & Ortu</h2>
+                    <p class="text-xs font-bold text-slate-400 uppercase tracking-widest">Alamat rumah dan data orang tua</p>
+                </div>
+            </div>
+
+            <div class="space-y-10">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <div class="md:col-span-2">
+                        <label class="block text-[10px] font-black text-slate-500 uppercase tracking-widest mb-2 ml-1">Alamat Lengkap</label>
+                        <input type="text" wire:model="data.alamat_jalan" @disabled($readonly) class="w-full px-5 py-4 bg-slate-50 border-2 border-slate-100 rounded-2xl text-sm font-bold focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 transition-all">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-black text-slate-500 uppercase tracking-widest mb-2 ml-1">Nama Ayah</label>
+                        <input type="text" wire:model="data.parent_data.nama_ayah" @disabled($readonly) class="w-full px-5 py-4 bg-slate-50 border-2 border-slate-100 rounded-2xl text-sm font-bold focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 transition-all">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-black text-slate-500 uppercase tracking-widest mb-2 ml-1">Nama Ibu</label>
+                        <input type="text" wire:model="data.parent_data.nama_ibu" @disabled($readonly) class="w-full px-5 py-4 bg-slate-50 border-2 border-slate-100 rounded-2xl text-sm font-bold focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 transition-all">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-black text-slate-500 uppercase tracking-widest mb-2 ml-1">No HP Ortu</label>
+                        <input type="text" wire:model="data.no_hp_ortu" @disabled($readonly) class="w-full px-5 py-4 bg-slate-50 border-2 border-slate-100 rounded-2xl text-sm font-bold focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 transition-all">
+                    </div>
+                </div>
+            </div>
+
+            @if(!$readonly)
+            <div class="flex justify-end pt-10 mt-10 border-t border-slate-50">
+                <button wire:click="saveSection('keluarga')" class="px-8 py-4 bg-indigo-600 hover:bg-indigo-700 text-white rounded-2xl text-sm font-black uppercase tracking-widest shadow-xl shadow-indigo-200 transition-all active:scale-95">
+                    Simpan Keluarga
+                </button>
+            </div>
+            @endif
+        </div>
+
+        <!-- Tab 4: Akademik & Nilai -->
+        <div x-show="activeTab === 'akademik'" class="space-y-8 animate-in fade-in duration-500" style="display: none;">
+            <div class="flex items-center gap-4 border-b border-slate-50 pb-6 mb-8">
+                <div class="w-12 h-12 bg-indigo-50 rounded-2xl flex items-center justify-center text-indigo-600 text-xl">🎓</div>
+                <div>
+                    <h2 class="text-xl font-black text-slate-900 tracking-tight">Akademik & Nilai</h2>
+                    <p class="text-xs font-bold text-slate-400 uppercase tracking-widest">Data nilai rapor dan periodik</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <div>
+                    <label class="block text-[10px] font-black text-slate-500 uppercase tracking-widest mb-2 ml-1">Rata-rata Rapor</label>
+                    <input type="number" step="0.01" wire:model="data.grade_data.rata_rata_rapor" @disabled($readonly) class="w-full px-5 py-4 bg-slate-50 border-2 border-slate-100 rounded-2xl text-sm font-bold focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 transition-all">
+                </div>
+                <div>
+                    <label class="block text-[10px] font-black text-slate-500 uppercase tracking-widest mb-2 ml-1">Nilai TKA</label>
+                    <input type="number" step="0.01" wire:model="data.grade_data.nilai_tka" @disabled($readonly) class="w-full px-5 py-4 bg-slate-50 border-2 border-slate-100 rounded-2xl text-sm font-bold focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 transition-all">
+                </div>
+            </div>
+
+            @if(!$readonly)
+            <div class="flex justify-end pt-10 mt-10 border-t border-slate-50">
+                <button wire:click="saveSection('akademik')" class="px-8 py-4 bg-indigo-600 hover:bg-indigo-700 text-white rounded-2xl text-sm font-black uppercase tracking-widest shadow-xl shadow-indigo-200 transition-all active:scale-95">
+                    Simpan Akademik
+                </button>
+            </div>
+            @endif
+        </div>
+
+        <!-- Tab 5: Berkas -->
+        <div x-show="activeTab === 'berkas'" class="space-y-8 animate-in fade-in duration-500" style="display: none;">
+            <div class="flex items-center gap-4 border-b border-slate-50 pb-6 mb-8">
+                <div class="w-12 h-12 bg-indigo-50 rounded-2xl flex items-center justify-center text-indigo-600 text-xl">📁</div>
+                <div>
+                    <h2 class="text-xl font-black text-slate-900 tracking-tight">Berkas Dokumen</h2>
+                    <p class="text-xs font-bold text-slate-400 uppercase tracking-widest">Kumpulan dokumen yang telah diupload</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                @forelse($data['documents_data'] as $doc)
+                <div class="group relative bg-slate-50 p-6 rounded-[2rem] border-2 border-slate-100 hover:border-indigo-200 transition-all">
+                    <div class="flex flex-col items-center text-center space-y-4">
+                        <div class="w-16 h-16 bg-white rounded-2xl shadow-sm flex items-center justify-center text-3xl">
+                            @php
+                                $ext = pathinfo($doc['file_path'], PATHINFO_EXTENSION);
+                                $icon = in_array($ext, ['jpg','jpeg','png']) ? '🖼️' : '📄';
+                            @endphp
+                            {{ $icon }}
+                        </div>
+                        <div>
+                            <h4 class="text-xs font-black text-slate-900 uppercase tracking-widest">{{ $doc['jenis_dokumen'] }}</h4>
+                            <p class="text-[10px] font-bold text-slate-400 mt-1 uppercase tracking-tight">Klik untuk mengunduh</p>
+                        </div>
+                        <a href="{{ Storage::url($doc['file_path']) }}" target="_blank" class="px-5 py-2.5 bg-white border border-slate-200 rounded-xl text-[10px] font-black text-slate-600 hover:bg-indigo-600 hover:text-white hover:border-indigo-600 transition-all">
+                            LIHAT BERKAS
+                        </a>
+                    </div>
+                </div>
+                @empty
+                <div class="col-span-full py-12 text-center bg-slate-50 rounded-[2.5rem] border-2 border-dashed border-slate-200">
+                    <p class="text-sm font-bold text-slate-400">Belum ada berkas yang diupload.</p>
+                </div>
+                @endforelse
+            </div>
+        </div>
+
+    </div>
 </div>
