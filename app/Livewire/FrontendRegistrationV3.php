@@ -114,6 +114,13 @@ class FrontendRegistrationV3 extends Component
         $this->academic_year_name = $year?->nama ?? '-';
         $this->tanggal_mendaftar = now()->format('Y-m-d');
 
+        // AUTO-FILL dari Google Session jika ada
+        if (session()->has('google_auth_data')) {
+            $googleData = session('google_auth_data');
+            $this->nama_lengkap = $googleData['name'] ?? $this->nama_lengkap;
+            $this->email = $googleData['email'] ?? $this->email;
+        }
+
         // Load Settings
         $this->isAutoNumbering = AppSetting::where('key', 'reg_no_auto')->first()?->value == '1';
         $this->autoNumberPrefix = AppSetting::where('key', 'reg_no_prefix')->first()?->value ?? '';
@@ -279,6 +286,8 @@ class FrontendRegistrationV3 extends Component
                 $this->no_pendaftaran = $this->autoNumberPrefix . str_pad($nextNumber, 3, '0', STR_PAD_LEFT);
             }
 
+            $googleData = session('google_auth_data');
+
             $studentData = [
                 'no_pendaftaran' => $this->no_pendaftaran,
                 'tanggal_mendaftar' => $this->tanggal_mendaftar,
@@ -310,6 +319,8 @@ class FrontendRegistrationV3 extends Component
                 'no_hp' => $this->no_hp,
                 'no_hp_ortu' => $this->no_hp_ortu,
                 'email' => $this->email,
+                'google_id' => $googleData['google_id'] ?? null,
+                'avatar' => $googleData['avatar'] ?? null,
                 'punya_kip' => $this->punya_kip,
                 'nomor_kip' => $this->nomor_kip,
                 'penerima_kip' => $this->penerima_kip,
@@ -351,6 +362,16 @@ class FrontendRegistrationV3 extends Component
             }
 
             DB::commit();
+
+            // Bersihkan sesi google
+            session()->forget('google_auth_data');
+
+            // Jika bukan admin/panitia yang login, maka ini pendaftaran mandiri
+            if (!auth()->check()) {
+                Auth::guard('student')->login($student);
+                session()->flash('success', 'Pendaftaran berhasil! Selamat datang di dashboard pendaftaran Anda.');
+                return redirect()->route('student.dashboard');
+            }
 
             session()->flash('success', 'Pendaftaran berhasil disimpan untuk ' . $this->nama_lengkap);
             return redirect()->to('/daftar-peserta');
