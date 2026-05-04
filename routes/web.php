@@ -275,6 +275,10 @@ Route::middleware('school.resolve')->group(function () {
         Route::get('/pengaturan-spmb', function () {
             return view('panitia.pengaturan-spmb');
         })->name('pengaturan-spmb');
+
+        Route::get('/pengaturan-aplikasi', function () {
+            return view('panitia.pengaturan-aplikasi');
+        })->name('pengaturan-aplikasi');
     });
 
     Route::middleware(['auth', 'role:superadmin'])->group(function () {
