@@ -34,7 +34,8 @@
     <div class="bg-white rounded-3xl border border-slate-200 shadow-xl shadow-slate-200/50 overflow-hidden">
         
         <!-- Tab 1: Informasi Sekolah -->
-        <div x-show="$wire.activeTab === 'informasi'" class="p-8 space-y-8">
+        @if($activeTab === 'informasi')
+        <div class="p-8 space-y-8" wire:key="tab-informasi">
             <!-- Row 1: Basic Identity -->
             <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
                 <div class="md:col-span-3">
@@ -153,9 +154,11 @@
                 </button>
             </div>
         </div>
+        @endif
 
         <!-- Tab 2: Jadwal SPMB -->
-        <div x-show="$wire.activeTab === 'jadwal'" class="p-8 space-y-8">
+        @if($activeTab === 'jadwal')
+        <div class="p-8 space-y-8" wire:key="tab-jadwal">
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
                 <!-- Group 1: Pendaftaran -->
                 <div class="p-6 bg-slate-50 rounded-3xl border-2 border-slate-200 space-y-6">
@@ -254,9 +257,11 @@
                 </button>
             </div>
         </div>
+        @endif
 
         <!-- Tab 3: Jalur & Kuota -->
-        <div x-show="$wire.activeTab === 'jalur'" class="p-8 space-y-8">
+        @if($activeTab === 'jalur')
+        <div class="p-8 space-y-8" wire:key="tab-jalur">
             <!-- Quota Summary Dashboard -->
             <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
                 <div class="p-6 bg-blue-600 rounded-3xl text-white shadow-lg shadow-blue-200">
@@ -342,9 +347,11 @@
                 </table>
             </div>
         </div>
+        @endif
 
         <!-- Tab 4: Konfigurasi Seleksi -->
-        <div x-show="$wire.activeTab === 'seleksi'" class="p-8 space-y-10 animate-in fade-in slide-in-from-bottom-4 duration-500">
+        @if($activeTab === 'seleksi')
+        <div class="p-8 space-y-10 animate-in fade-in slide-in-from-bottom-4 duration-500" wire:key="tab-seleksi">
             <!-- Part 1: Bobot Penilaian -->
             <div class="bg-slate-50 p-8 rounded-3xl border-2 border-slate-200 space-y-6">
                 <div class="mb-2">
@@ -478,46 +485,71 @@
                 </div>
             </div>
         </div>
+        @endif
 
         <!-- Tab 6: Penomoran -->
-        <div x-show="$wire.activeTab === 'sistem'" class="p-8 space-y-10 animate-in fade-in slide-in-from-bottom-4 duration-500">
-            <div class="max-w-2xl">
+        @if($activeTab === 'sistem')
+        <div class="p-8 space-y-10 animate-in fade-in slide-in-from-bottom-4 duration-500">
+            <div class="max-w-4xl">
                 <div class="mb-8">
                     <h3 class="text-2xl font-black text-slate-900 tracking-tight">Pengaturan Penomoran</h3>
                     <p class="text-slate-500 font-medium mt-1">Atur perilaku otomatisasi dan format penomoran pendaftaran.</p>
                 </div>
 
-                <div class="space-y-8">
-                    <!-- Registraion Number Config -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <!-- Registraion Number Config: PANITIA -->
                     <div class="p-8 bg-slate-50 rounded-3xl border-2 border-slate-200 space-y-6 relative overflow-hidden group">
                         <div class="absolute top-0 right-0 p-4 opacity-[0.03] group-hover:opacity-[0.05] transition-opacity">
-                            <svg class="w-32 h-32 text-slate-900" fill="currentColor" viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/></svg>
+                            <svg class="w-24 h-24 text-slate-900" fill="currentColor" viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/></svg>
                         </div>
                         
                         <div class="flex items-center justify-between">
                             <div>
-                                <h4 class="text-sm font-black text-slate-900 uppercase tracking-widest">Penomoran Otomatis</h4>
-                                <p class="text-xs text-slate-500 font-bold mt-1">Aktifkan untuk men-generate No. Pendaftaran secara sistematis.</p>
+                                <h4 class="text-sm font-black text-slate-900 uppercase tracking-widest">Penomoran Panitia</h4>
+                                <p class="text-[10px] text-slate-500 font-bold mt-1">Generate No. Pendaftaran untuk input via Panitia.</p>
                             </div>
                             <label class="relative inline-flex items-center cursor-pointer">
-                                <input type="checkbox" wire:model="reg_no_auto" class="sr-only peer">
-                                <div class="w-14 h-7 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-6 after:w-6 after:transition-all peer-checked:bg-blue-600 shadow-inner"></div>
+                                <input type="checkbox" wire:model.live="reg_no_auto" class="sr-only peer">
+                                <div class="w-12 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#0f5bd7] shadow-inner"></div>
                             </label>
                         </div>
 
                         <div class="space-y-3 pt-4 border-t border-slate-200">
-                            <label class="block text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Awalan No. Pendaftaran (Prefix)</label>
-                            <div class="flex items-center gap-3">
-                                <input type="text" wire:model="reg_no_prefix" placeholder="Contoh: SPMB2026-" 
-                                       class="flex-1 px-5 py-4 bg-white border-2 border-slate-200 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 rounded-2xl font-black text-sm transition-all">
-                                <div class="px-4 py-4 bg-blue-50 border-2 border-blue-100 rounded-2xl">
-                                    <span class="text-[10px] font-black text-blue-600 uppercase tracking-widest">Preview:</span>
-                                    <span class="text-xs font-black text-blue-800 ml-2">{{ $reg_no_prefix ?: '...' }}{{ $reg_no_auto ? '001' : 'XXX' }}</span>
-                                </div>
+                            <label class="block text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Prefix Panitia</label>
+                            <input type="text" wire:model="reg_no_prefix" placeholder="Contoh: REG-" 
+                                    class="w-full px-4 py-3 bg-white border-2 border-slate-200 focus:border-blue-500 rounded-2xl font-black text-sm transition-all">
+                            <div class="mt-2 px-3 py-2 bg-blue-50 border border-blue-100 rounded-xl inline-flex items-center gap-2">
+                                <span class="text-[9px] font-black text-blue-600 uppercase">Preview:</span>
+                                <span class="text-[10px] font-black text-blue-800">{{ $reg_no_prefix ?: '...' }}{{ $reg_no_auto ? '001' : 'XXX' }}</span>
                             </div>
-                            <p class="text-[10px] font-bold text-slate-400 italic mt-2">
-                                * Jika otomatis aktif, awalan ini akan dipakai oleh sistem. Jika otomatis mati, awalan ini akan diisi otomatis di awal kolom agar panitia tinggal melanjutkan angkanya.
-                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Registraion Number Config: MANDIRI -->
+                    <div class="p-8 bg-indigo-50/30 rounded-3xl border-2 border-indigo-100 space-y-6 relative overflow-hidden group">
+                        <div class="absolute top-0 right-0 p-4 opacity-[0.03] group-hover:opacity-[0.05] transition-opacity">
+                            <svg class="w-24 h-24 text-indigo-900" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm-1-13h2v6h-2zm0 8h2v2h-2z"/></svg>
+                        </div>
+                        
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <h4 class="text-sm font-black text-indigo-900 uppercase tracking-widest">Penomoran Mandiri</h4>
+                                <p class="text-[10px] text-slate-500 font-bold mt-1">Generate No. Pendaftaran untuk pendaftaran online.</p>
+                            </div>
+                            <label class="relative inline-flex items-center cursor-pointer">
+                                <input type="checkbox" wire:model.live="reg_no_auto_mandiri" class="sr-only peer">
+                                <div class="w-12 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-indigo-600 shadow-inner"></div>
+                            </label>
+                        </div>
+
+                        <div class="space-y-3 pt-4 border-t border-indigo-100">
+                            <label class="block text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Prefix Mandiri</label>
+                            <input type="text" wire:model="reg_no_prefix_mandiri" placeholder="Contoh: ONLINE-" 
+                                    class="w-full px-4 py-3 bg-white border-2 border-indigo-200 focus:border-indigo-500 rounded-2xl font-black text-sm transition-all">
+                            <div class="mt-2 px-3 py-2 bg-indigo-50 border border-indigo-100 rounded-xl inline-flex items-center gap-2">
+                                <span class="text-[9px] font-black text-indigo-600 uppercase">Preview:</span>
+                                <span class="text-[10px] font-black text-indigo-800">{{ $reg_no_prefix_mandiri ?: '...' }}{{ $reg_no_auto_mandiri ? '001' : 'XXX' }}</span>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -525,14 +557,16 @@
                 <div class="flex justify-end mt-10">
                     <button wire:click="saveSystemConfig" class="group flex items-center gap-3 px-10 py-4 bg-[#0f5bd7] text-white rounded-2xl font-black text-xs uppercase tracking-widest hover:brightness-110 shadow-xl shadow-blue-200 transition-all active:scale-95">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
-                        Simpan Konfigurasi Aplikasi
+                        Simpan Konfigurasi Penomoran
                     </button>
                 </div>
             </div>
         </div>
+        @endif
 
         <!-- Tab 5: Asal Sekolah -->
-        <div x-show="$wire.activeTab === 'sekolah_asal'" class="p-8 space-y-6">
+        @if($activeTab === 'sekolah_asal')
+        <div class="p-8 space-y-6" wire:key="tab-sekolah-asal">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
                     <h3 class="text-lg font-black text-slate-900">Database Sekolah Asal</h3>
@@ -588,8 +622,8 @@
                     </tbody>
                 </table>
             </div>
-            <div class="pt-4">{{ $schoolsOfOrigin->links() }}</div>
         </div>
+        @endif
     </div>
 
     <!-- Modal Path -->

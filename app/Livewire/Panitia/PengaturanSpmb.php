@@ -58,6 +58,8 @@ class PengaturanSpmb extends Component
     // Tab: Konfig Aplikasi
     public $reg_no_auto = false;
     public $reg_no_prefix = '';
+    public $reg_no_auto_mandiri = false;
+    public $reg_no_prefix_mandiri = '';
 
     protected $rules = [
         'nama_sekolah' => 'required|min:5',
@@ -118,6 +120,8 @@ class PengaturanSpmb extends Component
         // Load App Settings
         $this->reg_no_auto = AppSetting::where('key', 'reg_no_auto')->first()?->value == '1';
         $this->reg_no_prefix = AppSetting::where('key', 'reg_no_prefix')->first()?->value ?? '';
+        $this->reg_no_auto_mandiri = AppSetting::where('key', 'reg_no_auto_mandiri')->first()?->value == '1';
+        $this->reg_no_prefix_mandiri = AppSetting::where('key', 'reg_no_prefix_mandiri')->first()?->value ?? '';
     }
 
     public function setTab($tab)
@@ -380,6 +384,9 @@ class PengaturanSpmb extends Component
     {
         AppSetting::updateOrCreate(['key' => 'reg_no_auto'], ['value' => $this->reg_no_auto ? '1' : '0', 'type' => 'boolean']);
         AppSetting::updateOrCreate(['key' => 'reg_no_prefix'], ['value' => $this->reg_no_prefix, 'type' => 'string']);
+        
+        AppSetting::updateOrCreate(['key' => 'reg_no_auto_mandiri'], ['value' => $this->reg_no_auto_mandiri ? '1' : '0', 'type' => 'boolean']);
+        AppSetting::updateOrCreate(['key' => 'reg_no_prefix_mandiri'], ['value' => $this->reg_no_prefix_mandiri, 'type' => 'string']);
         
         session()->flash('success', 'Pengaturan sistem aplikasi berhasil disimpan!');
     }
