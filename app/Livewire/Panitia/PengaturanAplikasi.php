@@ -38,6 +38,14 @@ class PengaturanAplikasi extends Component
     public $userId;
     public $user_name, $user_email, $user_password, $user_password_confirmation;
 
+    // Tab: Halaman Informasi
+    public $informasi_judul;
+    public $info_jadwal = [];
+    public $info_persyaratan;
+    public $info_jalur;
+    public $info_prosedur;
+    public $info_catatan;
+
     public function mount()
     {
         // Load Umum
@@ -62,6 +70,17 @@ class PengaturanAplikasi extends Component
                 'school_name' => $this->site_name
             ]
         ];
+
+        // Load Halaman Informasi
+        $this->informasi_judul = get_setting('informasi_judul', 'Informasi Penting SPMB');
+        $this->info_catatan = get_setting('info_catatan');
+        $this->info_persyaratan = get_setting('info_persyaratan');
+        $this->info_jalur = get_setting('info_jalur');
+        $this->info_prosedur = get_setting('info_prosedur');
+        
+        $jadwalJson = get_setting('info_jadwal');
+        $decodedJadwal = json_decode($jadwalJson, true);
+        $this->info_jadwal = is_array($decodedJadwal) ? $decodedJadwal : [];
     }
 
     public function setTab($tab)
@@ -74,35 +93,21 @@ class PengaturanAplikasi extends Component
 
     public function saveUmum()
     {
-        $this->validate([
-            'site_name' => 'required|min:3',
-            'site_logo' => 'nullable|image|max:2048',
-        ]);
-
+        $this->validate(['site_name' => 'required|min:3', 'site_logo' => 'nullable|image|max:2048']);
         AppSetting::updateOrCreate(['key' => 'site_name'], ['value' => $this->site_name, 'type' => 'string']);
-
         if ($this->site_logo) {
             $path = $this->site_logo->store('settings', 'public');
             AppSetting::updateOrCreate(['key' => 'site_logo'], ['value' => $path, 'type' => 'string']);
             $this->current_logo = $path;
             $this->site_logo = null;
         }
-
         Cache::flush();
         session()->flash('success', 'Pengaturan umum berhasil diperbarui.');
     }
 
-    // --- HOME SETTINGS ---
-
     public function addSlide()
     {
-        $this->home_hero_slides[] = [
-            'image' => '',
-            'welcome_text' => 'Selamat Datang',
-            'main_title' => 'Judul Baru',
-            'subtitle' => 'Sub Judul',
-            'school_name' => $this->site_name
-        ];
+        $this->home_hero_slides[] = ['image' => '', 'welcome_text' => 'Selamat Datang', 'main_title' => 'Judul Baru', 'subtitle' => 'Sub Judul', 'school_name' => $this->site_name];
     }
 
     public function removeSlide($index)
@@ -113,14 +118,7 @@ class PengaturanAplikasi extends Component
 
     public function saveHome()
     {
-        $this->validate([
-            'home_marquee_text' => 'required',
-            'home_hero_btn1_text' => 'required',
-            'home_hero_btn1_link' => 'required',
-            'home_hero_btn2_text' => 'required',
-            'home_hero_btn2_link' => 'required',
-        ]);
-
+        $this->validate(['home_marquee_text' => 'required', 'home_hero_btn1_text' => 'required', 'home_hero_btn1_link' => 'required', 'home_hero_btn2_text' => 'required', 'home_hero_btn2_link' => 'required']);
         $finalSlides = [];
         foreach ($this->home_hero_slides as $index => $slide) {
             $slideData = $slide;
@@ -130,22 +128,17 @@ class PengaturanAplikasi extends Component
             }
             $finalSlides[] = $slideData;
         }
-
         AppSetting::updateOrCreate(['key' => 'home_marquee_text'], ['value' => $this->home_marquee_text, 'type' => 'string']);
         AppSetting::updateOrCreate(['key' => 'home_hero_btn1_text'], ['value' => $this->home_hero_btn1_text, 'type' => 'string']);
         AppSetting::updateOrCreate(['key' => 'home_hero_btn1_link'], ['value' => $this->home_hero_btn1_link, 'type' => 'string']);
         AppSetting::updateOrCreate(['key' => 'home_hero_btn2_text'], ['value' => $this->home_hero_btn2_text, 'type' => 'string']);
         AppSetting::updateOrCreate(['key' => 'home_hero_btn2_link'], ['value' => $this->home_hero_btn2_link, 'type' => 'string']);
         AppSetting::updateOrCreate(['key' => 'home_hero_slides'], ['value' => json_encode($finalSlides), 'type' => 'json']);
-
         $this->home_hero_slides = $finalSlides;
         $this->temp_slide_images = [];
-
         Cache::flush();
         session()->flash('success', 'Tampilan Home berhasil diperbarui.');
     }
-
-    // --- AKUN INPUT PESERTA ---
 
     public function openUserModal($id = null)
     {
@@ -164,28 +157,10 @@ class PengaturanAplikasi extends Component
 
     public function saveUser()
     {
-        $this->validate([
-            'user_name' => 'required|string|max:255',
-            'user_email' => 'required|email|unique:users,email,' . $this->userId,
-            'user_password' => $this->userId ? 'nullable|min:8|confirmed' : 'required|min:8|confirmed',
-        ]);
-
+        $this->validate(['user_name' => 'required|string|max:255', 'user_email' => 'required|email|unique:users,email,' . $this->userId, 'user_password' => $this->userId ? 'nullable|min:8|confirmed' : 'required|min:8|confirmed']);
         $schoolId = Auth::user()->school_info_id ?? SchoolInfo::first()?->id ?? 1;
-
-        $user = User::updateOrCreate(
-            ['id' => $this->userId],
-            [
-                'name' => $this->user_name,
-                'email' => $this->user_email,
-                'school_info_id' => $schoolId,
-                'password' => $this->user_password ? Hash::make($this->user_password) : User::find($this->userId)->password,
-            ]
-        );
-
-        if (!$this->userId) {
-            $user->assignRole('input_peserta');
-        }
-
+        $user = User::updateOrCreate(['id' => $this->userId], ['name' => $this->user_name, 'email' => $this->user_email, 'school_info_id' => $schoolId, 'password' => $this->user_password ? Hash::make($this->user_password) : User::find($this->userId)->password]);
+        if (!$this->userId) { $user->assignRole('input_peserta'); }
         $this->showUserModal = false;
         session()->flash('success', 'Akun input peserta berhasil disimpan.');
     }
@@ -196,17 +171,40 @@ class PengaturanAplikasi extends Component
         session()->flash('success', 'Akun input peserta berhasil dihapus.');
     }
 
+    // --- HALAMAN INFORMASI METHODS ---
+
+    public function addJadwal()
+    {
+        $this->info_jadwal[] = ['kegiatan' => '', 'tanggal' => ''];
+    }
+
+    public function removeJadwal($index)
+    {
+        unset($this->info_jadwal[$index]);
+        $this->info_jadwal = array_values($this->info_jadwal);
+    }
+
+    public function saveInformasi()
+    {
+        $this->validate([
+            'informasi_judul' => 'required',
+        ]);
+
+        AppSetting::updateOrCreate(['key' => 'informasi_judul'], ['value' => $this->informasi_judul, 'type' => 'string']);
+        AppSetting::updateOrCreate(['key' => 'info_catatan'], ['value' => $this->info_catatan, 'type' => 'string']);
+        AppSetting::updateOrCreate(['key' => 'info_persyaratan'], ['value' => $this->info_persyaratan, 'type' => 'string']);
+        AppSetting::updateOrCreate(['key' => 'info_jalur'], ['value' => $this->info_jalur, 'type' => 'string']);
+        AppSetting::updateOrCreate(['key' => 'info_prosedur'], ['value' => $this->info_prosedur, 'type' => 'string']);
+        AppSetting::updateOrCreate(['key' => 'info_jadwal'], ['value' => json_encode($this->info_jadwal), 'type' => 'json']);
+
+        Cache::flush();
+        session()->flash('success', 'Halaman informasi berhasil diperbarui.');
+    }
+
     public function render()
     {
         $schoolId = Auth::user()->school_info_id ?? SchoolInfo::first()?->id ?? 1;
-        
-        $inputers = User::role('input_peserta')
-            ->where('school_info_id', $schoolId)
-            ->latest()
-            ->paginate(10);
-
-        return view('livewire.panitia.pengaturan-aplikasi', [
-            'inputers' => $inputers
-        ]);
+        $inputers = User::role('input_peserta')->where('school_info_id', $schoolId)->latest()->paginate(10);
+        return view('livewire.panitia.pengaturan-aplikasi', ['inputers' => $inputers]);
     }
 }
