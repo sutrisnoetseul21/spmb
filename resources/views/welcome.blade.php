@@ -212,98 +212,113 @@
         $sisaKursi = max($totalDT - $totalPendaftar, 0);
     @endphp
 
-    <section class="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 py-12">
-        <!-- Section: Statistik Ringkas -->
-        <div class="text-center mb-10">
-            <span class="inline-block px-4 py-1.5 bg-blue-50 text-blue-700 rounded-full text-xs font-bold uppercase tracking-widest mb-3">📊 Data Real-Time</span>
-            <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-800">Statistik Pendaftaran</h2>
-            <p class="text-slate-500 mt-2 text-sm">Data diperbarui secara otomatis setiap kali ada pendaftar baru</p>
-        </div>
+    <section class="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 py-10">
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-16">
-            <!-- Total DT -->
-            <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 hover:shadow-lg hover:-translate-y-1 transition-all duration-300">
-                <div class="w-12 h-12 bg-amber-50 rounded-xl flex items-center justify-center text-2xl mb-4">🏫</div>
-                <p class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">Daya Tampung</p>
-                <p class="text-3xl font-extrabold text-slate-800">{{ number_format($totalDT) }}</p>
-                <p class="text-xs text-slate-400 mt-1">Kursi tersedia</p>
-            </div>
-            <!-- Total Pendaftar -->
-            <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 hover:shadow-lg hover:-translate-y-1 transition-all duration-300">
-                <div class="w-12 h-12 bg-blue-50 rounded-xl flex items-center justify-center text-2xl mb-4">👥</div>
-                <p class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">Total Pendaftar</p>
-                <p class="text-3xl font-extrabold text-blue-600">{{ number_format($totalPendaftar) }}</p>
-                <p class="text-xs text-slate-400 mt-1">Peserta terverifikasi</p>
-            </div>
-            <!-- Sisa Kursi -->
-            <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 hover:shadow-lg hover:-translate-y-1 transition-all duration-300">
-                <div class="w-12 h-12 bg-emerald-50 rounded-xl flex items-center justify-center text-2xl mb-4">💺</div>
-                <p class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">Sisa Kursi</p>
-                <p class="text-3xl font-extrabold {{ $sisaKursi > 0 ? 'text-emerald-600' : 'text-red-600' }}">{{ number_format($sisaKursi) }}</p>
-                <p class="text-xs text-slate-400 mt-1">Masih tersedia</p>
-            </div>
-            <!-- Rasio -->
-            <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 hover:shadow-lg hover:-translate-y-1 transition-all duration-300">
-                <div class="w-12 h-12 bg-purple-50 rounded-xl flex items-center justify-center text-2xl mb-4">📈</div>
-                <p class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">Rasio Persaingan</p>
-                <p class="text-3xl font-extrabold text-purple-600">{{ $rasio }} : 1</p>
-                <p class="text-xs text-slate-400 mt-1">Pendaftar per kursi</p>
-            </div>
-        </div>
+        <!-- ========== CONSOLIDATED DASHBOARD ========== -->
+        <div class="grid grid-cols-1 lg:grid-cols-5 gap-6 mb-12">
 
-        <!-- Section: Daya Tampung Per Jalur -->
-        @if($admissionPaths->count() > 0)
-        <div class="text-center mb-10">
-            <span class="inline-block px-4 py-1.5 bg-emerald-50 text-emerald-700 rounded-full text-xs font-bold uppercase tracking-widest mb-3">🎯 Jalur Pendaftaran</span>
-            <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-800">Daya Tampung Per Jalur</h2>
-            <p class="text-slate-500 mt-2 text-sm">Pantau ketersediaan kursi pada setiap jalur pendaftaran</p>
-        </div>
+            <!-- LEFT: Statistik Pendaftaran (Donut + Numbers) -->
+            <div class="lg:col-span-2 bg-white rounded-3xl shadow-sm border border-slate-200 p-6 sm:p-8">
+                <div class="flex items-center gap-2 mb-6">
+                    <span class="w-2 h-2 bg-blue-600 rounded-full"></span>
+                    <h3 class="text-xs font-black text-blue-600 uppercase tracking-widest">Statistik Pendaftaran</h3>
+                </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-{{ min($admissionPaths->count(), 4) }} gap-5 mb-16">
-            @php
-                $jalurColors = [
-                    ['from' => '#3b82f6', 'to' => '#2563eb', 'bg' => 'bg-blue-50', 'text' => 'text-blue-700', 'icon' => '📍'],
-                    ['from' => '#ef4444', 'to' => '#dc2626', 'bg' => 'bg-red-50', 'text' => 'text-red-700', 'icon' => '🤝'],
-                    ['from' => '#10b981', 'to' => '#059669', 'bg' => 'bg-emerald-50', 'text' => 'text-emerald-700', 'icon' => '🏆'],
-                    ['from' => '#f59e0b', 'to' => '#d97706', 'bg' => 'bg-amber-50', 'text' => 'text-amber-700', 'icon' => '🚚'],
-                    ['from' => '#8b5cf6', 'to' => '#7c3aed', 'bg' => 'bg-purple-50', 'text' => 'text-purple-700', 'icon' => '📌'],
-                ];
-            @endphp
-            @foreach($admissionPaths as $i => $path)
-                @php
-                    $color = $jalurColors[$i % count($jalurColors)];
-                    $pendaftarJalur = \App\Models\Student::where('admission_path_id', $path->id)
-                        ->whereIn('status_seleksi', ['verified', 'accepted', 'reserve'])->count();
-                    $persen = $path->kuota > 0 ? min(round(($pendaftarJalur / $path->kuota) * 100), 100) : 0;
-                    $sisaJalur = max($path->kuota - $pendaftarJalur, 0);
-                @endphp
-                <div class="bg-white rounded-2xl overflow-hidden shadow-sm border border-slate-200 hover:shadow-lg hover:-translate-y-1 transition-all duration-300">
-                    <div class="h-1.5" style="background: linear-gradient(90deg, {{ $color['from'] }}, {{ $color['to'] }});"></div>
-                    <div class="p-6">
-                        <div class="flex items-center justify-between mb-4">
-                            <div class="w-10 h-10 {{ $color['bg'] }} rounded-lg flex items-center justify-center text-xl">{{ $color['icon'] }}</div>
-                            <span class="text-xs font-bold {{ $color['text'] }} {{ $color['bg'] }} px-2.5 py-1 rounded-full">{{ $persen }}% terisi</span>
+                @php $persenTotal = $totalDT > 0 ? round(($totalPendaftar / $totalDT) * 100) : 0; @endphp
+
+                <!-- Donut Chart (SVG) -->
+                <div class="flex items-center justify-center mb-6">
+                    <div class="relative w-44 h-44">
+                        <svg viewBox="0 0 36 36" class="w-full h-full -rotate-90">
+                            <circle cx="18" cy="18" r="15.915" fill="none" stroke="#f1f5f9" stroke-width="3"/>
+                            <circle cx="18" cy="18" r="15.915" fill="none" stroke="url(#donutGrad)" stroke-width="3" stroke-dasharray="{{ $persenTotal }}, 100" stroke-linecap="round"/>
+                            <defs><linearGradient id="donutGrad" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#0077b6"/><stop offset="100%" stop-color="#0f5bd7"/></linearGradient></defs>
+                        </svg>
+                        <div class="absolute inset-0 flex flex-col items-center justify-center">
+                            <span class="text-3xl font-extrabold text-slate-800">{{ $persenTotal }}%</span>
+                            <span class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Terisi</span>
                         </div>
-                        <h3 class="font-extrabold text-slate-800 text-lg mb-3">{{ $path->nama }}</h3>
-                        <div class="w-full bg-slate-100 rounded-full h-2.5 mb-3">
-                            <div class="h-2.5 rounded-full transition-all duration-700" style="width: {{ $persen }}%; background: linear-gradient(90deg, {{ $color['from'] }}, {{ $color['to'] }});"></div>
-                        </div>
-                        <div class="flex justify-between text-xs text-slate-500">
-                            <span><strong class="text-slate-700">{{ $pendaftarJalur }}</strong> pendaftar</span>
-                            <span>dari <strong class="text-slate-700">{{ $path->kuota }}</strong> kursi</span>
-                        </div>
-                        @if($sisaJalur > 0)
-                            <p class="text-xs text-emerald-600 font-bold mt-2">✅ Sisa {{ $sisaJalur }} kursi</p>
-                        @else
-                            <p class="text-xs text-red-600 font-bold mt-2">⛔ Kuota penuh</p>
-                        @endif
                     </div>
                 </div>
-            @endforeach
-        </div>
-        @endif
 
-        <!-- Section: Jadwal Penting -->
+                <!-- Mini Stats Grid -->
+                <div class="grid grid-cols-2 gap-3">
+                    <div class="bg-slate-50 rounded-2xl p-3 text-center">
+                        <p class="text-xl font-extrabold text-slate-800">{{ number_format($totalDT) }}</p>
+                        <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Daya Tampung</p>
+                    </div>
+                    <div class="bg-blue-50 rounded-2xl p-3 text-center">
+                        <p class="text-xl font-extrabold text-blue-600">{{ number_format($totalPendaftar) }}</p>
+                        <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Pendaftar</p>
+                    </div>
+                    <div class="bg-emerald-50 rounded-2xl p-3 text-center">
+                        <p class="text-xl font-extrabold {{ $sisaKursi > 0 ? 'text-emerald-600' : 'text-red-600' }}">{{ number_format($sisaKursi) }}</p>
+                        <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Sisa Kursi</p>
+                    </div>
+                    <div class="bg-purple-50 rounded-2xl p-3 text-center">
+                        <p class="text-xl font-extrabold text-purple-600">{{ $rasio }}:1</p>
+                        <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Rasio</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- RIGHT: Jalur Pendaftaran (Progress Bars) -->
+            <div class="lg:col-span-3 bg-white rounded-3xl shadow-sm border border-slate-200 p-6 sm:p-8">
+                <div class="flex items-center gap-2 mb-6">
+                    <span class="w-2 h-2 bg-emerald-600 rounded-full"></span>
+                    <h3 class="text-xs font-black text-emerald-600 uppercase tracking-widest">Kuota Per Jalur</h3>
+                </div>
+
+                @if($admissionPaths->count() > 0)
+                @php
+                    $jalurColors = [
+                        ['from' => '#3b82f6', 'to' => '#2563eb', 'dot' => 'bg-blue-500'],
+                        ['from' => '#ef4444', 'to' => '#dc2626', 'dot' => 'bg-red-500'],
+                        ['from' => '#10b981', 'to' => '#059669', 'dot' => 'bg-emerald-500'],
+                        ['from' => '#f59e0b', 'to' => '#d97706', 'dot' => 'bg-amber-500'],
+                        ['from' => '#8b5cf6', 'to' => '#7c3aed', 'dot' => 'bg-purple-500'],
+                    ];
+                @endphp
+                <div class="space-y-5">
+                    @foreach($admissionPaths as $i => $path)
+                    @php
+                        $color = $jalurColors[$i % count($jalurColors)];
+                        $pendaftarJalur = \App\Models\Student::where('admission_path_id', $path->id)
+                            ->whereIn('status_seleksi', ['verified', 'accepted', 'reserve'])->count();
+                        $persen = $path->kuota > 0 ? min(round(($pendaftarJalur / $path->kuota) * 100), 100) : 0;
+                        $sisaJalur = max($path->kuota - $pendaftarJalur, 0);
+                    @endphp
+                    <div>
+                        <div class="flex items-center justify-between mb-2">
+                            <div class="flex items-center gap-2">
+                                <span class="w-2.5 h-2.5 {{ $color['dot'] }} rounded-full"></span>
+                                <span class="text-sm font-bold text-slate-700">{{ $path->nama }}</span>
+                            </div>
+                            <div class="flex items-center gap-3">
+                                <span class="text-xs font-bold text-slate-500">{{ $pendaftarJalur }}/{{ $path->kuota }}</span>
+                                <span class="text-xs font-black {{ $sisaJalur > 0 ? 'text-emerald-600' : 'text-red-600' }}">{{ $persen }}%</span>
+                            </div>
+                        </div>
+                        <div class="w-full bg-slate-100 rounded-full h-3">
+                            <div class="h-3 rounded-full transition-all duration-1000 ease-out" style="width: {{ $persen }}%; background: linear-gradient(90deg, {{ $color['from'] }}, {{ $color['to'] }});"></div>
+                        </div>
+                    </div>
+                    @endforeach
+                </div>
+                @else
+                <p class="text-sm text-slate-400 italic">Belum ada jalur pendaftaran aktif.</p>
+                @endif
+
+                <!-- Quick Links inline -->
+                <div class="flex items-center gap-3 mt-8 pt-6 border-t border-slate-100">
+                    <a href="{{ public_url('/informasi') }}" class="flex-1 flex items-center justify-center gap-2 py-3 bg-blue-50 hover:bg-blue-100 text-blue-700 rounded-2xl text-xs font-bold transition-all">📋 Informasi</a>
+                    <a href="{{ public_url('/rekapitulasi') }}" class="flex-1 flex items-center justify-center gap-2 py-3 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 rounded-2xl text-xs font-bold transition-all">📊 Statistik</a>
+                    <a href="{{ public_url('/pengumuman') }}" class="flex-1 flex items-center justify-center gap-2 py-3 bg-purple-50 hover:bg-purple-100 text-purple-700 rounded-2xl text-xs font-bold transition-all">📢 Pengumuman</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- JADWAL: Horizontal Timeline -->
         @php
             $ppdbSchedule = null;
             if ($activeYear) {
@@ -313,87 +328,44 @@
             $jadwalItems = [];
             if ($ppdbSchedule) {
                 if ($ppdbSchedule->tgl_pendaftaran_1) {
-                    $jadwalItems[] = [
-                        'icon' => '📝', 'color' => 'blue',
-                        'title' => 'Pendaftaran Online',
-                        'date' => $ppdbSchedule->tgl_pendaftaran_1->translatedFormat('d M Y') . ($ppdbSchedule->tgl_pendaftaran_3 ? ' - ' . $ppdbSchedule->tgl_pendaftaran_3->translatedFormat('d M Y') : ''),
-                    ];
+                    $jadwalItems[] = ['icon' => '📝', 'color' => '#3b82f6', 'title' => 'Pendaftaran', 'date' => $ppdbSchedule->tgl_pendaftaran_1->translatedFormat('d M') . ($ppdbSchedule->tgl_pendaftaran_3 ? ' - ' . $ppdbSchedule->tgl_pendaftaran_3->translatedFormat('d M Y') : '')];
                 }
                 if ($ppdbSchedule->tgl_analisis_mulai) {
-                    $jadwalItems[] = [
-                        'icon' => '🔍', 'color' => 'amber',
-                        'title' => 'Verifikasi Berkas',
-                        'date' => $ppdbSchedule->tgl_analisis_mulai->translatedFormat('d M Y') . ($ppdbSchedule->tgl_analisis_selesai ? ' - ' . $ppdbSchedule->tgl_analisis_selesai->translatedFormat('d M Y') : ''),
-                    ];
+                    $jadwalItems[] = ['icon' => '🔍', 'color' => '#f59e0b', 'title' => 'Verifikasi', 'date' => $ppdbSchedule->tgl_analisis_mulai->translatedFormat('d M') . ($ppdbSchedule->tgl_analisis_selesai ? ' - ' . $ppdbSchedule->tgl_analisis_selesai->translatedFormat('d M Y') : '')];
                 }
                 if ($ppdbSchedule->tgl_pengumuman) {
-                    $jadwalItems[] = [
-                        'icon' => '📢', 'color' => 'emerald',
-                        'title' => 'Pengumuman Hasil',
-                        'date' => $ppdbSchedule->tgl_pengumuman->translatedFormat('d M Y'),
-                    ];
+                    $jadwalItems[] = ['icon' => '📢', 'color' => '#10b981', 'title' => 'Pengumuman', 'date' => $ppdbSchedule->tgl_pengumuman->translatedFormat('d M Y')];
                 }
                 if ($ppdbSchedule->tgl_daftar_ulang_1) {
-                    $jadwalItems[] = [
-                        'icon' => '✅', 'color' => 'purple',
-                        'title' => 'Daftar Ulang',
-                        'date' => $ppdbSchedule->tgl_daftar_ulang_1->translatedFormat('d M Y') . ($ppdbSchedule->tgl_daftar_ulang_2 ? ' - ' . $ppdbSchedule->tgl_daftar_ulang_2->translatedFormat('d M Y') : ''),
-                    ];
+                    $jadwalItems[] = ['icon' => '✅', 'color' => '#8b5cf6', 'title' => 'Daftar Ulang', 'date' => $ppdbSchedule->tgl_daftar_ulang_1->translatedFormat('d M') . ($ppdbSchedule->tgl_daftar_ulang_2 ? ' - ' . $ppdbSchedule->tgl_daftar_ulang_2->translatedFormat('d M Y') : '')];
                 }
             }
         @endphp
 
         @if(count($jadwalItems) > 0)
-        <div class="text-center mb-10">
-            <span class="inline-block px-4 py-1.5 bg-amber-50 text-amber-700 rounded-full text-xs font-bold uppercase tracking-widest mb-3">📅 Timeline</span>
-            <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-800">Jadwal Penting SPMB</h2>
-            <p class="text-slate-500 mt-2 text-sm">Catat dan jangan lewatkan setiap tahapan pendaftaran</p>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-16">
-            @foreach($jadwalItems as $idx => $item)
-            @php
-                $colorMap = [
-                    'blue' => ['bg' => 'bg-blue-50', 'text' => 'text-blue-700', 'border' => 'border-blue-200'],
-                    'amber' => ['bg' => 'bg-amber-50', 'text' => 'text-amber-700', 'border' => 'border-amber-200'],
-                    'emerald' => ['bg' => 'bg-emerald-50', 'text' => 'text-emerald-700', 'border' => 'border-emerald-200'],
-                    'purple' => ['bg' => 'bg-purple-50', 'text' => 'text-purple-700', 'border' => 'border-purple-200'],
-                ];
-                $c = $colorMap[$item['color']] ?? $colorMap['blue'];
-            @endphp
-            <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 hover:shadow-lg hover:-translate-y-1 transition-all duration-300 text-center">
-                <div class="w-14 h-14 {{ $c['bg'] }} rounded-2xl flex items-center justify-center text-2xl mx-auto mb-4 {{ $c['border'] }} border-2">
-                    {{ $item['icon'] }}
-                </div>
-                <div class="inline-block px-3 py-1 {{ $c['bg'] }} {{ $c['text'] }} rounded-full text-[10px] font-bold uppercase tracking-wider mb-3">Tahap {{ $idx + 1 }}</div>
-                <h3 class="font-extrabold text-slate-800 mb-2">{{ $item['title'] }}</h3>
-                <p class="text-sm font-semibold text-slate-500">{{ $item['date'] }}</p>
+        <div class="bg-white rounded-3xl shadow-sm border border-slate-200 p-6 sm:p-8">
+            <div class="flex items-center gap-2 mb-6">
+                <span class="w-2 h-2 bg-amber-500 rounded-full"></span>
+                <h3 class="text-xs font-black text-amber-600 uppercase tracking-widest">Timeline Pendaftaran</h3>
             </div>
-            @endforeach
+
+            <!-- Horizontal Stepper -->
+            <div class="flex items-start justify-between relative">
+                <!-- Connecting line -->
+                <div class="absolute top-5 left-[10%] right-[10%] h-0.5 bg-slate-200"></div>
+
+                @foreach($jadwalItems as $idx => $item)
+                <div class="relative z-10 flex flex-col items-center text-center flex-1 px-1">
+                    <div class="w-10 h-10 rounded-xl flex items-center justify-center text-lg mb-3 shadow-sm border-2 border-white" style="background: {{ $item['color'] }}15;">
+                        {{ $item['icon'] }}
+                    </div>
+                    <span class="text-xs font-extrabold text-slate-700 mb-1">{{ $item['title'] }}</span>
+                    <span class="text-[10px] font-semibold text-slate-400 leading-tight">{{ $item['date'] }}</span>
+                </div>
+                @endforeach
+            </div>
         </div>
         @endif
-
-        <!-- Section: Quick Links / Menu Utama -->
-        <div class="text-center mb-10">
-            <span class="inline-block px-4 py-1.5 bg-slate-100 text-slate-600 rounded-full text-xs font-bold uppercase tracking-widest mb-3">🔗 Akses Cepat</span>
-            <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-800">Menu Utama</h2>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-16 max-w-3xl mx-auto">
-            <a href="{{ public_url('/informasi') }}" class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 hover:shadow-lg hover:-translate-y-1 transition-all duration-300 text-center group">
-                <div class="w-12 h-12 bg-blue-50 rounded-xl flex items-center justify-center text-xl mx-auto mb-3 group-hover:scale-110 transition-transform">📋</div>
-                <p class="font-bold text-slate-700 text-sm">Informasi</p>
-            </a>
-            <a href="{{ public_url('/rekapitulasi') }}" class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 hover:shadow-lg hover:-translate-y-1 transition-all duration-300 text-center group">
-                <div class="w-12 h-12 bg-emerald-50 rounded-xl flex items-center justify-center text-xl mx-auto mb-3 group-hover:scale-110 transition-transform">📊</div>
-                <p class="font-bold text-slate-700 text-sm">Statistik</p>
-            </a>
-            <a href="{{ public_url('/pengumuman') }}" class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 hover:shadow-lg hover:-translate-y-1 transition-all duration-300 text-center group">
-                <div class="w-12 h-12 bg-purple-50 rounded-xl flex items-center justify-center text-xl mx-auto mb-3 group-hover:scale-110 transition-transform">📢</div>
-                <p class="font-bold text-slate-700 text-sm">Pengumuman</p>
-            </a>
-        </div>
-
 
     </section>
 

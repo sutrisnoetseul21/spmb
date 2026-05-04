@@ -39,6 +39,11 @@ class FrontendParticipantList extends Component
     public string $statusReason = '';
     public array $statusCheckboxes = [];
 
+    // Lightweight Quick Edit Properties
+    public bool $showQuickEdit = false;
+    public string $editSection = ''; // identitas, nilai, alamat
+    public $editData = [];
+
     public function updatingSearch(): void
     {
         $this->resetPage();
@@ -322,6 +327,69 @@ class FrontendParticipantList extends Component
             ]);
             $this->dispatch('notify', ['type' => 'success', 'message' => 'Data peserta berhasil dipulihkan.']);
         }
+    }
+
+    public function openQuickEdit(int $id, string $section): void
+    {
+        $student = Student::with(['grade'])->find($id);
+        if (!$student) return;
+
+        $this->selectedStudentId = $id;
+        $this->editSection = $section;
+        
+        if ($section === 'identitas') {
+            $this->editData = [
+                'nama_lengkap' => $student->nama_lengkap,
+                'nisn' => $student->nisn,
+                'nik' => $student->nik,
+            ];
+        } elseif ($section === 'nilai') {
+            $grade = $student->grade;
+            $this->editData = [
+                'rata_rata_rapor' => $grade?->rata_rata_rapor ?? 0,
+                'nilai_tka' => $grade?->nilai_tka ?? 0,
+                'skor_akhir' => $grade?->skor_akhir ?? 0,
+            ];
+        }
+
+        $this->showQuickEdit = true;
+    }
+
+    public function saveQuickEdit(): void
+    {
+        $student = Student::find($this->selectedStudentId);
+        if (!$student) return;
+
+        if ($this->editSection === 'identitas') {
+            $student->update([
+                'nama_lengkap' => $this->editData['nama_lengkap'],
+                'nisn' => $this->editData['nisn'],
+                'nik' => $this->editData['nik'],
+            ]);
+        } elseif ($this->editSection === 'nilai') {
+            $student->grade()->updateOrCreate(
+                ['student_id' => $student->id],
+                [
+                    'rata_rata_rapor' => $this->editData['rata_rata_rapor'],
+                    'nilai_tka' => $this->editData['nilai_tka'],
+                    'skor_akhir' => $this->calculateSkorAkhir($this->editData),
+                ]
+            );
+        }
+
+        $this->showQuickEdit = false;
+        $this->dispatch('notify', ['type' => 'success', 'message' => 'Data berhasil diperbarui.']);
+    }
+
+    private function calculateSkorAkhir(array $data): float
+    {
+        $bobotRapot = (float)(\App\Models\AppSetting::where('key', 'bobot_rapot')->first()?->value ?? 25);
+        $bobotTka = (float)(\App\Models\AppSetting::where('key', 'bobot_tka')->first()?->value ?? 75);
+
+        $rapor = (float)($data['rata_rata_rapor'] ?? 0) * ($bobotRapot / 100);
+        $tka = (float)($data['nilai_tka'] ?? 0) * ($bobotTka / 100);
+
+        return $rapor + $tka;
     }
 
     protected function getParticipantsQuery(): Builder
