@@ -1,130 +1,149 @@
-<div x-data="{ activeTab: 'pendaftaran' }" class="max-w-6xl mx-auto py-8 px-4">
-    <!-- Quick Summary Header (Unified Single Box - Clean Version) -->
-    @if($readonly && isset($student))
-    <div class="mb-10 bg-gradient-to-r from-[#0f5bd7] via-[#1497de] to-[#14b8a6] rounded-[2.5rem] p-8 shadow-2xl shadow-blue-200 animate-in fade-in slide-in-from-top-4 duration-700 relative overflow-hidden">
-        <!-- Abstract Decorations -->
-        <div class="absolute top-0 right-0 -mr-16 -mt-16 w-64 h-64 bg-white/10 rounded-full blur-3xl"></div>
-        <div class="absolute bottom-0 left-0 -ml-16 -mb-16 w-48 h-48 bg-black/10 rounded-full blur-2xl"></div>
+@php
+    $tabs = [
+        ['key' => 'pendaftaran', 'step' => '01', 'label' => 'Pendaftaran'],
+        ['key' => 'identitas', 'step' => '02', 'label' => 'Identitas'],
+        ['key' => 'keluarga', 'step' => '03', 'label' => 'Keluarga'],
+        ['key' => 'akademik', 'step' => '04', 'label' => 'Akademik'],
+        ['key' => 'berkas', 'step' => '05', 'label' => 'Berkas'],
+    ];
 
-        <div class="relative z-10 flex flex-col md:flex-row md:items-end justify-between gap-8">
-            <div class="space-y-4">
-                <div class="inline-flex items-center gap-2 px-3 py-1 bg-white/20 text-white rounded-lg text-[9px] font-black uppercase tracking-widest border border-white/30 backdrop-blur-sm">
-                    <span class="w-1.5 h-1.5 bg-white rounded-full animate-pulse"></span>
-                    Mode View Data Peserta
-                </div>
-                <h1 class="text-4xl font-black text-white tracking-tight">{{ $student->nama_lengkap }}</h1>
-                
-                <div class="flex flex-wrap gap-3 pt-2">
-                    <!-- Value Only Badges -->
-                    <div class="px-5 py-3 bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl flex items-center justify-center">
-                        <span class="text-xs font-black text-white uppercase tracking-wider">{{ $student->no_pendaftaran ?? '-' }}</span>
-                    </div>
-                    <div class="px-5 py-3 bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl flex items-center justify-center">
-                        <span class="text-xs font-black text-white uppercase tracking-wider">{{ $student->admissionPath?->nama ?? '-' }}</span>
-                    </div>
-                    <div class="px-6 py-3 bg-white text-indigo-600 rounded-2xl shadow-lg shadow-black/10 flex items-center justify-center">
-                        <span class="text-[10px] font-black uppercase tracking-[0.2em]">
-                            {{ $student->status_seleksi == 'verified' ? 'TERVERIFIKASI' : strtoupper($student->status_seleksi ?? 'DRAFT') }}
-                        </span>
-                    </div>
-                </div>
-            </div>
-            
-            <div class="flex flex-col items-end gap-2">
-                <!-- Restored the "Bagus" Indigo Box -->
-                <div class="w-20 h-20 bg-indigo-600 rounded-[2rem] flex items-center justify-center text-white text-4xl font-black shadow-xl shadow-indigo-900/20 border-4 border-white/20">
-                    {{ substr($student->nama_lengkap, 0, 1) }}
-                </div>
-                <div class="text-right">
-                    <p class="text-[9px] font-black text-white/60 uppercase tracking-widest">Tgl Daftar</p>
-                    <p class="text-xs font-black text-white">
-                        {{ ($student->tanggal_mendaftar ?? $student->created_at)?->isoFormat('D MMMM YYYY') }}
-                    </p>
-                </div>
-            </div>
-        </div>
-    </div>
-    @endif
+    $statusPalette = [
+        'draft' => 'bg-amber-50 text-amber-700 ring-1 ring-amber-200',
+        'verified' => 'bg-sky-50 text-sky-700 ring-1 ring-sky-200',
+        'accepted' => 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200',
+        'rejected' => 'bg-rose-50 text-rose-700 ring-1 ring-rose-200',
+    ];
 
+    $statusLabel = [
+        'draft' => 'Draft',
+        'verified' => 'Terverifikasi',
+        'accepted' => 'Diterima',
+        'rejected' => 'Ditolak',
+    ];
+
+    $selectedPath = collect($admissionPaths)->firstWhere('id', $data['admission_path_id'] ?? null)?->nama ?? '-';
+    $selectedSchoolOrigin = collect($schoolsOfOrigin)->firstWhere('id', $data['school_of_origin_id'] ?? null)?->nama ?? '-';
+    $currentStatus = $data['status_seleksi'] ?? 'draft';
+
+    $fieldShellClass = 'rounded-[1.5rem] border border-slate-200/80 bg-slate-50/80 p-4';
+    $labelClass = 'mb-2 block text-[10px] font-extrabold uppercase tracking-[0.22em] text-slate-400';
+    $inputClass = 'w-full rounded-[1.1rem] border border-slate-200 bg-white px-4 py-3.5 text-sm font-semibold text-slate-800 transition duration-200 focus:border-slate-900 focus:outline-none focus:ring-4 focus:ring-slate-900/5 disabled:cursor-default disabled:border-slate-200 disabled:bg-white disabled:text-slate-800 disabled:opacity-100';
+    $saveButtonClass = 'inline-flex items-center justify-center rounded-[1.15rem] bg-slate-950 px-6 py-3.5 text-sm font-black uppercase tracking-[0.18em] text-white transition hover:bg-slate-800 active:translate-y-0';
+@endphp
+
+<div x-data="{ activeTab: @entangle('activeTab') }" class="mx-auto max-w-6xl px-4 pb-8 sm:px-6 lg:px-0">
     @if (session()->has('success'))
-        <div x-data="{ show: true }" x-show="show" x-init="setTimeout(() => show = false, 4000)" class="fixed right-6 top-6 z-[100] flex items-center gap-3 rounded-2xl bg-emerald-500 px-6 py-4 text-sm font-bold text-white shadow-2xl shadow-emerald-200 animate-in fade-in slide-in-from-right-10">
-            <span class="text-xl">✅</span>
+        <div x-data="{ show: true }" x-show="show" x-init="setTimeout(() => show = false, 4000)" class="fixed right-6 top-6 z-[100] flex items-center gap-3 rounded-[1.5rem] bg-emerald-500 px-5 py-4 text-sm font-bold text-white shadow-2xl shadow-emerald-300/40">
+            <span class="inline-flex h-8 w-8 items-center justify-center rounded-full bg-white/20 text-xs font-black">OK</span>
             {{ session('success') }}
         </div>
     @endif
 
-    <!-- Tab Navigation -->
-    <div class="flex flex-wrap items-center justify-center gap-2 mb-10 bg-white p-2 rounded-2xl border border-slate-100 shadow-sm">
-        <button @click="activeTab = 'pendaftaran'" :class="activeTab === 'pendaftaran' ? 'bg-indigo-50 text-indigo-600 border-indigo-100' : 'text-slate-500 border-transparent hover:bg-slate-50'" class="px-6 py-3 text-xs font-black uppercase tracking-widest rounded-xl border transition-all">
-            1. Pendaftaran
-        </button>
-        <button @click="activeTab = 'identitas'" :class="activeTab === 'identitas' ? 'bg-indigo-50 text-indigo-600 border-indigo-100' : 'text-slate-500 border-transparent hover:bg-slate-50'" class="px-6 py-3 text-xs font-black uppercase tracking-widest rounded-xl border transition-all">
-            2. Identitas
-        </button>
-        <button @click="activeTab = 'alamat'" :class="activeTab === 'alamat' ? 'bg-indigo-50 text-indigo-600 border-indigo-100' : 'text-slate-500 border-transparent hover:bg-slate-50'" class="px-6 py-3 text-xs font-black uppercase tracking-widest rounded-xl border transition-all">
-            3. Alamat
-        </button>
-        <button @click="activeTab = 'orangtua'" :class="activeTab === 'orangtua' ? 'bg-indigo-50 text-indigo-600 border-indigo-100' : 'text-slate-500 border-transparent hover:bg-slate-50'" class="px-6 py-3 text-xs font-black uppercase tracking-widest rounded-xl border transition-all">
-            4. Orang Tua
-        </button>
-        <button @click="activeTab = 'periodik'" :class="activeTab === 'periodik' ? 'bg-indigo-50 text-indigo-600 border-indigo-100' : 'text-slate-500 border-transparent hover:bg-slate-50'" class="px-6 py-3 text-xs font-black uppercase tracking-widest rounded-xl border transition-all">
-            5. Periodik
-        </button>
-        <button @click="activeTab = 'akademik'" :class="activeTab === 'akademik' ? 'bg-indigo-50 text-indigo-600 border-indigo-100' : 'text-slate-500 border-transparent hover:bg-slate-50'" class="px-6 py-3 text-xs font-black uppercase tracking-widest rounded-xl border transition-all">
-            6. Akademik
-        </button>
-        <button @click="activeTab = 'berkas'" :class="activeTab === 'berkas' ? 'bg-indigo-50 text-indigo-600 border-indigo-100' : 'text-slate-500 border-transparent hover:bg-slate-50'" class="px-6 py-3 text-xs font-black uppercase tracking-widest rounded-xl border transition-all">
-            7. Berkas
-        </button>
-    </div>
+    <section class="relative mb-5 overflow-hidden rounded-[2rem] border border-white/20 bg-[radial-gradient(circle_at_top_right,rgba(255,255,255,0.18),transparent_32%),linear-gradient(135deg,#0f5bd7,#1497de_58%,#14b8a6)] p-4 text-white shadow-[0_35px_90px_-55px_rgba(20,151,222,0.65)] sm:p-5">
+        <div class="relative z-10 grid gap-3 xl:grid-cols-[1.7fr_repeat(3,minmax(0,1fr))]">
+            <div class="rounded-[1.5rem] border border-white/20 bg-white/[0.10] p-5 backdrop-blur-sm">
+                <div class="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.14] px-3 py-1.5 text-[11px] font-black uppercase tracking-[0.28em] text-white">
+                    {{ $readonly ? 'Mode View' : 'Mode Edit' }}
+                </div>
+                <h2 class="mt-4 text-2xl font-black tracking-tight text-white">{{ $data['nama_lengkap'] ?? 'Peserta Didik' }}</h2>
+                <p class="mt-2 text-sm font-medium leading-7 text-blue-50/85">
+                    Ringkasan singkat untuk membaca data peserta dengan lebih cepat.
+                </p>
+            </div>
+            <div class="rounded-[1.5rem] border border-white/20 bg-white/[0.10] p-4 backdrop-blur-sm">
+                <div class="text-[10px] font-black uppercase tracking-[0.24em] text-blue-100/75">No Pendaftaran</div>
+                <div class="mt-3 text-sm font-extrabold text-white">{{ $data['no_pendaftaran'] ?? '-' }}</div>
+            </div>
+            <div class="rounded-[1.5rem] border border-white/20 bg-white/[0.10] p-4 backdrop-blur-sm">
+                <div class="text-[10px] font-black uppercase tracking-[0.24em] text-blue-100/75">Jalur</div>
+                <div class="mt-3 text-sm font-extrabold text-white">{{ $selectedPath }}</div>
+            </div>
+            <div class="rounded-[1.5rem] border border-white/20 bg-white/[0.10] p-4 backdrop-blur-sm">
+                <div class="text-[10px] font-black uppercase tracking-[0.24em] text-blue-100/75">Status</div>
+                <div class="mt-3">
+                    <span class="inline-flex items-center rounded-full px-3 py-1 text-xs font-black uppercase tracking-[0.2em] {{ $statusPalette[$currentStatus] ?? $statusPalette['draft'] }}">
+                        {{ $statusLabel[$currentStatus] ?? ucfirst($currentStatus) }}
+                    </span>
+                </div>
+            </div>
+        </div>
+    </section>
 
-    <!-- Content Area -->
-    <div class="bg-white rounded-[2.5rem] border border-slate-100 shadow-2xl shadow-slate-200/50 p-8 md:p-12">
-        
-        <!-- Tab 1: Pendaftaran -->
-        <div x-show="activeTab === 'pendaftaran'" class="space-y-8 animate-in fade-in duration-500">
-            <div class="flex items-center gap-4 border-b border-slate-50 pb-6 mb-8">
-                <div class="w-12 h-12 bg-indigo-50 rounded-2xl flex items-center justify-center text-indigo-600 text-xl">📄</div>
+    <section class="rounded-[1.75rem] border border-slate-200/80 bg-white/90 p-2.5 shadow-[0_24px_70px_-60px_rgba(15,23,42,0.55)] backdrop-blur sm:p-3">
+        <div class="flex gap-3 overflow-x-auto pb-2">
+            @foreach($tabs as $tab)
+                <button
+                    type="button"
+                    @click="activeTab = '{{ $tab['key'] }}'"
+                    :class="activeTab === '{{ $tab['key'] }}'
+                        ? 'border-slate-950 bg-slate-950 text-white'
+                        : 'border-transparent bg-transparent text-slate-500 hover:bg-slate-50 hover:text-slate-900'"
+                    class="group min-w-[160px] flex-1 rounded-[1.25rem] border px-4 py-3.5 text-left transition duration-200"
+                >
+                    <div class="flex items-center gap-3">
+                        <span
+                            :class="activeTab === '{{ $tab['key'] }}' ? 'bg-white/10 text-white' : 'bg-slate-100 text-slate-500'"
+                            class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[11px] font-black tracking-[0.18em]"
+                        >
+                            {{ $tab['step'] }}
+                        </span>
+                        <div class="min-w-0 text-sm font-black tracking-tight">{{ $tab['label'] }}</div>
+                    </div>
+                </button>
+            @endforeach
+        </div>
+    </section>
+
+    <section class="mt-6 rounded-[2rem] border border-slate-200/70 bg-white p-4 shadow-[0_26px_80px_-62px_rgba(15,23,42,0.45)] sm:p-6 lg:p-8">
+        <div
+            x-show="activeTab === 'pendaftaran'"
+            x-transition.opacity.duration.250ms
+            class="space-y-8"
+        >
+            <div class="flex flex-col gap-4 rounded-[1.6rem] border border-slate-200 bg-slate-50/60 p-5 lg:flex-row lg:items-center lg:justify-between">
                 <div>
-                    <h2 class="text-xl font-black text-slate-900 tracking-tight">Informasi Pendaftaran</h2>
-                    <p class="text-xs font-bold text-slate-400 uppercase tracking-widest">Detail jalur dan waktu pendaftaran</p>
+                    <div class="text-[10px] font-black uppercase tracking-[0.22em] text-slate-400">Section 01</div>
+                    <h3 class="mt-2 text-2xl font-black tracking-tight text-slate-950">Informasi Pendaftaran</h3>
+                </div>
+                <div class="rounded-full border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-600">
+                    Sekolah asal: <span class="font-black text-slate-900">{{ $selectedSchoolOrigin }}</span>
                 </div>
             </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
-                <div>
-                    <label class="block text-[10px] font-black text-slate-500 uppercase tracking-widest mb-2 ml-1">Sekolah Tujuan</label>
-                    <input type="text" value="{{ $data['school_info_name_display'] ?? '-' }}" disabled class="w-full px-5 py-4 bg-slate-50 border-2 border-slate-100 rounded-2xl text-sm font-bold text-slate-400 cursor-not-allowed">
+            <div class="grid grid-cols-1 gap-5 md:grid-cols-2">
+                <div class="{{ $fieldShellClass }}">
+                    <label class="{{ $labelClass }}">Sekolah Tujuan</label>
+                    <input type="text" value="{{ $data['school_info_name_display'] }}" disabled class="{{ $inputClass }}">
                 </div>
-                <div>
-                    <label class="block text-[10px] font-black text-slate-500 uppercase tracking-widest mb-2 ml-1">Tahun Pelajaran</label>
-                    <input type="text" value="{{ $data['academic_year_name_display'] ?? '-' }}" disabled class="w-full px-5 py-4 bg-slate-50 border-2 border-slate-100 rounded-2xl text-sm font-bold text-slate-400 cursor-not-allowed">
+                <div class="{{ $fieldShellClass }}">
+                    <label class="{{ $labelClass }}">Tahun Pelajaran</label>
+                    <input type="text" value="{{ $data['academic_year_name_display'] }}" disabled class="{{ $inputClass }}">
                 </div>
-                <div>
-                    <label class="block text-[10px] font-black text-slate-500 uppercase tracking-widest mb-2 ml-1">Jalur Pendaftaran</label>
-                    <select wire:model="data.admission_path_id" @disabled($readonly) class="w-full px-5 py-4 bg-slate-50 border-2 border-slate-100 rounded-2xl text-sm font-bold focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 transition-all">
+                <div class="{{ $fieldShellClass }}">
+                    <label class="{{ $labelClass }}">Jalur Pendaftaran</label>
+                    <select wire:model="data.admission_path_id" @disabled($readonly) class="{{ $inputClass }}">
                         <option value="">Pilih Jalur</option>
                         @foreach($admissionPaths as $path)
                             <option value="{{ $path->id }}">{{ $path->nama }}</option>
                         @endforeach
                     </select>
                 </div>
-                <div>
-                    <label class="block text-[10px] font-black text-slate-500 uppercase tracking-widest mb-2 ml-1">Sekolah Asal</label>
-                    <select wire:model="data.school_of_origin_id" @disabled($readonly) class="w-full px-5 py-4 bg-slate-50 border-2 border-slate-100 rounded-2xl text-sm font-bold focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 transition-all">
+                <div class="{{ $fieldShellClass }}">
+                    <label class="{{ $labelClass }}">Sekolah Asal</label>
+                    <select wire:model="data.school_of_origin_id" @disabled($readonly) class="{{ $inputClass }}">
                         <option value="">Pilih Sekolah</option>
                         @foreach($schoolsOfOrigin as $school)
                             <option value="{{ $school->id }}">{{ $school->nama }}</option>
                         @endforeach
                     </select>
                 </div>
-                <div>
-                    <label class="block text-[10px] font-black text-slate-500 uppercase tracking-widest mb-2 ml-1">No Pendaftaran</label>
-                    <input type="text" wire:model="data.no_pendaftaran" @disabled($readonly) class="w-full px-5 py-4 bg-slate-50 border-2 border-slate-100 rounded-2xl text-sm font-bold focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 transition-all">
+                <div class="{{ $fieldShellClass }}">
+                    <label class="{{ $labelClass }}">No Pendaftaran</label>
+                    <input type="text" wire:model="data.no_pendaftaran" @disabled($readonly) class="{{ $inputClass }}">
                 </div>
-                <div>
-                    <label class="block text-[10px] font-black text-slate-500 uppercase tracking-widest mb-2 ml-1">Status Pendaftaran</label>
-                    <select wire:model="data.status_seleksi" @disabled($readonly) class="w-full px-5 py-4 bg-slate-50 border-2 border-slate-100 rounded-2xl text-sm font-bold focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 transition-all">
+                <div class="{{ $fieldShellClass }}">
+                    <label class="{{ $labelClass }}">Status Pendaftaran</label>
+                    <select wire:model="data.status_seleksi" @disabled($readonly) class="{{ $inputClass }}">
                         <option value="draft">Draft</option>
                         <option value="verified">Verifikasi</option>
                         <option value="accepted">Diterima</option>
@@ -134,507 +153,197 @@
             </div>
 
             @if(!$readonly)
-            <div class="flex justify-end pt-10 mt-10 border-t border-slate-50">
-                <button wire:click="saveSection('pendaftaran')" class="px-8 py-4 bg-indigo-600 hover:bg-indigo-700 text-white rounded-2xl text-sm font-black uppercase tracking-widest shadow-xl shadow-indigo-200 transition-all active:scale-95">
-                    Simpan Pendaftaran
-                </button>
-            </div>
+                <div class="flex justify-end border-t border-slate-100 pt-6">
+                    <button wire:click="saveSection('pendaftaran')" class="{{ $saveButtonClass }}">
+                        Simpan Pendaftaran
+                    </button>
+                </div>
             @endif
         </div>
 
-        <!-- Tab 2: Identitas -->
-        <div x-show="activeTab === 'identitas'" class="space-y-8 animate-in fade-in duration-500" style="display: none;">
-            <div class="flex items-center gap-4 border-b border-slate-50 pb-6 mb-8">
-                <div class="w-12 h-12 bg-indigo-50 rounded-2xl flex items-center justify-center text-indigo-600 text-xl">👤</div>
+        <div
+            x-cloak
+            x-show="activeTab === 'identitas'"
+            x-transition.opacity.duration.250ms
+            class="space-y-8"
+        >
+            <div class="flex flex-col gap-4 rounded-[1.6rem] border border-slate-200 bg-slate-50/60 p-5 lg:flex-row lg:items-center lg:justify-between">
                 <div>
-                    <h2 class="text-xl font-black text-slate-900 tracking-tight">Identitas Diri</h2>
-                    <p class="text-xs font-bold text-slate-400 uppercase tracking-widest">Data pribadi lengkap peserta</p>
+                    <div class="text-[10px] font-black uppercase tracking-[0.22em] text-slate-400">Section 02</div>
+                    <h3 class="mt-2 text-2xl font-black tracking-tight text-slate-950">Identitas Diri</h3>
+                </div>
+                <div class="rounded-full border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-600">
+                    NISN: <span class="font-black text-slate-900">{{ $data['nisn'] ?? '-' }}</span>
                 </div>
             </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-8">
-                <div>
-                    <label class="block text-[10px] font-black text-slate-500 uppercase tracking-widest mb-2 ml-1">Nama Lengkap</label>
-                    <input type="text" wire:model="data.nama_lengkap" @disabled($readonly) class="w-full px-5 py-4 bg-slate-50 border-2 border-slate-100 rounded-2xl text-sm font-bold focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 transition-all">
+            <div class="grid grid-cols-1 gap-5 md:grid-cols-2">
+                <div class="{{ $fieldShellClass }}">
+                    <label class="{{ $labelClass }}">Nama Lengkap</label>
+                    <input type="text" wire:model="data.nama_lengkap" @disabled($readonly) class="{{ $inputClass }}">
                 </div>
-                <div>
-                    <label class="block text-[10px] font-black text-slate-500 uppercase tracking-widest mb-2 ml-1">Email Siswa</label>
-                    <input type="email" wire:model="data.email" @disabled($readonly) class="w-full px-5 py-4 bg-slate-50 border-2 border-slate-100 rounded-2xl text-sm font-bold focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 transition-all">
+                <div class="{{ $fieldShellClass }}">
+                    <label class="{{ $labelClass }}">NISN</label>
+                    <input type="text" wire:model="data.nisn" @disabled($readonly) maxlength="10" class="{{ $inputClass }}">
                 </div>
-            </div>
-
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mb-8">
-                <div>
-                    <label class="block text-[10px] font-black text-slate-500 uppercase tracking-widest mb-2 ml-1">NISN</label>
-                    <input type="text" wire:model="data.nisn" @disabled($readonly) class="w-full px-5 py-4 bg-slate-50 border-2 border-slate-100 rounded-2xl text-sm font-bold focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 transition-all">
+                <div class="{{ $fieldShellClass }}">
+                    <label class="{{ $labelClass }}">NIK</label>
+                    <input type="text" wire:model="data.nik" @disabled($readonly) maxlength="16" class="{{ $inputClass }}">
                 </div>
-                <div>
-                    <label class="block text-[10px] font-black text-slate-500 uppercase tracking-widest mb-2 ml-1">NIK</label>
-                    <input type="text" wire:model="data.nik" @disabled($readonly) class="w-full px-5 py-4 bg-slate-50 border-2 border-slate-100 rounded-2xl text-sm font-bold focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 transition-all">
-                </div>
-                <div>
-                    <label class="block text-[10px] font-black text-slate-500 uppercase tracking-widest mb-2 ml-1">Nomor KK</label>
-                    <input type="text" wire:model="data.no_kk" @disabled($readonly) class="w-full px-5 py-4 bg-slate-50 border-2 border-slate-100 rounded-2xl text-sm font-bold focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 transition-all">
-                </div>
-            </div>
-
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mb-8">
-                <div>
-                    <label class="block text-[10px] font-black text-slate-500 uppercase tracking-widest mb-2 ml-1">Jenis Kelamin</label>
-                    <select wire:model="data.jenis_kelamin" @disabled($readonly) class="w-full px-5 py-4 bg-slate-50 border-2 border-slate-100 rounded-2xl text-sm font-bold focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 transition-all">
+                <div class="{{ $fieldShellClass }}">
+                    <label class="{{ $labelClass }}">Jenis Kelamin</label>
+                    <select wire:model="data.jenis_kelamin" @disabled($readonly) class="{{ $inputClass }}">
                         <option value="">Pilih</option>
                         <option value="L">Laki-laki</option>
                         <option value="P">Perempuan</option>
                     </select>
                 </div>
-                <div>
-                    <label class="block text-[10px] font-black text-slate-500 uppercase tracking-widest mb-2 ml-1">Agama</label>
-                    <select wire:model="data.agama" @disabled($readonly) class="w-full px-5 py-4 bg-slate-50 border-2 border-slate-100 rounded-2xl text-sm font-bold focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 transition-all">
-                        <option value="Islam">Islam</option>
-                        <option value="Kristen">Kristen</option>
-                        <option value="Katolik">Katolik</option>
-                        <option value="Hindu">Hindu</option>
-                        <option value="Budha">Budha</option>
-                        <option value="Khonghucu">Khonghucu</option>
-                    </select>
+                <div class="{{ $fieldShellClass }}">
+                    <label class="{{ $labelClass }}">Tempat Lahir</label>
+                    <input type="text" wire:model="data.tempat_lahir" @disabled($readonly) class="{{ $inputClass }}">
                 </div>
-                <div>
-                    <label class="block text-[10px] font-black text-slate-500 uppercase tracking-widest mb-2 ml-1">No Akta Lahir</label>
-                    <input type="text" wire:model="data.no_reg_akta" @disabled($readonly) class="w-full px-5 py-4 bg-slate-50 border-2 border-slate-100 rounded-2xl text-sm font-bold focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 transition-all">
-                </div>
-            </div>
-
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-8">
-                <div>
-                    <label class="block text-[10px] font-black text-slate-500 uppercase tracking-widest mb-2 ml-1">Tempat Lahir</label>
-                    <input type="text" wire:model="data.tempat_lahir" @disabled($readonly) class="w-full px-5 py-4 bg-slate-50 border-2 border-slate-100 rounded-2xl text-sm font-bold focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 transition-all">
-                </div>
-                <div>
-                    <label class="block text-[10px] font-black text-slate-500 uppercase tracking-widest mb-2 ml-1">Tanggal Lahir</label>
-                    <input type="date" wire:model="data.tanggal_lahir" @disabled($readonly) class="w-full px-5 py-4 bg-slate-50 border-2 border-slate-100 rounded-2xl text-sm font-bold focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 transition-all">
-                </div>
-            </div>
-
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mb-8">
-                <div>
-                    <label class="block text-[10px] font-black text-slate-500 uppercase tracking-widest mb-2 ml-1">Anak Ke-</label>
-                    <input type="number" wire:model="data.anak_ke" @disabled($readonly) class="w-full px-5 py-4 bg-slate-50 border-2 border-slate-100 rounded-2xl text-sm font-bold focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 transition-all">
-                </div>
-                <div>
-                    <label class="block text-[10px] font-black text-slate-500 uppercase tracking-widest mb-2 ml-1">Jml Saudara</label>
-                    <input type="number" wire:model="data.jumlah_saudara_kandung" @disabled($readonly) class="w-full px-5 py-4 bg-slate-50 border-2 border-slate-100 rounded-2xl text-sm font-bold focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 transition-all">
-                </div>
-                <div>
-                    <label class="block text-[10px] font-black text-slate-500 uppercase tracking-widest mb-2 ml-1">No HP / WhatsApp</label>
-                    <input type="text" wire:model="data.no_hp" @disabled($readonly) class="w-full px-5 py-4 bg-slate-50 border-2 border-slate-100 rounded-2xl text-sm font-bold focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 transition-all">
+                <div class="{{ $fieldShellClass }}">
+                    <label class="{{ $labelClass }}">Tanggal Lahir</label>
+                    <input type="date" wire:model="data.tanggal_lahir" @disabled($readonly) class="{{ $inputClass }}">
                 </div>
             </div>
 
             @if(!$readonly)
-            <div class="flex justify-end pt-10 mt-10 border-t border-slate-50">
-                <button wire:click="saveSection('identitas')" class="px-8 py-4 bg-indigo-600 hover:bg-indigo-700 text-white rounded-2xl text-sm font-black uppercase tracking-widest shadow-xl shadow-indigo-200 transition-all active:scale-95">
-                    Simpan Identitas
-                </button>
-            </div>
+                <div class="flex justify-end border-t border-slate-100 pt-6">
+                    <button wire:click="saveSection('identitas')" class="{{ $saveButtonClass }}">
+                        Simpan Identitas
+                    </button>
+                </div>
             @endif
         </div>
 
-        <!-- Tab 3: Alamat -->
-        <div x-show="activeTab === 'alamat'" class="space-y-8 animate-in fade-in duration-500" style="display: none;">
-            <div class="flex items-center gap-4 border-b border-slate-50 pb-6 mb-8">
-                <div class="w-12 h-12 bg-indigo-50 rounded-2xl flex items-center justify-center text-indigo-600 text-xl">📍</div>
+        <div
+            x-cloak
+            x-show="activeTab === 'keluarga'"
+            x-transition.opacity.duration.250ms
+            class="space-y-8"
+        >
+            <div class="flex flex-col gap-4 rounded-[1.6rem] border border-slate-200 bg-slate-50/60 p-5 lg:flex-row lg:items-center lg:justify-between">
                 <div>
-                    <h2 class="text-xl font-black text-slate-900 tracking-tight">Alamat & Kontak</h2>
-                    <p class="text-xs font-bold text-slate-400 uppercase tracking-widest">Detail tempat tinggal domisili</p>
+                    <div class="text-[10px] font-black uppercase tracking-[0.22em] text-slate-400">Section 03</div>
+                    <h3 class="mt-2 text-2xl font-black tracking-tight text-slate-950">Keluarga dan Orang Tua</h3>
+                </div>
+                <div class="rounded-full border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-600">
+                    Kontak ortu: <span class="font-black text-slate-900">{{ $data['no_hp_ortu'] ?? '-' }}</span>
                 </div>
             </div>
 
-            <div class="space-y-8">
-                <div>
-                    <label class="block text-[10px] font-black text-slate-500 uppercase tracking-widest mb-2 ml-1">Alamat Jalan</label>
-                    <input type="text" wire:model="data.alamat_jalan" @disabled($readonly) class="w-full px-5 py-4 bg-slate-50 border-2 border-slate-100 rounded-2xl text-sm font-bold focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 transition-all">
+            <div class="grid grid-cols-1 gap-5 md:grid-cols-2">
+                <div class="md:col-span-2 {{ $fieldShellClass }}">
+                    <label class="{{ $labelClass }}">Alamat Lengkap</label>
+                    <input type="text" wire:model="data.alamat_jalan" @disabled($readonly) class="{{ $inputClass }}">
                 </div>
-                
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
-                    <div>
-                        <label class="block text-[10px] font-black text-slate-500 uppercase tracking-widest mb-2 ml-1">Dusun</label>
-                        <input type="text" wire:model="data.dusun" @disabled($readonly) class="w-full px-5 py-4 bg-slate-50 border-2 border-slate-100 rounded-2xl text-sm font-bold focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 transition-all">
-                    </div>
-                    <div>
-                        <label class="block text-[10px] font-black text-slate-500 uppercase tracking-widest mb-2 ml-1">RT</label>
-                        <input type="text" wire:model="data.rt" @disabled($readonly) class="w-full px-5 py-4 bg-slate-50 border-2 border-slate-100 rounded-2xl text-sm font-bold focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 transition-all">
-                    </div>
-                    <div>
-                        <label class="block text-[10px] font-black text-slate-500 uppercase tracking-widest mb-2 ml-1">RW</label>
-                        <input type="text" wire:model="data.rw" @disabled($readonly) class="w-full px-5 py-4 bg-slate-50 border-2 border-slate-100 rounded-2xl text-sm font-bold focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 transition-all">
-                    </div>
+                <div class="{{ $fieldShellClass }}">
+                    <label class="{{ $labelClass }}">Nama Ayah</label>
+                    <input type="text" wire:model="data.parent_data.nama_ayah" @disabled($readonly) class="{{ $inputClass }}">
                 </div>
-
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
-                    <div>
-                        <label class="block text-[10px] font-black text-slate-500 uppercase tracking-widest mb-2 ml-1">Desa / Kelurahan</label>
-                        <input type="text" wire:model="data.desa_kelurahan" @disabled($readonly) class="w-full px-5 py-4 bg-slate-50 border-2 border-slate-100 rounded-2xl text-sm font-bold focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 transition-all">
-                    </div>
-                    <div>
-                        <label class="block text-[10px] font-black text-slate-500 uppercase tracking-widest mb-2 ml-1">Kecamatan</label>
-                        <input type="text" wire:model="data.kecamatan" @disabled($readonly) class="w-full px-5 py-4 bg-slate-50 border-2 border-slate-100 rounded-2xl text-sm font-bold focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 transition-all">
-                    </div>
-                    <div>
-                        <label class="block text-[10px] font-black text-slate-500 uppercase tracking-widest mb-2 ml-1">Kabupaten / Kota</label>
-                        <input type="text" wire:model="data.kabupaten_kota" @disabled($readonly) class="w-full px-5 py-4 bg-slate-50 border-2 border-slate-100 rounded-2xl text-sm font-bold focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 transition-all">
-                    </div>
-                    <div>
-                        <label class="block text-[10px] font-black text-slate-500 uppercase tracking-widest mb-2 ml-1">Provinsi</label>
-                        <input type="text" wire:model="data.provinsi" @disabled($readonly) class="w-full px-5 py-4 bg-slate-50 border-2 border-slate-100 rounded-2xl text-sm font-bold focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 transition-all">
-                    </div>
+                <div class="{{ $fieldShellClass }}">
+                    <label class="{{ $labelClass }}">Nama Ibu</label>
+                    <input type="text" wire:model="data.parent_data.nama_ibu" @disabled($readonly) class="{{ $inputClass }}">
                 </div>
-
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
-                    <div>
-                        <label class="block text-[10px] font-black text-slate-500 uppercase tracking-widest mb-2 ml-1">Kodepos</label>
-                        <input type="text" wire:model="data.kodepos" @disabled($readonly) class="w-full px-5 py-4 bg-slate-50 border-2 border-slate-100 rounded-2xl text-sm font-bold focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 transition-all">
-                    </div>
-                    <div>
-                        <label class="block text-[10px] font-black text-slate-500 uppercase tracking-widest mb-2 ml-1">Tempat Tinggal</label>
-                        <select wire:model="data.tempat_tinggal" @disabled($readonly) class="w-full px-5 py-4 bg-slate-50 border-2 border-slate-100 rounded-2xl text-sm font-bold focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 transition-all">
-                            <option value="">Pilih</option>
-                            <option value="01) Bersama orang tua">Bersama orang tua</option>
-                            <option value="02) Wali">Wali</option>
-                            <option value="03) Kos">Kos</option>
-                            <option value="04) Asrama">Asrama</option>
-                            <option value="05) Panti Asuhan">Panti Asuhan</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label class="block text-[10px] font-black text-slate-500 uppercase tracking-widest mb-2 ml-1">Mode Transportasi</label>
-                        <select wire:model="data.mode_transportasi" @disabled($readonly) class="w-full px-5 py-4 bg-slate-50 border-2 border-slate-100 rounded-2xl text-sm font-bold focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 transition-all">
-                            <option value="">Pilih</option>
-                            <option value="Bersepeda">Bersepeda</option>
-                            <option value="Kendaraan Bermotor">Kendaraan Bermotor</option>
-                            <option value="Mobil">Mobil</option>
-                            <option value="Transportasi Umum">Transportasi Umum</option>
-                            <option value="Lainnya">Lainnya</option>
-                        </select>
-                    </div>
-                </div>
-
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
-                    <div>
-                        <label class="block text-[10px] font-black text-slate-500 uppercase tracking-widest mb-2 ml-1">No HP Ortu</label>
-                        <input type="text" wire:model="data.no_hp_ortu" @disabled($readonly) class="w-full px-5 py-4 bg-slate-50 border-2 border-slate-100 rounded-2xl text-sm font-bold focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 transition-all">
-                    </div>
-                    <div>
-                        <label class="block text-[10px] font-black text-slate-500 uppercase tracking-widest mb-2 ml-1">No Telp Rumah</label>
-                        <input type="text" wire:model="data.no_telp_rumah" @disabled($readonly) class="w-full px-5 py-4 bg-slate-50 border-2 border-slate-100 rounded-2xl text-sm font-bold focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 transition-all">
-                    </div>
+                <div class="{{ $fieldShellClass }}">
+                    <label class="{{ $labelClass }}">No HP Ortu</label>
+                    <input type="text" wire:model="data.no_hp_ortu" @disabled($readonly) class="{{ $inputClass }}">
                 </div>
             </div>
 
             @if(!$readonly)
-            <div class="flex justify-end pt-10 mt-10 border-t border-slate-50">
-                <button wire:click="saveSection('alamat')" class="px-8 py-4 bg-indigo-600 hover:bg-indigo-700 text-white rounded-2xl text-sm font-black uppercase tracking-widest shadow-xl shadow-indigo-200 transition-all active:scale-95">
-                    Simpan Alamat
-                </button>
-            </div>
+                <div class="flex justify-end border-t border-slate-100 pt-6">
+                    <button wire:click="saveSection('keluarga')" class="{{ $saveButtonClass }}">
+                        Simpan Keluarga
+                    </button>
+                </div>
             @endif
         </div>
 
-        <!-- Tab 4: Orang Tua -->
-        <div x-show="activeTab === 'orangtua'" class="space-y-8 animate-in fade-in duration-500" style="display: none;">
-            <div class="flex items-center gap-4 border-b border-slate-50 pb-6 mb-8">
-                <div class="w-12 h-12 bg-indigo-50 rounded-2xl flex items-center justify-center text-indigo-600 text-xl">👥</div>
+        <div
+            x-cloak
+            x-show="activeTab === 'akademik'"
+            x-transition.opacity.duration.250ms
+            class="space-y-8"
+        >
+            <div class="flex flex-col gap-4 rounded-[1.6rem] border border-slate-200 bg-slate-50/60 p-5 lg:flex-row lg:items-center lg:justify-between">
                 <div>
-                    <h2 class="text-xl font-black text-slate-900 tracking-tight">Data Orang Tua</h2>
-                    <p class="text-xs font-bold text-slate-400 uppercase tracking-widest">Informasi Ayah, Ibu, dan Wali</p>
+                    <div class="text-[10px] font-black uppercase tracking-[0.22em] text-slate-400">Section 04</div>
+                    <h3 class="mt-2 text-2xl font-black tracking-tight text-slate-950">Akademik dan Nilai</h3>
+                </div>
+                <div class="rounded-full border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-600">
+                    Rata-rata: <span class="font-black text-slate-900">{{ $data['grade_data']['rata_rata_rapor'] ?? '-' }}</span>
                 </div>
             </div>
 
-            <div class="space-y-10">
-                <!-- Ayah -->
-                <div class="bg-blue-50/50 p-6 rounded-3xl border border-blue-100">
-                    <h3 class="text-sm font-black text-blue-600 mb-6 uppercase tracking-widest">Ayah Kandung</h3>
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-6">
-                        <div>
-                            <label class="block text-[10px] font-black text-slate-500 uppercase tracking-widest mb-2 ml-1">Nama Ayah</label>
-                            <input type="text" wire:model="data.parent_data.nama_ayah" @disabled($readonly) class="w-full px-5 py-4 bg-white border-2 border-slate-100 rounded-2xl text-sm font-bold focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 transition-all">
-                        </div>
-                        <div>
-                            <label class="block text-[10px] font-black text-slate-500 uppercase tracking-widest mb-2 ml-1">NIK Ayah</label>
-                            <input type="text" wire:model="data.parent_data.nik_ayah" @disabled($readonly) class="w-full px-5 py-4 bg-white border-2 border-slate-100 rounded-2xl text-sm font-bold focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 transition-all">
-                        </div>
-                    </div>
-                    <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
-                        <div>
-                            <label class="block text-[10px] font-black text-slate-500 uppercase tracking-widest mb-2 ml-1">Tahun Lahir</label>
-                            <input type="number" wire:model="data.parent_data.tahun_lahir_ayah" @disabled($readonly) class="w-full px-5 py-4 bg-white border-2 border-slate-100 rounded-2xl text-sm font-bold focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 transition-all">
-                        </div>
-                        <div>
-                            <label class="block text-[10px] font-black text-slate-500 uppercase tracking-widest mb-2 ml-1">Pendidikan</label>
-                            <select wire:model="data.parent_data.pendidikan_ayah" @disabled($readonly) class="w-full px-5 py-4 bg-white border-2 border-slate-100 rounded-2xl text-sm font-bold focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 transition-all">
-                                <option value="">Pilih</option>
-                                <option value="SD">SD</option><option value="SMP">SMP</option><option value="SMA">SMA</option><option value="S1">S1</option>
-                            </select>
-                        </div>
-                        <div>
-                            <label class="block text-[10px] font-black text-slate-500 uppercase tracking-widest mb-2 ml-1">Penghasilan</label>
-                            <select wire:model="data.parent_data.penghasilan_ayah" @disabled($readonly) class="w-full px-5 py-4 bg-white border-2 border-slate-100 rounded-2xl text-sm font-bold focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 transition-all">
-                                <option value="">Pilih</option>
-                                <option value="<500k">< 500rb</option><option value="500k-1m">500rb - 1jt</option><option value="1m-2m">1jt - 2jt</option><option value=">2m">> 2jt</option>
-                            </select>
-                        </div>
-                    </div>
+            <div class="grid grid-cols-1 gap-5 md:grid-cols-2">
+                <div class="{{ $fieldShellClass }}">
+                    <label class="{{ $labelClass }}">Rata-rata Rapor</label>
+                    <input type="number" step="0.01" wire:model="data.grade_data.rata_rata_rapor" @disabled($readonly) class="{{ $inputClass }}">
                 </div>
-
-                <!-- Ibu -->
-                <div class="bg-pink-50/50 p-6 rounded-3xl border border-pink-100">
-                    <h3 class="text-sm font-black text-pink-600 mb-6 uppercase tracking-widest">Ibu Kandung</h3>
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-6">
-                        <div>
-                            <label class="block text-[10px] font-black text-slate-500 uppercase tracking-widest mb-2 ml-1">Nama Ibu</label>
-                            <input type="text" wire:model="data.parent_data.nama_ibu" @disabled($readonly) class="w-full px-5 py-4 bg-white border-2 border-slate-100 rounded-2xl text-sm font-bold focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 transition-all">
-                        </div>
-                        <div>
-                            <label class="block text-[10px] font-black text-slate-500 uppercase tracking-widest mb-2 ml-1">NIK Ibu</label>
-                            <input type="text" wire:model="data.parent_data.nik_ibu" @disabled($readonly) class="w-full px-5 py-4 bg-white border-2 border-slate-100 rounded-2xl text-sm font-bold focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 transition-all">
-                        </div>
-                    </div>
-                    <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
-                        <div>
-                            <label class="block text-[10px] font-black text-slate-500 uppercase tracking-widest mb-2 ml-1">Tahun Lahir</label>
-                            <input type="number" wire:model="data.parent_data.tahun_lahir_ibu" @disabled($readonly) class="w-full px-5 py-4 bg-white border-2 border-slate-100 rounded-2xl text-sm font-bold focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 transition-all">
-                        </div>
-                        <div>
-                            <label class="block text-[10px] font-black text-slate-500 uppercase tracking-widest mb-2 ml-1">Pendidikan</label>
-                            <select wire:model="data.parent_data.pendidikan_ibu" @disabled($readonly) class="w-full px-5 py-4 bg-white border-2 border-slate-100 rounded-2xl text-sm font-bold focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 transition-all">
-                                <option value="">Pilih</option>
-                                <option value="SD">SD</option><option value="SMP">SMP</option><option value="SMA">SMA</option><option value="S1">S1</option>
-                            </select>
-                        </div>
-                        <div>
-                            <label class="block text-[10px] font-black text-slate-500 uppercase tracking-widest mb-2 ml-1">Penghasilan</label>
-                            <select wire:model="data.parent_data.penghasilan_ibu" @disabled($readonly) class="w-full px-5 py-4 bg-white border-2 border-slate-100 rounded-2xl text-sm font-bold focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 transition-all">
-                                <option value="">Pilih</option>
-                                <option value="<500k">< 500rb</option><option value="500k-1m">500rb - 1jt</option><option value="1m-2m">1jt - 2jt</option><option value=">2m">> 2jt</option>
-                            </select>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Wali -->
-                <div class="bg-slate-50 p-6 rounded-3xl border-2 border-dashed border-slate-200">
-                    <h3 class="text-sm font-black text-slate-600 mb-6 uppercase tracking-widest">Wali (Opsional)</h3>
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-6">
-                        <div>
-                            <label class="block text-[10px] font-black text-slate-500 uppercase tracking-widest mb-2 ml-1">Nama Wali</label>
-                            <input type="text" wire:model="data.parent_data.nama_wali" @disabled($readonly) class="w-full px-5 py-4 bg-white border-2 border-slate-100 rounded-2xl text-sm font-bold focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 transition-all">
-                        </div>
-                        <div>
-                            <label class="block text-[10px] font-black text-slate-500 uppercase tracking-widest mb-2 ml-1">NIK Wali</label>
-                            <input type="text" wire:model="data.parent_data.nik_wali" @disabled($readonly) class="w-full px-5 py-4 bg-white border-2 border-slate-100 rounded-2xl text-sm font-bold focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 transition-all">
-                        </div>
-                    </div>
-                    <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
-                        <div>
-                            <label class="block text-[10px] font-black text-slate-500 uppercase tracking-widest mb-2 ml-1">Tahun Lahir</label>
-                            <input type="number" wire:model="data.parent_data.tahun_lahir_wali" @disabled($readonly) class="w-full px-5 py-4 bg-white border-2 border-slate-100 rounded-2xl text-sm font-bold focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 transition-all">
-                        </div>
-                        <div>
-                            <label class="block text-[10px] font-black text-slate-500 uppercase tracking-widest mb-2 ml-1">Pendidikan</label>
-                            <select wire:model="data.parent_data.pendidikan_wali" @disabled($readonly) class="w-full px-5 py-4 bg-white border-2 border-slate-100 rounded-2xl text-sm font-bold focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 transition-all">
-                                <option value="">Pilih</option>
-                                <option value="SD">SD</option><option value="SMP">SMP</option><option value="SMA">SMA</option><option value="S1">S1</option>
-                            </select>
-                        </div>
-                        <div>
-                            <label class="block text-[10px] font-black text-slate-500 uppercase tracking-widest mb-2 ml-1">Penghasilan</label>
-                            <select wire:model="data.parent_data.penghasilan_wali" @disabled($readonly) class="w-full px-5 py-4 bg-white border-2 border-slate-100 rounded-2xl text-sm font-bold focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 transition-all">
-                                <option value="">Pilih</option>
-                                <option value="<500k">< 500rb</option><option value="500k-1m">500rb - 1jt</option><option value="1m-2m">1jt - 2jt</option><option value=">2m">> 2jt</option>
-                            </select>
-                        </div>
-                    </div>
+                <div class="{{ $fieldShellClass }}">
+                    <label class="{{ $labelClass }}">Nilai TKA</label>
+                    <input type="number" step="0.01" wire:model="data.grade_data.nilai_tka" @disabled($readonly) class="{{ $inputClass }}">
                 </div>
             </div>
 
             @if(!$readonly)
-            <div class="flex justify-end pt-10 mt-10 border-t border-slate-50">
-                <button wire:click="saveSection('orangtua')" class="px-8 py-4 bg-indigo-600 hover:bg-indigo-700 text-white rounded-2xl text-sm font-black uppercase tracking-widest shadow-xl shadow-indigo-200 transition-all active:scale-95">
-                    Simpan Orang Tua
-                </button>
-            </div>
+                <div class="flex justify-end border-t border-slate-100 pt-6">
+                    <button wire:click="saveSection('akademik')" class="{{ $saveButtonClass }}">
+                        Simpan Akademik
+                    </button>
+                </div>
             @endif
         </div>
 
-        <!-- Tab 5: Periodik -->
-        <div x-show="activeTab === 'periodik'" class="space-y-8 animate-in fade-in duration-500" style="display: none;">
-            <div class="flex items-center gap-4 border-b border-slate-50 pb-6 mb-8">
-                <div class="w-12 h-12 bg-indigo-50 rounded-2xl flex items-center justify-center text-indigo-600 text-xl">⏱️</div>
+        <div
+            x-cloak
+            x-show="activeTab === 'berkas'"
+            x-transition.opacity.duration.250ms
+            class="space-y-8"
+        >
+            <div class="flex flex-col gap-4 rounded-[1.6rem] border border-slate-200 bg-slate-50/60 p-5 lg:flex-row lg:items-center lg:justify-between">
                 <div>
-                    <h2 class="text-xl font-black text-slate-900 tracking-tight">Data Periodik</h2>
-                    <p class="text-xs font-bold text-slate-400 uppercase tracking-widest">Detail antropometri dan jarak tempuh</p>
+                    <div class="text-[10px] font-black uppercase tracking-[0.22em] text-slate-400">Section 05</div>
+                    <h3 class="mt-2 text-2xl font-black tracking-tight text-slate-950">Berkas Dokumen</h3>
+                </div>
+                <div class="rounded-full border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-600">
+                    Total dokumen: <span class="font-black text-slate-900">{{ count($data['documents_data'] ?? []) }}</span>
                 </div>
             </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mb-8">
-                <div>
-                    <label class="block text-[10px] font-black text-slate-500 uppercase tracking-widest mb-2 ml-1">Tinggi Badan (cm)</label>
-                    <input type="number" wire:model="data.tinggi_badan" @disabled($readonly) class="w-full px-5 py-4 bg-slate-50 border-2 border-slate-100 rounded-2xl text-sm font-bold focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 transition-all">
-                </div>
-                <div>
-                    <label class="block text-[10px] font-black text-slate-500 uppercase tracking-widest mb-2 ml-1">Berat Badan (kg)</label>
-                    <input type="number" wire:model="data.berat_badan" @disabled($readonly) class="w-full px-5 py-4 bg-slate-50 border-2 border-slate-100 rounded-2xl text-sm font-bold focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 transition-all">
-                </div>
-                <div>
-                    <label class="block text-[10px] font-black text-slate-500 uppercase tracking-widest mb-2 ml-1">Lingkar Kepala (cm)</label>
-                    <input type="number" wire:model="data.lingkar_kepala" @disabled($readonly) class="w-full px-5 py-4 bg-slate-50 border-2 border-slate-100 rounded-2xl text-sm font-bold focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 transition-all">
-                </div>
-            </div>
-
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
-                <div>
-                    <label class="block text-[10px] font-black text-slate-500 uppercase tracking-widest mb-2 ml-1">Jarak ke Sekolah (meter)</label>
-                    <input type="number" wire:model="data.jarak_sekolah_meter" @disabled($readonly) class="w-full px-5 py-4 bg-slate-50 border-2 border-slate-100 rounded-2xl text-sm font-bold focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 transition-all">
-                </div>
-                <div>
-                    <label class="block text-[10px] font-black text-slate-500 uppercase tracking-widest mb-2 ml-1">Waktu Tempuh (menit)</label>
-                    <input type="number" wire:model="data.waktu_tempuh_menit" @disabled($readonly) class="w-full px-5 py-4 bg-slate-50 border-2 border-slate-100 rounded-2xl text-sm font-bold focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 transition-all">
-                </div>
-            </div>
-
-            @if(!$readonly)
-            <div class="flex justify-end pt-10 mt-10 border-t border-slate-50">
-                <button wire:click="saveSection('periodik')" class="px-8 py-4 bg-indigo-600 hover:bg-indigo-700 text-white rounded-2xl text-sm font-black uppercase tracking-widest shadow-xl shadow-indigo-200 transition-all active:scale-95">
-                    Simpan Periodik
-                </button>
-            </div>
-            @endif
-        </div>
-
-        <!-- Tab 6: Akademik & Nilai -->
-        <div x-show="activeTab === 'akademik'" class="space-y-8 animate-in fade-in duration-500" style="display: none;">
-            <div class="flex items-center gap-4 border-b border-slate-50 pb-6 mb-8">
-                <div class="w-12 h-12 bg-indigo-50 rounded-2xl flex items-center justify-center text-indigo-600 text-xl">🎓</div>
-                <div>
-                    <h2 class="text-xl font-black text-slate-900 tracking-tight">Akademik & Nilai</h2>
-                    <p class="text-xs font-bold text-slate-400 uppercase tracking-widest">Data nilai rapor dan prestasi</p>
-                </div>
-            </div>
-
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-8">
-                <div>
-                    <label class="block text-[10px] font-black text-slate-500 uppercase tracking-widest mb-2 ml-1">Rata-rata Rapor</label>
-                    <input type="number" step="0.01" wire:model="data.grade_data.rata_rata_rapor" @disabled($readonly) class="w-full px-5 py-4 bg-slate-50 border-2 border-slate-100 rounded-2xl text-sm font-bold focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 transition-all">
-                </div>
-                <div>
-                    <label class="block text-[10px] font-black text-slate-500 uppercase tracking-widest mb-2 ml-1">Nilai TKA</label>
-                    <input type="number" step="0.01" wire:model="data.grade_data.nilai_tka" @disabled($readonly) class="w-full px-5 py-4 bg-slate-50 border-2 border-slate-100 rounded-2xl text-sm font-bold focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 transition-all">
-                </div>
-            </div>
-
-            <!-- Readonly Prestasi List -->
-            @if(count($data['achievements_data'] ?? []) > 0)
-            <div class="mt-8">
-                <h3 class="text-sm font-black text-slate-600 mb-4 uppercase tracking-widest">Daftar Prestasi</h3>
-                <div class="overflow-x-auto border-2 border-slate-100 rounded-3xl">
-                    <table class="w-full text-left border-collapse">
-                        <thead>
-                            <tr class="bg-slate-50 text-[10px] uppercase tracking-widest font-black text-slate-400">
-                                <th class="p-4 border-b-2 border-slate-100">Nama Lomba</th>
-                                <th class="p-4 border-b-2 border-slate-100">Tingkat</th>
-                                <th class="p-4 border-b-2 border-slate-100">Tahun</th>
-                                <th class="p-4 border-b-2 border-slate-100">Peringkat</th>
-                                <th class="p-4 border-b-2 border-slate-100 text-center">Skor</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @foreach($data['achievements_data'] as $ach)
-                            <tr class="text-sm font-bold text-slate-600 border-b border-slate-50">
-                                <td class="p-4">{{ $ach['nama_lomba'] ?? '-' }}</td>
-                                <td class="p-4">{{ $ach['tingkat'] ?? '-' }}</td>
-                                <td class="p-4">{{ $ach['tahun'] ?? '-' }}</td>
-                                <td class="p-4">{{ $ach['peringkat'] ?? '-' }}</td>
-                                <td class="p-4 text-center">{{ $ach['skor'] ?? 0 }}</td>
-                            </tr>
-                            @endforeach
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-            @endif
-
-            @if(!$readonly)
-            <div class="flex justify-end pt-10 mt-10 border-t border-slate-50">
-                <button wire:click="saveSection('akademik')" class="px-8 py-4 bg-indigo-600 hover:bg-indigo-700 text-white rounded-2xl text-sm font-black uppercase tracking-widest shadow-xl shadow-indigo-200 transition-all active:scale-95">
-                    Simpan Akademik
-                </button>
-            </div>
-            @endif
-        </div>
-
-        <!-- Tab 7: Berkas -->
-        <div x-show="activeTab === 'berkas'" class="space-y-8 animate-in fade-in duration-500" style="display: none;">
-            <div class="flex items-center gap-4 border-b border-slate-50 pb-6 mb-8">
-                <div class="w-12 h-12 bg-indigo-50 rounded-2xl flex items-center justify-center text-indigo-600 text-xl">📁</div>
-                <div>
-                    <h2 class="text-xl font-black text-slate-900 tracking-tight">Berkas & Bantuan</h2>
-                    <p class="text-xs font-bold text-slate-400 uppercase tracking-widest">Kumpulan dokumen dan kesejahteraan peserta</p>
-                </div>
-            </div>
-
-            <!-- Dokumen KIP/Bantuan (Readonly View Only) -->
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-10">
-                <div class="bg-emerald-50/50 p-6 rounded-3xl border border-emerald-100">
-                    <h3 class="text-sm font-black text-emerald-600 mb-4 uppercase tracking-widest">Status PIP/KIP</h3>
-                    <p class="text-sm font-bold text-slate-600 mb-2">Punya KIP: {{ ($data['punya_kip'] ?? false) ? 'Ya' : 'Tidak' }}</p>
-                    @if($data['punya_kip'] ?? false)
-                    <p class="text-sm font-bold text-slate-600">Nomor KIP: {{ $data['nomor_kip'] ?? '-' }}</p>
-                    <p class="text-sm font-bold text-slate-600">Tetap Menerima: {{ ($data['penerima_kip'] ?? false) ? 'Ya' : 'Tidak' }}</p>
-                    @endif
-                </div>
-
-                @if(count($data['welfares_data'] ?? []) > 0)
-                <div class="bg-indigo-50/50 p-6 rounded-3xl border border-indigo-100">
-                    <h3 class="text-sm font-black text-indigo-600 mb-4 uppercase tracking-widest">Kartu Kesejahteraan Lain</h3>
-                    <ul class="space-y-2">
-                        @foreach($data['welfares_data'] as $wel)
-                        <li class="text-sm font-bold text-slate-600 flex items-center gap-2">
-                            <span class="w-2 h-2 bg-indigo-400 rounded-full"></span>
-                            {{ $wel['jenis'] ?? '' }} - {{ $wel['nomor_kartu'] ?? '-' }}
-                        </li>
-                        @endforeach
-                    </ul>
-                </div>
-                @endif
-            </div>
-
-            <h3 class="text-sm font-black text-slate-600 mb-4 uppercase tracking-widest border-t border-slate-50 pt-8">File Dokumen</h3>
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
                 @forelse($data['documents_data'] ?? [] as $doc)
-                <div class="group relative bg-slate-50 p-6 rounded-[2rem] border-2 border-slate-100 hover:border-indigo-200 transition-all">
-                    <div class="flex flex-col items-center text-center space-y-4">
-                        <div class="w-16 h-16 bg-white rounded-2xl shadow-sm flex items-center justify-center text-3xl">
-                            @php
-                                $ext = pathinfo($doc['file_path'] ?? '', PATHINFO_EXTENSION);
-                                $icon = in_array(strtolower($ext), ['jpg','jpeg','png']) ? '🖼️' : '📄';
-                            @endphp
-                            {{ $icon }}
+                    @php
+                        $ext = strtolower(pathinfo($doc['file_path'] ?? '', PATHINFO_EXTENSION));
+                        $isImage = in_array($ext, ['jpg', 'jpeg', 'png', 'webp']);
+                    @endphp
+                    <div class="group rounded-[1.5rem] border border-slate-200 bg-slate-50/70 p-5 transition duration-200 hover:border-slate-300 hover:bg-white">
+                        <div class="flex items-start justify-between gap-4">
+                            <div class="flex h-12 w-12 items-center justify-center rounded-2xl {{ $isImage ? 'bg-sky-50 text-sky-700' : 'bg-white text-slate-600 border border-slate-200' }}">
+                                <span class="text-xs font-black uppercase">{{ $isImage ? 'IMG' : 'DOC' }}</span>
+                            </div>
+                            <span class="rounded-full bg-white px-3 py-1 text-[10px] font-black uppercase tracking-[0.2em] text-slate-500 border border-slate-200">
+                                {{ $ext ?: 'FILE' }}
+                            </span>
                         </div>
-                        <div>
-                            <h4 class="text-xs font-black text-slate-900 uppercase tracking-widest">{{ $doc['jenis_dokumen'] ?? 'DOKUMEN' }}</h4>
-                            <p class="text-[10px] font-bold text-slate-400 mt-1 uppercase tracking-tight">Klik untuk mengunduh</p>
+
+                        <div class="mt-5">
+                            <h4 class="text-sm font-black tracking-tight text-slate-900">{{ $doc['jenis_dokumen'] ?? 'Dokumen' }}</h4>
                         </div>
-                        <a href="{{ Storage::url($doc['file_path'] ?? '#') }}" target="_blank" class="px-5 py-2.5 bg-white border border-slate-200 rounded-xl text-[10px] font-black text-slate-600 hover:bg-indigo-600 hover:text-white hover:border-indigo-600 transition-all">
-                            LIHAT BERKAS
+
+                        <a href="{{ Storage::url($doc['file_path']) }}" target="_blank" class="mt-6 inline-flex w-full items-center justify-center rounded-[1.1rem] border border-slate-200 bg-white px-4 py-3 text-xs font-black uppercase tracking-[0.18em] text-slate-700 transition hover:border-slate-300 hover:bg-slate-50">
+                            Lihat Berkas
                         </a>
                     </div>
-                </div>
                 @empty
-                <div class="col-span-full py-12 text-center bg-slate-50 rounded-[2.5rem] border-2 border-dashed border-slate-200">
-                    <p class="text-sm font-bold text-slate-400">Belum ada berkas yang diupload.</p>
-                </div>
+                    <div class="col-span-full rounded-[1.6rem] border border-dashed border-slate-300 bg-slate-50 px-6 py-14 text-center">
+                        <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-slate-200 bg-white text-xs font-black uppercase tracking-[0.2em] text-slate-400">00</div>
+                        <p class="mt-5 text-sm font-bold text-slate-500">Belum ada berkas yang diunggah.</p>
+                    </div>
                 @endforelse
             </div>
         </div>
-
-    </div>
+    </section>
 </div>

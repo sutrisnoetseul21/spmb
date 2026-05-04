@@ -103,19 +103,8 @@
                             <button wire:click="setMenu('daftar')" class="px-6 py-3 bg-amber-600 text-white rounded-2xl text-xs font-black uppercase tracking-widest hover:bg-amber-700 transition-all">Mulai Daftar Sekarang</button>
                         </div>
                         @else
-                        <div class="space-y-4">
-                            <div class="flex flex-col sm:flex-row sm:items-center py-4 border-b border-slate-50 gap-2">
-                                <div class="sm:w-1/3 text-[10px] font-black uppercase tracking-widest text-slate-400">No. Pendaftaran</div>
-                                <div class="sm:w-2/3 font-bold text-slate-900">{{ $student->no_pendaftaran ?? '-' }}</div>
-                            </div>
-                            <div class="flex flex-col sm:flex-row sm:items-center py-4 border-b border-slate-50 gap-2">
-                                <div class="sm:w-1/3 text-[10px] font-black uppercase tracking-widest text-slate-400">Nama Lengkap</div>
-                                <div class="sm:w-2/3 font-bold text-slate-900">{{ $student->nama_lengkap }}</div>
-                            </div>
-                            <div class="flex flex-col sm:flex-row sm:items-center py-4 border-b border-slate-50 gap-2">
-                                <div class="sm:w-1/3 text-[10px] font-black uppercase tracking-widest text-slate-400">Email</div>
-                                <div class="sm:w-2/3 font-bold text-slate-900">{{ $student->email }}</div>
-                            </div>
+                        <div class="mt-4">
+                            @livewire('mandiri-registration-form-v2', ['student' => $student, 'readonly' => true])
                         </div>
                         @endif
                     </div>
