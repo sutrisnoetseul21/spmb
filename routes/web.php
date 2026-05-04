@@ -295,14 +295,14 @@ Route::middleware('school.resolve')->group(function () {
 // ============================================================
 // Route: Admin Print (tidak terpengaruh multi-domain)
 // ============================================================
-Route::middleware('auth')->get('/admin/students/{student}/print', StudentPrintController::class)
+Route::middleware('auth')->get('/adminspmb/students/{student}/print', StudentPrintController::class)
     ->name('admin.students.print');
 
-Route::middleware('auth')->get('/admin/laporan-harian/print', DailyReportPrintController::class)
+Route::middleware('auth')->get('/adminspmb/laporan-harian/print', DailyReportPrintController::class)
     ->name('admin.daily-report.print');
 
-Route::middleware('auth')->get('/admin/laporan/print', SummaryReportPrintController::class)
+Route::middleware('auth')->get('/adminspmb/laporan/print', SummaryReportPrintController::class)
     ->name('admin.summary-report.print');
 
-Route::middleware('auth')->get('/admin/pengumuman/print', AnnouncementPrintController::class)
+Route::middleware('auth')->get('/adminspmb/pengumuman/print', AnnouncementPrintController::class)
     ->name('admin.announcement.print');

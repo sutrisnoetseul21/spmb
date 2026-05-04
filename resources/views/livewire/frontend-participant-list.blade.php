@@ -356,7 +356,7 @@
                 @endif
 
                 <button 
-                    onclick="window.open('/admin/students/print-bulk?ids={{ implode(',', $selectedParticipants) }}', '_blank')"
+                    onclick="window.open('/adminspmb/students/print-bulk?ids={{ implode(',', $selectedParticipants) }}', '_blank')"
                     class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-[10px] font-black uppercase tracking-widest rounded-xl transition-all shadow-lg shadow-blue-500/30 flex items-center gap-2 shrink-0"
                     title="Cetak Masal"
                 >

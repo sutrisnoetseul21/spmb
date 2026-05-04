@@ -89,7 +89,7 @@
             justify-content: center;
             text-align: center;
             color: white;
-            margin-top: 80px; /* Offset for fixed header */
+            margin-top: 5px; /* Offset for fixed header */
             z-index: 10;
         }
         .hero-overlay {
@@ -165,6 +165,25 @@
 
     <!-- 2. Marquee Section (Running Text) -->
     @include('frontend.partials.marquee')
+
+    <!-- 2.5 CTA Section -->
+    <section class="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 pt-10">
+        <div class="bg-gradient-to-br from-[#0077b6] to-[#0f5bd7] rounded-3xl p-8 sm:p-12 text-center text-white shadow-2xl shadow-blue-500/15 relative overflow-hidden">
+            <!-- Decorative light -->
+            <div class="absolute top-0 right-0 w-64 h-64 bg-white/10 blur-[100px] -mr-32 -mt-32"></div>
+            <div class="absolute bottom-0 left-0 w-64 h-64 bg-sky-300/15 blur-[100px] -ml-32 -mb-32"></div>
+            
+            <div class="relative z-10">
+                <h2 class="text-2xl sm:text-3xl font-extrabold mb-3">Siap Mendaftar?</h2>
+                <p class="text-blue-100 mb-8 max-w-md mx-auto text-sm sm:text-base">Baca informasi lengkap, periksa kuota jalur, dan daftarkan diri Anda sekarang juga sebelum kuota terpenuhi.</p>
+                <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                    <a href="{{ route('login-siswa') }}" class="inline-flex items-center justify-center gap-3 bg-yellow-400 hover:bg-yellow-500 text-slate-900 px-10 py-4 rounded-full font-black shadow-xl shadow-yellow-400/20 hover:scale-105 active:scale-95 transition-all">
+                        <span class="text-xl">🔐</span> Login Siswa Baru
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
 
     <!-- 3. Statistik Ringkas (Live) -->
     @php
@@ -375,16 +394,7 @@
             </a>
         </div>
 
-        <!-- CTA Section -->
-        <div class="bg-gradient-to-br from-slate-800 to-slate-900 rounded-3xl p-10 sm:p-14 text-center text-white shadow-2xl">
-            <h2 class="text-2xl sm:text-3xl font-extrabold mb-3">Siap Mendaftar?</h2>
-            <p class="text-slate-300 mb-8 max-w-md mx-auto">Baca informasi lengkap, periksa kuota jalur, dan daftarkan diri Anda sekarang juga sebelum kuota terpenuhi.</p>
-            <div class="flex flex-col sm:flex-row gap-4 justify-center">
-                <a href="{{ route('login-siswa') }}" class="inline-flex items-center justify-center gap-3 bg-yellow-400 hover:bg-yellow-500 text-slate-900 px-10 py-4 rounded-full font-black shadow-xl shadow-yellow-400/20 hover:scale-105 active:scale-95 transition-all">
-                    <span class="text-xl">🔐</span> Login Siswa Baru
-                </a>
-            </div>
-        </div>
+
     </section>
 
     <!-- Footer -->
