@@ -21,9 +21,23 @@
 
 <div x-data="{ activeTab: @entangle('activeTab') }" class="mx-auto max-w-6xl px-4 pb-8 sm:px-6 lg:px-0">
     @if (session()->has('success'))
-        <div x-data="{ show: true }" x-show="show" x-init="setTimeout(() => show = false, 4000)" class="fixed right-6 top-24 z-[9999] flex items-center gap-3 rounded-[1.5rem] bg-emerald-500 px-6 py-4 text-sm font-bold text-white shadow-2xl shadow-emerald-300/40">
-            <span class="inline-flex h-8 w-8 items-center justify-center rounded-full bg-white/20 text-xs font-black">OK</span>
-            {{ session('success') }}
+        <div x-data="{ show: true }" 
+             x-show="show" 
+             x-init="setTimeout(() => show = false, 5000)"
+             x-transition:enter="transition ease-out duration-300"
+             x-transition:enter-start="opacity-0 transform translate-x-8"
+             x-transition:enter-end="opacity-100 transform translate-x-0"
+             x-transition:leave="transition ease-in duration-300"
+             x-transition:leave-start="opacity-100 transform translate-x-0"
+             x-transition:leave-end="opacity-0 transform translate-x-8"
+             class="fixed right-6 top-24 z-[9999] flex items-center gap-4 rounded-[1.8rem] border border-emerald-100 bg-white p-2 pr-6 shadow-[0_20px_50px_-20px_rgba(16,185,129,0.3)] backdrop-blur-xl">
+            <div class="flex h-12 w-12 items-center justify-center rounded-[1.2rem] bg-emerald-500 text-white shadow-lg shadow-emerald-200">
+                <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>
+            </div>
+            <div class="flex flex-col">
+                <span class="text-[10px] font-black uppercase tracking-[0.2em] text-emerald-500 leading-none mb-1">Berhasil</span>
+                <span class="text-sm font-bold text-slate-800 leading-tight">{{ session('success') }}</span>
+            </div>
         </div>
     @endif
 
