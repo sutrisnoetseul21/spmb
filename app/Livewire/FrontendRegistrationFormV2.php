@@ -33,8 +33,14 @@ class FrontendRegistrationFormV2 extends Component
             $this->data = $student->toArray();
             
             // Format relationships
-            $this->data['parent_data'] = $student->parent?->toArray() ?? [];
-            $this->data['grade_data'] = $student->grade?->toArray() ?? [];
+            $this->data['parent_data'] = $student->parent?->toArray() ?? [
+                'nama_ayah' => '', 'nik_ayah' => '', 'tahun_lahir_ayah' => '', 'pendidikan_ayah' => '', 'pekerjaan_ayah' => '', 'penghasilan_ayah' => '',
+                'nama_ibu' => '', 'nik_ibu' => '', 'tahun_lahir_ibu' => '', 'pendidikan_ibu' => '', 'pekerjaan_ibu' => '', 'penghasilan_ibu' => '',
+                'nama_wali' => '', 'nik_wali' => '', 'tahun_lahir_wali' => '', 'pendidikan_wali' => '', 'pekerjaan_wali' => '', 'penghasilan_wali' => '',
+            ];
+            $this->data['grade_data'] = $student->grade?->toArray() ?? [
+                'rata_rata_rapor' => 0, 'nilai_tka' => 0, 'skor_prestasi' => 0, 'skor_akhir' => 0,
+            ];
             $this->data['achievements_data'] = $student->achievements->toArray() ?? [];
             $this->data['documents_data'] = $student->documents->toArray() ?? [];
             $this->data['welfares_data'] = $student->welfares->toArray() ?? [];
@@ -42,6 +48,8 @@ class FrontendRegistrationFormV2 extends Component
             // Display names
             $this->data['school_info_name_display'] = $student->schoolInfo?->nama_sekolah ?? '-';
             $this->data['academic_year_name_display'] = $student->academicYear?->nama ?? '-';
+            $this->data['school_of_origin_name_display'] = $student->schoolOfOrigin?->nama ?? '-';
+            $this->data['admission_path_name_display'] = $student->admissionPath?->nama ?? '-';
             
             // Ensure dates are string for inputs
             if ($student->tanggal_mendaftar) {
@@ -116,7 +124,10 @@ class FrontendRegistrationFormV2 extends Component
                 ]);
             } elseif ($section === 'orangtua') {
                 if (!empty($this->data['parent_data'])) {
-                    $student->parent()->updateOrCreate(['student_id' => $student->id], $this->data['parent_data']);
+                    $cleanData = array_map(fn($v) => $v === '' ? null : $v, $this->data['parent_data']);
+                    // Remove non-fillable keys
+                    unset($cleanData['id'], $cleanData['student_id'], $cleanData['created_at'], $cleanData['updated_at']);
+                    $student->parent()->updateOrCreate(['student_id' => $student->id], $cleanData);
                 }
             } elseif ($section === 'periodik') {
                 $student->update([
@@ -128,8 +139,17 @@ class FrontendRegistrationFormV2 extends Component
                 ]);
             } elseif ($section === 'akademik') {
                 if (!empty($this->data['grade_data'])) {
-                    $student->grade()->updateOrCreate(['student_id' => $student->id], $this->data['grade_data']);
+                    $gradeData = $this->data['grade_data'];
+                    unset($gradeData['id'], $gradeData['student_id'], $gradeData['created_at'], $gradeData['updated_at']);
+                    $student->grade()->updateOrCreate(['student_id' => $student->id], $gradeData);
                 }
+            } elseif ($section === 'kip') {
+                $student->update([
+                    'punya_kip' => $this->data['punya_kip'] ?? false,
+                    'nomor_kip' => $this->data['nomor_kip'] ?? null,
+                    'penerima_kip' => $this->data['penerima_kip'] ?? true,
+                    'alasan_menolak_pip' => $this->data['alasan_menolak_pip'] ?? null,
+                ]);
             }
         });
 
