@@ -407,9 +407,8 @@
                             @error('no_hp') <p class="text-xs font-bold text-red-500 mt-1 ml-1">{{ $message }}</p> @enderror
                         </div>
                         <div class="space-y-2">
-                            <label class="text-sm font-extrabold text-slate-700 ml-1">Email Siswa</label>
-                            <input type="email" wire:model="email" class="w-full px-4 py-3 bg-white border-2 border-slate-300 rounded-xl font-bold text-slate-700 focus:ring-4 focus:ring-blue-100 focus:border-blue-500 transition-all @error('email') border-red-500 bg-red-50 @enderror" placeholder="Untuk Login Siswa">
-                            @error('email') <p class="text-xs font-bold text-red-500 mt-1 ml-1">{{ $message }}</p> @enderror
+                            <label class="text-sm font-extrabold text-slate-700 ml-1">Email Siswa (Otomatis dari Login)</label>
+                            <input type="email" wire:model="email" disabled class="w-full px-4 py-3 bg-slate-100 border-2 border-slate-300 rounded-xl font-bold text-slate-500 cursor-not-allowed" placeholder="Untuk Login Siswa">
                         </div>
                     </div>
                 </div>
