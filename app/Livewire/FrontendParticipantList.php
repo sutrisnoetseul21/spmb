@@ -44,11 +44,6 @@ class FrontendParticipantList extends Component
     public string $editSection = ''; // identitas, nilai, alamat
     public $editData = [];
 
-    // View Files Modal Properties
-    public bool $showFilesModal = false;
-    public $studentFiles = [];
-    public string $studentNameForFiles = '';
-
     public function updatingSearch(): void
     {
         $this->resetPage();
@@ -358,16 +353,6 @@ class FrontendParticipantList extends Component
         }
 
         $this->showQuickEdit = true;
-    }
-
-    public function viewFiles(int $id): void
-    {
-        $student = Student::with('documents')->find($id);
-        if ($student) {
-            $this->studentFiles = $student->documents;
-            $this->studentNameForFiles = $student->nama_lengkap;
-            $this->showFilesModal = true;
-        }
     }
 
     public function saveQuickEdit(): void

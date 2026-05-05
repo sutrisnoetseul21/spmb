@@ -247,6 +247,10 @@ Route::middleware('school.resolve')->group(function () {
             return view('pendaftaran-view', ['student' => $student]);
         })->name('pendaftaran.view');
 
+        Route::get('/pendaftaran/berkas/{student}', function (\App\Models\Student $student) {
+            return view('pendaftaran-berkas', ['student' => $student]);
+        })->name('pendaftaran.berkas');
+
 
         Route::get('/daftar-peserta', function () {
             return view('daftar-peserta');
