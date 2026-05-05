@@ -4,14 +4,25 @@ Akun **Input Peserta** adalah peran yang ditujukan untuk petugas di loket pendaf
 
 ## Karakteristik Utama
 - **Fokus Entri Data**: Fungsi utama akun ini adalah memasukkan data baru ke dalam sistem.
-- **Akses Terbatas**: Tidak memiliki akses ke konfigurasi sistem atau manajemen pengguna.
-- **Alur Kerja**: Bertindak sebagai garda terdepan dalam pengumpulan data awal sebelum masuk ke tahap verifikasi oleh Admin Sekolah.
+- **Akses Dashboard Terpusat**: Seluruh pekerjaan dilakukan melalui `/dashboard-panitia`.
+- **Tanpa Akses Admin Panel**: Akun ini **tidak diizinkan** masuk ke halaman `/adminspmb` (Filament Admin Panel).
+- **Sistem Izin Granular**: Hak akses ke menu dashboard (seperti Pindah Jalur, Cabut Berkas, dll) diatur secara fleksibel oleh Admin Sekolah melalui menu Izin Akses.
 
-## Daftar Izin (Permissions)
-Secara umum, Input Peserta memiliki izin:
-- `create_student`: Menambah data calon peserta didik baru.
-- `view_student`: Melihat daftar peserta yang telah diinput sendiri atau dalam satu sekolah.
-- `update_student`: Mengubah data peserta selama statusnya masih "Draft" atau belum diverifikasi.
+## Daftar Izin (Dashboard Permissions)
+Izin akses dapat dikelola secara individual oleh Admin Sekolah meliputi:
+- `Registrasi Siswa Baru`: Input data peserta.
+- `Daftar Peserta`: Melihat data yang masuk.
+- `Pindah Jalur`: Memproses mutasi jalur.
+- `Cabut Berkas`: Membatalkan pendaftaran.
+- `Berkas Siswa`: Verifikasi dokumen.
+- `Verifikasi & Pengumuman`: Pusat kelulusan.
+- `Rekap & Laporan`: Melihat statistik.
+- `Live Ranking`: Pantauan peringkat.
+- `Cetak Berkas`: Output dokumen.
+- `Pengaturan SPMB`: Konfigurasi jadwal/kuota.
+
+> [!IMPORTANT]
+> Secara default, Input Peserta **tidak memiliki akses** ke **Pengaturan Aplikasi** untuk menjaga keamanan identitas sistem.
 
 ## Tanggung Jawab
 1. Menginput data calon peserta didik secara akurat sesuai dengan berkas yang diberikan.

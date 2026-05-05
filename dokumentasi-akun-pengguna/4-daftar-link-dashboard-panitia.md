@@ -16,10 +16,11 @@ Berikut adalah daftar link navigasi yang tersedia pada Dashboard Panitia (Fronte
 | Nama Fitur | Link URL | Fungsi |
 |:---|:---|:---|
 | **Cabut Berkas** | `/cabut-berkas` | Memproses pembatalan pendaftaran siswa. |
+| **Verifikasi & Pengumuman** | `/verifikasi-pengumuman` | Pusat verifikasi dan pengumuman hasil (Placeholder). |
 | **Rekap & Laporan** | `/rekap-laporan` | Melihat statistik pendaftaran dan laporan harian. |
 | **Live Ranking** | `/live-ranking` | Memantau peringkat siswa secara real-time. |
 | **Pengaturan SPMB** | `/pengaturan-spmb` | Mengatur profil sekolah, kuota jalur, dan jadwal. |
-| **Pengaturan Aplikasi** | `/pengaturan-aplikasi` | Mengatur branding dan konfigurasi sistem aplikasi. |
+| **Pengaturan Aplikasi** | `/pengaturan-aplikasi` | Mengatur branding dan konfigurasi sistem aplikasi (Hanya Admin). |
 
 ## Menu Akun & Profil
 | Nama Menu | Link URL | Fungsi |
@@ -35,4 +36,6 @@ Berikut adalah daftar link navigasi yang tersedia pada Dashboard Panitia (Fronte
 | **Jalur Pendaftaran** | `/jalur-pendaftaran` | Manajemen master jalur pendaftaran. |
 
 > [!NOTE]
-> Beberapa link di atas mungkin dibatasi aksesnya berdasarkan peran (Role) pengguna. Superadmin memiliki akses ke seluruh link di atas.
+> Akses ke menu di atas diatur secara granular melalui sistem **Izin Akses Menu**. Panitia (Inputer) hanya dapat melihat menu yang telah diaktifkan oleh Admin Sekolah melalui Pengaturan Aplikasi.
+>
+> Superadmin dan Admin Sekolah memiliki akses penuh secara default. Akun Panitia dilarang mengakses `/adminspmb`.
