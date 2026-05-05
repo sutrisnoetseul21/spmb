@@ -324,7 +324,6 @@
             
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 overflow-y-auto max-h-[50vh] p-1 custom-scrollbar">
                 
-                @php
                     $menus = [
                         'registrasi' => ['label' => 'Registrasi Siswa Baru', 'icon' => '📝'],
                         'daftar_peserta' => ['label' => 'Daftar Peserta (Data Siswa)', 'icon' => '👥'],
@@ -332,6 +331,7 @@
                         'cabut_berkas' => ['label' => 'Cabut Berkas', 'icon' => '❌'],
                         'berkas_siswa' => ['label' => 'Verifikasi Berkas Siswa', 'icon' => '📁'],
                         'verifikasi' => ['label' => 'Verifikasi & Pengumuman', 'icon' => '✅'],
+                        'ukur_jarak' => ['label' => 'Ukur Jarak', 'icon' => '📏'],
                         'rekap_laporan' => ['label' => 'Rekap & Laporan', 'icon' => '📊'],
                         'live_ranking' => ['label' => 'Live Ranking', 'icon' => '🏆'],
                         'cetak_berkas' => ['label' => 'Cetak Berkas', 'icon' => '🖨️'],

@@ -1,0 +1,109 @@
+<div class="bg-white rounded-3xl border border-slate-200 shadow-xl shadow-slate-200/50 overflow-hidden">
+    
+    <!-- Form Header -->
+    <div class="p-6 md:p-8 border-b border-slate-100 bg-slate-50/50">
+        <h2 class="text-xl font-bold text-slate-800">Form Identitas & Jarak</h2>
+        <p class="text-sm text-slate-500 mt-1">Masukkan data siswa dan hasil pengukuran dari sistem peta/pengukuran manual.</p>
+    </div>
+
+    <!-- Alert Messages -->
+    <div class="px-6 md:px-8 pt-6">
+        @if(session()->has('success'))
+            <div class="p-4 bg-emerald-50 border border-emerald-100 text-emerald-700 rounded-2xl flex items-center gap-3 animate-in fade-in slide-in-from-top-2 duration-500 shadow-sm mb-4">
+                <svg class="w-5 h-5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
+                <span class="text-xs font-bold">{{ session('success') }}</span>
+            </div>
+        @endif
+        @if(session()->has('error'))
+            <div class="p-4 bg-red-50 border border-red-100 text-red-700 rounded-2xl flex items-center gap-3 animate-in fade-in slide-in-from-top-2 duration-500 shadow-sm mb-4">
+                <svg class="w-5 h-5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"/></svg>
+                <span class="text-xs font-bold">{{ session('error') }}</span>
+            </div>
+        @endif
+    </div>
+
+    <!-- Form Content -->
+    <form wire:submit="save" class="p-6 md:p-8 pt-0 space-y-6">
+        
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <!-- Nama Siswa -->
+            <div class="space-y-2 md:col-span-2">
+                <label class="block text-sm font-bold text-slate-700">Nama Lengkap Siswa</label>
+                <input type="text" wire:model="nama_siswa" placeholder="Masukkan nama sesuai KK/Ijazah" 
+                    class="w-full px-4 py-3 bg-slate-50 border border-slate-200 focus:bg-white focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 rounded-xl font-medium text-sm transition-all @error('nama_siswa') border-red-300 bg-red-50 @enderror">
+                @error('nama_siswa') <span class="text-[10px] font-bold text-red-500 uppercase tracking-wider">{{ $message }}</span> @enderror
+            </div>
+
+            <!-- NISN -->
+            <div class="space-y-2">
+                <label class="block text-sm font-bold text-slate-700">NISN</label>
+                <input type="text" wire:model="nisn" placeholder="10 Digit Angka" maxlength="10"
+                    class="w-full px-4 py-3 bg-slate-50 border border-slate-200 focus:bg-white focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 rounded-xl font-medium text-sm transition-all @error('nisn') border-red-300 bg-red-50 @enderror">
+                @error('nisn') <span class="text-[10px] font-bold text-red-500 uppercase tracking-wider">{{ $message }}</span> @enderror
+            </div>
+
+            <!-- NIK -->
+            <div class="space-y-2">
+                <label class="block text-sm font-bold text-slate-700">NIK (Sesuai KK)</label>
+                <input type="text" wire:model="nik" placeholder="16 Digit Angka" maxlength="16"
+                    class="w-full px-4 py-3 bg-slate-50 border border-slate-200 focus:bg-white focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 rounded-xl font-medium text-sm transition-all @error('nik') border-red-300 bg-red-50 @enderror">
+                @error('nik') <span class="text-[10px] font-bold text-red-500 uppercase tracking-wider">{{ $message }}</span> @enderror
+            </div>
+
+            <!-- Jarak ke Sekolah -->
+            <div class="space-y-2 md:col-span-2">
+                <label class="block text-sm font-bold text-slate-700">Hasil Jarak ke Sekolah</label>
+                <div class="relative">
+                    <input type="number" wire:model="jarak_meter" placeholder="0" min="0"
+                        class="w-full pl-4 pr-20 py-3 bg-slate-50 border border-slate-200 focus:bg-white focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 rounded-xl font-bold text-lg transition-all text-slate-800 @error('jarak_meter') border-red-300 bg-red-50 @enderror">
+                    <div class="absolute inset-y-0 right-0 flex items-center pr-4 pointer-events-none">
+                        <span class="text-sm font-black text-slate-400 uppercase tracking-widest">Meter</span>
+                    </div>
+                </div>
+                @error('jarak_meter') <span class="text-[10px] font-bold text-red-500 uppercase tracking-wider">{{ $message }}</span> @enderror
+            </div>
+
+            <!-- Upload Bukti -->
+            <div class="space-y-2 md:col-span-2 mt-4">
+                <label class="block text-sm font-bold text-slate-700">Upload Bukti Jarak</label>
+                <p class="text-xs text-slate-500 mb-2">Lampirkan Surat Domisili, Kartu Keluarga, atau Tangkapan Layar Peta (Format: JPG/PNG/PDF, Max: 2MB).</p>
+                
+                <div class="relative border-2 border-dashed border-slate-300 rounded-2xl p-8 hover:bg-slate-50 hover:border-blue-400 transition-colors text-center group cursor-pointer @error('bukti_jarak') border-red-300 bg-red-50 @enderror">
+                    <input type="file" wire:model="bukti_jarak" accept=".jpg,.jpeg,.png,.pdf" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10">
+                    
+                    <div class="flex flex-col items-center justify-center space-y-3">
+                        <div class="w-12 h-12 rounded-full bg-blue-50 text-blue-500 flex items-center justify-center group-hover:scale-110 transition-transform">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/></svg>
+                        </div>
+                        <div>
+                            @if($bukti_jarak)
+                                <span class="text-sm font-bold text-blue-600">{{ $bukti_jarak->getClientOriginalName() }}</span>
+                            @else
+                                <span class="text-sm font-bold text-slate-600">Klik atau Drag file ke sini</span>
+                            @endif
+                        </div>
+                    </div>
+                    
+                    <!-- Loading Indicator -->
+                    <div wire:loading wire:target="bukti_jarak" class="absolute inset-0 bg-white/80 backdrop-blur-sm z-20 flex items-center justify-center rounded-2xl">
+                        <div class="flex items-center gap-2">
+                            <div class="w-5 h-5 border-2 border-blue-600 border-t-transparent rounded-full animate-spin"></div>
+                            <span class="text-xs font-bold text-blue-600 uppercase tracking-widest">Mengunggah...</span>
+                        </div>
+                    </div>
+                </div>
+                @error('bukti_jarak') <span class="text-[10px] font-bold text-red-500 uppercase tracking-wider block mt-1">{{ $message }}</span> @enderror
+            </div>
+        </div>
+
+        <!-- Submit Button -->
+        <div class="pt-6 border-t border-slate-100 flex justify-end">
+            <button type="submit" class="w-full sm:w-auto px-8 py-3.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-black text-xs uppercase tracking-widest shadow-lg shadow-blue-200 active:scale-95 transition-all flex items-center justify-center gap-2">
+                <svg wire:loading.remove wire:target="save" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                <div wire:loading wire:target="save" class="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+                <span wire:loading.remove wire:target="save">Simpan Data Jarak</span>
+                <span wire:loading wire:target="save">Menyimpan...</span>
+            </button>
+        </div>
+    </form>
+</div>

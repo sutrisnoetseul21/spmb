@@ -268,6 +268,10 @@ Route::middleware('school.resolve')->group(function () {
             return view('panitia.verifikasi-pengumuman');
         })->name('verifikasi-pengumuman');
 
+        Route::get('/ukur-jarak', function () {
+            return view('panitia.ukur-jarak');
+        })->name('ukur-jarak');
+
         Route::get('/live-ranking', function () {
             return view('panitia.live-ranking');
         })->name('live-ranking');
