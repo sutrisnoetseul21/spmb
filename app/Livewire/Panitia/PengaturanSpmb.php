@@ -138,6 +138,12 @@ class PengaturanSpmb extends Component
         ]);
 
         $school = SchoolInfo::find($this->schoolInfoId);
+
+        // Proteksi: Hanya Superadmin yang bisa mengubah Nama Sekolah dan NPSN
+        if (!Auth::user()->hasRole('superadmin')) {
+            $this->nama_sekolah = $school->nama_sekolah;
+            $this->npsn = $school->npsn;
+        }
         
         $updateData = [
             'nama_sekolah' => $this->nama_sekolah,

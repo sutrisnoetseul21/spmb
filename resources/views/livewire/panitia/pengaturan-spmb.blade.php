@@ -48,11 +48,11 @@
                 </div>
                 <div class="md:col-span-2">
                     <label class="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1.5 ml-1">Nama Sekolah Resmi</label>
-                    <input type="text" wire:model="nama_sekolah" class="w-full px-4 py-3 bg-slate-50 border-2 border-slate-300 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 rounded-2xl font-bold text-sm transition-all">
+                    <input type="text" wire:model="nama_sekolah" {{ !auth()->user()->hasRole('superadmin') ? 'disabled' : '' }} class="w-full px-4 py-3 bg-slate-50 border-2 border-slate-300 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 rounded-2xl font-bold text-sm transition-all {{ !auth()->user()->hasRole('superadmin') ? 'opacity-60 cursor-not-allowed bg-slate-100' : '' }}">
                 </div>
                 <div>
                     <label class="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1.5 ml-1">NPSN</label>
-                    <input type="text" wire:model="npsn" class="w-full px-4 py-3 bg-slate-50 border-2 border-slate-300 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 rounded-2xl font-bold text-sm transition-all">
+                    <input type="text" wire:model="npsn" {{ !auth()->user()->hasRole('superadmin') ? 'disabled' : '' }} class="w-full px-4 py-3 bg-slate-50 border-2 border-slate-300 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 rounded-2xl font-bold text-sm transition-all {{ !auth()->user()->hasRole('superadmin') ? 'opacity-60 cursor-not-allowed bg-slate-100' : '' }}">
                 </div>
                 <div class="md:col-span-2">
                     <label class="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1.5 ml-1">Kepala Sekolah</label>
