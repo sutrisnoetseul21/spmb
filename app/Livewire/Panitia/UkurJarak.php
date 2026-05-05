@@ -19,13 +19,33 @@ class UkurJarak extends Component
     public $jarak_meter;
     public $bukti_jarak; // File upload
 
-    protected $rules = [
-        'nama_siswa' => 'required|string|max:255',
-        'nisn' => 'required|numeric|digits:10',
-        'nik' => 'required|numeric|digits:16',
-        'jarak_meter' => 'required|numeric|min:0',
-        'bukti_jarak' => 'required|file|mimes:jpg,jpeg,png,pdf|max:2048', // Max 2MB
-    ];
+    public $student_id;
+
+    public function mount()
+    {
+        $id = request()->query('id');
+        if ($id) {
+            $student = Student::find($id);
+            if ($student) {
+                $this->student_id = $student->id;
+                $this->nama_siswa = $student->nama_lengkap;
+                $this->nisn = $student->nisn;
+                $this->nik = $student->nik;
+                $this->jarak_meter = $student->jarak_sekolah_meter;
+            }
+        }
+    }
+
+    public function rules()
+    {
+        return [
+            'nama_siswa' => 'required|string|max:255',
+            'nisn' => 'required|numeric|digits:10',
+            'nik' => 'required|numeric|digits:16',
+            'jarak_meter' => 'required|numeric|min:0',
+            'bukti_jarak' => ($this->student_id ? 'nullable|' : 'required|') . 'file|mimes:jpg,jpeg,png,pdf|max:2048',
+        ];
+    }
 
     protected $messages = [
         'nama_siswa.required' => 'Nama lengkap wajib diisi.',
@@ -47,7 +67,11 @@ class UkurJarak extends Component
         DB::beginTransaction();
         try {
             // Find or create student based on NIK or NISN
-            $student = Student::where('nik', $this->nik)->orWhere('nisn', $this->nisn)->first();
+            if ($this->student_id) {
+                $student = Student::find($this->student_id);
+            } else {
+                $student = Student::where('nik', $this->nik)->orWhere('nisn', $this->nisn)->first();
+            }
 
             if ($student) {
                 // Update existing
@@ -59,6 +83,9 @@ class UkurJarak extends Component
                     'nisn' => $this->nisn,
                 ]);
             } else {
+                $activeYear = \App\Models\AcademicYear::where('is_aktif', true)->first();
+                $schoolId = Auth::user()->school_info_id ?: \App\Models\SchoolInfo::first()?->id;
+
                 // Create new
                 $student = Student::create([
                     'nama_lengkap' => $this->nama_siswa,
@@ -66,6 +93,9 @@ class UkurJarak extends Component
                     'nik' => $this->nik,
                     'jarak_sekolah_meter' => $this->jarak_meter,
                     'created_by' => Auth::id(),
+                    // Assign active academic year and school info
+                    'academic_year_id' => $activeYear?->id,
+                    'school_info_id' => $schoolId,
                     // Since it's a manual entry of distance, we set status to draft
                     'status_seleksi' => 'draft',
                 ]);

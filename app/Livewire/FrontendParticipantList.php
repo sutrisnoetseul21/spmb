@@ -24,7 +24,7 @@ class FrontendParticipantList extends Component
     public string $sortField = 'created_at';
     public string $sortDirection = 'desc';
     
-    public string $currentTab = 'verified'; // verified, draft, deleted
+    public string $currentTab = 'verified'; // verified, draft, deleted, ukur_jarak
     public bool $showDeleteModal = false;
     public bool $showStatusModal = false;
     public $selectedStudentId; // Can be single ID or array of IDs for bulk
@@ -402,6 +402,7 @@ class FrontendParticipantList extends Component
                 'admissionPath:id,nama',
                 'schoolOfOrigin:id,nama',
                 'deletedBy:id,name',
+                'documents',
             ])
             ->where('school_info_id', $schoolId)
             ->whereHas('academicYear', fn (Builder $query) => $query->where('is_aktif', true));
@@ -413,7 +414,12 @@ class FrontendParticipantList extends Component
             if ($this->currentTab === 'verified') {
                 $query->where('status_seleksi', 'verified');
             } elseif ($this->currentTab === 'draft') {
-                $query->where('status_seleksi', 'draft');
+                $query->where('status_seleksi', 'draft')
+                      ->whereNotNull('admission_path_id');
+            } elseif ($this->currentTab === 'ukur_jarak') {
+                $query->where('status_seleksi', 'draft')
+                      ->whereNull('admission_path_id')
+                      ->whereNotNull('jarak_sekolah_meter');
             }
         }
 

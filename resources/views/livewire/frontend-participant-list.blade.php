@@ -62,6 +62,11 @@
                 <span>📝</span> Draft
             </div>
         </button>
+        <button wire:click="setTab('ukur_jarak')" class="flex-1 min-w-[150px] py-4 px-6 text-[11px] font-black uppercase tracking-widest border-b-2 transition-all {{ $currentTab === 'ukur_jarak' ? 'border-emerald-500 text-emerald-500 bg-emerald-50/30' : 'border-transparent text-slate-400 hover:text-slate-600 hover:bg-slate-50' }}">
+            <div class="flex items-center justify-center gap-2">
+                <span>📏</span> Ukur Jarak
+            </div>
+        </button>
         <button wire:click="setTab('deleted')" class="flex-1 min-w-[150px] py-4 px-6 text-[11px] font-black uppercase tracking-widest border-b-2 transition-all {{ $currentTab === 'deleted' ? 'border-rose-500 text-rose-500 bg-rose-50/30' : 'border-transparent text-slate-400 hover:text-slate-600 hover:bg-slate-50' }}">
             <div class="flex items-center justify-center gap-2">
                 <span>🗑️</span> Dihapus
@@ -70,6 +75,7 @@
     </div>
 
     <!-- Filter Bar -->
+    @if($currentTab !== 'ukur_jarak')
     <div class="p-4 sm:p-6 bg-slate-50 border-b border-slate-200 flex flex-col sm:flex-row gap-4">
         <div class="flex-1 relative group">
             <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-slate-400 group-focus-within:text-blue-500">
@@ -101,6 +107,7 @@
             </div>
         </div>
     </div>
+    @endif
 
     <!-- Table Section -->
     <div class="overflow-x-auto">
@@ -136,11 +143,16 @@
                             </span>
                         </button>
                     </th>
-                    <th class="px-6 py-4 text-xs font-extrabold text-slate-500 uppercase tracking-widest">Asal Sekolah</th>
-                    @if($currentTab !== 'deleted')
+                    @if($currentTab === 'ukur_jarak')
+                        <th class="px-6 py-4 text-xs font-extrabold text-slate-500 uppercase tracking-widest">NISN / NIK</th>
+                        <th class="px-6 py-4 text-xs font-extrabold text-slate-500 uppercase tracking-widest">Jarak (m)</th>
+                        <th class="px-6 py-4 text-xs font-extrabold text-slate-500 uppercase tracking-widest">Bukti</th>
+                    @elseif($currentTab !== 'deleted')
+                        <th class="px-6 py-4 text-xs font-extrabold text-slate-500 uppercase tracking-widest">Asal Sekolah</th>
                         <th class="px-6 py-4 text-xs font-extrabold text-slate-500 uppercase tracking-widest">Jalur</th>
                         <th class="px-6 py-4 text-xs font-extrabold text-slate-500 uppercase tracking-widest">Status</th>
                     @else
+                        <th class="px-6 py-4 text-xs font-extrabold text-slate-500 uppercase tracking-widest">Asal Sekolah</th>
                         <th class="px-6 py-4 text-xs font-extrabold text-slate-500 uppercase tracking-widest">Alasan Hapus</th>
                         <th class="px-6 py-4 text-xs font-extrabold text-slate-500 uppercase tracking-widest">Dihapus Oleh</th>
                     @endif
@@ -157,78 +169,124 @@
                         @endif
                         <td class="px-6 py-4 whitespace-nowrap text-sm font-extrabold text-blue-600">{{ $participant->no_pendaftaran }}</td>
                         <td class="px-6 py-4 whitespace-nowrap text-sm font-bold text-slate-900">{{ $participant->nama_lengkap }}</td>
-                        <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-600 font-medium truncate max-w-[12rem]" title="{{ $participant->schoolOfOrigin?->nama ?? '-' }}">
-                            {{ $participant->schoolOfOrigin?->nama ?? '-' }}
-                        </td>
-                        @if($currentTab !== 'deleted')
-                            <td class="px-6 py-4 whitespace-nowrap">
-                                <span class="inline-flex items-center px-3 py-1 rounded-full text-[11px] font-extrabold bg-blue-50 text-blue-700 border border-blue-100 uppercase tracking-tight">
-                                    {{ $participant->admissionPath?->nama ?? '-' }}
-                                </span>
+                        @if($currentTab === 'ukur_jarak')
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-600 font-medium">
+                                <div class="flex flex-col gap-1">
+                                    <span class="text-[10px] uppercase font-black text-slate-400">NISN: <span class="text-slate-700">{{ $participant->nisn ?? '-' }}</span></span>
+                                    <span class="text-[10px] uppercase font-black text-slate-400">NIK: <span class="text-slate-700">{{ $participant->nik ?? '-' }}</span></span>
+                                </div>
                             </td>
-                            <td class="px-6 py-4 whitespace-nowrap">
+                            <td class="px-6 py-4 whitespace-nowrap text-sm font-black text-slate-800">
+                                {{ number_format($participant->jarak_sekolah_meter, 0, ',', '.') }} <span class="text-slate-500 text-[10px] uppercase">m</span>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-blue-600 font-bold">
                                 @php
-                                    $statusClass = match($participant->status_seleksi) {
-                                        'verified' => 'bg-amber-50 text-amber-700 border-amber-200',
-                                        'accepted' => 'bg-emerald-50 text-emerald-700 border-emerald-200',
-                                        'rejected' => 'bg-rose-50 text-rose-700 border-rose-200',
-                                        'draft' => 'bg-slate-100 text-slate-600 border-slate-200',
-                                        'withdrawn' => 'bg-indigo-50 text-indigo-700 border-indigo-200',
-                                        default => 'bg-blue-50 text-blue-700 border-blue-200',
-                                    };
+                                    $doc = $participant->documents->where('jenis_dokumen', 'bukti_jarak')->first();
                                 @endphp
-                                <span class="inline-flex items-center px-3 py-1 rounded-full text-[11px] font-extrabold border {{ $statusClass }} uppercase tracking-tight">
-                                    {{ $this->statusLabel($participant->status_seleksi) }}
-                                </span>
+                                @if($doc)
+                                    <a href="{{ Storage::url($doc->file_path) }}" target="_blank" class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-blue-50 text-blue-700 rounded-lg hover:bg-blue-100 transition-colors">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg> Lihat
+                                    </a>
+                                @else
+                                    <span class="text-slate-400 italic text-xs">Tidak ada</span>
+                                @endif
                             </td>
                         @else
-                            <td class="px-6 py-4 whitespace-nowrap text-sm text-rose-600 font-bold italic">
-                                {{ $participant->alasan_hapus ?? '-' }}
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-600 font-medium truncate max-w-[12rem]" title="{{ $participant->schoolOfOrigin?->nama ?? '-' }}">
+                                {{ $participant->schoolOfOrigin?->nama ?? '-' }}
                             </td>
-                            <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-600 font-bold">
-                                {{ $participant->deletedBy?->name ?? 'System' }}
-                            </td>
+                            @if($currentTab !== 'deleted')
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <span class="inline-flex items-center px-3 py-1 rounded-full text-[11px] font-extrabold bg-blue-50 text-blue-700 border border-blue-100 uppercase tracking-tight">
+                                        {{ $participant->admissionPath?->nama ?? '-' }}
+                                    </span>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    @php
+                                        $statusClass = match($participant->status_seleksi) {
+                                            'verified' => 'bg-amber-50 text-amber-700 border-amber-200',
+                                            'accepted' => 'bg-emerald-50 text-emerald-700 border-emerald-200',
+                                            'rejected' => 'bg-rose-50 text-rose-700 border-rose-200',
+                                            'draft' => 'bg-slate-100 text-slate-600 border-slate-200',
+                                            'withdrawn' => 'bg-indigo-50 text-indigo-700 border-indigo-200',
+                                            default => 'bg-blue-50 text-blue-700 border-blue-200',
+                                        };
+                                    @endphp
+                                    <span class="inline-flex items-center px-3 py-1 rounded-full text-[11px] font-extrabold border {{ $statusClass }} uppercase tracking-tight">
+                                        {{ $this->statusLabel($participant->status_seleksi) }}
+                                    </span>
+                                </td>
+                            @else
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-rose-600 font-bold italic">
+                                    {{ $participant->alasan_hapus ?? '-' }}
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-600 font-bold">
+                                    {{ $participant->deletedBy?->name ?? 'System' }}
+                                </td>
+                            @endif
                         @endif
                         <td class="px-6 py-4 whitespace-nowrap text-center">
                             <div class="flex items-center justify-center gap-1.5">
                                 @if(!$participant->trashed())
-                                    <button 
-                                        type="button" 
-                                        wire:click="openStatusModal({{ $participant->id }})" 
-                                        class="p-2 bg-emerald-500 hover:bg-emerald-600 text-white rounded-lg shadow-sm transform hover:-translate-y-0.5 transition-all" 
-                                        title="Ubah Status" 
-                                    >
-                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V1M17.5 2.5l-10 10L15 15l10-10z"/></svg>
-                                    </button>
+                                    @if($currentTab === 'ukur_jarak')
+                                        <a href="{{ route('pendaftaran.view', $participant) }}" class="p-2 bg-blue-500 hover:bg-blue-600 text-white rounded-lg shadow-sm transform hover:-translate-y-0.5 transition-all" title="Lihat Detail">
+                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                                        </a>
 
-                                    <a href="{{ route('pendaftaran.view', $participant) }}" class="p-2 bg-blue-500 hover:bg-blue-600 text-white rounded-lg shadow-sm transform hover:-translate-y-0.5 transition-all" title="Lihat Detail">
-                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
-                                    </a>
+                                        <a href="{{ url('/ukur-jarak?id=' . $participant->id) }}" class="p-2 bg-amber-400 hover:bg-amber-500 text-slate-900 rounded-lg shadow-sm transform hover:-translate-y-0.5 transition-all" title="Edit Jarak">
+                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+                                        </a>
 
-                                    <a 
-                                        href="{{ route('pendaftaran.berkas', $participant) }}" 
-                                        class="p-2 bg-indigo-500 hover:bg-indigo-600 text-white rounded-lg shadow-sm transform hover:-translate-y-0.5 transition-all" 
-                                        title="Manajemen Berkas"
-                                    >
-                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12.75V12A2.25 2.25 0 014.5 9.75h15A2.25 2.25 0 0121.75 12v.75m-8.69-6.44l-2.12-2.12a1.5 1.5 0 00-1.061-.44H4.5A2.25 2.25 0 002.25 6v12a2.25 2.25 0 002.25 2.25h15A2.25 2.25 0 0021.75 18V9a2.25 2.25 0 00-2.25-2.25h-5.379a1.5 1.5 0 01-1.06-.44z" /></svg>
-                                    </a>
+                                        <a href="{{ route('pendaftaran.berkas', $participant) }}" class="p-2 bg-indigo-500 hover:bg-indigo-600 text-white rounded-lg shadow-sm transform hover:-translate-y-0.5 transition-all" title="Manajemen Berkas">
+                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12.75V12A2.25 2.25 0 014.5 9.75h15A2.25 2.25 0 0121.75 12v.75m-8.69-6.44l-2.12-2.12a1.5 1.5 0 00-1.061-.44H4.5A2.25 2.25 0 002.25 6v12a2.25 2.25 0 002.25 2.25h15A2.25 2.25 0 0021.75 18V9a2.25 2.25 0 00-2.25-2.25h-5.379a1.5 1.5 0 01-1.06-.44z" /></svg>
+                                        </a>
 
-                                    <a href="{{ route('pendaftaran.edit', $participant) }}" class="p-2 bg-amber-400 hover:bg-amber-500 text-slate-900 rounded-lg shadow-sm transform hover:-translate-y-0.5 transition-all" title="Edit Data">
-                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
-                                    </a>
+                                        <button type="button" wire:click="deleteParticipant({{ $participant->id }})" class="p-2 bg-rose-500 hover:bg-rose-600 text-white rounded-lg shadow-sm transform hover:-translate-y-0.5 transition-all" title="Hapus Data">
+                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                                        </button>
 
-                                    <button 
-                                        type="button" 
-                                        wire:click="deleteParticipant({{ $participant->id }})" 
-                                        class="p-2 bg-rose-500 hover:bg-rose-600 text-white rounded-lg shadow-sm transform hover:-translate-y-0.5 transition-all" 
-                                        title="Hapus Data"
-                                    >
-                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
-                                    </button>
+                                        <a href="{{ route('admin.students.print', $participant) }}" target="_blank" class="p-2 bg-slate-600 hover:bg-slate-700 text-white rounded-lg shadow-sm transform hover:-translate-y-0.5 transition-all" title="Cetak Berkas">
+                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+                                        </a>
+                                    @else
+                                        <button 
+                                            type="button" 
+                                            wire:click="openStatusModal({{ $participant->id }})" 
+                                            class="p-2 bg-emerald-500 hover:bg-emerald-600 text-white rounded-lg shadow-sm transform hover:-translate-y-0.5 transition-all" 
+                                            title="Ubah Status" 
+                                        >
+                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V1M17.5 2.5l-10 10L15 15l10-10z"/></svg>
+                                        </button>
 
-                                    <a href="{{ route('admin.students.print', $participant) }}" target="_blank" class="p-2 bg-slate-600 hover:bg-slate-700 text-white rounded-lg shadow-sm transform hover:-translate-y-0.5 transition-all" title="Cetak Berkas">
-                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
-                                    </a>
+                                        <a href="{{ route('pendaftaran.view', $participant) }}" class="p-2 bg-blue-500 hover:bg-blue-600 text-white rounded-lg shadow-sm transform hover:-translate-y-0.5 transition-all" title="Lihat Detail">
+                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                                        </a>
+
+                                        <a 
+                                            href="{{ route('pendaftaran.berkas', $participant) }}" 
+                                            class="p-2 bg-indigo-500 hover:bg-indigo-600 text-white rounded-lg shadow-sm transform hover:-translate-y-0.5 transition-all" 
+                                            title="Manajemen Berkas"
+                                        >
+                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12.75V12A2.25 2.25 0 014.5 9.75h15A2.25 2.25 0 0121.75 12v.75m-8.69-6.44l-2.12-2.12a1.5 1.5 0 00-1.061-.44H4.5A2.25 2.25 0 002.25 6v12a2.25 2.25 0 002.25 2.25h15A2.25 2.25 0 0021.75 18V9a2.25 2.25 0 00-2.25-2.25h-5.379a1.5 1.5 0 01-1.06-.44z" /></svg>
+                                        </a>
+
+                                        <a href="{{ route('pendaftaran.edit', $participant) }}" class="p-2 bg-amber-400 hover:bg-amber-500 text-slate-900 rounded-lg shadow-sm transform hover:-translate-y-0.5 transition-all" title="Edit Data">
+                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+                                        </a>
+
+                                        <button 
+                                            type="button" 
+                                            wire:click="deleteParticipant({{ $participant->id }})" 
+                                            class="p-2 bg-rose-500 hover:bg-rose-600 text-white rounded-lg shadow-sm transform hover:-translate-y-0.5 transition-all" 
+                                            title="Hapus Data"
+                                        >
+                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                                        </button>
+
+                                        <a href="{{ route('admin.students.print', $participant) }}" target="_blank" class="p-2 bg-slate-600 hover:bg-slate-700 text-white rounded-lg shadow-sm transform hover:-translate-y-0.5 transition-all" title="Cetak Berkas">
+                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+                                        </a>
+                                    @endif
                                 @else
                                     <button 
                                         type="button" 
