@@ -93,6 +93,20 @@
                     </div>
                 </div>
                 @error('bukti_jarak') <span class="text-[10px] font-bold text-red-500 uppercase tracking-wider block mt-1">{{ $message }}</span> @enderror
+                
+                @if($existing_bukti_url && !$bukti_jarak)
+                    <div class="mt-4 p-4 bg-blue-50 border border-blue-100 rounded-2xl">
+                        <p class="text-[10px] font-black text-blue-500 uppercase tracking-widest mb-3">Dokumen Tersimpan</p>
+                        @if(in_array(strtolower($existing_bukti_ext), ['jpg', 'jpeg', 'png', 'webp']))
+                            <img src="{{ $existing_bukti_url }}" alt="Bukti" class="max-h-48 rounded-xl border border-blue-200 shadow-sm mx-auto">
+                        @else
+                            <a href="{{ $existing_bukti_url }}" target="_blank" class="inline-flex items-center gap-2 px-4 py-2 bg-white text-blue-600 text-xs font-bold rounded-xl border border-blue-200 hover:bg-blue-600 hover:text-white transition-colors">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+                                Lihat Dokumen PDF Saat Ini
+                            </a>
+                        @endif
+                    </div>
+                @endif
             </div>
         </div>
 

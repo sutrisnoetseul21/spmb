@@ -144,6 +144,21 @@ class FrontendParticipantList extends Component
         return false;
     }
 
+    public $viewUkurJarakStudentId;
+    public $showUkurJarakViewModal = false;
+
+    public function openUkurJarakViewModal(int $id): void
+    {
+        $this->viewUkurJarakStudentId = $id;
+        $this->showUkurJarakViewModal = true;
+    }
+
+    public function getUkurJarakStudentProperty()
+    {
+        if (!$this->viewUkurJarakStudentId) return null;
+        return Student::with('documents')->find($this->viewUkurJarakStudentId);
+    }
+
     public function canDelete(Student $student): bool
     {
         $user = auth()->user();
@@ -154,7 +169,10 @@ class FrontendParticipantList extends Component
         // Inputer can delete if they created it
         if ($user->hasRole('input_peserta') && $student->created_by === $user->id) return true;
         
-        // Admin sekolah CANNOT delete (as per instructions)
+        // Admin sekolah can delete if it's ukur_jarak (draft and no path)
+        if ($user->hasRole('admin_sekolah') && $student->status_seleksi === 'draft' && is_null($student->admission_path_id)) return true;
+
+        // Admin sekolah CANNOT delete (as per instructions) for normal students
         return false;
     }
 

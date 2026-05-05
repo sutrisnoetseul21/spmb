@@ -229,9 +229,9 @@
                             <div class="flex items-center justify-center gap-1.5">
                                 @if(!$participant->trashed())
                                     @if($currentTab === 'ukur_jarak')
-                                        <a href="{{ route('pendaftaran.view', $participant) }}" class="p-2 bg-blue-500 hover:bg-blue-600 text-white rounded-lg shadow-sm transform hover:-translate-y-0.5 transition-all" title="Lihat Detail">
+                                        <button type="button" wire:click="openUkurJarakViewModal({{ $participant->id }})" class="p-2 bg-blue-500 hover:bg-blue-600 text-white rounded-lg shadow-sm transform hover:-translate-y-0.5 transition-all" title="Lihat Detail">
                                             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
-                                        </a>
+                                        </button>
 
                                         <a href="{{ url('/ukur-jarak?id=' . $participant->id) }}" class="p-2 bg-amber-400 hover:bg-amber-500 text-slate-900 rounded-lg shadow-sm transform hover:-translate-y-0.5 transition-all" title="Edit Jarak">
                                             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
@@ -718,6 +718,65 @@
                     <button type="button" wire:click="$set('showQuickEdit', false)" class="w-full inline-flex justify-center rounded-2xl border-2 border-slate-200 px-6 py-3.5 bg-white text-xs font-black text-slate-600 uppercase tracking-widest hover:bg-slate-50 transition-all sm:w-auto">
                         BATAL
                     </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    @endif
+    <!-- Ukur Jarak View Modal -->
+    @if($showUkurJarakViewModal && $this->ukurJarakStudent)
+    <div class="fixed inset-0 z-[60] overflow-y-auto" aria-labelledby="modal-title" role="dialog" aria-modal="true">
+        <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
+            <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm transition-opacity" aria-hidden="true" wire:click="$set('showUkurJarakViewModal', false)"></div>
+
+            <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
+
+            <div class="inline-block align-bottom bg-white rounded-3xl text-left overflow-hidden shadow-2xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full animate-in zoom-in-95 duration-300 border border-slate-200">
+                <div class="bg-white px-6 pt-8 pb-6 sm:px-8 sm:pt-10">
+                    <div class="flex items-center justify-between mb-6">
+                        <h3 class="text-xl font-black text-slate-900 leading-tight">Detail Ukur Jarak</h3>
+                        <button wire:click="$set('showUkurJarakViewModal', false)" class="p-2 bg-slate-100 text-slate-400 hover:text-slate-600 rounded-xl transition-colors">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M6 18L18 6M6 6l12 12"/></svg>
+                        </button>
+                    </div>
+                    
+                    <div class="space-y-4">
+                        <div class="grid grid-cols-3 gap-2 border-b border-slate-100 pb-2">
+                            <span class="text-xs font-bold text-slate-500">Nama Lengkap</span>
+                            <span class="text-sm font-black text-slate-900 col-span-2">{{ $this->ukurJarakStudent->nama_lengkap }}</span>
+                        </div>
+                        <div class="grid grid-cols-3 gap-2 border-b border-slate-100 pb-2">
+                            <span class="text-xs font-bold text-slate-500">NIK</span>
+                            <span class="text-sm font-black text-slate-900 col-span-2">{{ $this->ukurJarakStudent->nik }}</span>
+                        </div>
+                        <div class="grid grid-cols-3 gap-2 border-b border-slate-100 pb-2">
+                            <span class="text-xs font-bold text-slate-500">NISN</span>
+                            <span class="text-sm font-black text-slate-900 col-span-2">{{ $this->ukurJarakStudent->nisn }}</span>
+                        </div>
+                        <div class="grid grid-cols-3 gap-2 border-b border-slate-100 pb-2">
+                            <span class="text-xs font-bold text-slate-500">Jarak</span>
+                            <span class="text-sm font-black text-emerald-600 col-span-2">{{ number_format($this->ukurJarakStudent->jarak_sekolah_meter, 0, ',', '.') }} Meter</span>
+                        </div>
+                        <div class="pt-4">
+                            <span class="text-xs font-black text-slate-500 uppercase tracking-widest block mb-3">Bukti Jarak</span>
+                            @php
+                                $doc = $this->ukurJarakStudent->documents->where('jenis_dokumen', 'bukti_jarak')->first();
+                            @endphp
+                            @if($doc)
+                                @if(in_array(pathinfo($doc->file_path, PATHINFO_EXTENSION), ['jpg', 'jpeg', 'png', 'webp']))
+                                    <img src="{{ Storage::url($doc->file_path) }}" alt="Bukti Jarak" class="w-full rounded-2xl border-2 border-slate-100 shadow-sm max-h-[300px] object-contain bg-slate-50">
+                                @else
+                                    <div class="p-6 bg-slate-50 rounded-2xl border-2 border-slate-100 text-center">
+                                        <svg class="w-12 h-12 text-slate-400 mx-auto mb-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
+                                        <p class="text-sm font-bold text-slate-600 mb-4">Dokumen berupa PDF</p>
+                                        <a href="{{ Storage::url($doc->file_path) }}" target="_blank" class="inline-flex px-4 py-2 bg-blue-500 text-white text-xs font-black rounded-lg hover:bg-blue-600 transition-colors">Buka PDF</a>
+                                    </div>
+                                @endif
+                            @else
+                                <div class="p-4 bg-slate-50 rounded-xl text-center text-sm font-medium text-slate-500">Tidak ada bukti yang diunggah.</div>
+                            @endif
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>

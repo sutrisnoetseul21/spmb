@@ -21,17 +21,26 @@ class UkurJarak extends Component
 
     public $student_id;
 
+    public $existing_bukti_url;
+    public $existing_bukti_ext;
+
     public function mount()
     {
         $id = request()->query('id');
         if ($id) {
-            $student = Student::find($id);
+            $student = Student::with('documents')->find($id);
             if ($student) {
                 $this->student_id = $student->id;
                 $this->nama_siswa = $student->nama_lengkap;
                 $this->nisn = $student->nisn;
                 $this->nik = $student->nik;
                 $this->jarak_meter = $student->jarak_sekolah_meter;
+                
+                $doc = $student->documents->where('jenis_dokumen', 'bukti_jarak')->first();
+                if ($doc) {
+                    $this->existing_bukti_url = \Illuminate\Support\Facades\Storage::url($doc->file_path);
+                    $this->existing_bukti_ext = pathinfo($doc->file_path, PATHINFO_EXTENSION);
+                }
             }
         }
     }
