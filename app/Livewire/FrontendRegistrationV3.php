@@ -25,7 +25,7 @@ class FrontendRegistrationV3 extends Component
     public $tanggal_mendaftar;
     public $admission_path_id;
     public $school_of_origin_id;
-    public $status_seleksi = 'draft';
+    public $status_seleksi = 'verified';
     public $searchOriginSchool = '';
     
     // Step 2: Data Diri
@@ -80,6 +80,9 @@ class FrontendRegistrationV3 extends Component
     ];
     
     public $achievements_data = []; // Repeater: nama_lomba, tingkat, tahun, peringkat, skor, file_piagam
+    
+    // Berkas Pendukung Jalur (upload bukti jarak / raport / piagam)
+    public $berkas_pendukung_jalur;
     
     // Step 6: Dokumen & Bantuan
     public $documents_data = []; // Repeater: jenis_dokumen, file_path
@@ -426,6 +429,17 @@ class FrontendRegistrationV3 extends Component
                 }
             }
 
+            // Save Berkas Pendukung Jalur
+            if ($this->berkas_pendukung_jalur) {
+                $selectedPath = AdmissionPath::find($this->admission_path_id);
+                $jenisLabel = ($selectedPath?->dasar_seleksi === 'jarak') ? 'Bukti Jarak (Surat Domisili/KK)' : 'Bukti Nilai (Raport/Piagam)';
+                $filePath = $this->berkas_pendukung_jalur->store('student-docs', 'public');
+                $student->documents()->create([
+                    'jenis_dokumen' => $jenisLabel,
+                    'file_path' => $filePath,
+                ]);
+            }
+
             DB::commit();
 
             // Bersihkan sesi google
@@ -512,8 +526,12 @@ class FrontendRegistrationV3 extends Component
             if ($schedule->tgl_pendaftaran_3) $registrationDates[$schedule->tgl_pendaftaran_3->format('Y-m-d')] = $schedule->tgl_pendaftaran_3->locale('id')->isoFormat('dddd, D MMMM YYYY');
         }
 
+        $admissionPaths = AdmissionPath::where('school_info_id', $this->school_info_id)->where('academic_year_id', $this->academic_year_id)->get();
+        $selectedDasarSeleksi = $admissionPaths->firstWhere('id', $this->admission_path_id)?->dasar_seleksi;
+
         return view('livewire.frontend-registration-v3', [
-            'admissionPaths' => AdmissionPath::where('school_info_id', $this->school_info_id)->where('academic_year_id', $this->academic_year_id)->get(),
+            'admissionPaths' => $admissionPaths,
+            'selectedDasarSeleksi' => $selectedDasarSeleksi,
             'schoolsOfOrigin' => SchoolOfOrigin::where('nama', 'like', '%' . $this->searchOriginSchool . '%')
                                 ->orWhere('npsn', 'like', '%' . $this->searchOriginSchool . '%')
                                 ->orderBy('nama')
