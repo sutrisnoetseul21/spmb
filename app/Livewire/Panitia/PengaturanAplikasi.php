@@ -171,7 +171,16 @@ class PengaturanAplikasi extends Component
         $user = User::findOrFail($id);
         $this->user_name = $user->name;
         $this->user_permissions = $user->dashboard_permissions ?? [
+            'registrasi' => true,
+            'daftar_peserta' => true,
             'pindah_jalur' => false,
+            'cabut_berkas' => false,
+            'berkas_siswa' => true,
+            'verifikasi' => false,
+            'rekap_laporan' => false,
+            'live_ranking' => false,
+            'cetak_berkas' => true,
+            'pengaturan_spmb' => false,
         ];
         $this->showPermissionModal = true;
     }
@@ -192,7 +201,18 @@ class PengaturanAplikasi extends Component
         if (!$this->userId) { 
             $user->assignRole('input_peserta'); 
             // Default permissions for new panitia
-            $user->update(['dashboard_permissions' => ['pindah_jalur' => false]]);
+            $user->update(['dashboard_permissions' => [
+                'registrasi' => true,
+                'daftar_peserta' => true,
+                'pindah_jalur' => false,
+                'cabut_berkas' => false,
+                'berkas_siswa' => true,
+                'verifikasi' => false,
+                'rekap_laporan' => false,
+                'live_ranking' => false,
+                'cetak_berkas' => true,
+                'pengaturan_spmb' => false,
+            ]]);
         }
         $this->showUserModal = false;
         session()->flash('success', 'Akun panitia berhasil disimpan.');

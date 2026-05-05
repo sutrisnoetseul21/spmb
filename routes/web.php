@@ -264,6 +264,10 @@ Route::middleware('school.resolve')->group(function () {
             return view('panitia.pindah-jalur');
         })->name('pindah-jalur');
 
+        Route::get('/verifikasi-pengumuman', function () {
+            return view('panitia.verifikasi-pengumuman');
+        })->name('verifikasi-pengumuman');
+
         Route::get('/live-ranking', function () {
             return view('panitia.live-ranking');
         })->name('live-ranking');

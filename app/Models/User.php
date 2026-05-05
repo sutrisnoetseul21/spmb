@@ -60,6 +60,6 @@ class User extends Authenticatable implements FilamentUser
     {
         // Allow access if user is superadmin or has the panel_user role
         // or just return true if they are logged in and have any relevant role
-        return $this->hasRole(['superadmin', 'admin_sekolah', 'input_peserta']);
+        return $this->hasRole(['superadmin', 'admin_sekolah']);
     }
 }

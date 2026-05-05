@@ -114,6 +114,7 @@
     <div class="dashboard-container">
         <!-- BARIS 1 -->
         <!-- 1. Input Siswa Baru -->
+        @if(Auth::user()->hasAnyRole(['superadmin', 'admin_sekolah']) || (isset(Auth::user()->dashboard_permissions['registrasi']) && Auth::user()->dashboard_permissions['registrasi']))
         <a href="{{ public_url('/pendaftaran') }}" class="menu-card card-primary">
             <div class="menu-icon-wrapper">
                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
@@ -123,8 +124,10 @@
             <h2 class="menu-title">Registrasi Siswa Baru</h2>
             <p class="menu-desc">Formulir pendaftaran untuk menginput data peserta didik baru secara manual.</p>
         </a>
+        @endif
 
         <!-- 2. Daftar Peserta -->
+        @if(Auth::user()->hasAnyRole(['superadmin', 'admin_sekolah']) || (isset(Auth::user()->dashboard_permissions['daftar_peserta']) && Auth::user()->dashboard_permissions['daftar_peserta']))
         <a href="{{ public_url('/daftar-peserta') }}" class="menu-card card-success">
             <div class="menu-icon-wrapper">
                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
@@ -134,6 +137,7 @@
             <h2 class="menu-title">Daftar Peserta</h2>
             <p class="menu-desc">Kelola dan pantau seluruh peserta didik yang telah terdaftar di sekolah ini.</p>
         </a>
+        @endif
 
         <!-- 3. Pindah Jalur -->
         @if(Auth::user()->hasAnyRole(['superadmin', 'admin_sekolah']) || (isset(Auth::user()->dashboard_permissions['pindah_jalur']) && Auth::user()->dashboard_permissions['pindah_jalur']))
@@ -150,6 +154,7 @@
 
         <!-- BARIS 2 -->
         <!-- 4. Cabut Berkas -->
+        @if(Auth::user()->hasAnyRole(['superadmin', 'admin_sekolah']) || (isset(Auth::user()->dashboard_permissions['cabut_berkas']) && Auth::user()->dashboard_permissions['cabut_berkas']))
         <a href="{{ public_url('/cabut-berkas') }}" class="menu-card card-danger">
             <div class="menu-icon-wrapper">
                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
@@ -159,8 +164,10 @@
             <h2 class="menu-title">Cabut Berkas</h2>
             <p class="menu-desc">Proses pembatalan pendaftaran dan penarikan berkas peserta.</p>
         </a>
+        @endif
 
         <!-- 5. Berkas Siswa -->
+        @if(Auth::user()->hasAnyRole(['superadmin', 'admin_sekolah']) || (isset(Auth::user()->dashboard_permissions['berkas_siswa']) && Auth::user()->dashboard_permissions['berkas_siswa']))
         <a href="{{ public_url('/pendaftaran/berkas') }}" class="menu-card card-pink">
             <div class="menu-icon-wrapper">
                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
@@ -170,9 +177,11 @@
             <h2 class="menu-title">Berkas Siswa</h2>
             <p class="menu-desc">Kelola dan verifikasi dokumen persyaratan yang diunggah oleh peserta didik.</p>
         </a>
+        @endif
 
         <!-- 6. Verifikasi dan Pengumuman -->
-        <a href="#" class="menu-card card-primary">
+        @if(Auth::user()->hasAnyRole(['superadmin', 'admin_sekolah']) || (isset(Auth::user()->dashboard_permissions['verifikasi']) && Auth::user()->dashboard_permissions['verifikasi']))
+        <a href="{{ public_url('/verifikasi-pengumuman') }}" class="menu-card card-primary">
             <div class="menu-icon-wrapper">
                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
@@ -181,8 +190,10 @@
             <h2 class="menu-title">Verifikasi & Pengumuman</h2>
             <p class="menu-desc">Pusat verifikasi berkas pendaftaran dan pengelolaan pengumuman hasil seleksi siswa.</p>
         </a>
+        @endif
 
         <!-- 7. Rekap & Laporan -->
+        @if(Auth::user()->hasAnyRole(['superadmin', 'admin_sekolah']) || (isset(Auth::user()->dashboard_permissions['rekap_laporan']) && Auth::user()->dashboard_permissions['rekap_laporan']))
         <a href="{{ public_url('/rekap-laporan') }}" class="menu-card card-indigo">
             <div class="menu-icon-wrapper">
                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
@@ -193,8 +204,10 @@
             <h2 class="menu-title">Rekap & Laporan</h2>
             <p class="menu-desc">Ringkasan total pendaftar dan laporan harian dalam satu halaman terpadu.</p>
         </a>
+        @endif
 
         <!-- 8. Live Ranking -->
+        @if(Auth::user()->hasAnyRole(['superadmin', 'admin_sekolah']) || (isset(Auth::user()->dashboard_permissions['live_ranking']) && Auth::user()->dashboard_permissions['live_ranking']))
         <a href="{{ public_url('/live-ranking') }}" class="menu-card card-warning">
             <div class="menu-icon-wrapper">
                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
@@ -204,9 +217,11 @@
             <h2 class="menu-title">Live Ranking</h2>
             <p class="menu-desc">Pantau peringkat pendaftar secara langsung berdasarkan kriteria seleksi.</p>
         </a>
+        @endif
 
         <!-- BARIS 3 -->
         <!-- 9. Cetak Berkas -->
+        @if(Auth::user()->hasAnyRole(['superadmin', 'admin_sekolah']) || (isset(Auth::user()->dashboard_permissions['cetak_berkas']) && Auth::user()->dashboard_permissions['cetak_berkas']))
         <a href="{{ public_url('/cetak-berkas') }}" class="menu-card card-orange">
             <div class="menu-icon-wrapper">
                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
@@ -216,8 +231,10 @@
             <h2 class="menu-title">Cetak Berkas</h2>
             <p class="menu-desc">Cetak bukti daftar, nomor ujian, dan dokumen lainnya.</p>
         </a>
+        @endif
 
         <!-- 10. Pengaturan SPMB -->
+        @if(Auth::user()->hasAnyRole(['superadmin', 'admin_sekolah']) || (isset(Auth::user()->dashboard_permissions['pengaturan_spmb']) && Auth::user()->dashboard_permissions['pengaturan_spmb']))
         <a href="{{ public_url('/pengaturan-spmb') }}" class="menu-card card-teal">
             <div class="menu-icon-wrapper">
                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
@@ -228,8 +245,10 @@
             <h2 class="menu-title">Pengaturan SPMB</h2>
             <p class="menu-desc">Pusat kendali jalur pendaftaran, jadwal/timeline, kriteria seleksi, dan profil sekolah.</p>
         </a>
+        @endif
 
         <!-- 11. Pengaturan Aplikasi -->
+        @if(Auth::user()->hasAnyRole(['superadmin', 'admin_sekolah']))
         <a href="{{ public_url('/pengaturan-aplikasi') }}" class="menu-card card-indigo">
             <div class="menu-icon-wrapper">
                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
@@ -240,6 +259,7 @@
             <h2 class="menu-title">Pengaturan Aplikasi</h2>
             <p class="menu-desc">Kelola identitas aplikasi, branding, dan konfigurasi umum sistem.</p>
         </a>
+        @endif
     </div>
 
     <footer class="footer">
