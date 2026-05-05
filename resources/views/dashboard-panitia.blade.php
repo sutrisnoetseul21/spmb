@@ -136,6 +136,7 @@
         </a>
 
         <!-- 3. Pindah Jalur -->
+        @if(Auth::user()->hasAnyRole(['superadmin', 'admin_sekolah']) || (isset(Auth::user()->dashboard_permissions['pindah_jalur']) && Auth::user()->dashboard_permissions['pindah_jalur']))
         <a href="{{ public_url('/pindah-jalur') }}" class="menu-card card-purple">
             <div class="menu-icon-wrapper">
                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
@@ -145,6 +146,7 @@
             <h2 class="menu-title">Pindah Jalur</h2>
             <p class="menu-desc">Pindahkan peserta didik antar jalur pendaftaran jika diperlukan.</p>
         </a>
+        @endif
 
         <!-- BARIS 2 -->
         <!-- 4. Cabut Berkas -->

@@ -268,9 +268,12 @@
                         <tr>
                             <td class="px-6 py-4 font-bold text-sm text-slate-700">{{ $user->name }}</td>
                             <td class="px-6 py-4 text-xs font-bold text-slate-500">{{ $user->email }}</td>
-                            <td class="px-6 py-4 text-right space-x-2">
-                                <button wire:click="openUserModal({{ $user->id }})" class="text-blue-500">Edit</button>
-                                <button onclick="confirm('Hapus?') || event.stopImmediatePropagation()" wire:click="deleteUser({{ $user->id }})" class="text-red-500">Hapus</button>
+                            <td class="px-6 py-4 text-right">
+                                <div class="flex items-center justify-end gap-4">
+                                    <button wire:click="openPermissionModal({{ $user->id }})" class="text-emerald-600 font-black text-[10px] uppercase tracking-wider hover:text-emerald-700 transition-colors">Izin Akses</button>
+                                    <button wire:click="openUserModal({{ $user->id }})" class="text-blue-600 font-black text-[10px] uppercase tracking-wider hover:text-blue-700 transition-colors">Edit</button>
+                                    <button onclick="confirm('Hapus?') || event.stopImmediatePropagation()" wire:click="deleteUser({{ $user->id }})" class="text-rose-500 font-black text-[10px] uppercase tracking-wider hover:text-rose-600 transition-colors">Hapus</button>
+                                </div>
                             </td>
                         </tr>
                         @endforeach
@@ -300,4 +303,44 @@
         </div>
     </div>
     @endif
+
+    <!-- Modal Izin Akses -->
+    @if($showPermissionModal)
+    <div class="fixed inset-0 z-[60] flex items-center justify-center p-4">
+        <div class="absolute inset-0 bg-slate-900/60 backdrop-blur-sm" wire:click="$set('showPermissionModal', false)"></div>
+        <div class="bg-white w-full max-w-md rounded-[2.5rem] shadow-2xl relative z-10 p-10">
+            <div class="text-center mb-8">
+                <div class="w-16 h-16 bg-blue-50 text-blue-600 rounded-2xl flex items-center justify-center mx-auto mb-4 text-2xl shadow-inner">🔑</div>
+                <h3 class="text-lg font-black text-slate-800 uppercase tracking-widest">Izin Akses Menu</h3>
+                <p class="text-xs font-bold text-slate-400 mt-1">Atur hak akses untuk: <span class="text-blue-600">{{ $user_name }}</span></p>
+            </div>
+            
+            <div class="space-y-4">
+                <label class="block text-[10px] font-black text-slate-400 mb-2 uppercase tracking-widest">Daftar Menu Dashboard</label>
+                
+                <div class="flex items-center justify-between p-4 bg-slate-50 rounded-2xl border border-slate-200 hover:border-blue-300 transition-all">
+                    <div class="flex items-center gap-3">
+                        <div class="w-8 h-8 bg-white rounded-lg flex items-center justify-center text-sm shadow-sm">🔄</div>
+                        <span class="text-xs font-black text-slate-700 uppercase tracking-wide">Pindah Jalur</span>
+                    </div>
+                    <label class="relative inline-flex items-center cursor-pointer">
+                        <input type="checkbox" wire:model="user_permissions.pindah_jalur" class="sr-only peer">
+                        <div class="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600 shadow-inner"></div>
+                    </label>
+                </div>
+                
+                <!-- Placeholder untuk menu lain di masa depan -->
+                <div class="p-4 bg-slate-50/50 rounded-2xl border border-dashed border-slate-200 opacity-50">
+                    <p class="text-[10px] font-bold text-slate-400 text-center uppercase tracking-widest">Menu Lainnya (Otomatis Aktif)</p>
+                </div>
+            </div>
+
+            <div class="mt-10 flex gap-3">
+                <button wire:click="$set('showPermissionModal', false)" class="flex-1 py-4 bg-slate-100 rounded-2xl font-black text-xs uppercase tracking-widest">Batal</button>
+                <button wire:click="savePermissions" class="flex-[2] py-4 bg-blue-600 text-white rounded-2xl font-black text-xs uppercase tracking-widest shadow-lg shadow-blue-200">Update Izin</button>
+            </div>
+        </div>
+    </div>
+    @endif
+
 </div>

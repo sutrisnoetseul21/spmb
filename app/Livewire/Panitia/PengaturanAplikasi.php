@@ -37,6 +37,9 @@ class PengaturanAplikasi extends Component
     public $showUserModal = false;
     public $userId;
     public $user_name, $user_email, $user_password, $user_password_confirmation;
+    public $showPermissionModal = false;
+    public $user_permissions = []; // To store dashboard toggles
+
 
     // Tab: Halaman Informasi
     public $informasi_judul;
@@ -155,15 +158,45 @@ class PengaturanAplikasi extends Component
         $this->showUserModal = true;
     }
 
+    public function openPermissionModal($id)
+    {
+        $this->userId = $id;
+        $user = User::findOrFail($id);
+        $this->user_name = $user->name;
+        $this->user_permissions = $user->dashboard_permissions ?? [
+            'pindah_jalur' => false,
+        ];
+        $this->showPermissionModal = true;
+    }
+
+
     public function saveUser()
     {
         $this->validate(['user_name' => 'required|string|max:255', 'user_email' => 'required|email|unique:users,email,' . $this->userId, 'user_password' => $this->userId ? 'nullable|min:8|confirmed' : 'required|min:8|confirmed']);
         $schoolId = Auth::user()->school_info_id ?? SchoolInfo::first()?->id ?? 1;
-        $user = User::updateOrCreate(['id' => $this->userId], ['name' => $this->user_name, 'email' => $this->user_email, 'school_info_id' => $schoolId, 'password' => $this->user_password ? Hash::make($this->user_password) : User::find($this->userId)->password]);
-        if (!$this->userId) { $user->assignRole('input_peserta'); }
+        $user = User::updateOrCreate(['id' => $this->userId], [
+            'name' => $this->user_name, 
+            'email' => $this->user_email, 
+            'school_info_id' => $schoolId, 
+            'password' => $this->user_password ? Hash::make($this->user_password) : User::find($this->userId)->password,
+        ]);
+        if (!$this->userId) { 
+            $user->assignRole('input_peserta'); 
+            // Default permissions for new panitia
+            $user->update(['dashboard_permissions' => ['pindah_jalur' => false]]);
+        }
         $this->showUserModal = false;
         session()->flash('success', 'Akun panitia berhasil disimpan.');
     }
+
+    public function savePermissions()
+    {
+        $user = User::findOrFail($this->userId);
+        $user->update(['dashboard_permissions' => $this->user_permissions]);
+        $this->showPermissionModal = false;
+        session()->flash('success', 'Izin akses akun ' . $user->name . ' berhasil diperbarui.');
+    }
+
 
     public function deleteUser($id)
     {

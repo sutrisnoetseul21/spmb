@@ -24,6 +24,7 @@ class User extends Authenticatable implements FilamentUser
         'email',
         'password',
         'school_info_id',
+        'dashboard_permissions',
     ];
 
     public function schoolInfo(): \Illuminate\Database\Eloquent\Relations\BelongsTo
@@ -51,6 +52,7 @@ class User extends Authenticatable implements FilamentUser
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'dashboard_permissions' => 'array',
         ];
     }
 
