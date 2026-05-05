@@ -8,29 +8,38 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <link rel="stylesheet" href="{{ asset('css/panitia-header.css') }}">
     <style>
-        body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #f8fafc; color: #0f172a; }
+        [x-cloak] { display: none !important; }
+        
+        /* Custom scrollbar */
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
     </style>
+    @livewireStyles
 </head>
-<body class="antialiased min-h-screen flex flex-col">
+<body class="antialiased bg-slate-50 font-['Plus_Jakarta_Sans'] text-slate-900 flex flex-col min-h-screen">
     @include('panitia.partials.header')
 
-    <main class="flex-grow flex items-center justify-center p-6">
-        <div class="max-w-md w-full bg-white rounded-3xl p-10 text-center shadow-xl shadow-blue-900/5 border border-slate-100">
-            <div class="w-20 h-20 bg-blue-50 text-blue-600 rounded-full flex items-center justify-center mx-auto mb-6 text-3xl shadow-inner">
-                🚧
+    <!-- Main Content Shell -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 relative z-10 flex-grow w-full">
+        <div class="mb-10 text-center sm:text-left flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+            <div>
+                <h1 class="text-3xl font-black text-slate-900 tracking-tight">Verifikasi & Pengumuman</h1>
+                <p class="text-slate-500 font-medium mt-2">Pusat kendali validasi data pendaftar dan persiapan hasil kelulusan.</p>
             </div>
-            <h1 class="text-2xl font-black text-slate-800 tracking-tight mb-2">Segera Hadir</h1>
-            <p class="text-sm font-medium text-slate-500 mb-8 leading-relaxed">
-                Halaman <span class="font-bold text-blue-600">Verifikasi & Pengumuman</span> saat ini sedang dalam tahap pengembangan.
-            </p>
-            <a href="{{ public_url('/dashboard-panitia') }}" class="inline-block px-6 py-3 bg-slate-900 text-white text-xs font-black uppercase tracking-widest rounded-xl hover:bg-slate-800 transition-colors shadow-lg">
-                Kembali ke Dashboard
-            </a>
+            <div class="inline-flex items-center gap-2 px-4 py-2 bg-emerald-50 text-emerald-700 rounded-xl text-[10px] font-black uppercase tracking-widest border border-emerald-100 shadow-sm">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                Zona Verifikator
+            </div>
         </div>
+
+        @livewire('panitia.verifikasi-pengumuman')
     </main>
 
-    <footer class="py-6 text-center text-slate-400 text-[10px] font-black uppercase tracking-[0.2em] bg-white border-t border-slate-100">
+    <footer class="mt-auto py-6 text-center text-slate-400 text-[10px] font-black uppercase tracking-[0.2em] bg-white border-t border-slate-100">
         &copy; {{ date('Y') }} {{ get_setting('site_name', 'SPMB') }}
     </footer>
+    @livewireScripts
 </body>
 </html>
