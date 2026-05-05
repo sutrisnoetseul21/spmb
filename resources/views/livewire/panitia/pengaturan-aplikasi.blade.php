@@ -14,7 +14,7 @@
                 ['id' => 'umum', 'label' => 'Umum', 'icon' => '⚙️'],
                 ['id' => 'home', 'label' => 'Tampilan Home', 'icon' => '🏠'],
                 ['id' => 'informasi', 'label' => 'Hal. Informasi', 'icon' => '📄'],
-                ['id' => 'akun', 'label' => 'Akun Inputer', 'icon' => '👤'],
+                ['id' => 'akun', 'label' => 'Akun Panitia', 'icon' => '👤'],
             ];
         @endphp
         @foreach($tabs as $tab)
@@ -248,14 +248,14 @@
         </div>
         @endif
 
-        <!-- Tab 4: Akun Inputer -->
+        <!-- Tab 4: Akun Panitia -->
         @if($activeTab === 'akun')
         <div class="p-8 space-y-6" wire:key="tab-akun">
             <div class="flex items-center justify-between border-b border-slate-100 pb-4">
                 <div>
                     <h4 class="text-xs font-black text-blue-600 uppercase tracking-widest flex items-center gap-2">
                         <span class="w-2 h-2 bg-blue-600 rounded-full"></span>
-                        Manajemen Akun Inputer
+                        Manajemen Akun Panitia
                     </h4>
                 </div>
                 <button wire:click="openUserModal" class="px-5 py-2.5 bg-blue-600 text-white rounded-2xl font-black text-[10px] uppercase tracking-widest transition-all shadow-lg">Tambah Akun</button>

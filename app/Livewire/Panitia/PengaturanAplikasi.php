@@ -33,7 +33,7 @@ class PengaturanAplikasi extends Component
     public $home_hero_slides = [];
     public $temp_slide_images = [];
 
-    // Tab: Akun Input Peserta
+    // Tab: Akun Panitia
     public $showUserModal = false;
     public $userId;
     public $user_name, $user_email, $user_password, $user_password_confirmation;
@@ -162,13 +162,13 @@ class PengaturanAplikasi extends Component
         $user = User::updateOrCreate(['id' => $this->userId], ['name' => $this->user_name, 'email' => $this->user_email, 'school_info_id' => $schoolId, 'password' => $this->user_password ? Hash::make($this->user_password) : User::find($this->userId)->password]);
         if (!$this->userId) { $user->assignRole('input_peserta'); }
         $this->showUserModal = false;
-        session()->flash('success', 'Akun input peserta berhasil disimpan.');
+        session()->flash('success', 'Akun panitia berhasil disimpan.');
     }
 
     public function deleteUser($id)
     {
         User::findOrFail($id)->delete();
-        session()->flash('success', 'Akun input peserta berhasil dihapus.');
+        session()->flash('success', 'Akun panitia berhasil dihapus.');
     }
 
     // --- HALAMAN INFORMASI METHODS ---
