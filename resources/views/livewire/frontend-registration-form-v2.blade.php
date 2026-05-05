@@ -16,12 +16,12 @@
     $fs = 'rounded-[1.5rem] border border-slate-200/80 bg-slate-50/80 p-4';
     $lb = 'mb-2 block text-[10px] font-extrabold uppercase tracking-[0.22em] text-slate-400';
     $ic = 'w-full rounded-[1.1rem] border border-slate-200 bg-white px-4 py-3.5 text-sm font-semibold text-slate-800 transition duration-200 focus:border-slate-900 focus:outline-none focus:ring-4 focus:ring-slate-900/5 disabled:cursor-default disabled:border-slate-200 disabled:bg-white disabled:text-slate-800 disabled:opacity-100';
-    $sb = 'inline-flex items-center justify-center rounded-[1.15rem] bg-slate-950 px-6 py-3.5 text-sm font-black uppercase tracking-[0.18em] text-white transition hover:bg-slate-800 active:translate-y-0';
+    $sb = 'inline-flex items-center justify-center rounded-[1.15rem] bg-blue-600 px-8 py-4 text-sm font-black uppercase tracking-[0.18em] text-white transition duration-200 hover:bg-blue-700 hover:shadow-xl hover:shadow-blue-200 active:scale-[0.98]';
 @endphp
 
 <div x-data="{ activeTab: @entangle('activeTab') }" class="mx-auto max-w-6xl px-4 pb-8 sm:px-6 lg:px-0">
     @if (session()->has('success'))
-        <div x-data="{ show: true }" x-show="show" x-init="setTimeout(() => show = false, 4000)" class="fixed right-6 top-6 z-[100] flex items-center gap-3 rounded-[1.5rem] bg-emerald-500 px-5 py-4 text-sm font-bold text-white shadow-2xl shadow-emerald-300/40">
+        <div x-data="{ show: true }" x-show="show" x-init="setTimeout(() => show = false, 4000)" class="fixed right-6 top-24 z-[9999] flex items-center gap-3 rounded-[1.5rem] bg-emerald-500 px-6 py-4 text-sm font-bold text-white shadow-2xl shadow-emerald-300/40">
             <span class="inline-flex h-8 w-8 items-center justify-center rounded-full bg-white/20 text-xs font-black">OK</span>
             {{ session('success') }}
         </div>
@@ -56,9 +56,9 @@
     <section class="rounded-[1.75rem] border border-slate-200/80 bg-white/90 p-2.5 shadow-[0_24px_70px_-60px_rgba(15,23,42,0.55)] backdrop-blur sm:p-3">
         <div class="flex gap-2 overflow-x-auto pb-2">
             @foreach($tabs as $tab)
-                <button type="button" @click="activeTab = '{{ $tab['key'] }}'" :class="activeTab === '{{ $tab['key'] }}' ? 'border-slate-950 bg-slate-950 text-white' : 'border-transparent bg-transparent text-slate-500 hover:bg-slate-50 hover:text-slate-900'" class="group min-w-[120px] flex-1 rounded-[1.25rem] border px-3 py-3 text-left transition duration-200">
+                <button type="button" @click="activeTab = '{{ $tab['key'] }}'" :class="activeTab === '{{ $tab['key'] }}' ? 'border-blue-600 bg-blue-600 text-white shadow-[0_15px_30px_-8px_rgba(37,99,235,0.45)]' : 'border-transparent bg-transparent text-slate-500 hover:bg-slate-50 hover:text-slate-900'" class="group min-w-[120px] flex-1 rounded-[1.25rem] border px-3 py-3 text-left transition duration-200">
                     <div class="flex items-center gap-2">
-                        <span :class="activeTab === '{{ $tab['key'] }}' ? 'bg-white/10 text-white' : 'bg-slate-100 text-slate-500'" class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[10px] font-black tracking-[0.18em]">{{ $tab['step'] }}</span>
+                        <span :class="activeTab === '{{ $tab['key'] }}' ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-500'" class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[10px] font-black tracking-[0.18em]">{{ $tab['step'] }}</span>
                         <div class="min-w-0 text-xs font-black tracking-tight">{{ $tab['label'] }}</div>
                     </div>
                 </button>

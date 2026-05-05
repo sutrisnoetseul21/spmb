@@ -1,11 +1,11 @@
 <div x-cloak x-show="activeTab === 'akademik'" x-transition.opacity.duration.250ms class="space-y-8">
-    <div class="flex flex-col gap-4 rounded-[1.6rem] border border-slate-200 bg-slate-50/60 p-5 lg:flex-row lg:items-center lg:justify-between">
+    <div class="flex flex-col gap-4 rounded-[1.6rem] border border-emerald-100 bg-emerald-50/60 p-5 lg:flex-row lg:items-center lg:justify-between">
         <div>
-            <div class="text-[10px] font-black uppercase tracking-[0.22em] text-slate-400">Section 06</div>
-            <h3 class="mt-2 text-2xl font-black tracking-tight text-slate-950">Akademik & Nilai</h3>
+            <div class="text-[10px] font-black uppercase tracking-[0.22em] text-emerald-400">Section 06</div>
+            <h3 class="mt-2 text-2xl font-black tracking-tight text-emerald-950">Akademik & Nilai</h3>
         </div>
-        <div class="rounded-full border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-600">
-            Skor Akhir: <span class="font-black text-blue-600">{{ number_format($data['grade_data']['skor_akhir'] ?? 0, 2) }}</span>
+        <div class="rounded-full border border-emerald-200 bg-white px-4 py-2.5 text-sm font-semibold text-emerald-600">
+            Skor Akhir: <span class="font-black text-emerald-900">{{ number_format($data['grade_data']['skor_akhir'] ?? 0, 2) }}</span>
         </div>
     </div>
 

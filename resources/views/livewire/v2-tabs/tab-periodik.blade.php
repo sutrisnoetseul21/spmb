@@ -1,8 +1,8 @@
 <div x-cloak x-show="activeTab === 'periodik'" x-transition.opacity.duration.250ms class="space-y-8">
-    <div class="rounded-[1.6rem] border border-slate-200 bg-slate-50/60 p-5">
-        <div class="text-[10px] font-black uppercase tracking-[0.22em] text-slate-400">Section 05</div>
-        <h3 class="mt-2 text-2xl font-black tracking-tight text-slate-950">Data Periodik</h3>
-        <p class="mt-1 text-sm text-slate-500">Data kesehatan dan jarak tempat tinggal siswa.</p>
+    <div class="rounded-[1.6rem] border border-cyan-100 bg-cyan-50/60 p-5">
+        <div class="text-[10px] font-black uppercase tracking-[0.22em] text-cyan-400">Section 05</div>
+        <h3 class="mt-2 text-2xl font-black tracking-tight text-cyan-950">Data Periodik</h3>
+        <p class="mt-1 text-sm text-cyan-600/80 font-medium">Data kesehatan dan jarak tempat tinggal siswa.</p>
     </div>
 
     <div class="grid grid-cols-1 gap-5 md:grid-cols-3">

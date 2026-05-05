@@ -3,9 +3,9 @@
     $penghasilanOptions = [''=>'Pilih','<500k'=>'< 500rb','500k-1m'=>'500rb-1jt','1m-2m'=>'1jt-2jt','>2m'=>'> 2jt'];
 @endphp
 <div x-cloak x-show="activeTab === 'orangtua'" x-transition.opacity.duration.250ms class="space-y-8">
-    <div class="rounded-[1.6rem] border border-slate-200 bg-slate-50/60 p-5">
-        <div class="text-[10px] font-black uppercase tracking-[0.22em] text-slate-400">Section 04</div>
-        <h3 class="mt-2 text-2xl font-black tracking-tight text-slate-950">Data Orang Tua & Wali</h3>
+    <div class="rounded-[1.6rem] border border-rose-100 bg-rose-50/60 p-5">
+        <div class="text-[10px] font-black uppercase tracking-[0.22em] text-rose-400">Section 04</div>
+        <h3 class="mt-2 text-2xl font-black tracking-tight text-rose-950">Data Orang Tua & Wali</h3>
     </div>
 
     {{-- AYAH --}}

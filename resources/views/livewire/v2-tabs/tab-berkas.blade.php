@@ -1,11 +1,11 @@
 <div x-cloak x-show="activeTab === 'berkas'" x-transition.opacity.duration.250ms class="space-y-8">
-    <div class="flex flex-col gap-4 rounded-[1.6rem] border border-slate-200 bg-slate-50/60 p-5 lg:flex-row lg:items-center lg:justify-between">
+    <div class="flex flex-col gap-4 rounded-[1.6rem] border border-amber-100 bg-amber-50/60 p-5 lg:flex-row lg:items-center lg:justify-between">
         <div>
-            <div class="text-[10px] font-black uppercase tracking-[0.22em] text-slate-400">Section 07</div>
-            <h3 class="mt-2 text-2xl font-black tracking-tight text-slate-950">Berkas & Bantuan</h3>
+            <div class="text-[10px] font-black uppercase tracking-[0.22em] text-amber-400">Section 07</div>
+            <h3 class="mt-2 text-2xl font-black tracking-tight text-amber-950">Berkas & Bantuan</h3>
         </div>
-        <div class="rounded-full border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-600">
-            Total dokumen: <span class="font-black text-slate-900">{{ count($data['documents_data'] ?? []) }}</span>
+        <div class="rounded-full border border-amber-200 bg-white px-4 py-2.5 text-sm font-semibold text-amber-600">
+            Total dokumen: <span class="font-black text-amber-900">{{ count($data['documents_data'] ?? []) }}</span>
         </div>
     </div>
 
@@ -39,8 +39,8 @@
     </div>
 
     {{-- KIP --}}
-    <div class="rounded-[1.5rem] border border-slate-200 bg-slate-900 p-5 text-white">
-        <h4 class="text-xs font-extrabold text-blue-400 uppercase tracking-widest mb-4">Status Bantuan (KIP)</h4>
+    <div class="rounded-[1.5rem] border border-blue-800/30 bg-blue-900 p-5 text-white">
+        <h4 class="text-xs font-extrabold text-blue-300 uppercase tracking-widest mb-4">Status Bantuan (KIP)</h4>
         <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
             <div>
                 <label class="mb-2 block text-[10px] font-extrabold uppercase tracking-[0.22em] text-slate-400">Punya KIP</label>

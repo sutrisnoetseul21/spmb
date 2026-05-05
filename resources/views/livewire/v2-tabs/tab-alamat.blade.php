@@ -1,8 +1,8 @@
 <div x-cloak x-show="activeTab === 'alamat'" x-transition.opacity.duration.250ms class="space-y-8">
-    <div class="flex flex-col gap-4 rounded-[1.6rem] border border-slate-200 bg-slate-50/60 p-5 lg:flex-row lg:items-center lg:justify-between">
+    <div class="flex flex-col gap-4 rounded-[1.6rem] border border-violet-100 bg-violet-50/60 p-5 lg:flex-row lg:items-center lg:justify-between">
         <div>
-            <div class="text-[10px] font-black uppercase tracking-[0.22em] text-slate-400">Section 03</div>
-            <h3 class="mt-2 text-2xl font-black tracking-tight text-slate-950">Alamat & Kontak</h3>
+            <div class="text-[10px] font-black uppercase tracking-[0.22em] text-violet-400">Section 03</div>
+            <h3 class="mt-2 text-2xl font-black tracking-tight text-violet-950">Alamat & Kontak</h3>
         </div>
     </div>
 

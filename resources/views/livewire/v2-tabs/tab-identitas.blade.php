@@ -1,11 +1,11 @@
 <div x-cloak x-show="activeTab === 'identitas'" x-transition.opacity.duration.250ms class="space-y-8">
-    <div class="flex flex-col gap-4 rounded-[1.6rem] border border-slate-200 bg-slate-50/60 p-5 lg:flex-row lg:items-center lg:justify-between">
+    <div class="flex flex-col gap-4 rounded-[1.6rem] border border-indigo-100 bg-indigo-50/60 p-5 lg:flex-row lg:items-center lg:justify-between">
         <div>
-            <div class="text-[10px] font-black uppercase tracking-[0.22em] text-slate-400">Section 02</div>
-            <h3 class="mt-2 text-2xl font-black tracking-tight text-slate-950">Identitas Diri</h3>
+            <div class="text-[10px] font-black uppercase tracking-[0.22em] text-indigo-400">Section 02</div>
+            <h3 class="mt-2 text-2xl font-black tracking-tight text-indigo-950">Identitas Diri</h3>
         </div>
-        <div class="rounded-full border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-600">
-            NISN: <span class="font-black text-slate-900">{{ $data['nisn'] ?? '-' }}</span>
+        <div class="rounded-full border border-indigo-200 bg-white px-4 py-2.5 text-sm font-semibold text-indigo-600">
+            NISN: <span class="font-black text-indigo-900">{{ $data['nisn'] ?? '-' }}</span>
         </div>
     </div>
 

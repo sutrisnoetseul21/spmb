@@ -1,11 +1,11 @@
 <div x-show="activeTab === 'pendaftaran'" x-transition.opacity.duration.250ms class="space-y-8">
-    <div class="flex flex-col gap-4 rounded-[1.6rem] border border-slate-200 bg-slate-50/60 p-5 lg:flex-row lg:items-center lg:justify-between">
+    <div class="flex flex-col gap-4 rounded-[1.6rem] border border-blue-100 bg-blue-50/60 p-5 lg:flex-row lg:items-center lg:justify-between">
         <div>
-            <div class="text-[10px] font-black uppercase tracking-[0.22em] text-slate-400">Section 01</div>
-            <h3 class="mt-2 text-2xl font-black tracking-tight text-slate-950">Informasi Pendaftaran</h3>
+            <div class="text-[10px] font-black uppercase tracking-[0.22em] text-blue-400">Section 01</div>
+            <h3 class="mt-2 text-2xl font-black tracking-tight text-blue-950">Informasi Pendaftaran</h3>
         </div>
-        <div class="rounded-full border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-600">
-            Sekolah asal: <span class="font-black text-slate-900">{{ $selectedSchoolOrigin }}</span>
+        <div class="rounded-full border border-blue-200 bg-white px-4 py-2.5 text-sm font-semibold text-blue-600">
+            Sekolah asal: <span class="font-black text-blue-900">{{ $selectedSchoolOrigin }}</span>
         </div>
     </div>
 
