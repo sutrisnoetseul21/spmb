@@ -468,15 +468,13 @@ class MandiriRegistrationV3 extends Component
             // Bersihkan sesi google
             session()->forget('google_auth_data');
 
-            // Jika bukan admin/panitia yang login, maka ini pendaftaran mandiri
-            if (!auth()->check()) {
+            // Jika belum login sebagai student, login otomatis
+            if (!Auth::guard('student')->check()) {
                 Auth::guard('student')->login($student);
-                session()->flash('success', 'Pendaftaran berhasil! Selamat datang di dashboard pendaftaran Anda.');
-                return redirect()->route('student.dashboard');
             }
-
-            session()->flash('success', 'Pendaftaran berhasil disimpan untuk ' . $this->nama_lengkap);
-            return redirect()->to('/daftar-peserta');
+            
+            session()->flash('success', 'Pendaftaran berhasil! Selamat datang di dashboard pendaftaran Anda.');
+            return redirect()->route('student.dashboard');
 
         } catch (\Exception $e) {
             DB::rollBack();
