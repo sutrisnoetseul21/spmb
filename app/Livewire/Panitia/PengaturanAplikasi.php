@@ -88,6 +88,9 @@ class PengaturanAplikasi extends Component
 
     public function setTab($tab)
     {
+        if ($tab === 'akun' && !Auth::user()->hasAnyRole(['superadmin', 'admin_sekolah'])) {
+            return;
+        }
         $this->activeTab = $tab;
         if ($tab === 'akun') {
             $this->resetPage();
@@ -145,6 +148,8 @@ class PengaturanAplikasi extends Component
 
     public function openUserModal($id = null)
     {
+        if (!Auth::user()->hasAnyRole(['superadmin', 'admin_sekolah'])) abort(403);
+
         $this->userId = $id;
         if ($id) {
             $user = User::findOrFail($id);
@@ -160,6 +165,8 @@ class PengaturanAplikasi extends Component
 
     public function openPermissionModal($id)
     {
+        if (!Auth::user()->hasAnyRole(['superadmin', 'admin_sekolah'])) abort(403);
+
         $this->userId = $id;
         $user = User::findOrFail($id);
         $this->user_name = $user->name;
@@ -172,6 +179,8 @@ class PengaturanAplikasi extends Component
 
     public function saveUser()
     {
+        if (!Auth::user()->hasAnyRole(['superadmin', 'admin_sekolah'])) abort(403);
+
         $this->validate(['user_name' => 'required|string|max:255', 'user_email' => 'required|email|unique:users,email,' . $this->userId, 'user_password' => $this->userId ? 'nullable|min:8|confirmed' : 'required|min:8|confirmed']);
         $schoolId = Auth::user()->school_info_id ?? SchoolInfo::first()?->id ?? 1;
         $user = User::updateOrCreate(['id' => $this->userId], [
@@ -191,6 +200,8 @@ class PengaturanAplikasi extends Component
 
     public function savePermissions()
     {
+        if (!Auth::user()->hasAnyRole(['superadmin', 'admin_sekolah'])) abort(403);
+
         $user = User::findOrFail($this->userId);
         $user->update(['dashboard_permissions' => $this->user_permissions]);
         $this->showPermissionModal = false;
@@ -200,6 +211,8 @@ class PengaturanAplikasi extends Component
 
     public function deleteUser($id)
     {
+        if (!Auth::user()->hasAnyRole(['superadmin', 'admin_sekolah'])) abort(403);
+
         User::findOrFail($id)->delete();
         session()->flash('success', 'Akun panitia berhasil dihapus.');
     }

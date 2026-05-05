@@ -14,8 +14,11 @@
                 ['id' => 'umum', 'label' => 'Umum', 'icon' => '⚙️'],
                 ['id' => 'home', 'label' => 'Tampilan Home', 'icon' => '🏠'],
                 ['id' => 'informasi', 'label' => 'Hal. Informasi', 'icon' => '📄'],
-                ['id' => 'akun', 'label' => 'Akun Panitia', 'icon' => '👤'],
             ];
+            
+            if (auth()->user()->hasAnyRole(['superadmin', 'admin_sekolah'])) {
+                $tabs[] = ['id' => 'akun', 'label' => 'Akun Panitia', 'icon' => '👤'];
+            }
         @endphp
         @foreach($tabs as $tab)
             <button 
@@ -249,7 +252,7 @@
         @endif
 
         <!-- Tab 4: Akun Panitia -->
-        @if($activeTab === 'akun')
+        @if($activeTab === 'akun' && auth()->user()->hasAnyRole(['superadmin', 'admin_sekolah']))
         <div class="p-8 space-y-6" wire:key="tab-akun">
             <div class="flex items-center justify-between border-b border-slate-100 pb-4">
                 <div>
