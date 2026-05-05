@@ -158,7 +158,29 @@
             <p class="menu-desc">Proses pembatalan pendaftaran dan penarikan berkas peserta.</p>
         </a>
 
-        <!-- 5. Rekap & Laporan -->
+        <!-- 5. Berkas Siswa -->
+        <a href="{{ public_url('/pendaftaran/berkas') }}" class="menu-card card-pink">
+            <div class="menu-icon-wrapper">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12.75V12A2.25 2.25 0 0 1 4.5 9.75h15A2.25 2.25 0 0 1 21.75 12v.75m-8.69-6.44l-2.12-2.12a1.5 1.5 0 0 0-1.061-.44H4.5A2.25 2.25 0 0 0 2.25 6v12a2.25 2.25 0 0 0 2.25 2.25h15A2.25 2.25 0 0 0 21.75 18V9a2.25 2.25 0 0 0-2.25-2.25h-5.31c-.191 0-.372-.076-.507-.21l-2.12-2.12a1.5 1.5 0 0 0-1.061-.44H4.5A2.25 2.25 0 0 0 2.25 6v12a2.25 2.25 0 0 0 2.25 2.25h15A2.25 2.25 0 0 0 21.75 18V9.75" />
+                </svg>
+            </div>
+            <h2 class="menu-title">Berkas Siswa</h2>
+            <p class="menu-desc">Kelola dan verifikasi dokumen persyaratan yang diunggah oleh peserta didik.</p>
+        </a>
+
+        <!-- 6. Verifikasi dan Pengumuman -->
+        <a href="#" class="menu-card card-primary">
+            <div class="menu-icon-wrapper">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
+                </svg>
+            </div>
+            <h2 class="menu-title">Verifikasi & Pengumuman</h2>
+            <p class="menu-desc">Pusat verifikasi berkas pendaftaran dan pengelolaan pengumuman hasil seleksi siswa.</p>
+        </a>
+
+        <!-- 7. Rekap & Laporan -->
         <a href="{{ public_url('/rekap-laporan') }}" class="menu-card card-indigo">
             <div class="menu-icon-wrapper">
                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
@@ -170,7 +192,7 @@
             <p class="menu-desc">Ringkasan total pendaftar dan laporan harian dalam satu halaman terpadu.</p>
         </a>
 
-        <!-- 6. Live Ranking -->
+        <!-- 8. Live Ranking -->
         <a href="{{ public_url('/live-ranking') }}" class="menu-card card-warning">
             <div class="menu-icon-wrapper">
                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
@@ -182,7 +204,7 @@
         </a>
 
         <!-- BARIS 3 -->
-        <!-- 7. Cetak Berkas -->
+        <!-- 9. Cetak Berkas -->
         <a href="{{ public_url('/cetak-berkas') }}" class="menu-card card-orange">
             <div class="menu-icon-wrapper">
                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
@@ -193,7 +215,7 @@
             <p class="menu-desc">Cetak bukti daftar, nomor ujian, dan dokumen lainnya.</p>
         </a>
 
-        <!-- 8. Pengaturan SPMB -->
+        <!-- 10. Pengaturan SPMB -->
         <a href="{{ public_url('/pengaturan-spmb') }}" class="menu-card card-teal">
             <div class="menu-icon-wrapper">
                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
@@ -205,7 +227,7 @@
             <p class="menu-desc">Pusat kendali jalur pendaftaran, jadwal/timeline, kriteria seleksi, dan profil sekolah.</p>
         </a>
 
-        <!-- 9. Pengaturan Aplikasi -->
+        <!-- 11. Pengaturan Aplikasi -->
         <a href="{{ public_url('/pengaturan-aplikasi') }}" class="menu-card card-indigo">
             <div class="menu-icon-wrapper">
                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
