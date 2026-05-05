@@ -86,13 +86,6 @@
 
                     @if($activeMenu === 'data')
                     <div class="p-8">
-                        <div class="flex items-center justify-between mb-8">
-                            <h2 class="text-xl font-black text-slate-900">Biodata Peserta</h2>
-                            @if($student && $student->status_seleksi === 'draft')
-                                <a href="{{ route('pendaftaran-siswa.edit', $student->id) }}" class="px-4 py-2 bg-[#0077b6] text-white rounded-xl text-xs font-bold hover:bg-blue-700 transition-all">Edit Data</a>
-                            @endif
-                        </div>
-
                         @if(!$student)
                         <div class="bg-amber-50 border border-amber-200 p-8 rounded-3xl text-center">
                             <div class="w-16 h-16 bg-amber-100 text-amber-600 rounded-2xl flex items-center justify-center mx-auto mb-4">
