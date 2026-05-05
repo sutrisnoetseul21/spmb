@@ -1,78 +1,33 @@
 <div>
     <div class="bg-white rounded-3xl shadow-2xl shadow-slate-200/60 border border-slate-100 overflow-hidden">
-        <!-- Header & Search Section -->
-        <div class="bg-gradient-to-br from-[#0f5bd7] via-[#1497de] to-[#14b8a6] p-8 sm:p-12 text-white text-center relative overflow-hidden">
-            <!-- Decorative circle -->
+        <!-- Header & Navigation -->
+        <div class="bg-gradient-to-br from-[#0f5bd7] via-[#1497de] to-[#14b8a6] p-8 sm:p-10 text-white relative overflow-hidden">
             <div class="absolute -top-12 -right-12 w-48 h-48 bg-white/10 rounded-full blur-3xl"></div>
             <div class="absolute -bottom-12 -left-12 w-48 h-48 bg-blue-400/20 rounded-full blur-3xl"></div>
-
             <div class="relative z-10">
-                <h2 class="text-2xl sm:text-3xl font-black mb-3 tracking-tight">
-                    Manajemen Berkas SPMB {{ strtoupper((app()->bound('currentSchool') && app('currentSchool')) ? app('currentSchool')->nama_sekolah : (auth()->user()?->schoolInfo?->nama_sekolah ?? 'SEKOLAH')) }}
-                </h2>
-                <p class="text-blue-100 text-sm mb-8 max-w-2xl mx-auto font-medium">
-                    Sedang Mengelola: <span class="text-white font-black underline decoration-amber-400 decoration-2 underline-offset-4">{{ $student->nama_lengkap }} ({{ $student->no_pendaftaran }})</span>. 
-                    Gunakan pencarian di bawah untuk beralih ke siswa lain.
-                </p>
-                
-                <div class="flex flex-wrap justify-center gap-3 max-w-3xl mx-auto">
-                    <div class="relative flex-1 min-w-[300px] group">
-                        <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-blue-300 group-focus-within:text-blue-500">
-                            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                            </svg>
-                        </div>
-                        <input
-                            type="search"
-                            wire:model.live.debounce.300ms="search"
-                            class="w-full pl-11 pr-4 py-4 bg-white text-slate-900 border-2 border-transparent focus:border-amber-400 focus:ring-4 focus:ring-amber-400/20 rounded-2xl font-bold text-sm placeholder:text-slate-400 placeholder:font-medium transition-all shadow-xl"
-                            placeholder="Ketik Nama, No. Pendaftaran, atau NISN untuk mencari siswa lain..."
-                        >
-
-                        <!-- Search Results Dropdown -->
-                        @if($searchResults->isNotEmpty())
-                            <div class="absolute z-50 mt-3 w-full bg-white rounded-2xl shadow-2xl border border-slate-100 overflow-hidden text-left animate-in fade-in slide-in-from-top-2 duration-200">
-                                <div class="p-3 border-b border-slate-50 bg-slate-50/50">
-                                    <span class="text-[10px] font-black text-slate-400 uppercase tracking-widest px-2">Hasil Pencarian</span>
-                                </div>
-                                <div class="max-h-64 overflow-y-auto">
-                                    @foreach($searchResults as $result)
-                                        <button 
-                                            type="button"
-                                            wire:click="selectStudent({{ $result->id }})"
-                                            class="w-full px-5 py-4 flex items-center gap-4 hover:bg-blue-50 transition-colors border-b border-slate-50 last:border-0"
-                                        >
-                                            <div class="w-10 h-10 rounded-xl bg-blue-100 text-blue-600 flex items-center justify-center font-black shrink-0">
-                                                {{ substr($result->nama_lengkap, 0, 1) }}
-                                            </div>
-                                            <div class="truncate">
-                                                <p class="text-sm font-black text-slate-900 truncate">{{ $result->nama_lengkap }}</p>
-                                                <p class="text-[10px] font-bold text-blue-500 uppercase tracking-tight">{{ $result->no_pendaftaran }} • {{ $result->nisn }}</p>
-                                            </div>
-                                        </button>
-                                    @endforeach
-                                </div>
-                            </div>
-                        @elseif(strlen($search ?? '') >= 2)
-                            <div class="absolute z-50 mt-3 w-full bg-white rounded-2xl shadow-2xl border border-slate-100 p-6 text-center animate-in fade-in slide-in-from-top-2 duration-200">
-                                <p class="text-sm font-bold text-slate-400">Siswa tidak ditemukan...</p>
-                            </div>
-                        @endif
+                <div class="flex flex-wrap items-center justify-between gap-6">
+                    <div>
+                        <p class="text-[10px] font-black text-blue-200 uppercase tracking-widest mb-2 flex items-center gap-2">
+                            <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path d="M2.25 12.75V12A2.25 2.25 0 014.5 9.75h15A2.25 2.25 0 0121.75 12v.75m-8.69-6.44l-2.12-2.12a1.5 1.5 0 00-1.061-.44H4.5A2.25 2.25 0 002.25 6v12a2.25 2.25 0 002.25 2.25h15A2.25 2.25 0 0021.75 18V9a2.25 2.25 0 00-2.25-2.25h-5.379a1.5 1.5 0 01-1.06-.44z"/></svg>
+                            Manajemen Berkas Dokumen
+                        </p>
+                        <h2 class="text-2xl sm:text-3xl font-black tracking-tight mb-1">{{ $student->nama_lengkap }}</h2>
+                        <p class="text-blue-100 font-bold text-sm flex items-center gap-3">
+                            <span class="px-2 py-0.5 bg-white/20 rounded-lg">{{ $student->no_pendaftaran }}</span>
+                            <span class="opacity-60">•</span>
+                            <span>{{ $student->admissionPath?->nama ?? '-' }}</span>
+                        </p>
                     </div>
-                    <button 
-                        type="button" 
-                        class="px-8 py-4 bg-amber-400 hover:bg-amber-500 text-slate-900 font-black text-sm rounded-2xl uppercase tracking-wider shadow-xl transform active:scale-95 transition-all shadow-amber-400/20" 
-                        wire:click="$set('search', '')"
-                    >
-                        Reset
-                    </button>
-                    <a 
-                        href="{{ route('daftar-peserta') }}" 
-                        class="px-8 py-4 bg-white/20 hover:bg-white/30 backdrop-blur-md text-white font-black text-sm rounded-2xl uppercase tracking-wider transition-all border border-white/30 flex items-center gap-2"
-                    >
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h16.5"/></svg>
-                        Daftar Peserta
-                    </a>
+                    <div class="flex flex-wrap gap-3">
+                        <a href="{{ route('pendaftaran.berkas.index') }}" class="px-5 py-3 bg-amber-400 hover:bg-amber-300 text-slate-900 font-black text-xs rounded-xl uppercase tracking-wider transition-all flex items-center gap-2">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                            Cari Siswa Lain
+                        </a>
+                        <a href="{{ route('daftar-peserta') }}" class="px-5 py-3 bg-white/20 hover:bg-white/30 backdrop-blur-md text-white font-black text-xs rounded-xl uppercase tracking-wider transition-all border border-white/30 flex items-center gap-2">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h16.5"/></svg>
+                            Daftar Peserta
+                        </a>
+                    </div>
                 </div>
             </div>
         </div>
