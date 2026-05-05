@@ -205,6 +205,15 @@
                                         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
                                     </a>
 
+                                    <button 
+                                        type="button" 
+                                        wire:click="viewFiles({{ $participant->id }})" 
+                                        class="p-2 bg-indigo-500 hover:bg-indigo-600 text-white rounded-lg shadow-sm transform hover:-translate-y-0.5 transition-all" 
+                                        title="Lihat Berkas Dokumen"
+                                    >
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12.75V12A2.25 2.25 0 014.5 9.75h15A2.25 2.25 0 0121.75 12v.75m-8.69-6.44l-2.12-2.12a1.5 1.5 0 00-1.061-.44H4.5A2.25 2.25 0 002.25 6v12a2.25 2.25 0 002.25 2.25h15A2.25 2.25 0 0021.75 18V9a2.25 2.25 0 00-2.25-2.25h-5.379a1.5 1.5 0 01-1.06-.44z" /></svg>
+                                    </button>
+
                                     <a href="{{ route('pendaftaran.edit', $participant) }}" class="p-2 bg-amber-400 hover:bg-amber-500 text-slate-900 rounded-lg shadow-sm transform hover:-translate-y-0.5 transition-all" title="Edit Data">
                                         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
                                     </a>
@@ -652,6 +661,62 @@
                     <button type="button" wire:click="$set('showQuickEdit', false)" class="w-full inline-flex justify-center rounded-2xl border-2 border-slate-200 px-6 py-3.5 bg-white text-xs font-black text-slate-600 uppercase tracking-widest hover:bg-slate-50 transition-all sm:w-auto">
                         BATAL
                     </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    @endif
+    <!-- View Files Modal -->
+    @if($showFilesModal)
+    <div class="fixed inset-0 z-[80] overflow-y-auto" aria-labelledby="modal-title" role="dialog" aria-modal="true">
+        <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
+            <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm transition-opacity" aria-hidden="true" wire:click="$set('showFilesModal', false)"></div>
+
+            <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
+
+            <div class="inline-block align-bottom bg-white rounded-3xl text-left overflow-hidden shadow-2xl transform transition-all sm:my-8 sm:align-middle sm:max-w-2xl sm:w-full animate-in zoom-in-95 duration-300 border border-slate-200">
+                <div class="bg-white px-8 pt-8 pb-6">
+                    <div class="flex items-center justify-between mb-8">
+                        <div class="flex items-center gap-4">
+                            <div class="w-12 h-12 rounded-2xl bg-indigo-50 flex items-center justify-center text-indigo-600 shadow-sm border border-indigo-100">
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12.75V12A2.25 2.25 0 014.5 9.75h15A2.25 2.25 0 0121.75 12v.75m-8.69-6.44l-2.12-2.12a1.5 1.5 0 00-1.061-.44H4.5A2.25 2.25 0 002.25 6v12a2.25 2.25 0 002.25 2.25h15A2.25 2.25 0 0021.75 18V9a2.25 2.25 0 00-2.25-2.25h-5.379a1.5 1.5 0 01-1.06-.44z" /></svg>
+                            </div>
+                            <div>
+                                <h3 class="text-xl font-black text-slate-900 leading-tight">Berkas Dokumen</h3>
+                                <p class="text-slate-500 text-sm font-medium mt-1">Siswa: <span class="text-blue-600 font-bold">{{ $studentNameForFiles }}</span></p>
+                            </div>
+                        </div>
+                        <button wire:click="$set('showFilesModal', false)" class="p-2 bg-slate-100 text-slate-400 hover:text-slate-600 rounded-xl transition-colors">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                        </button>
+                    </div>
+
+                    <div class="space-y-4 max-h-[60vh] overflow-y-auto pr-2 custom-scrollbar">
+                        @forelse($studentFiles as $file)
+                            <div class="flex items-center justify-between p-4 bg-slate-50 rounded-2xl border border-slate-200 group hover:bg-slate-100 hover:border-blue-200 transition-all">
+                                <div class="flex items-center gap-4">
+                                    <div class="w-10 h-10 rounded-xl bg-blue-100 text-blue-600 flex items-center justify-center font-black shadow-sm group-hover:bg-blue-600 group-hover:text-white transition-colors">
+                                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m2.25 0H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z"/></svg>
+                                    </div>
+                                    <div>
+                                        <p class="text-sm font-extrabold text-slate-900 group-hover:text-blue-700 transition-colors">{{ $file->jenis_dokumen }}</p>
+                                        <p class="text-[10px] font-bold text-slate-400 mt-0.5">Diupload: {{ $file->created_at->format('d/m/Y H:i') }}</p>
+                                    </div>
+                                </div>
+                                <a href="{{ asset('storage/' . $file->file_path) }}" target="_blank" class="px-4 py-2 bg-white border-2 border-slate-200 text-blue-600 text-[11px] font-black uppercase tracking-widest rounded-xl hover:bg-blue-50 hover:border-blue-200 transition-all shadow-sm">
+                                    Buka File
+                                </a>
+                            </div>
+                        @empty
+                            <div class="text-center py-10 px-4 bg-slate-50 border-2 border-dashed border-slate-200 rounded-3xl">
+                                <div class="w-16 h-16 bg-slate-100 rounded-2xl flex items-center justify-center text-slate-400 mx-auto mb-4">
+                                    <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636"/></svg>
+                                </div>
+                                <h4 class="text-sm font-extrabold text-slate-900 mb-1">Belum ada berkas terupload</h4>
+                                <p class="text-xs font-medium text-slate-500">Siswa ini belum mengunggah dokumen apapun saat pendaftaran.</p>
+                            </div>
+                        @endforelse
+                    </div>
                 </div>
             </div>
         </div>
