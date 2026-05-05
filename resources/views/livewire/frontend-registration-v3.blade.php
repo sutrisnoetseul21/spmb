@@ -142,9 +142,25 @@
                                     <input type="number" wire:model="jarak_sekolah_meter" class="w-full px-4 py-3 bg-white border-2 border-slate-300 rounded-xl font-bold text-slate-700 focus:ring-4 focus:ring-amber-100 focus:border-amber-500 transition-all" placeholder="Contoh: 1500 (untuk 1.5 km)">
                                 </div>
                                 <div class="space-y-2">
-                                    <label class="text-sm font-extrabold text-slate-700 ml-1">Upload Bukti Jarak (Surat Domisili/KK)</label>
-                                    <input type="file" wire:model="berkas_pendukung_jalur" class="w-full px-4 py-3 bg-white border-2 border-slate-300 rounded-xl font-bold text-slate-700 file:mr-4 file:py-1 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-amber-100 file:text-amber-700">
-                                    <div wire:loading wire:target="berkas_pendukung_jalur" class="text-xs text-amber-600 font-bold mt-1">Mengupload...</div>
+                                    <div class="flex items-center justify-between ml-1 mb-2">
+                                        <label class="text-sm font-extrabold text-slate-700">Upload Bukti Jarak (Surat Domisili/KK)</label>
+                                        <button type="button" wire:click="addBerkasJalur" class="text-[10px] font-bold text-amber-600 bg-amber-100 px-2 py-1 rounded-lg hover:bg-amber-200 transition-colors">+ Tambah File</button>
+                                    </div>
+                                    <div class="space-y-3">
+                                        @foreach($berkas_pendukung_jalur as $index => $file)
+                                            <div class="flex items-center gap-2">
+                                                <div class="flex-1">
+                                                    <input type="file" wire:model="berkas_pendukung_jalur.{{ $index }}" class="w-full px-4 py-2 bg-white border-2 border-slate-300 rounded-xl font-bold text-slate-700 file:mr-4 file:py-1 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-amber-100 file:text-amber-700">
+                                                    <div wire:loading wire:target="berkas_pendukung_jalur.{{ $index }}" class="text-xs text-amber-600 font-bold mt-1">Mengupload...</div>
+                                                </div>
+                                                @if(count($berkas_pendukung_jalur) > 1)
+                                                    <button type="button" wire:click="removeBerkasJalur({{ $index }})" class="p-2 text-slate-400 hover:text-rose-500 hover:bg-rose-50 transition-colors bg-white border-2 border-slate-300 rounded-xl" title="Hapus File">
+                                                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M6 18L18 6M6 6l12 12"/></svg>
+                                                    </button>
+                                                @endif
+                                            </div>
+                                        @endforeach
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -167,6 +183,84 @@
                                     <div class="p-5 bg-blue-600 border border-blue-500 rounded-2xl shadow-lg shadow-blue-100 space-y-2">
                                         <label class="text-[10px] font-extrabold text-blue-100 uppercase tracking-widest block">Total Skor Akhir</label>
                                         <div class="text-3xl font-black text-white">{{ number_format($grade_data['skor_akhir'], 2) }}</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            {{-- Prestasi Repeater --}}
+                            <div class="bg-slate-50 rounded-2xl border-2 border-slate-200 p-6">
+                                <div class="flex items-center justify-between mb-6">
+                                    <h4 class="text-sm font-extrabold text-slate-900 uppercase tracking-widest">Data Prestasi</h4>
+                                    <button type="button" wire:click="addAchievement" class="inline-flex items-center gap-2 px-4 py-2 bg-blue-100 text-blue-700 rounded-xl text-xs font-extrabold hover:bg-blue-600 hover:text-white transition-all">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+                                        TAMBAH PRESTASI
+                                    </button>
+                                </div>
+                                <div class="space-y-4">
+                                    @foreach($achievements_data as $index => $achievement)
+                                    <div class="bg-white p-5 rounded-2xl border border-slate-200 relative group">
+                                        <button type="button" wire:click="removeAchievement({{ $index }})" class="absolute top-3 right-3 p-2 text-slate-300 hover:text-rose-600 transition-colors">
+                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path d="M6 18L18 6M6 6l12 12"/></svg>
+                                        </button>
+                                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4 pr-8">
+                                            <div class="space-y-1">
+                                                <label class="text-xs font-extrabold text-slate-600 ml-1">Nama Lomba</label>
+                                                <input type="text" wire:model="achievements_data.{{ $index }}.nama_lomba" class="w-full px-3 py-2 bg-white border-2 border-slate-200 rounded-xl text-sm font-bold focus:ring-2 focus:ring-blue-100 focus:border-blue-500 transition-all">
+                                            </div>
+                                            <div class="space-y-1">
+                                                <label class="text-xs font-extrabold text-slate-600 ml-1">Tingkat</label>
+                                                <select wire:model="achievements_data.{{ $index }}.tingkat" class="w-full px-3 py-2 bg-white border-2 border-slate-200 rounded-xl text-sm font-bold">
+                                                    <option value="Sekolah">Sekolah</option><option value="Kecamatan">Kecamatan</option><option value="Kabupaten">Kabupaten/Kota</option><option value="Provinsi">Provinsi</option><option value="Nasional">Nasional</option><option value="Internasional">Internasional</option>
+                                                </select>
+                                            </div>
+                                        </div>
+                                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                                            <div class="space-y-1">
+                                                <label class="text-xs font-extrabold text-slate-600 ml-1">Tahun</label>
+                                                <input type="number" wire:model="achievements_data.{{ $index }}.tahun" class="w-full px-3 py-2 bg-white border-2 border-slate-200 rounded-xl text-sm font-bold">
+                                            </div>
+                                            <div class="space-y-1">
+                                                <label class="text-xs font-extrabold text-slate-600 ml-1">Peringkat</label>
+                                                <select wire:model="achievements_data.{{ $index }}.peringkat" class="w-full px-3 py-2 bg-white border-2 border-slate-200 rounded-xl text-sm font-bold">
+                                                    <option value="Juara 1">Juara 1</option><option value="Juara 2">Juara 2</option><option value="Juara 3">Juara 3</option><option value="Harapan">Harapan</option>
+                                                </select>
+                                            </div>
+                                            <div class="space-y-1">
+                                                <label class="text-xs font-extrabold text-slate-600 ml-1">Skor</label>
+                                                <input type="number" wire:model.blur="achievements_data.{{ $index }}.skor" class="w-full px-3 py-2 bg-white border-2 border-slate-200 rounded-xl text-sm font-bold text-blue-600">
+                                            </div>
+                                        </div>
+                                    </div>
+                                    @endforeach
+                                    @if(empty($achievements_data))
+                                    <div class="p-8 border-2 border-dashed border-slate-200 rounded-2xl text-center">
+                                        <p class="text-sm font-bold text-slate-400">Belum ada prestasi. Klik tombol Tambah di atas.</p>
+                                    </div>
+                                    @endif
+                                </div>
+                            </div>
+
+                            {{-- Upload Berkas Pendukung Nilai --}}
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <div class="space-y-2">
+                                    <div class="flex items-center justify-between ml-1 mb-2">
+                                        <label class="text-sm font-extrabold text-slate-700">Upload Bukti Nilai (Scan Raport/Piagam)</label>
+                                        <button type="button" wire:click="addBerkasJalur" class="text-[10px] font-bold text-indigo-600 bg-indigo-100 px-2 py-1 rounded-lg hover:bg-indigo-200 transition-colors">+ Tambah File</button>
+                                    </div>
+                                    <div class="space-y-3">
+                                        @foreach($berkas_pendukung_jalur as $index => $file)
+                                            <div class="flex items-center gap-2">
+                                                <div class="flex-1">
+                                                    <input type="file" wire:model="berkas_pendukung_jalur.{{ $index }}" class="w-full px-4 py-2 bg-white border-2 border-slate-300 rounded-xl font-bold text-slate-700 file:mr-4 file:py-1 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-indigo-100 file:text-indigo-700">
+                                                    <div wire:loading wire:target="berkas_pendukung_jalur.{{ $index }}" class="text-xs text-indigo-600 font-bold mt-1">Mengupload...</div>
+                                                </div>
+                                                @if(count($berkas_pendukung_jalur) > 1)
+                                                    <button type="button" wire:click="removeBerkasJalur({{ $index }})" class="p-2 text-slate-400 hover:text-rose-500 hover:bg-rose-50 transition-colors bg-white border-2 border-slate-300 rounded-xl" title="Hapus File">
+                                                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M6 18L18 6M6 6l12 12"/></svg>
+                                                    </button>
+                                                @endif
+                                            </div>
+                                        @endforeach
                                     </div>
                                 </div>
                             </div>

@@ -81,8 +81,8 @@ class FrontendRegistrationV3 extends Component
     
     public $achievements_data = []; // Repeater: nama_lomba, tingkat, tahun, peringkat, skor, file_piagam
     
-    // Berkas Pendukung Jalur (upload bukti jarak / raport / piagam)
-    public $berkas_pendukung_jalur;
+    // Berkas Pendukung Jalur (upload bukti jarak / raport / piagam) - Repeater
+    public $berkas_pendukung_jalur = [null];
     
     // Step 6: Dokumen & Bantuan
     public $documents_data = []; // Repeater: jenis_dokumen, file_path
@@ -165,6 +165,20 @@ class FrontendRegistrationV3 extends Component
         $this->calculateTotalScore();
     }
 
+    public function addBerkasJalur()
+    {
+        $this->berkas_pendukung_jalur[] = null;
+    }
+
+    public function removeBerkasJalur($index)
+    {
+        unset($this->berkas_pendukung_jalur[$index]);
+        $this->berkas_pendukung_jalur = array_values($this->berkas_pendukung_jalur);
+        if (empty($this->berkas_pendukung_jalur)) {
+            $this->berkas_pendukung_jalur = [null];
+        }
+    }
+
     public function addDocument()
     {
         $this->documents_data[] = ['jenis_dokumen' => 'KK', 'file_path' => null];
@@ -197,6 +211,11 @@ class FrontendRegistrationV3 extends Component
     }
 
     public function updatedGradeData()
+    {
+        $this->calculateTotalScore();
+    }
+
+    public function updatedAchievementsData()
     {
         $this->calculateTotalScore();
     }
@@ -429,15 +448,30 @@ class FrontendRegistrationV3 extends Component
                 }
             }
 
-            // Save Berkas Pendukung Jalur
-            if ($this->berkas_pendukung_jalur) {
+            // Save Berkas Pendukung Jalur (Multiple)
+            if (!empty($this->berkas_pendukung_jalur)) {
                 $selectedPath = AdmissionPath::find($this->admission_path_id);
                 $jenisLabel = ($selectedPath?->dasar_seleksi === 'jarak') ? 'Bukti Jarak (Surat Domisili/KK)' : 'Bukti Nilai (Raport/Piagam)';
-                $filePath = $this->berkas_pendukung_jalur->store('student-docs', 'public');
-                $student->documents()->create([
-                    'jenis_dokumen' => $jenisLabel,
-                    'file_path' => $filePath,
-                ]);
+                
+                // If it's an array of files
+                if (is_array($this->berkas_pendukung_jalur)) {
+                    foreach ($this->berkas_pendukung_jalur as $index => $file) {
+                        if ($file) {
+                            $filePath = $file->store('student-docs', 'public');
+                            $student->documents()->create([
+                                'jenis_dokumen' => $jenisLabel . ' ' . ($index + 1),
+                                'file_path' => $filePath,
+                            ]);
+                        }
+                    }
+                } else {
+                    // Fallback just in case
+                    $filePath = $this->berkas_pendukung_jalur->store('student-docs', 'public');
+                    $student->documents()->create([
+                        'jenis_dokumen' => $jenisLabel,
+                        'file_path' => $filePath,
+                    ]);
+                }
             }
 
             DB::commit();
