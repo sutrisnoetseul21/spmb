@@ -549,6 +549,11 @@ class MandiriRegistrationV3 extends Component
             if ($schedule->tgl_pendaftaran_3) $registrationDates[$schedule->tgl_pendaftaran_3->format('Y-m-d')] = $schedule->tgl_pendaftaran_3->locale('id')->isoFormat('dddd, D MMMM YYYY');
         }
 
+        $selectedDasarSeleksi = null;
+        if ($this->admission_path_id) {
+            $selectedDasarSeleksi = AdmissionPath::find($this->admission_path_id)?->dasar_seleksi;
+        }
+
         return view('livewire.mandiri-registration-v3', [
             'admissionPaths' => AdmissionPath::where('school_info_id', $this->school_info_id)->where('academic_year_id', $this->academic_year_id)->get(),
             'schoolsOfOrigin' => SchoolOfOrigin::where('nama', 'like', '%' . $this->searchOriginSchool . '%')
@@ -557,6 +562,7 @@ class MandiriRegistrationV3 extends Component
                                 ->take(100)
                                 ->get(),
             'registrationDates' => $registrationDates,
+            'selectedDasarSeleksi' => $selectedDasarSeleksi,
         ]);
     }
 }
