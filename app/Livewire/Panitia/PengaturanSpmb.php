@@ -94,7 +94,7 @@ class PengaturanSpmb extends Component
         // Load Schedule
         if ($activeYear) {
             $schedule = PpdbSchedule::where('academic_year_id', $activeYear->id)
-                ->where('school_info_id', $user->school_info_id)
+                ->whereNull('school_info_id')
                 ->first();
             
             if ($schedule) {
@@ -179,10 +179,8 @@ class PengaturanSpmb extends Component
         $activeYear = AcademicYear::where('is_aktif', true)->first();
         if (!$activeYear) return;
 
-        $schoolId = $user->school_info_id ?? SchoolInfo::first()?->id;
-
         PpdbSchedule::updateOrCreate(
-            ['academic_year_id' => $activeYear->id, 'school_info_id' => $schoolId],
+            ['academic_year_id' => $activeYear->id, 'school_info_id' => null],
             [
                 'tgl_pendaftaran_1' => $this->tgl_pendaftaran_1,
                 'tgl_pendaftaran_2' => $this->tgl_pendaftaran_2,
