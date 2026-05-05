@@ -343,24 +343,24 @@
         @endphp
 
         @if(count($jadwalItems) > 0)
-        <div class="bg-white rounded-3xl shadow-sm border border-slate-200 p-6 sm:p-8">
-            <div class="flex items-center gap-2 mb-6">
-                <span class="w-2 h-2 bg-amber-500 rounded-full"></span>
-                <h3 class="text-xs font-black text-amber-600 uppercase tracking-widest">Timeline Pendaftaran</h3>
+        <div class="bg-white rounded-3xl shadow-sm border border-slate-200 p-8 sm:p-12">
+            <div class="flex items-center gap-2 mb-10">
+                <span class="w-2.5 h-2.5 bg-amber-500 rounded-full"></span>
+                <h3 class="text-sm font-black text-amber-600 uppercase tracking-widest">Timeline Pendaftaran</h3>
             </div>
 
             <!-- Horizontal Stepper -->
             <div class="flex items-start justify-between relative">
                 <!-- Connecting line -->
-                <div class="absolute top-5 left-[10%] right-[10%] h-0.5 bg-slate-200"></div>
+                <div class="absolute top-7 left-[10%] right-[10%] h-1 bg-slate-100"></div>
 
                 @foreach($jadwalItems as $idx => $item)
                 <div class="relative z-10 flex flex-col items-center text-center flex-1 px-1">
-                    <div class="w-10 h-10 rounded-xl flex items-center justify-center text-lg mb-3 shadow-sm border-2 border-white" style="background: {{ $item['color'] }}15;">
+                    <div class="w-14 h-14 rounded-2xl flex items-center justify-center text-2xl mb-4 shadow-sm border-2 border-white transition-transform hover:scale-110" style="background: {{ $item['color'] }}15;">
                         {{ $item['icon'] }}
                     </div>
-                    <span class="text-xs font-extrabold text-slate-700 mb-1">{{ $item['title'] }}</span>
-                    <span class="text-[10px] font-semibold text-slate-400 leading-tight">{{ $item['date'] }}</span>
+                    <span class="text-sm sm:text-base font-black text-slate-800 mb-1.5 tracking-tight">{{ $item['title'] }}</span>
+                    <span class="text-xs sm:text-sm font-bold text-slate-500 leading-tight">{{ $item['date'] }}</span>
                 </div>
                 @endforeach
             </div>
