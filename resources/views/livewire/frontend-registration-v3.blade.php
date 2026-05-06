@@ -136,33 +136,120 @@
                                 <span class="w-2 h-2 bg-amber-500 rounded-full"></span>
                                 Data Jarak (Patokan Seleksi Zonasi)
                             </h4>
-                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
-                                <div class="space-y-2">
-                                    <label class="text-sm font-extrabold text-slate-700 ml-1">Jarak ke Sekolah (meter) <span class="text-rose-500">*</span></label>
-                                    <input type="number" wire:model="jarak_sekolah_meter" class="w-full px-4 py-3 bg-white border-2 border-slate-300 rounded-xl font-bold text-slate-700 focus:ring-4 focus:ring-amber-100 focus:border-amber-500 transition-all" placeholder="Contoh: 1500 (untuk 1.5 km)">
-                                </div>
-                                <div class="space-y-2">
-                                    <div class="flex items-center justify-between ml-1 mb-2">
-                                        <label class="text-sm font-extrabold text-slate-700">Upload Bukti Jarak (Surat Domisili/KK)</label>
-                                        <button type="button" wire:click="addBerkasJalur" class="text-[10px] font-bold text-amber-600 bg-amber-100 px-2 py-1 rounded-lg hover:bg-amber-200 transition-colors">+ Tambah File</button>
+
+                            @if($has_measured_distance === null)
+                                <div class="space-y-4">
+                                    <p class="text-sm font-bold text-slate-700">Apakah peserta sudah melakukan ukur jarak sebelumnya?</p>
+                                    <div class="flex items-center gap-3">
+                                        <button type="button" wire:click="$set('has_measured_distance', true)" class="px-5 py-2.5 bg-white border-2 border-amber-200 text-amber-700 hover:bg-amber-100 hover:border-amber-300 rounded-xl font-extrabold text-sm transition-all shadow-sm">
+                                            Ya, Sudah
+                                        </button>
+                                        <button type="button" wire:click="$set('has_measured_distance', false)" class="px-5 py-2.5 bg-white border-2 border-slate-200 text-slate-600 hover:bg-slate-50 hover:border-slate-300 rounded-xl font-extrabold text-sm transition-all shadow-sm">
+                                            Belum (Isi Manual)
+                                        </button>
                                     </div>
-                                    <div class="space-y-3">
-                                        @foreach($berkas_pendukung_jalur as $index => $file)
-                                            <div class="flex items-center gap-2">
-                                                <div class="flex-1">
-                                                    <input type="file" wire:model="berkas_pendukung_jalur.{{ $index }}" class="w-full px-4 py-2 bg-white border-2 border-slate-300 rounded-xl font-bold text-slate-700 file:mr-4 file:py-1 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-amber-100 file:text-amber-700">
-                                                    <div wire:loading wire:target="berkas_pendukung_jalur.{{ $index }}" class="text-xs text-amber-600 font-bold mt-1">Mengupload...</div>
-                                                </div>
-                                                @if(count($berkas_pendukung_jalur) > 1)
-                                                    <button type="button" wire:click="removeBerkasJalur({{ $index }})" class="p-2 text-slate-400 hover:text-rose-500 hover:bg-rose-50 transition-colors bg-white border-2 border-slate-300 rounded-xl" title="Hapus File">
-                                                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M6 18L18 6M6 6l12 12"/></svg>
-                                                    </button>
-                                                @endif
+                                </div>
+                            @elseif($has_measured_distance === true)
+                                <div class="space-y-6">
+                                    <div class="flex items-center justify-between">
+                                        <p class="text-xs font-bold text-slate-500 uppercase tracking-widest">Pencarian Data Ukur Jarak</p>
+                                        <button type="button" wire:click="$set('has_measured_distance', null)" class="text-xs font-bold text-amber-600 hover:text-amber-800 underline">Ganti Pilihan</button>
+                                    </div>
+
+                                    @if($ukur_jarak_student_id)
+                                        <div class="p-4 bg-white border-2 border-emerald-200 rounded-xl relative">
+                                            <div class="absolute top-4 right-4 flex items-center gap-2">
+                                                <span class="px-2 py-1 bg-emerald-100 text-emerald-700 text-[10px] font-black uppercase rounded-lg">Terpilih</span>
+                                                <button type="button" wire:click="clearUkurJarakSelection" class="p-1 text-slate-400 hover:text-rose-500 transition-colors" title="Batal Pilih">
+                                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                                                </button>
                                             </div>
-                                        @endforeach
+                                            <h5 class="font-black text-slate-900">{{ $ukur_jarak_student->nama_lengkap }}</h5>
+                                            <div class="flex items-center gap-4 mt-2 text-sm text-slate-600 font-medium">
+                                                <span>NIK: <strong class="text-slate-800">{{ $ukur_jarak_student->nik }}</strong></span>
+                                                <span>NISN: <strong class="text-slate-800">{{ $ukur_jarak_student->nisn ?? '-' }}</strong></span>
+                                            </div>
+                                            <div class="mt-4 pt-4 border-t border-slate-100 grid grid-cols-2 gap-4">
+                                                <div>
+                                                    <p class="text-[10px] font-extrabold text-slate-400 uppercase tracking-widest mb-1">Sekolah Asal</p>
+                                                    <p class="text-sm font-bold text-slate-800">{{ $ukur_jarak_student->schoolOfOrigin?->nama ?? '-' }}</p>
+                                                </div>
+                                                <div>
+                                                    <p class="text-[10px] font-extrabold text-slate-400 uppercase tracking-widest mb-1">Jarak ke Sekolah</p>
+                                                    <p class="text-sm font-black text-amber-600">{{ number_format($ukur_jarak_student->jarak_sekolah_meter, 0, ',', '.') }} <span class="text-xs uppercase">m</span></p>
+                                                </div>
+                                            </div>
+                                            @php
+                                                $doc = $ukur_jarak_student->documents->where('jenis_dokumen', 'bukti_jarak')->first();
+                                            @endphp
+                                            @if($doc)
+                                            <div class="mt-4 p-3 bg-slate-50 border border-slate-100 rounded-lg flex items-center justify-between">
+                                                <div class="flex items-center gap-2">
+                                                    <svg class="w-5 h-5 text-blue-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"/></svg>
+                                                    <span class="text-xs font-bold text-slate-700">Bukti Jarak Terlampir</span>
+                                                </div>
+                                                <a href="{{ Storage::url($doc->file_path) }}" target="_blank" class="text-xs font-extrabold text-blue-600 hover:text-blue-800 underline">Lihat</a>
+                                            </div>
+                                            @endif
+                                        </div>
+                                    @else
+                                        <div class="relative" x-data="{ open: false }" @click.away="open = false">
+                                            <input type="text" 
+                                                wire:model.live.debounce.300ms="search_ukur_jarak"
+                                                @focus="open = true"
+                                                placeholder="Ketik Nama, NIK, atau NISN..."
+                                                class="w-full px-4 py-3 bg-white border-2 border-amber-200 rounded-xl font-bold text-slate-700 focus:ring-4 focus:ring-amber-100 focus:border-amber-500 transition-all">
+                                            
+                                            <div x-show="open" class="absolute z-50 w-full mt-2 bg-white border-2 border-slate-200 rounded-2xl shadow-xl max-h-64 overflow-y-auto">
+                                                @forelse($this->ukurJarakStudents as $ujStudent)
+                                                    <button type="button" wire:click="selectUkurJarakStudent({{ $ujStudent->id }})" @click="open = false" class="w-full text-left px-4 py-3 hover:bg-amber-50 transition-colors border-b border-slate-50 last:border-0 group">
+                                                        <div class="font-bold text-slate-800 text-sm group-hover:text-amber-700">{{ $ujStudent->nama_lengkap }}</div>
+                                                        <div class="text-[10px] font-bold text-slate-500 mt-0.5">NIK: {{ $ujStudent->nik }} | NISN: {{ $ujStudent->nisn ?? '-' }}</div>
+                                                    </button>
+                                                @empty
+                                                    @if(strlen($search_ukur_jarak) > 0)
+                                                        <div class="p-4 text-center text-xs font-bold text-slate-400">Data Ukur Jarak tidak ditemukan.</div>
+                                                    @endif
+                                                @endforelse
+                                            </div>
+                                        </div>
+                                    @endif
+                                </div>
+                            @else
+                                <div class="space-y-6">
+                                    <div class="flex items-center justify-between">
+                                        <p class="text-xs font-bold text-slate-500 uppercase tracking-widest">Input Jarak Manual</p>
+                                        <button type="button" wire:click="$set('has_measured_distance', null)" class="text-xs font-bold text-amber-600 hover:text-amber-800 underline">Ganti Pilihan</button>
+                                    </div>
+                                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                                        <div class="space-y-2">
+                                            <label class="text-sm font-extrabold text-slate-700 ml-1">Jarak ke Sekolah (meter) <span class="text-rose-500">*</span></label>
+                                            <input type="number" wire:model="jarak_sekolah_meter" class="w-full px-4 py-3 bg-white border-2 border-slate-300 rounded-xl font-bold text-slate-700 focus:ring-4 focus:ring-amber-100 focus:border-amber-500 transition-all" placeholder="Contoh: 1500 (untuk 1.5 km)">
+                                        </div>
+                                        <div class="space-y-2">
+                                            <div class="flex items-center justify-between ml-1 mb-2">
+                                                <label class="text-sm font-extrabold text-slate-700">Upload Bukti Jarak (Surat Domisili/KK)</label>
+                                                <button type="button" wire:click="addBerkasJalur" class="text-[10px] font-bold text-amber-600 bg-amber-100 px-2 py-1 rounded-lg hover:bg-amber-200 transition-colors">+ Tambah File</button>
+                                            </div>
+                                            <div class="space-y-3">
+                                                @foreach($berkas_pendukung_jalur as $index => $file)
+                                                    <div class="flex items-center gap-2">
+                                                        <div class="flex-1">
+                                                            <input type="file" wire:model="berkas_pendukung_jalur.{{ $index }}" class="w-full px-4 py-2 bg-white border-2 border-slate-300 rounded-xl font-bold text-slate-700 file:mr-4 file:py-1 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-amber-100 file:text-amber-700">
+                                                            <div wire:loading wire:target="berkas_pendukung_jalur.{{ $index }}" class="text-xs text-amber-600 font-bold mt-1">Mengupload...</div>
+                                                        </div>
+                                                        @if(count($berkas_pendukung_jalur) > 1)
+                                                            <button type="button" wire:click="removeBerkasJalur({{ $index }})" class="p-2 text-slate-400 hover:text-rose-500 hover:bg-rose-50 transition-colors bg-white border-2 border-slate-300 rounded-xl" title="Hapus File">
+                                                                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M6 18L18 6M6 6l12 12"/></svg>
+                                                            </button>
+                                                        @endif
+                                                    </div>
+                                                @endforeach
+                                            </div>
+                                        </div>
                                     </div>
                                 </div>
-                            </div>
+                            @endif
                         </div>
                         @elseif($selectedDasarSeleksi === 'nilai')
                         <div class="space-y-6 animate-in fade-in duration-300">

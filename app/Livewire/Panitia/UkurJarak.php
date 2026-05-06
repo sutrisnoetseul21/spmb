@@ -6,6 +6,7 @@ use Livewire\Component;
 use Livewire\WithFileUploads;
 use App\Models\Student;
 use App\Models\StudentDocument;
+use App\Models\SchoolOfOrigin;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
 
@@ -20,6 +21,8 @@ class UkurJarak extends Component
     public $bukti_jarak; // File upload
 
     public $student_id;
+    public $school_of_origin_id;
+    public $searchOriginSchool = '';
 
     public $existing_bukti_url;
     public $existing_bukti_ext;
@@ -35,6 +38,8 @@ class UkurJarak extends Component
                 $this->nisn = $student->nisn;
                 $this->nik = $student->nik;
                 $this->jarak_meter = $student->jarak_sekolah_meter;
+                $this->school_of_origin_id = $student->school_of_origin_id;
+                $this->searchOriginSchool = $student->schoolOfOrigin?->nama ?? '';
                 
                 $doc = $student->documents->where('jenis_dokumen', 'bukti_jarak')->first();
                 if ($doc) {
@@ -49,18 +54,19 @@ class UkurJarak extends Component
     {
         return [
             'nama_siswa' => 'required|string|max:255',
-            'nisn' => 'required|numeric|digits:10',
+            'nisn' => 'nullable|numeric|digits:10',
             'nik' => 'required|numeric|digits:16',
             'jarak_meter' => 'required|numeric|min:0',
+            'school_of_origin_id' => 'required',
             'bukti_jarak' => ($this->student_id ? 'nullable|' : 'required|') . 'file|mimes:jpg,jpeg,png,pdf|max:2048',
         ];
     }
 
     protected $messages = [
         'nama_siswa.required' => 'Nama lengkap wajib diisi.',
-        'nisn.required' => 'NISN wajib diisi.',
         'nisn.digits' => 'NISN harus 10 digit angka.',
         'nik.required' => 'NIK wajib diisi.',
+        'school_of_origin_id.required' => 'Sekolah Asal wajib diisi.',
         'nik.digits' => 'NIK harus 16 digit angka.',
         'jarak_meter.required' => 'Jarak ke sekolah wajib diisi.',
         'jarak_meter.numeric' => 'Jarak harus berupa angka.',
@@ -79,7 +85,11 @@ class UkurJarak extends Component
             if ($this->student_id) {
                 $student = Student::find($this->student_id);
             } else {
-                $student = Student::where('nik', $this->nik)->orWhere('nisn', $this->nisn)->first();
+                $query = Student::where('nik', $this->nik);
+                if (!empty($this->nisn)) {
+                    $query->orWhere('nisn', $this->nisn);
+                }
+                $student = $query->first();
             }
 
             if ($student) {
@@ -90,6 +100,7 @@ class UkurJarak extends Component
                     // If NISN/NIK differs but matches one of them, we update to ensure consistency
                     'nik' => $this->nik,
                     'nisn' => $this->nisn,
+                    'school_of_origin_id' => $this->school_of_origin_id,
                 ]);
             } else {
                 $activeYear = \App\Models\AcademicYear::where('is_aktif', true)->first();
@@ -101,12 +112,14 @@ class UkurJarak extends Component
                     'nisn' => $this->nisn,
                     'nik' => $this->nik,
                     'jarak_sekolah_meter' => $this->jarak_meter,
+                    'school_of_origin_id' => $this->school_of_origin_id,
                     'created_by' => Auth::id(),
                     // Assign active academic year and school info
                     'academic_year_id' => $activeYear?->id,
                     'school_info_id' => $schoolId,
                     // Since it's a manual entry of distance, we set status to draft
                     'status_seleksi' => 'draft',
+                    'is_ukur_jarak' => true,
                 ]);
             }
 
@@ -130,7 +143,7 @@ class UkurJarak extends Component
             DB::commit();
 
             session()->flash('success', 'Data ukuran jarak atas nama ' . $this->nama_siswa . ' berhasil disimpan!');
-            $this->reset(['nama_siswa', 'nisn', 'nik', 'jarak_meter', 'bukti_jarak']);
+            $this->reset(['nama_siswa', 'nisn', 'nik', 'jarak_meter', 'bukti_jarak', 'school_of_origin_id', 'searchOriginSchool']);
             
         } catch (\Exception $e) {
             DB::rollBack();
@@ -138,8 +151,28 @@ class UkurJarak extends Component
         }
     }
 
+    public function selectSchool($id, $nama)
+    {
+        $this->school_of_origin_id = $id;
+        $this->searchOriginSchool = $nama;
+    }
+
+    public function clearSchool()
+    {
+        $this->school_of_origin_id = null;
+        $this->searchOriginSchool = '';
+    }
+
     public function render()
     {
-        return view('livewire.panitia.ukur-jarak');
+        $schoolsOfOrigin = SchoolOfOrigin::where('nama', 'like', '%' . $this->searchOriginSchool . '%')
+                                ->orWhere('npsn', 'like', '%' . $this->searchOriginSchool . '%')
+                                ->orderBy('nama')
+                                ->take(100)
+                                ->get();
+                                
+        return view('livewire.panitia.ukur-jarak', [
+            'schoolsOfOrigin' => $schoolsOfOrigin,
+        ]);
     }
 }

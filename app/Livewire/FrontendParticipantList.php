@@ -169,8 +169,8 @@ class FrontendParticipantList extends Component
         // Inputer can delete if they created it
         if ($user->hasRole('input_peserta') && $student->created_by === $user->id) return true;
         
-        // Admin sekolah can delete if it's ukur_jarak (draft and no path)
-        if ($user->hasRole('admin_sekolah') && $student->status_seleksi === 'draft' && is_null($student->admission_path_id)) return true;
+        // Admin sekolah can delete if it's ukur_jarak (draft and no path) and not used
+        if ($user->hasRole('admin_sekolah') && $student->is_ukur_jarak && !$student->is_ukur_jarak_used) return true;
 
         // Admin sekolah CANNOT delete (as per instructions) for normal students
         return false;
@@ -435,9 +435,7 @@ class FrontendParticipantList extends Component
                 $query->where('status_seleksi', 'draft')
                       ->whereNotNull('admission_path_id');
             } elseif ($this->currentTab === 'ukur_jarak') {
-                $query->where('status_seleksi', 'draft')
-                      ->whereNull('admission_path_id')
-                      ->whereNotNull('jarak_sekolah_meter');
+                $query->where('is_ukur_jarak', true);
             }
         }
 

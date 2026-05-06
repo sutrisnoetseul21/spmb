@@ -28,6 +28,12 @@ class FrontendRegistrationV3 extends Component
     public $status_seleksi = 'verified';
     public $searchOriginSchool = '';
     
+    // Ukur Jarak Integration
+    public $has_measured_distance = null;
+    public $search_ukur_jarak = '';
+    public $ukur_jarak_student_id = null;
+    public $ukur_jarak_student = null;
+    
     // Step 2: Data Diri
     public $nama_lengkap;
     public $nisn;
@@ -250,6 +256,45 @@ class FrontendRegistrationV3 extends Component
         }
     }
 
+    public function getUkurJarakStudentsProperty()
+    {
+        if (empty($this->search_ukur_jarak)) return [];
+        return Student::where('is_ukur_jarak', true)
+            ->where('is_ukur_jarak_used', false)
+            ->where(function ($q) {
+                $q->where('nama_lengkap', 'like', '%' . $this->search_ukur_jarak . '%')
+                  ->orWhere('nik', 'like', '%' . $this->search_ukur_jarak . '%')
+                  ->orWhere('nisn', 'like', '%' . $this->search_ukur_jarak . '%');
+            })
+            ->take(10)
+            ->get();
+    }
+
+    public function selectUkurJarakStudent($id)
+    {
+        $student = Student::with(['documents', 'schoolOfOrigin'])->find($id);
+        if ($student) {
+            $this->ukur_jarak_student_id = $id;
+            $this->ukur_jarak_student = $student;
+            $this->nama_lengkap = $student->nama_lengkap;
+            $this->nik = $student->nik;
+            $this->nisn = $student->nisn;
+            $this->jarak_sekolah_meter = $student->jarak_sekolah_meter;
+            
+            if ($student->school_of_origin_id) {
+                $this->school_of_origin_id = $student->school_of_origin_id;
+                $this->searchOriginSchool = $student->schoolOfOrigin?->nama ?? '';
+            }
+        }
+    }
+
+    public function clearUkurJarakSelection()
+    {
+        $this->ukur_jarak_student_id = null;
+        $this->ukur_jarak_student = null;
+        $this->search_ukur_jarak = '';
+    }
+
     public function rules()
     {
         return [
@@ -310,13 +355,23 @@ class FrontendRegistrationV3 extends Component
                     },
                 ],
                 'nisn' => [
-                    'required',
+                    'nullable',
                     'numeric',
                     'digits:10',
                     function ($attribute, $value, $fail) {
-                        $exists = \App\Models\Student::where('nisn', $value)->first();
-                        if ($exists) {
-                            $fail("NISN ini sudah terdaftar dengan No Pendaftaran: " . $exists->no_pendaftaran);
+                        if ($value) {
+                            $query = \App\Models\Student::where('nisn', $value);
+                            if ($this->ukur_jarak_student_id) {
+                                $query->where('id', '!=', $this->ukur_jarak_student_id);
+                            }
+                            $exists = $query->first();
+                            if ($exists && $exists->is_ukur_jarak && !$exists->is_ukur_jarak_used) {
+                                // If it's another draft ukur jarak, we shouldn't fail immediately unless it's another actual registration
+                                // But safely, we can just warn if it's an actual registered student
+                                // Skip fail if it's just an unused draft
+                            } elseif ($exists) {
+                                $fail("NISN ini sudah terdaftar dengan No Pendaftaran: " . ($exists->no_pendaftaran ?? 'Draft'));
+                            }
                         }
                     },
                 ],
@@ -325,9 +380,15 @@ class FrontendRegistrationV3 extends Component
                     'numeric',
                     'digits:16',
                     function ($attribute, $value, $fail) {
-                        $exists = \App\Models\Student::where('nik', $value)->first();
-                        if ($exists) {
-                            $fail("NIK ini sudah terdaftar dengan No Pendaftaran: " . $exists->no_pendaftaran);
+                        $query = \App\Models\Student::where('nik', $value);
+                        if ($this->ukur_jarak_student_id) {
+                            $query->where('id', '!=', $this->ukur_jarak_student_id);
+                        }
+                        $exists = $query->first();
+                        if ($exists && $exists->is_ukur_jarak && !$exists->is_ukur_jarak_used) {
+                            // Skip fail if it's just an unused draft
+                        } elseif ($exists) {
+                            $fail("NIK ini sudah terdaftar dengan No Pendaftaran: " . ($exists->no_pendaftaran ?? 'Draft'));
                         }
                     },
                 ],
@@ -449,7 +510,23 @@ class FrontendRegistrationV3 extends Component
             }
 
             // Save Berkas Pendukung Jalur (Multiple)
-            if (!empty($this->berkas_pendukung_jalur)) {
+            if ($this->has_measured_distance && $this->ukur_jarak_student_id) {
+                // Mark the draft as used
+                Student::where('id', $this->ukur_jarak_student_id)->update(['is_ukur_jarak_used' => true]);
+                
+                // Copy the document from ukur jarak
+                $ukurJarakStudent = Student::with('documents')->find($this->ukur_jarak_student_id);
+                if ($ukurJarakStudent) {
+                    $doc = $ukurJarakStudent->documents->where('jenis_dokumen', 'bukti_jarak')->first();
+                    if ($doc) {
+                        $student->documents()->create([
+                            'jenis_dokumen' => 'Bukti Jarak (Surat Domisili/KK)',
+                            'file_path' => $doc->file_path,
+                            'status' => 'valid',
+                        ]);
+                    }
+                }
+            } elseif (!empty($this->berkas_pendukung_jalur)) {
                 $selectedPath = AdmissionPath::find($this->admission_path_id);
                 $jenisLabel = ($selectedPath?->dasar_seleksi === 'jarak') ? 'Bukti Jarak (Surat Domisili/KK)' : 'Bukti Nilai (Raport/Piagam)';
                 

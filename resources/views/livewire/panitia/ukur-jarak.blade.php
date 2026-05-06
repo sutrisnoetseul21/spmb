@@ -36,7 +36,7 @@
 
             <!-- NISN -->
             <div class="space-y-2">
-                <label class="block text-sm font-bold text-slate-700">NISN</label>
+                <label class="block text-sm font-bold text-slate-700">NISN (Opsional)</label>
                 <input type="text" wire:model="nisn" placeholder="10 Digit Angka" maxlength="10"
                     class="w-full px-4 py-3 bg-slate-50 border border-slate-200 focus:bg-white focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 rounded-xl font-medium text-sm transition-all @error('nisn') border-red-300 bg-red-50 @enderror">
                 @error('nisn') <span class="text-[10px] font-bold text-red-500 uppercase tracking-wider">{{ $message }}</span> @enderror
@@ -44,10 +44,51 @@
 
             <!-- NIK -->
             <div class="space-y-2">
-                <label class="block text-sm font-bold text-slate-700">NIK (Sesuai KK)</label>
+                <label class="block text-sm font-bold text-slate-700">NIK (Sesuai KK) <span class="text-rose-500">*</span></label>
                 <input type="text" wire:model="nik" placeholder="16 Digit Angka" maxlength="16"
                     class="w-full px-4 py-3 bg-slate-50 border border-slate-200 focus:bg-white focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 rounded-xl font-medium text-sm transition-all @error('nik') border-red-300 bg-red-50 @enderror">
                 @error('nik') <span class="text-[10px] font-bold text-red-500 uppercase tracking-wider">{{ $message }}</span> @enderror
+            </div>
+
+            <!-- Sekolah Asal -->
+            <div class="space-y-2 md:col-span-2">
+                <label class="block text-sm font-bold text-slate-700">Sekolah Asal (SD/MI) <span class="text-rose-500">*</span></label>
+                @if($school_of_origin_id)
+                    <div class="w-full px-4 py-3 bg-blue-50 border-2 border-blue-200 rounded-xl flex items-center justify-between">
+                        <div class="flex items-center gap-3 overflow-hidden">
+                            <div class="w-8 h-8 rounded-full bg-blue-100 flex items-center justify-center text-blue-600 flex-shrink-0">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg>
+                            </div>
+                            <div class="truncate">
+                                <p class="text-sm font-black text-slate-800 truncate">{{ $searchOriginSchool }}</p>
+                                <p class="text-[9px] font-bold text-blue-600 uppercase tracking-widest">Sekolah Terpilih</p>
+                            </div>
+                        </div>
+                        <button type="button" wire:click="clearSchool" class="p-2 text-slate-400 hover:text-rose-500 hover:bg-rose-100 rounded-lg transition-colors flex-shrink-0" title="Ganti Sekolah">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M6 18L18 6M6 6l12 12"/></svg>
+                        </button>
+                    </div>
+                @else
+                    <div class="relative" x-data="{ open: false }" @click.away="open = false">
+                        <input type="text" 
+                            wire:model.live.debounce.300ms="searchOriginSchool"
+                            @focus="open = true"
+                            placeholder="Ketik Nama Sekolah..."
+                            class="w-full px-4 py-3 bg-slate-50 border border-slate-200 focus:bg-white focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 rounded-xl font-medium text-sm transition-all @error('school_of_origin_id') border-red-300 bg-red-50 @enderror">
+                        
+                        <div x-show="open" class="absolute z-50 w-full mt-2 bg-white border border-slate-200 rounded-2xl shadow-xl max-h-64 overflow-y-auto">
+                            @forelse($schoolsOfOrigin as $school)
+                                <button type="button" wire:click="selectSchool({{ $school->id }}, '{{ addslashes($school->nama) }}')" @click="open = false" class="w-full text-left px-4 py-3 hover:bg-blue-50 transition-colors border-b border-slate-50 last:border-0 group">
+                                    <div class="font-bold text-slate-700 text-sm group-hover:text-blue-700">{{ $school->nama }}</div>
+                                    <div class="text-[10px] font-bold text-slate-400 mt-0.5">NPSN: {{ $school->npsn ?? '-' }}</div>
+                                </button>
+                            @empty
+                                <div class="p-4 text-center text-xs font-bold text-slate-400">Sekolah tidak ditemukan</div>
+                            @endforelse
+                        </div>
+                    </div>
+                @endif
+                @error('school_of_origin_id') <span class="text-[10px] font-bold text-red-500 uppercase tracking-wider block mt-1">{{ $message }}</span> @enderror
             </div>
 
             <!-- Jarak ke Sekolah -->
