@@ -61,6 +61,7 @@ class PengaturanSpmb extends Component
     public $reg_no_auto_mandiri = false;
     public $reg_no_prefix_mandiri = '';
     public $enable_peringkat = true;
+    public $enable_pendaftaran_mandiri = true;
 
     protected $rules = [
         'nama_sekolah' => 'required|min:5',
@@ -124,6 +125,7 @@ class PengaturanSpmb extends Component
         $this->reg_no_auto_mandiri = AppSetting::where('key', 'reg_no_auto_mandiri')->first()?->value == '1';
         $this->reg_no_prefix_mandiri = AppSetting::where('key', 'reg_no_prefix_mandiri')->first()?->value ?? '';
         $this->enable_peringkat = AppSetting::where('key', 'enable_peringkat')->first()?->value != '0'; // Default true
+        $this->enable_pendaftaran_mandiri = AppSetting::where('key', 'enable_pendaftaran_mandiri')->first()?->value != '0'; // Default true
     }
 
     public function setTab($tab)
@@ -400,6 +402,7 @@ class PengaturanSpmb extends Component
     public function saveFeatureConfig()
     {
         AppSetting::updateOrCreate(['key' => 'enable_peringkat'], ['value' => $this->enable_peringkat ? '1' : '0', 'type' => 'boolean']);
+        AppSetting::updateOrCreate(['key' => 'enable_pendaftaran_mandiri'], ['value' => $this->enable_pendaftaran_mandiri ? '1' : '0', 'type' => 'boolean']);
         
         // Simpan ke cache agar langsung terasa efeknya jika ada pengecekan cache
         \Illuminate\Support\Facades\Cache::forget('settings'); 

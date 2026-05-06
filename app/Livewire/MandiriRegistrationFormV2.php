@@ -71,6 +71,14 @@ class MandiriRegistrationFormV2 extends Component
     {
         if ($this->readonly) return;
 
+        // Jika pendaftaran mandiri dimatikan dan diakses via portal siswa, blokir edit
+        if (\App\Models\AppSetting::where('key', 'enable_pendaftaran_mandiri')->first()?->value === '0') {
+            if (auth()->guard('student')->check()) {
+                session()->flash('error', 'Fitur edit data sedang dinonaktifkan oleh sekolah.');
+                return;
+            }
+        }
+
         $student = $this->student;
 
         DB::transaction(function () use ($student, $section) {

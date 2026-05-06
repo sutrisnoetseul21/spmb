@@ -21,9 +21,11 @@
                 <a href="{{ route('student.dashboard') }}" class="px-4 py-2 rounded-xl text-sm font-bold {{ request()->is('dashboard-siswa') ? 'bg-white/25 text-white' : 'text-white/90 hover:bg-white/10' }}">
                     Dashboard
                 </a>
+                @if(get_setting('enable_pendaftaran_mandiri', true))
                 <a href="{{ route('pendaftaran-siswa') }}" class="px-4 py-2 rounded-xl text-sm font-bold {{ request()->is('pendaftaran-siswa') ? 'bg-white/25 text-white' : 'text-white/90 hover:bg-white/10' }}">
                     Pendaftaran
                 </a>
+                @endif
             </nav>
 
             <!-- User Actions -->

@@ -103,6 +103,7 @@ class MandiriRegistrationV3 extends Component
 
     public bool $isAlreadyRegistered = false;
     public string $existingStatus = '';
+    public bool $isMandiriDisabled = false;
 
     // System Settings
     public $isAutoNumbering = false;
@@ -110,6 +111,9 @@ class MandiriRegistrationV3 extends Component
 
     public function mount(): void
     {
+        // Cek apakah pendaftaran mandiri diaktifkan
+        $this->isMandiriDisabled = AppSetting::where('key', 'enable_pendaftaran_mandiri')->first()?->value === '0';
+
         // Cek jika sudah terdaftar/login sebagai siswa
         if (Auth::guard('student')->check()) {
             $this->isAlreadyRegistered = true;

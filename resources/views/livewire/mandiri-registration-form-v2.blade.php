@@ -13,7 +13,7 @@
                         <span class="w-1.5 h-1.5 bg-white rounded-full animate-pulse"></span>
                         Mode View Data Peserta
                     </div>
-                    @if($readonly && $student && $student->status_seleksi === 'draft')
+                    @if($readonly && $student && $student->status_seleksi === 'draft' && get_setting('enable_pendaftaran_mandiri', true))
                         <a href="{{ route('pendaftaran-siswa.edit', $student->id) }}" class="px-4 py-2 bg-white/20 hover:bg-white text-white hover:text-blue-600 rounded-xl text-[10px] font-black uppercase tracking-widest border border-white/30 transition-all backdrop-blur-sm">
                             Edit Data
                         </a>

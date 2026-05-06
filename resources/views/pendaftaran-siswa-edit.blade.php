@@ -44,7 +44,23 @@
 
     <!-- Main Content -->
     <main class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 -mt-16 sm:-mt-24 pb-20 relative z-20">
-        @livewire('mandiri-registration-form-v2', ['student' => $student, 'readonly' => false])
+        @if(!get_setting('enable_pendaftaran_mandiri', true))
+            <div class="bg-white rounded-[2.5rem] shadow-2xl border border-slate-100 p-12 text-center">
+                <div class="w-20 h-20 bg-amber-100 rounded-2xl flex items-center justify-center text-amber-600 mx-auto mb-6">
+                    <svg class="w-10 h-10" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z"/></svg>
+                </div>
+                <h2 class="text-2xl font-black text-slate-900 mb-4">Fitur Edit Data Dinonaktifkan</h2>
+                <p class="text-slate-600 font-bold mb-8">
+                    Mohon maaf, saat ini fitur edit data mandiri sedang ditutup oleh sekolah.<br>
+                    Silakan hubungi Panitia di sekolah untuk melakukan perubahan data.
+                </p>
+                <a href="{{ route('student.dashboard') }}" class="inline-flex items-center gap-3 px-8 py-4 bg-slate-900 text-white rounded-2xl font-black text-xs uppercase tracking-widest hover:bg-slate-800 transition-all active:scale-95">
+                    KEMBALI KE DASHBOARD
+                </a>
+            </div>
+        @else
+            @livewire('mandiri-registration-form-v2', ['student' => $student, 'readonly' => false])
+        @endif
 
         <footer class="mt-12 text-center text-slate-500 text-sm font-bold">
             &copy; {{ date('Y') }} {{ get_setting('site_name', 'SPMB') }} - Portal Manajemen Peserta
