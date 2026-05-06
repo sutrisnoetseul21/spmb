@@ -60,6 +60,7 @@ class PengaturanSpmb extends Component
     public $reg_no_prefix = '';
     public $reg_no_auto_mandiri = false;
     public $reg_no_prefix_mandiri = '';
+    public $enable_peringkat = true;
 
     protected $rules = [
         'nama_sekolah' => 'required|min:5',
@@ -122,6 +123,7 @@ class PengaturanSpmb extends Component
         $this->reg_no_prefix = AppSetting::where('key', 'reg_no_prefix')->first()?->value ?? '';
         $this->reg_no_auto_mandiri = AppSetting::where('key', 'reg_no_auto_mandiri')->first()?->value == '1';
         $this->reg_no_prefix_mandiri = AppSetting::where('key', 'reg_no_prefix_mandiri')->first()?->value ?? '';
+        $this->enable_peringkat = AppSetting::where('key', 'enable_peringkat')->first()?->value != '0'; // Default true
     }
 
     public function setTab($tab)
@@ -393,6 +395,16 @@ class PengaturanSpmb extends Component
         AppSetting::updateOrCreate(['key' => 'reg_no_prefix_mandiri'], ['value' => $this->reg_no_prefix_mandiri, 'type' => 'string']);
         
         session()->flash('success', 'Pengaturan sistem aplikasi berhasil disimpan!');
+    }
+
+    public function saveFeatureConfig()
+    {
+        AppSetting::updateOrCreate(['key' => 'enable_peringkat'], ['value' => $this->enable_peringkat ? '1' : '0', 'type' => 'boolean']);
+        
+        // Simpan ke cache agar langsung terasa efeknya jika ada pengecekan cache
+        \Illuminate\Support\Facades\Cache::forget('settings'); 
+        
+        session()->flash('success', 'Pengaturan fitur baru berhasil diperbarui!');
     }
 
     public function render()
