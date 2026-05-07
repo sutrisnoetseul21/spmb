@@ -56,6 +56,11 @@
                     <label class="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1.5 ml-1">Nama Aplikasi / Branding</label>
                     <input type="text" wire:model="site_name" class="w-full px-4 py-3 bg-slate-50 border-2 border-slate-300 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 rounded-2xl font-bold text-sm transition-all" placeholder="Contoh: PORTAL SPMB">
                 </div>
+                <div class="md:col-span-1">
+                    <label class="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1.5 ml-1">Ketua Panitia SPMB</label>
+                    <input type="text" wire:model="ketua_panitia" class="w-full px-4 py-3 bg-slate-50 border-2 border-slate-300 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 rounded-2xl font-bold text-sm transition-all" placeholder="Nama Ketua Panitia">
+                    <p class="text-[9px] text-slate-400 mt-1 ml-1">Digunakan di cetakan Bukti Pengukuran Jarak</p>
+                </div>
                 <div class="md:col-span-3">
                     <div class="p-6 bg-slate-50 rounded-3xl border-2 border-dashed border-slate-200">
                         <div class="flex flex-col md:flex-row items-center gap-8">

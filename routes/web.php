@@ -4,6 +4,7 @@ use App\Http\Controllers\DailyReportPrintController;
 use App\Http\Controllers\AnnouncementPrintController;
 use App\Http\Controllers\SummaryReportPrintController;
 use App\Http\Controllers\StudentPrintController;
+use App\Http\Controllers\UkurJarakPrintController;
 use Illuminate\Support\Facades\Route;
 
 // ============================================================
@@ -317,6 +318,9 @@ Route::middleware('school.resolve')->group(function () {
 // ============================================================
 Route::middleware('auth')->get('/adminspmb/students/{student}/print', StudentPrintController::class)
     ->name('admin.students.print');
+
+Route::middleware('auth')->get('/adminspmb/students/{student}/print-ukur-jarak', UkurJarakPrintController::class)
+    ->name('admin.students.print-ukur-jarak');
 
 Route::middleware('auth')->get('/adminspmb/laporan-harian/print', DailyReportPrintController::class)
     ->name('admin.daily-report.print');

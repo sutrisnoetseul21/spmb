@@ -23,6 +23,7 @@ class PengaturanAplikasi extends Component
     public $site_name;
     public $site_logo;
     public $current_logo;
+    public $ketua_panitia;
 
     // Tab: Tampilan Home
     public $home_marquee_text;
@@ -54,6 +55,7 @@ class PengaturanAplikasi extends Component
         // Load Umum
         $this->site_name = get_setting('site_name', 'SPMB');
         $this->current_logo = get_setting('site_logo');
+        $this->ketua_panitia = get_setting('ketua_panitia', '');
 
         // Load Home
         $this->home_marquee_text = get_setting('home_marquee_text', 'Pendaftaran Calon Peserta Didik Baru telah dibuka. Silakan lengkapi berkas Anda sesuai jadwal yang telah ditentukan.');
@@ -101,6 +103,7 @@ class PengaturanAplikasi extends Component
     {
         $this->validate(['site_name' => 'required|min:3', 'site_logo' => 'nullable|image|max:2048']);
         AppSetting::updateOrCreate(['key' => 'site_name'], ['value' => $this->site_name, 'type' => 'string']);
+        AppSetting::updateOrCreate(['key' => 'ketua_panitia'], ['value' => $this->ketua_panitia, 'type' => 'string']);
         if ($this->site_logo) {
             $path = $this->site_logo->store('settings', 'public');
             AppSetting::updateOrCreate(['key' => 'site_logo'], ['value' => $path, 'type' => 'string']);
