@@ -21,7 +21,7 @@
             color: #000;
             background: #e2e8f0;
             font-size: 12pt;
-            line-height: 1.5;
+            line-height: 1.15;
         }
 
         .page {
@@ -359,10 +359,8 @@
 
     <!-- JUDUL LAPORAN -->
     <div class="judul-laporan">
-        <div class="judul-line">Laporan Pendaftaran Harian</div>
-        <div class="judul-line">Seleksi Penerimaan Siswa Baru (SPMB)</div>
-        <div class="judul-line">{{ strtoupper($school->nama_sekolah ?? 'SEKOLAH') }}</div>
-        <div class="judul-line">TAHUN PELAJARAN {{ $tahunPelajaran }}</div>
+        <div class="judul-line">LAPORAN PENDAFTARAN</div>
+        <div class="judul-line">SPMB {{ strtoupper($school->nama_sekolah ?? 'SEKOLAH') }} TP {{ $tahunPelajaran }}</div>
     </div>
 
     <!-- INFO SECTION (tanpa border) -->
@@ -459,8 +457,6 @@
 
     <!-- TTD KETUA PANITIA (dari partial) -->
     @include('print.partials.ttd-ketua-panitia', ['school' => $school, 'tanggalCetak' => $tanggalCetak])
-
-    <p class="footer-note">Dicetak pada {{ now()->format('d M Y H:i') }}</p>
 </div>
 
 <script>
