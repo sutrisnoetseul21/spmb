@@ -311,23 +311,8 @@
         <button type="button" class="print-btn" onclick="window.print()">🖨️ Cetak / Simpan PDF</button>
     </div>
 
-    <!-- KOP SURAT -->
-    <div class="kop-surat">
-        @if($logoUrl)
-        <div class="kop-logo">
-            <img src="{{ $logoUrl }}" alt="Logo Sekolah">
-        </div>
-        @endif
-        <div class="kop-text">
-            <div class="line1">PEMERINTAH KABUPATEN CILACAP</div>
-            <div class="line2">DINAS PENDIDIKAN DAN KEBUDAYAAN</div>
-            <div class="line3">{{ strtoupper($school->nama_sekolah ?? 'SEKOLAH') }}</div>
-            <div class="line-alamat">{{ $alamatLine1 }}</div>
-            @if($alamatLine2)
-            <div class="line-alamat">{{ $alamatLine2 }}</div>
-            @endif
-        </div>
-    </div>
+    <!-- KOP SURAT (dari partial) -->
+    @include('print.partials.kop-surat', ['school' => $school])
 
     <!-- JUDUL -->
     <div class="judul">BUKTI PENGUKURAN JARAK</div>

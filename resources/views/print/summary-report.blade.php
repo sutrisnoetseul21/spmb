@@ -27,9 +27,10 @@
 
         .page {
             max-width: 1120px;
+            min-height: 297mm;
             margin: 24px auto;
             background: #fff;
-            padding: 28px;
+            padding: 1.5cm 2cm;
             box-shadow: 0 12px 40px rgba(15, 23, 42, 0.12);
         }
 
@@ -192,9 +193,33 @@
             text-align: right;
         }
 
+        /* === KOP SURAT STYLE (Copied from daily-report or partial expectations) === */
+        .kop-surat {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding-bottom: 8px;
+            border-bottom: 3px double #000;
+            margin-bottom: 20px;
+            font-family: "Times New Roman", Times, serif;
+        }
+        .kop-logo { width: 90px; flex-shrink: 0; }
+        .kop-logo img { width: 100%; height: auto; }
+        .kop-text { flex: 1; text-align: center; line-height: 1.15; }
+        .kop-text .line1, .kop-text .line2 { font-size: 14pt; font-weight: bold; text-transform: uppercase; }
+        .kop-text .line3 { font-size: 24pt; font-weight: bold; text-transform: uppercase; }
+        .kop-text .line-alamat { font-size: 9pt; }
+
+        /* === TTD STYLE === */
+        .ttd-area { margin-top: 30px; clear: both; }
+        .ttd-right { float: right; text-align: center; width: 250px; font-family: Arial, sans-serif; font-size: 12pt; }
+        .ttd-space { height: 60px; }
+        .ttd-nama { font-weight: bold; text-decoration: underline; }
+        .ttd-nip { font-size: 10pt; margin-top: 2px; }
+
         @page {
             size: A4 portrait;
-            margin: 7mm;
+            margin: 1.5cm 2cm;
         }
 
         @media print {
@@ -307,6 +332,9 @@
         <button type="button" class="print-btn" onclick="window.print()">Cetak / Simpan PDF</button>
     </div>
 
+    <!-- KOP SURAT -->
+    @include('print.partials.kop-surat', ['school' => $selectedSchool])
+
     <div class="hero">
         <div>
             <h1>Rekapitulasi Total Pendaftaran</h1>
@@ -398,7 +426,19 @@
         </div>
     </section>
 
-    <p class="footer-note">Dicetak pada {{ now()->format('d M Y H:i') }}</p>
+    @php
+        $bulanIndo = [
+            1 => 'Januari', 2 => 'Februari', 3 => 'Maret', 4 => 'April',
+            5 => 'Mei', 6 => 'Juni', 7 => 'Juli', 8 => 'Agustus',
+            9 => 'September', 10 => 'Oktober', 11 => 'November', 12 => 'Desember',
+        ];
+        $today = now();
+        $tanggalCetak = $today->day . ' ' . $bulanIndo[$today->month] . ' ' . $today->year;
+        $waktuCetak = $today->format('H:i');
+    @endphp
+
+    <!-- TTD KETUA PANITIA -->
+    @include('print.partials.ttd-ketua-panitia', ['school' => $selectedSchool, 'tanggalCetak' => $tanggalCetak])
 </div>
 </body>
 </html>

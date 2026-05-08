@@ -23,7 +23,7 @@ class PengaturanSpmb extends Component
     
     // Tab: Informasi Sekolah
     public $schoolInfoId;
-    public $nama_sekolah, $npsn, $alamat, $kelurahan, $kecamatan, $kabupaten_kota, $provinsi, $kode_pos, $telepon, $email, $website, $kepala_sekolah, $daya_tampung;
+    public $nama_sekolah, $npsn, $alamat, $kelurahan, $kecamatan, $kabupaten_kota, $provinsi, $kode_pos, $telepon, $email, $website, $kepala_sekolah, $nip_ks, $nama_ketua_panitia, $nip_ketua_panitia, $daya_tampung;
     public $logo, $currentLogo;
 
     // Tab: Jadwal
@@ -89,6 +89,9 @@ class PengaturanSpmb extends Component
             $this->email = $school->email;
             $this->website = $school->website;
             $this->kepala_sekolah = $school->kepala_sekolah;
+            $this->nip_ks = $school->nip_ks;
+            $this->nama_ketua_panitia = $school->nama_ketua_panitia;
+            $this->nip_ketua_panitia = $school->nip_ketua_panitia;
             $this->daya_tampung = $school->daya_tampung;
             $this->currentLogo = $school->logo;
         }
@@ -162,6 +165,9 @@ class PengaturanSpmb extends Component
             'email' => $this->email,
             'website' => $this->website,
             'kepala_sekolah' => $this->kepala_sekolah,
+            'nip_ks' => $this->nip_ks,
+            'nama_ketua_panitia' => $this->nama_ketua_panitia,
+            'nip_ketua_panitia' => $this->nip_ketua_panitia,
             'daya_tampung' => $this->daya_tampung,
         ];
 

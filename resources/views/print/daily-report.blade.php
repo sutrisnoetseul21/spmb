@@ -5,34 +5,36 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Cetak Laporan Harian - {{ \Carbon\Carbon::parse($selectedDate)->format('d M Y') }}</title>
     <style>
-        :root {
-            --ink: #0f172a;
-            --muted: #475569;
-            --line: #cbd5e1;
-            --soft: #f8fafc;
-            --brand: #166534;
-            --brand-soft: #dcfce7;
-            --accent: #0f766e;
-            --accent-soft: #ccfbf1;
+        @page {
+            size: A4 portrait;
+            margin: 1.5cm 2cm;
         }
 
-        * { box-sizing: border-box; }
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
 
         body {
-            margin: 0;
-            font-family: "Segoe UI", Arial, sans-serif;
-            color: var(--ink);
+            font-family: "Times New Roman", Times, serif;
+            color: #000;
             background: #e2e8f0;
+            font-size: 12pt;
+            line-height: 1.5;
         }
 
         .page {
-            max-width: 1120px;
-            margin: 24px auto;
+            width: 210mm;
+            min-height: 297mm;
+            margin: 20px auto;
             background: #fff;
-            padding: 28px;
-            box-shadow: 0 12px 40px rgba(15, 23, 42, 0.12);
+            padding: 1.5cm 2cm;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+            position: relative;
         }
 
+        /* Toolbar - only visible on screen */
         .toolbar {
             display: flex;
             justify-content: space-between;
@@ -44,93 +46,149 @@
         .toolbar button {
             border: 0;
             border-radius: 10px;
-            padding: 10px 16px;
+            padding: 10px 20px;
             font-size: 14px;
             font-weight: 600;
             cursor: pointer;
             text-decoration: none;
+            font-family: Arial, sans-serif;
         }
 
         .toolbar .print-btn {
-            background: var(--brand);
+            background: #0f766e;
             color: #fff;
         }
 
         .toolbar .back-btn {
             background: #e2e8f0;
-            color: var(--ink);
+            color: #0f172a;
         }
 
-        .hero {
+        /* === KOP SURAT === */
+        .kop-surat {
             display: flex;
-            justify-content: space-between;
-            gap: 18px;
-            padding: 18px 20px;
-            border: 2px solid var(--accent);
-            background: linear-gradient(135deg, var(--accent-soft), #ffffff);
-            border-radius: 20px;
-            margin-bottom: 16px;
+            align-items: center;
+            gap: 16px;
+            padding-bottom: 8px;
+            border-bottom: 3px double #000;
+            margin-bottom: 20px;
         }
 
-        .hero h1 {
-            margin: 0 0 8px;
-            font-size: 24px;
+        .kop-logo {
+            width: 90px;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
         }
 
-        .hero p {
+        .kop-logo img {
+            width: 100%;
+            height: auto;
+            object-fit: contain;
+        }
+
+        .kop-text {
+            flex: 1;
+            text-align: center;
+            line-height: 1.15;
+        }
+
+        .kop-text .line1 {
+            font-size: 14pt;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1px;
             margin: 0;
-            color: var(--muted);
+            padding: 0;
         }
 
-        .hero-badges {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 8px;
-            margin-top: 10px;
+        .kop-text .line2 {
+            font-size: 14pt;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin: 0;
+            padding: 0;
         }
 
-        .badge {
-            display: inline-block;
-            padding: 6px 10px;
-            border-radius: 999px;
-            border: 1px solid rgba(15, 118, 110, 0.24);
-            background: #fff;
-            font-size: 12px;
-            font-weight: 700;
+        .kop-text .line3 {
+            font-size: 24pt;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin: 0;
+            padding: 0;
         }
 
-        .summary-card {
-            min-width: 200px;
-            border: 2px solid var(--brand);
-            border-radius: 18px;
-            padding: 14px 16px;
-            background: linear-gradient(180deg, var(--brand-soft), #fff);
+        .kop-text .line-alamat {
+            font-size: 9pt;
+            margin: 0;
+            padding: 0;
         }
 
-        .summary-card .label {
-            margin-bottom: 8px;
+        /* === JUDUL LAPORAN === */
+        .judul-laporan {
+            text-align: center;
+            margin: 20px 0 4px 0;
         }
 
-        .summary-card .value {
-            font-size: 26px;
-            font-weight: 800;
-            color: var(--brand);
+        .judul-laporan .judul-line {
+            font-family: Arial, sans-serif;
+            font-size: 14pt;
+            font-weight: bold;
+            margin: 0;
+            padding: 0;
+            line-height: 1.5;
         }
 
+        /* === INFO SECTION (tanpa border) === */
+        .info-section {
+            margin: 16px 0 20px 0;
+        }
+
+        .info-section table {
+            border-collapse: collapse;
+            width: auto;
+        }
+
+        .info-section table td {
+            padding: 2px 0;
+            vertical-align: top;
+            font-family: Arial, sans-serif;
+            font-size: 12pt;
+            border: none;
+        }
+
+        .info-section table td.label-col {
+            width: 200px;
+            font-weight: normal;
+        }
+
+        .info-section table td.sep-col {
+            width: 16px;
+            text-align: center;
+        }
+
+        .info-section table td.val-col {
+            font-weight: normal;
+        }
+
+        /* === DATA SECTIONS === */
         .section {
-            margin-bottom: 14px;
-            border: 1px solid var(--line);
-            border-radius: 18px;
+            margin-bottom: 16px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
             overflow: hidden;
         }
 
         .section-title {
             margin: 0;
-            padding: 12px 16px;
-            font-size: 15px;
+            padding: 10px 14px;
+            font-size: 12pt;
             font-weight: 700;
-            background: var(--soft);
-            border-bottom: 1px solid var(--line);
+            font-family: Arial, sans-serif;
+            background: #f8fafc;
+            border-bottom: 1px solid #cbd5e1;
         }
 
         .section-body {
@@ -139,7 +197,7 @@
 
         .grid {
             display: grid;
-            gap: 16px;
+            gap: 14px;
         }
 
         .grid.cards {
@@ -147,141 +205,113 @@
         }
 
         .path-card {
-            border: 1px solid var(--line);
-            border-radius: 16px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
             overflow: hidden;
             background: #fff;
         }
 
         .path-card h3 {
             margin: 0;
-            padding: 10px 12px;
-            font-size: 14px;
+            padding: 8px 12px;
+            font-size: 11pt;
+            font-family: Arial, sans-serif;
             background: #f8fafc;
-            border-bottom: 1px solid var(--line);
+            border-bottom: 1px solid #cbd5e1;
         }
 
-        table {
+        table.data-table {
             width: 100%;
             border-collapse: collapse;
-            font-size: 13px;
+            font-size: 10pt;
+            font-family: Arial, sans-serif;
         }
 
-        th, td {
-            padding: 8px 10px;
-            border: 1px solid var(--line);
+        table.data-table th,
+        table.data-table td {
+            padding: 6px 10px;
+            border: 1px solid #cbd5e1;
             text-align: left;
             vertical-align: top;
         }
 
-        th {
-            background: var(--soft);
-            font-size: 11px;
+        table.data-table th {
+            background: #f8fafc;
+            font-size: 9pt;
             text-transform: uppercase;
             letter-spacing: 0.05em;
-            color: var(--muted);
+            color: #475569;
         }
 
-        td.text-center, th.text-center { text-align: center; }
-        td.text-right, th.text-right { text-align: right; }
+        .text-center { text-align: center; }
+        .text-right { text-align: right; }
+
+        /* === TTD AREA === */
+        .ttd-area {
+            margin-top: 30px;
+        }
+
+        .ttd-right {
+            float: right;
+            text-align: center;
+            width: 250px;
+            font-family: Arial, sans-serif;
+            font-size: 12pt;
+        }
+
+        .ttd-tempat-tanggal {
+            margin-bottom: 4px;
+        }
+
+        .ttd-jabatan {
+            margin-bottom: 0;
+        }
+
+        .ttd-space {
+            height: 60px;
+        }
+
+        .ttd-nama {
+            font-weight: bold;
+            text-decoration: underline;
+        }
+
+        .ttd-nip {
+            font-size: 10pt;
+            margin-top: 2px;
+        }
 
         .footer-note {
-            margin-top: 20px;
-            font-size: 12px;
+            clear: both;
+            padding-top: 80px;
+            font-size: 9pt;
+            font-family: Arial, sans-serif;
             color: #64748b;
             text-align: right;
         }
 
-        @page {
-            size: A4 portrait;
-            margin: 7mm;
-        }
-
+        /* === PRINT === */
         @media print {
-            body { background: #fff; }
+            body {
+                background: #fff;
+            }
+
             .page {
                 margin: 0;
-                width: 196mm;
-                max-width: 196mm;
                 padding: 0;
+                width: auto;
+                min-height: auto;
                 box-shadow: none;
             }
-            .toolbar { display: none; }
-            .hero {
-                display: flex;
-                flex-direction: row;
-                align-items: stretch;
-                gap: 10px;
-                padding: 12px 14px;
-                margin-bottom: 10px;
-                border-radius: 14px;
+
+            .toolbar {
+                display: none !important;
             }
-            .grid.cards {
-                display: grid;
-                grid-template-columns: repeat(2, minmax(0, 1fr));
-                gap: 8px;
-            }
+
             .section,
-            .hero,
-            .summary-card,
             .path-card {
                 break-inside: avoid;
                 page-break-inside: avoid;
-            }
-            .summary-card {
-                min-width: 140px;
-                padding: 10px 12px;
-                border-radius: 12px;
-            }
-            .summary-card .value {
-                font-size: 22px;
-            }
-            .hero h1 {
-                font-size: 19px;
-                margin-bottom: 4px;
-            }
-            .hero p {
-                font-size: 12px;
-            }
-            .hero-badges {
-                gap: 5px;
-                margin-top: 8px;
-            }
-            .badge {
-                padding: 4px 8px;
-                font-size: 10px;
-            }
-            .section {
-                margin-bottom: 10px;
-                border-radius: 12px;
-            }
-            .section-title {
-                padding: 8px 12px;
-                font-size: 13px;
-            }
-            .section-body {
-                padding: 8px;
-            }
-            .path-card {
-                margin-bottom: 0;
-                border-radius: 10px;
-            }
-            .path-card h3 {
-                padding: 8px 10px;
-                font-size: 12px;
-            }
-            table {
-                font-size: 10px;
-            }
-            th, td {
-                padding: 5px 6px;
-            }
-            th {
-                font-size: 9px;
-            }
-            .footer-note {
-                margin-top: 10px;
-                font-size: 10px;
             }
         }
 
@@ -289,10 +319,8 @@
             .page {
                 margin: 0;
                 padding: 18px;
-            }
-            .toolbar,
-            .hero {
-                flex-direction: column;
+                width: auto;
+                min-height: auto;
             }
             .grid.cards {
                 grid-template-columns: 1fr;
@@ -301,32 +329,68 @@
     </style>
 </head>
 <body>
+@php
+    $school = $selectedSchool;
+
+    $parsedDate = \Carbon\Carbon::parse($selectedDate);
+    $bulanIndo = [
+        1 => 'Januari', 2 => 'Februari', 3 => 'Maret', 4 => 'April',
+        5 => 'Mei', 6 => 'Juni', 7 => 'Juli', 8 => 'Agustus',
+        9 => 'September', 10 => 'Oktober', 11 => 'November', 12 => 'Desember',
+    ];
+    $tanggalIndo = $parsedDate->day . ' ' . $bulanIndo[$parsedDate->month] . ' ' . $parsedDate->year;
+
+    $today = now();
+    $tanggalCetak = $today->day . ' ' . $bulanIndo[$today->month] . ' ' . $today->year;
+
+    // Tahun Pelajaran
+    $tahunPelajaran = isset($activeYear) && $activeYear ? $activeYear->nama : '-';
+@endphp
+
 <div class="page">
+    <!-- Toolbar -->
     <div class="toolbar">
-        <a href="{{ url()->previous() }}" class="back-btn">Kembali</a>
-        <button type="button" class="print-btn" onclick="window.print()">Cetak / Simpan PDF</button>
+        <a href="{{ url()->previous() }}" class="back-btn">← Kembali</a>
+        <button type="button" class="print-btn" onclick="window.print()">🖨️ Cetak / Simpan PDF</button>
     </div>
 
-    <div class="hero">
-        <div>
-            <h1>Laporan Harian Pendaftaran</h1>
-            <p>{{ $selectedSchool?->nama_sekolah ?? 'Semua Sekolah' }} - {{ \Carbon\Carbon::parse($selectedDate)->format('d M Y') }}</p>
-            <div class="hero-badges">
-                <span class="badge">Tanggal: {{ \Carbon\Carbon::parse($selectedDate)->format('d M Y') }}</span>
-                <span class="badge">Sekolah: {{ $selectedSchool?->nama_sekolah ?? 'Semua Sekolah' }}</span>
-                <span class="badge">Jumlah Jalur: {{ $paths->count() }}</span>
-            </div>
-        </div>
-        <div class="summary-card">
-            <div class="label">Total Pendaftar Hari Ini</div>
-            <div class="value">{{ $totalPendaftar }}</div>
-        </div>
+    <!-- KOP SURAT (dari partial) -->
+    @include('print.partials.kop-surat', ['school' => $school])
+
+    <!-- JUDUL LAPORAN -->
+    <div class="judul-laporan">
+        <div class="judul-line">Laporan Pendaftaran Harian</div>
+        <div class="judul-line">Seleksi Penerimaan Siswa Baru (SPMB)</div>
+        <div class="judul-line">{{ strtoupper($school->nama_sekolah ?? 'SEKOLAH') }}</div>
+        <div class="judul-line">TAHUN PELAJARAN {{ $tahunPelajaran }}</div>
     </div>
 
+    <!-- INFO SECTION (tanpa border) -->
+    <div class="info-section">
+        <table>
+            <tr>
+                <td class="label-col">Tanggal</td>
+                <td class="sep-col">:</td>
+                <td class="val-col">{{ $tanggalIndo }}</td>
+            </tr>
+            <tr>
+                <td class="label-col">Total Pendaftar Hari Ini</td>
+                <td class="sep-col">:</td>
+                <td class="val-col">{{ $totalPendaftar }} Siswa</td>
+            </tr>
+            <tr>
+                <td class="label-col">Total Jalur</td>
+                <td class="sep-col">:</td>
+                <td class="val-col">{{ $paths->count() }} Jalur</td>
+            </tr>
+        </table>
+    </div>
+
+    <!-- STATISTIK PENDAFTARAN HARIAN -->
     <section class="section">
         <h2 class="section-title">Statistik Pendaftaran Harian</h2>
         <div class="section-body">
-            <table>
+            <table class="data-table">
                 <thead>
                     <tr>
                         <th>Tanggal</th>
@@ -351,6 +415,7 @@
         </div>
     </section>
 
+    <!-- RINCIAN PER JALUR -->
     <section class="section">
         <h2 class="section-title">Rincian Per Jalur</h2>
         <div class="section-body">
@@ -358,7 +423,7 @@
                 @foreach ($pathStats as $pathData)
                     <div class="path-card">
                         <h3>{{ $pathData['path']->nama }}</h3>
-                        <table>
+                        <table class="data-table">
                             <thead>
                                 <tr>
                                     <th>
@@ -392,7 +457,18 @@
         </div>
     </section>
 
+    <!-- TTD KETUA PANITIA (dari partial) -->
+    @include('print.partials.ttd-ketua-panitia', ['school' => $school, 'tanggalCetak' => $tanggalCetak])
+
     <p class="footer-note">Dicetak pada {{ now()->format('d M Y H:i') }}</p>
 </div>
+
+<script>
+    window.addEventListener('load', function () {
+        setTimeout(function () {
+            window.print();
+        }, 400);
+    });
+</script>
 </body>
 </html>

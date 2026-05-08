@@ -59,8 +59,21 @@
                     <input type="text" wire:model="kepala_sekolah" class="w-full px-4 py-3 bg-slate-50 border-2 border-slate-300 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 rounded-2xl font-bold text-sm transition-all">
                 </div>
                 <div>
+                    <label class="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1.5 ml-1">NIP Kepala Sekolah</label>
+                    <input type="text" wire:model="nip_ks" class="w-full px-4 py-3 bg-slate-50 border-2 border-slate-300 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 rounded-2xl font-bold text-sm transition-all" placeholder="NIP Kepala Sekolah">
+                </div>
+                <div>
                     <label class="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1.5 ml-1">Total Daya Tampung (DT)</label>
                     <input type="number" wire:model="daya_tampung" class="w-full px-4 py-3 bg-slate-50 border-2 border-slate-300 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 rounded-2xl font-bold text-sm transition-all">
+                </div>
+                <div>
+                    <label class="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1.5 ml-1">Nama Ketua Panitia SPMB</label>
+                    <input type="text" wire:model="nama_ketua_panitia" class="w-full px-4 py-3 bg-slate-50 border-2 border-slate-300 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 rounded-2xl font-bold text-sm transition-all" placeholder="Nama Ketua Panitia">
+                    <p class="text-[9px] text-slate-400 mt-1 ml-1">Digunakan di cetakan Laporan Harian & Bukti Pengukuran Jarak</p>
+                </div>
+                <div>
+                    <label class="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1.5 ml-1">NIP Ketua Panitia</label>
+                    <input type="text" wire:model="nip_ketua_panitia" class="w-full px-4 py-3 bg-slate-50 border-2 border-slate-300 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 rounded-2xl font-bold text-sm transition-all" placeholder="NIP Ketua Panitia">
                 </div>
             </div>
 

@@ -118,6 +118,8 @@ class DailyReportPrintController extends Controller
             ];
         }
 
+        $activeYear = \App\Models\AcademicYear::where('is_aktif', true)->first();
+
         return view('print.daily-report', [
             'selectedDate' => $selectedDate,
             'selectedSchool' => $schoolId ? SchoolInfo::find($schoolId) : null,
@@ -125,6 +127,7 @@ class DailyReportPrintController extends Controller
             'paths' => $paths,
             'dailyStats' => $dailyStats,
             'pathStats' => $pathStats,
+            'activeYear' => $activeYear,
         ]);
     }
 }
