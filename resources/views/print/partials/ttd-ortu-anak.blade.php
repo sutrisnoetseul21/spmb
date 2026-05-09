@@ -23,7 +23,7 @@
             </td>
             <td style="width: 50%; border: none !important; padding: 0;">
                 <div style="width: 220px; text-align: left; margin-left: auto;">
-                    {{ $student->kecamatan ?? '...................' }}, {{ $tanggalFormatted }}<br>
+                    {{ $student->schoolInfo->kecamatan ?? '...................' }}, {{ $tanggalFormatted }}<br>
                     Calon Murid Baru
                 </div>
             </td>
