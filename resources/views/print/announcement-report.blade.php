@@ -3,138 +3,72 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Pengumuman Hasil Seleksi - {{ $selectedSchool?->nama_sekolah }}</title>
+    <title>Pengumuman Hasil Seleksi Resmi PPDB</title>
     <style>
         @page {
             size: A4 portrait;
-            margin: 1.5cm;
+            margin-top: 1.5cm;
+            margin-bottom: 1.5cm;
+            margin-left: 2cm;
+            margin-right: 2cm;
         }
 
         body {
             margin: 0;
-            font-family: "Times New Roman", Times, serif;
+            padding: 0;
+            font-family: Arial, sans-serif;
+            font-size: 12pt;
+            line-height: 1.15;
             color: #000;
-            background: #fff;
-            line-height: 1.4;
+            background: #e2e8f0; /* Latar belakang abu-abu di web */
         }
 
-        /* Kop Surat */
+        .container {
+            width: 210mm; /* Standar Lebar A4 */
+            min-height: 297mm;
+            margin: 30px auto;
+            padding: 1.5cm 2cm;
+            background: #fff;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            box-sizing: border-box;
+        }
+
+        /* Kop Surat Styles (Override or add for partial) */
         .kop-surat {
             display: flex;
             align-items: center;
-            border-bottom: 4px double #000;
+            border-bottom: 3px solid #000;
             padding-bottom: 10px;
             margin-bottom: 20px;
         }
-
-        .kop-logo {
+        .kop-logo img {
             width: 80px;
             height: auto;
             margin-right: 20px;
         }
-
         .kop-text {
             flex: 1;
             text-align: center;
         }
+        .kop-text .line1, .kop-text .line2 { font-size: 14pt; font-weight: bold; }
+        .kop-text .line3 { font-size: 18pt; font-weight: bold; margin: 5px 0; }
+        .kop-text .line-alamat { font-size: 9pt; font-style: italic; }
 
-        .kop-text h4 {
-            margin: 0;
-            font-size: 14px;
-            text-transform: uppercase;
-            font-weight: normal;
-        }
-
-        .kop-text h2 {
-            margin: 2px 0;
-            font-size: 18px;
-            text-transform: uppercase;
-            font-weight: bold;
-        }
-
-        .kop-text p {
-            margin: 2px 0;
-            font-size: 11px;
-            font-style: italic;
-        }
-
-        /* Title */
         .judul-halaman {
             text-align: center;
-            margin-bottom: 30px;
-        }
-
-        .judul-halaman h1 {
-            font-size: 16px;
-            text-decoration: underline;
-            margin: 0;
-            text-transform: uppercase;
-        }
-
-        .judul-halaman p {
-            margin: 5px 0;
-            font-size: 14px;
-            font-weight: bold;
-        }
-
-        /* Section */
-        .section {
             margin-bottom: 25px;
         }
-
-        .section-title {
-            font-size: 13px;
-            font-weight: bold;
-            margin-bottom: 10px;
-            text-transform: uppercase;
-        }
-
-        /* Table */
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            font-size: 12px;
-        }
-
-        th, td {
-            border: 1px solid #000;
-            padding: 6px 8px;
-            text-align: left;
-        }
-
-        th {
-            background-color: #f2f2f2;
-            text-align: center;
-            text-transform: uppercase;
-        }
-
-        .text-center { text-align: center; }
-        .text-right { text-align: right; }
-
-        /* Signature Section */
-        .ttd-container {
-            margin-top: 40px;
-            display: flex;
-            justify-content: flex-end;
-        }
-
-        .ttd-box {
-            text-align: left;
-            width: 250px;
-        }
-
-        .ttd-box p {
+        .judul-halaman h1 {
+            font-size: 14pt;
+            text-decoration: none;
             margin: 0;
-            font-size: 13px;
-        }
-
-        .ttd-space {
-            height: 80px;
-        }
-
-        .ttd-name {
+            text-transform: uppercase;
             font-weight: bold;
-            text-decoration: underline;
+            line-height: 1.2;
+        }
+        .judul-halaman p {
+            margin: 5px 0;
+            font-weight: bold;
         }
 
         /* Toolbar for Browser View */
@@ -149,7 +83,6 @@
             top: 0;
             z-index: 100;
         }
-
         .btn {
             padding: 8px 16px;
             border-radius: 8px;
@@ -159,13 +92,18 @@
             text-decoration: none;
             border: none;
         }
-
         .btn-print { background: #0f172a; color: #fff; }
         .btn-back { background: #e2e8f0; color: #475569; }
 
         @media print {
             .toolbar { display: none; }
-            body { padding: 0; }
+            body { background: #fff; padding: 0; }
+            .container { 
+                width: 100%; 
+                margin: 0; 
+                padding: 0; 
+                box-shadow: none; 
+            }
         }
     </style>
 </head>
@@ -175,98 +113,33 @@
         <button onclick="window.print()" class="btn btn-print">Cetak Sekarang</button>
     </div>
 
-    <div class="page-content">
-        <!-- Kop Surat -->
-        <div class="kop-surat">
-            @php $logo = get_setting('logo_sekolah'); @endphp
-            @if($logo)
-                <img src="{{ asset('storage/' . $logo) }}" class="kop-logo" alt="Logo">
-            @else
-                <div class="kop-logo" style="border: 1px solid #000; display: flex; align-items:center; justify-content:center; font-size: 10px;">LOGO</div>
-            @endif
-            
-            <div class="kop-text">
-                <h4>PEMERINTAH KABUPATEN {{ strtoupper(get_setting('kabupaten', '---')) }}</h4>
-                <h4>DINAS PENDIDIKAN</h4>
-                <h2>{{ strtoupper($selectedSchool?->nama_sekolah ?? get_setting('site_name')) }}</h2>
-                <p>{{ get_setting('alamat_sekolah') }}</p>
-                <p>Telp: {{ get_setting('telepon_sekolah') }} | Website: {{ get_setting('website_sekolah') }} | Email: {{ get_setting('email_sekolah') }}</p>
-            </div>
-        </div>
+    <div class="container">
+        <!-- 1. Kop Surat -->
+        @include('print.partials.kop-surat', ['school' => $selectedSchool])
 
         <!-- Judul -->
         <div class="judul-halaman">
-            <h1>PENGUMUMAN HASIL SELEKSI RESMI PPDB</h1>
-            <p>Tahun Ajaran {{ $activeYear?->nama ?? date('Y').'/'.(date('Y')+1) }}</p>
-            <p>SELURUH JALUR PENDAFTARAN</p>
+            <h1>PENGUMUMAN</h1>
+            <h1>SELEKSI PENERIMAAN MURID BARU (SPMB)</h1>
+            <h1>{{ strtoupper($selectedSchool?->nama_sekolah ?? 'SMP NEGERI 3 KEDUNGREJA') }} TAHUN PELAJARAN {{ $activeYear?->nama ?? date('Y').'/'.(date('Y')+1) }}</h1>
         </div>
 
-        <!-- Content by Path -->
-        @foreach ($pathReports as $report)
-            @if($report['students']->count() > 0)
-                <div class="section">
-                    <div class="section-title">JALUR: {{ $report['path']->nama }}</div>
-                    <table>
-                        <thead>
-                            <tr>
-                                <th width="40">NO</th>
-                                <th width="120">NO. DAFTAR</th>
-                                <th width="100">NISN</th>
-                                <th>NAMA LENGKAP</th>
-                                <th width="100">ASAL SEKOLAH</th>
-                                <th width="100">STATUS</th>
-                                @if($report['path']->dasar_seleksi === 'nilai')
-                                    <th width="80">SKOR</th>
-                                @else
-                                    <th width="80">JARAK (M)</th>
-                                @endif
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @foreach ($report['students'] as $index => $item)
-                                <tr>
-                                    <td class="text-center">{{ $index + 1 }}</td>
-                                    <td class="text-center">{{ $item['student']->no_pendaftaran }}</td>
-                                    <td class="text-center">{{ $item['student']->nisn }}</td>
-                                    <td>{{ strtoupper($item['student']->nama_lengkap) }}</td>
-                                    <td>{{ $item['student']->asal_sekolah }}</td>
-                                    <td class="text-center" style="font-weight: bold; color: {{ $item['status'] === 'Lulus' ? '#166534' : '#991b1b' }};">
-                                        {{ $item['status'] }}
-                                    </td>
-                                    <td class="text-right">
-                                        @if($report['path']->dasar_seleksi === 'nilai')
-                                            {{ $item['nilai_akhir'] ?? '-' }}
-                                        @else
-                                            {{ number_format($item['jarak_sekolah_meter'] ?? 0, 0, ',', '.') }}
-                                        @endif
-                                    </td>
-                                </tr>
-                            @endforeach
-                        </tbody>
-                    </table>
-                </div>
-            @endif
-        @endforeach
+        <!-- 2. Daya Tampung (Boxes) -->
+        @include('print.partials.daya-tampung-pengumuman', ['stats' => $stats])
 
-        @if($displayedCount === 0)
-            <div style="text-align: center; padding: 40px; border: 1px dashed #ccc;">
-                Tidak ada data siswa dengan status {{ $selectedStatus === 'accepted' ? 'Diterima' : 'Ditolak' }}.
-            </div>
-        @endif
+        <!-- 3. Statistik Per Jalur -->
+        @include('print.partials.kuota-jalur-pengumuman', ['pathReports' => $pathReports, 'stats' => $stats])
 
-        <!-- Signature Section -->
-        <div class="ttd-container">
-            <div class="ttd-box">
-                <p>{{ get_setting('kabupaten', '---') }}, {{ \Carbon\Carbon::now()->locale('id')->translatedFormat('d F Y') }}</p>
-                <p>Kepala Sekolah,</p>
-                <div class="ttd-space"></div>
-                <p class="ttd-name">{{ get_setting('nama_kepala_sekolah', '..........................................') }}</p>
-                <p>NIP. {{ get_setting('nip_kepala_sekolah', '..........................................') }}</p>
-            </div>
-        </div>
+        <div style="font-weight: bold; margin-bottom: 8px; text-transform: uppercase; font-size: 12pt;">C. RINCIAN HASIL SELEKSI PER JALUR</div>
 
-        <div style="margin-top: 50px; font-size: 10px; color: #666; border-top: 1px solid #eee; padding-top: 10px;">
-            * Dokumen ini dicetak secara otomatis melalui Sistem Informasi PPDB Digital pada {{ date('d/m/Y H:i') }}.
+        <!-- 4. Daftar Peringkat/Siswa Per Jalur -->
+        @include('print.partials.peringkat-pengumuman', ['pathReports' => $pathReports])
+
+        <!-- 5. Tanda Tangan Kepala Sekolah -->
+        @include('print.partials.ttd-kepala-sekolah', ['school' => $selectedSchool, 'tanggalCetak' => $tanggalCetak])
+
+        <div style="margin-top: 30px; font-size: 9pt; color: #666; font-style: italic;">
+            * Dokumen ini merupakan pengumuman resmi hasil seleksi PPDB Digital yang telah diverifikasi oleh Panitia.
         </div>
     </div>
 </body>

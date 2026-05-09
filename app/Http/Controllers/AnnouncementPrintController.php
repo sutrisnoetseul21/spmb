@@ -27,15 +27,32 @@ class AnnouncementPrintController extends Controller
 
         abort_if($paths->isEmpty(), 404);
 
-        $totalRanked = 0;
-        $acceptedCount = 0;
-        $reserveCount = 0;
-        $displayedCount = 0;
+        $totalKuota = 0;
+        $totalPendaftar = 0;
+        $totalAccepted = 0;
+        $totalRejected = 0;
+        $totalWithdrawn = Student::where('status_seleksi', 'withdrawn')
+            ->when($schoolId, fn ($q) => $q->where('school_info_id', $schoolId))
+            ->when($activeYear, fn ($q) => $q->where('academic_year_id', $activeYear->id))
+            ->count();
 
-        $pathReports = $paths->map(function (AdmissionPath $path) use (&$totalRanked, &$displayedCount) {
-            $students = Student::query()
+        $pathReports = $paths->map(function (AdmissionPath $path) use (
+            &$totalKuota,
+            &$totalPendaftar,
+            &$totalAccepted,
+            &$totalRejected
+        ) {
+            $studentsQuery = Student::query()
                 ->with(['grade', 'schoolInfo', 'admissionPath'])
-                ->where('admission_path_id', $path->id)
+                ->where('admission_path_id', $path->id);
+
+            // Path stats
+            $pendaftarCount = (clone $studentsQuery)->whereNotIn('status_seleksi', ['draft', 'withdrawn'])->count();
+            $acceptedCount = (clone $studentsQuery)->where('status_seleksi', 'accepted')->count();
+            $rejectedCount = (clone $studentsQuery)->where('status_seleksi', 'rejected')->count();
+
+            // All processed students (Accepted + Rejected) for the list
+            $listStudents = (clone $studentsQuery)
                 ->whereIn('status_seleksi', ['accepted', 'rejected'])
                 ->orderByRaw("FIELD(status_seleksi, 'accepted', 'rejected')")
                 ->get()
@@ -49,29 +66,34 @@ class AnnouncementPrintController extends Controller
                     ];
                 });
 
-            $totalRanked += $students->count();
-            $displayedCount += $students->count();
+            $totalKuota += $path->kuota;
+            $totalPendaftar += $pendaftarCount;
+            $totalAccepted += $acceptedCount;
+            $totalRejected += $rejectedCount;
 
             return [
                 'path' => $path,
-                'total_ranked' => $students->count(),
-                'accepted_count' => $students->where('status', 'Lulus')->count(),
-                'reserve_count' => 0,
-                'displayed_count' => $students->count(),
-                'students' => $students,
+                'pendaftar_count' => $pendaftarCount,
+                'accepted_count' => $acceptedCount,
+                'rejected_count' => $rejectedCount,
+                'total_path' => $acceptedCount + $rejectedCount,
+                'students' => $listStudents,
             ];
         });
 
         return view('print.announcement-report', [
             'selectedSchool' => $schoolId ? SchoolInfo::find($schoolId) : null,
-            'selectedStatus' => $selectedStatus,
             'activeYear' => $activeYear,
             'paths' => $paths,
             'pathReports' => $pathReports,
-            'totalRanked' => $totalRanked,
-            'acceptedCount' => $acceptedCount,
-            'reserveCount' => $reserveCount,
-            'displayedCount' => $displayedCount,
+            'stats' => [
+                'total_kuota' => $totalKuota,
+                'total_pendaftar' => $totalPendaftar,
+                'total_accepted' => $totalAccepted,
+                'total_rejected' => $totalRejected,
+                'total_withdrawn' => $totalWithdrawn,
+            ],
+            'tanggalCetak' => \Carbon\Carbon::now()->locale('id')->translatedFormat('d F Y')
         ]);
     }
 }
