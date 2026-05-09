@@ -4,7 +4,7 @@
 --}}
 <div class="kuota-jalur-container" style="margin-bottom: 25px;">
     <div style="font-weight: bold; margin-bottom: 8px; text-transform: uppercase; font-size: 12pt;">B. STATISTIK PENDAFTARAN PER JALUR</div>
-    <table style="width: 100%; border-collapse: collapse; font-family: Arial, sans-serif; font-size: 12pt; line-height: 1.15;">
+    <table style="width: 100%; border-collapse: collapse; font-family: Arial, sans-serif; font-size: 11pt; line-height: 1.15;">
         <thead>
             <tr style="background-color: #f2f2f2;">
                 <th style="border: 1px solid #000; padding: 6px; text-align: center; width: 40px;">NO</th>

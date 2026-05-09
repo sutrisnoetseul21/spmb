@@ -43,7 +43,7 @@ class AnnouncementPrintController extends Controller
             &$totalRejected
         ) {
             $studentsQuery = Student::query()
-                ->with(['grade', 'schoolInfo', 'admissionPath'])
+                ->with(['grade', 'schoolInfo', 'admissionPath', 'schoolOfOrigin'])
                 ->where('admission_path_id', $path->id);
 
             // Path stats
@@ -60,7 +60,7 @@ class AnnouncementPrintController extends Controller
                     return [
                         'student' => $student,
                         'ranking' => $index + 1,
-                        'status' => $student->status_seleksi === 'accepted' ? 'Lulus' : 'Tidak Lulus',
+                        'status' => $student->status_seleksi === 'accepted' ? 'Diterima' : 'Tidak Diterima',
                         'nilai_akhir' => $student->grade?->skor_akhir,
                         'jarak_sekolah_meter' => $student->jarak_sekolah_meter,
                     ];
@@ -81,6 +81,15 @@ class AnnouncementPrintController extends Controller
             ];
         });
 
+        // Fetch official announcement date from schedule
+        $schedule = \App\Models\PpdbSchedule::where('academic_year_id', $activeYear?->id)
+            ->whereNull('school_info_id') // Global schedule
+            ->first();
+        
+        $tanggalPengumuman = $schedule?->tgl_pengumuman 
+            ? \Carbon\Carbon::parse($schedule->tgl_pengumuman)->locale('id')->translatedFormat('d F Y')
+            : \Carbon\Carbon::now()->locale('id')->translatedFormat('d F Y');
+
         return view('print.announcement-report', [
             'selectedSchool' => $schoolId ? SchoolInfo::find($schoolId) : null,
             'activeYear' => $activeYear,
@@ -93,7 +102,7 @@ class AnnouncementPrintController extends Controller
                 'total_rejected' => $totalRejected,
                 'total_withdrawn' => $totalWithdrawn,
             ],
-            'tanggalCetak' => \Carbon\Carbon::now()->locale('id')->translatedFormat('d F Y')
+            'tanggalCetak' => $tanggalPengumuman
         ]);
     }
 }

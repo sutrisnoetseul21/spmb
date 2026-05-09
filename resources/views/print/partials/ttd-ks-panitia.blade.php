@@ -10,9 +10,9 @@
     $namaKS = $value($school->kepala_sekolah ?? get_setting('nama_kepala_sekolah'));
     $nipKS = $value($school->nip_ks ?? get_setting('nip_kepala_sekolah'));
     
-    // Panitia Data (Mengambil dari Pengaturan Profil Sekolah)
-    $namaPanitia = get_setting('nama_ketua_panitia');
-    $nipPanitia = get_setting('nip_ketua_panitia');
+    // Panitia Data (Mengambil dari Profil Sekolah)
+    $namaPanitia = $value($school->nama_ketua_panitia ?? '');
+    $nipPanitia = $value($school->nip_ketua_panitia ?? '');
 @endphp
 
 <div class="ttd-gabungan" style="width: 100%; margin-top: 40px; font-family: Arial, sans-serif; font-size: 12pt; line-height: 1.15;">
