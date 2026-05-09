@@ -134,11 +134,11 @@
 
         .judul-laporan .judul-line {
             font-family: Arial, sans-serif;
-            font-size: 14pt;
+            font-size: 12pt;
             font-weight: bold;
             margin: 0;
             padding: 0;
-            line-height: 1.5;
+            line-height: 1.15;
         }
 
         /* === INFO SECTION (tanpa border) === */
@@ -223,7 +223,7 @@
         table.data-table {
             width: 100%;
             border-collapse: collapse;
-            font-size: 10pt;
+            font-size: 11pt;
             font-family: Arial, sans-serif;
         }
 
@@ -376,11 +376,7 @@
                 <td class="sep-col">:</td>
                 <td class="val-col">{{ $totalPendaftar }} Siswa</td>
             </tr>
-            <tr>
-                <td class="label-col">Total Jalur</td>
-                <td class="sep-col">:</td>
-                <td class="val-col">{{ $paths->count() }} Jalur</td>
-            </tr>
+
         </table>
     </div>
 
