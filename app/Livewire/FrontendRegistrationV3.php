@@ -405,9 +405,11 @@ class FrontendRegistrationV3 extends Component
             $this->validate([
                 'parent_data.nama_ayah' => 'required|string|max:255',
                 'parent_data.pendidikan_ayah' => 'required',
+                'parent_data.pekerjaan_ayah' => 'required',
                 'parent_data.penghasilan_ayah' => 'required',
                 'parent_data.nama_ibu' => 'required|string|max:255',
                 'parent_data.pendidikan_ibu' => 'required',
+                'parent_data.pekerjaan_ibu' => 'required',
                 'parent_data.penghasilan_ibu' => 'required',
             ]);
         }

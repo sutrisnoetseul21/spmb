@@ -1,0 +1,71 @@
+<div class="animate-in fade-in slide-in-from-bottom-4 duration-500">
+    <div class="mb-8">
+        <h3 class="text-2xl font-extrabold text-slate-900 tracking-tight">Alamat & Kontak</h3>
+        <p class="text-slate-500 font-medium mt-1">Pastikan alamat sesuai dengan kartu keluarga terbaru.</p>
+    </div>
+
+    <div class="space-y-6">
+        <div class="space-y-2">
+            <label class="text-sm font-extrabold text-slate-700 ml-1">Alamat Lengkap</label>
+            <textarea wire:model="alamat_jalan" class="w-full px-4 py-3 bg-white border-2 border-slate-300 rounded-xl font-bold text-slate-700 focus:ring-4 focus:ring-blue-100 focus:border-blue-500 transition-all @error('alamat_jalan') border-red-500 bg-red-50 @enderror" rows="3" placeholder="Jl. Raya No. 123..."></textarea>
+            @error('alamat_jalan') <p class="text-xs font-bold text-red-500 mt-1 ml-1">{{ $message }}</p> @enderror
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div class="space-y-2">
+                <label class="text-sm font-extrabold text-slate-700 ml-1">Dusun</label>
+                <input type="text" wire:model="dusun" class="w-full px-4 py-3 bg-white border-2 border-slate-300 rounded-xl font-bold text-slate-700 focus:ring-4 focus:ring-blue-100 focus:border-blue-500 transition-all">
+            </div>
+            <div class="space-y-2">
+                <label class="text-sm font-extrabold text-slate-700 ml-1">RT</label>
+                <input type="number" wire:model="rt" class="w-full px-4 py-3 bg-white border-2 border-slate-300 rounded-xl font-bold text-slate-700 focus:ring-4 focus:ring-blue-100 focus:border-blue-500 transition-all">
+            </div>
+            <div class="space-y-2">
+                <label class="text-sm font-extrabold text-slate-700 ml-1">RW</label>
+                <input type="number" wire:model="rw" class="w-full px-4 py-3 bg-white border-2 border-slate-300 rounded-xl font-bold text-slate-700 focus:ring-4 focus:ring-blue-100 focus:border-blue-500 transition-all">
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div class="space-y-2">
+                <label class="text-sm font-extrabold text-slate-700 ml-1">Desa/Kelurahan</label>
+                <input type="text" wire:model="desa_kelurahan" class="w-full px-4 py-3 bg-white border-2 border-slate-300 rounded-xl font-bold text-slate-700 focus:ring-4 focus:ring-blue-100 focus:border-blue-500 transition-all">
+            </div>
+            <div class="space-y-2">
+                <label class="text-sm font-extrabold text-slate-700 ml-1 text-red-100">Kecamatan</label>
+                <input type="text" wire:model="kecamatan" class="w-full px-4 py-3 bg-white border-2 border-slate-300 rounded-xl font-bold text-slate-700 focus:ring-4 focus:ring-blue-100 focus:border-blue-500 transition-all">
+            </div>
+            <div class="space-y-2">
+                <label class="text-sm font-extrabold text-slate-700 ml-1 text-red-100">Kabupaten/Kota</label>
+                <input type="text" wire:model="kabupaten_kota" class="w-full px-4 py-3 bg-white border-2 border-slate-300 rounded-xl font-bold text-slate-700 focus:ring-4 focus:ring-blue-100 focus:border-blue-500 transition-all">
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div class="space-y-2">
+                <label class="text-sm font-extrabold text-slate-700 ml-1">Kode POS</label>
+                <input type="text" wire:model="kodepos" class="w-full px-4 py-3 bg-white border-2 border-slate-300 rounded-xl font-bold text-slate-700 focus:ring-4 focus:ring-blue-100 focus:border-blue-500 transition-all" placeholder="Kode Pos">
+            </div>
+            <div class="space-y-2">
+                <label class="text-sm font-extrabold text-slate-700 ml-1">Tempat Tinggal</label>
+                <select wire:model="tempat_tinggal" class="w-full px-4 py-3 bg-white border-2 border-slate-300 rounded-xl font-bold text-slate-700 focus:ring-4 focus:ring-blue-100 focus:border-blue-500 transition-all">
+                    <option value="01) Bersama orang tua">01) Bersama orang tua</option>
+                    <option value="02) Wali">02) Wali</option>
+                    <option value="03) Kos">03) Kos</option>
+                    <option value="04) Asrama">04) Asrama</option>
+                    <option value="05) Panti Asuhan">05) Panti Asuhan</option>
+                </select>
+            </div>
+            <div class="space-y-2">
+                <label class="text-sm font-extrabold text-slate-700 ml-1">Transportasi</label>
+                <select wire:model="mode_transportasi" class="w-full px-4 py-3 bg-white border-2 border-slate-300 rounded-xl font-bold text-slate-700 focus:ring-4 focus:ring-blue-100 focus:border-blue-500 transition-all">
+                    <option value="Bersepeda">Bersepeda</option>
+                    <option value="Kendaraan Bermotor">Kendaraan Bermotor</option>
+                    <option value="Mobil">Mobil</option>
+                    <option value="Transportasi Umum">Transportasi Umum</option>
+                    <option value="Lainnya">Lainnya</option>
+                </select>
+            </div>
+        </div>
+    </div>
+</div>
