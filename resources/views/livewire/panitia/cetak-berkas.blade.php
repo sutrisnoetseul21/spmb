@@ -128,47 +128,45 @@
                     Print Rekap Total
                 </button>
             </div>
-        </div>
-
-        <!-- 4. Cetak Pengumuman Seleksi -->
+        </div>        <!-- 4. Cetak Pengumuman Seleksi -->
         <div class="bg-white rounded-3xl border border-slate-200 shadow-xl shadow-slate-200/50 overflow-hidden flex flex-col group hover:border-rose-300 transition-all duration-300">
             <div class="p-6 border-b border-slate-200 flex items-center gap-4 bg-rose-50/50">
                 <div class="w-12 h-12 rounded-2xl bg-rose-600 flex items-center justify-center text-white shadow-lg shadow-rose-200 group-hover:scale-110 transition-transform">
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z"/></svg>
                 </div>
                 <div>
-                    <h3 class="text-lg font-black text-slate-900">Hasil Seleksi</h3>
-                    <p class="text-[10px] font-bold text-rose-600 uppercase tracking-widest">Cetak daftar pengumuman</p>
+                    <h3 class="text-lg font-black text-slate-900">Hasil Seleksi Resmi</h3>
+                    <p class="text-[10px] font-bold text-rose-600 uppercase tracking-widest">Cetak pengumuman kelulusan</p>
                 </div>
             </div>
             <div class="p-6 flex-1 space-y-4">
-                <p class="text-xs font-medium text-slate-500 leading-relaxed">Cetak daftar siswa yang Lolos atau Cadangan untuk dipublikasikan secara resmi oleh sekolah.</p>
+                <p class="text-xs font-medium text-slate-500 leading-relaxed">Cetak daftar siswa yang telah diputuskan Diterima atau Ditolak. Fitur ini terkunci jika verifikasi belum selesai.</p>
                 
-                <div>
-                    <label class="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2">Pilih Status Kelulusan</label>
-                    <div class="grid grid-cols-2 gap-2">
-                        <button 
-                            wire:click="$set('announcementStatus', 'accepted')"
-                            class="px-4 py-3 rounded-2xl text-[10px] font-black uppercase tracking-widest border-2 transition-all {{ $announcementStatus == 'accepted' ? 'bg-rose-600 border-rose-600 text-white shadow-lg shadow-rose-200' : 'bg-slate-50 border-slate-200 text-slate-500 hover:bg-slate-100' }}"
-                        >
-                            Diterima
-                        </button>
-                        <button 
-                            wire:click="$set('announcementStatus', 'reserve')"
-                            class="px-4 py-3 rounded-2xl text-[10px] font-black uppercase tracking-widest border-2 transition-all {{ $announcementStatus == 'reserve' ? 'bg-rose-600 border-rose-600 text-white shadow-lg shadow-rose-200' : 'bg-slate-50 border-slate-200 text-slate-500 hover:bg-slate-100' }}"
-                        >
-                            Cadangan
-                        </button>
+                @if(session()->has('error_pengumuman'))
+                    <div class="p-3 bg-red-50 border border-red-100 text-red-700 rounded-xl flex items-center gap-2 animate-pulse">
+                        <svg class="w-4 h-4 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"/></svg>
+                        <span class="text-[9px] font-bold">{{ session('error_pengumuman') }}</span>
                     </div>
-                </div>
+                @endif
+
+                @if($this->pendingCount > 0)
+                    <div class="p-4 bg-amber-50 border border-amber-200 rounded-2xl">
+                        <div class="flex items-center gap-2 text-amber-700 mb-1">
+                            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/></svg>
+                            <span class="text-[9px] font-black uppercase tracking-wider">Verifikasi Belum Selesai</span>
+                        </div>
+                        <p class="text-[9px] text-amber-600 font-bold">Masih ada <span class="bg-amber-200 px-1 rounded">{{ $this->pendingCount }}</span> siswa yang perlu diputuskan statusnya.</p>
+                    </div>
+                @endif
             </div>
             <div class="p-6 bg-slate-50 border-t border-slate-200">
                 <button 
                     wire:click="printPengumuman"
-                    class="w-full py-3.5 bg-rose-600 hover:bg-rose-700 text-white rounded-2xl font-black text-xs uppercase tracking-[0.2em] shadow-lg shadow-rose-200 active:scale-95 transition-all flex items-center justify-center gap-2"
+                    class="w-full py-4 bg-slate-900 hover:bg-slate-800 text-white rounded-2xl font-black text-xs uppercase tracking-[0.2em] shadow-lg shadow-slate-200 active:scale-95 transition-all flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+                    {{ $this->pendingCount > 0 ? 'disabled' : '' }}
                 >
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
-                    Print Hasil Seleksi
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2 2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+                    Cetak Hasil Seleksi Resmi
                 </button>
             </div>
         </div>

@@ -102,11 +102,23 @@ class CetakBerkas extends Component
         ]);
     }
 
+    public function getPendingCountProperty()
+    {
+        $user = Auth::user();
+        return Student::where('status_seleksi', 'verified')
+            ->when($user->school_info_id, fn($q) => $q->where('school_info_id', $user->school_info_id))
+            ->count();
+    }
+
     public function printPengumuman()
     {
+        if ($this->pendingCount > 0) {
+            session()->flash('error_pengumuman', 'Cetak Pengumuman Terkunci! Masih ada ' . $this->pendingCount . ' siswa yang belum diputuskan (Diterima/Ditolak) di dashboard verifikasi.');
+            return;
+        }
+
         return redirect()->route('admin.announcement.print', [
             'school_info_id' => Auth::user()->school_info_id,
-            'status' => $this->announcementStatus,
         ]);
     }
 

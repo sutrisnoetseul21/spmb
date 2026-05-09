@@ -32,59 +32,31 @@ class AnnouncementPrintController extends Controller
         $reserveCount = 0;
         $displayedCount = 0;
 
-        $pathReports = $paths->map(function (AdmissionPath $path) use (
-            $selectedStatus,
-            &$totalRanked,
-            &$acceptedCount,
-            &$reserveCount,
-            &$displayedCount
-        ) {
-            $studentsQuery = Student::query()
+        $pathReports = $paths->map(function (AdmissionPath $path) use (&$totalRanked, &$displayedCount) {
+            $students = Student::query()
                 ->with(['grade', 'schoolInfo', 'admissionPath'])
                 ->where('admission_path_id', $path->id)
-                ->whereIn('status_seleksi', ['verified', 'accepted', 'reserve']);
+                ->whereIn('status_seleksi', ['accepted', 'rejected'])
+                ->orderByRaw("FIELD(status_seleksi, 'accepted', 'rejected')")
+                ->get()
+                ->map(function (Student $student, int $index) {
+                    return [
+                        'student' => $student,
+                        'ranking' => $index + 1,
+                        'status' => $student->status_seleksi === 'accepted' ? 'Lulus' : 'Tidak Lulus',
+                        'nilai_akhir' => $student->grade?->skor_akhir,
+                        'jarak_sekolah_meter' => $student->jarak_sekolah_meter,
+                    ];
+                });
 
-            if ($path->dasar_seleksi === 'nilai') {
-                $studentsQuery
-                    ->leftJoin('student_grades', 'students.id', '=', 'student_grades.student_id')
-                    ->orderByRaw('student_grades.skor_akhir IS NULL ASC, student_grades.skor_akhir DESC')
-                    ->orderBy('students.created_at', 'ASC')
-                    ->select('students.*');
-            } else {
-                $studentsQuery
-                    ->orderByRaw('jarak_sekolah_meter IS NULL ASC, jarak_sekolah_meter ASC')
-                    ->orderBy('students.created_at', 'ASC');
-            }
-
-            $rankedStudents = $studentsQuery->get()->values();
-            $pathAcceptedStudents = $rankedStudents->take($path->kuota)->values();
-            $pathReserveStudents = $rankedStudents->slice($path->kuota)->values();
-            $pathDisplayedStudents = $selectedStatus === 'reserve' ? $pathReserveStudents : $pathAcceptedStudents;
-
-            $students = $pathDisplayedStudents->values()->map(function (Student $student, int $index) use ($selectedStatus, $path) {
-                $absoluteRank = $selectedStatus === 'reserve'
-                    ? $path->kuota + $index + 1
-                    : $index + 1;
-
-                return [
-                    'student' => $student,
-                    'ranking' => $absoluteRank,
-                    'status' => $selectedStatus === 'reserve' ? 'Cadangan' : 'Diterima',
-                    'nilai_akhir' => $student->grade?->skor_akhir,
-                    'jarak_sekolah_meter' => $student->jarak_sekolah_meter,
-                ];
-            });
-
-            $totalRanked += $rankedStudents->count();
-            $acceptedCount += $pathAcceptedStudents->count();
-            $reserveCount += $pathReserveStudents->count();
+            $totalRanked += $students->count();
             $displayedCount += $students->count();
 
             return [
                 'path' => $path,
-                'total_ranked' => $rankedStudents->count(),
-                'accepted_count' => $pathAcceptedStudents->count(),
-                'reserve_count' => $pathReserveStudents->count(),
+                'total_ranked' => $students->count(),
+                'accepted_count' => $students->where('status', 'Lulus')->count(),
+                'reserve_count' => 0,
                 'displayed_count' => $students->count(),
                 'students' => $students,
             ];
