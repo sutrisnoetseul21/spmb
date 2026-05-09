@@ -13,7 +13,12 @@ class SchoolOriginReportPrintController extends Controller
 {
     public function __invoke(Request $request)
     {
-        $schoolId = $request->input('school_info_id');
+        $user = $request->user();
+        $schoolId = $user?->school_info_id ?: $request->integer('school_info_id');
+        
+        if (!$schoolId) {
+            $schoolId = SchoolInfo::first()?->id;
+        }
         $activeYear = AcademicYear::where('is_aktif', true)->first();
 
         // Get all students for this school and year, except withdrawn

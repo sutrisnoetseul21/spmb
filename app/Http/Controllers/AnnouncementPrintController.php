@@ -14,7 +14,11 @@ class AnnouncementPrintController extends Controller
     public function __invoke(Request $request): View
     {
         $user = $request->user();
-        $schoolId = $user?->school_info_id ?: ($request->integer('school_info_id') ?: null);
+        $schoolId = $user?->school_info_id ?: $request->integer('school_info_id');
+        
+        if (!$schoolId) {
+            $schoolId = SchoolInfo::first()?->id;
+        }
         $selectedStatus = $request->string('status')->toString() ?: 'accepted';
         $activeYear = AcademicYear::where('is_aktif', true)->first();
 
