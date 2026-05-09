@@ -16,12 +16,16 @@
     <table style="width: 100%; border: none !important;">
         <tr style="border: none !important;">
             <td style="width: 50%; border: none !important; padding: 0;">
-                Mengetahui<br>
-                Orang Tua/Wali
+                <div style="width: 220px; text-align: left; margin-right: auto;">
+                    Mengetahui<br>
+                    Orang Tua/Wali
+                </div>
             </td>
-            <td style="width: 50%; border: none !important; padding: 0; text-align: right;">
-                {{ $student->kecamatan ?? '...................' }}, {{ $tanggalFormatted }}<br>
-                Calon Murid Baru
+            <td style="width: 50%; border: none !important; padding: 0;">
+                <div style="width: 220px; text-align: left; margin-left: auto;">
+                    {{ $student->kecamatan ?? '...................' }}, {{ $tanggalFormatted }}<br>
+                    Calon Murid Baru
+                </div>
             </td>
         </tr>
         <tr style="border: none !important;">
@@ -30,14 +34,18 @@
         </tr>
         <tr style="border: none !important;">
             <td style="border: none !important; padding: 0;">
-                <span style="font-weight: bold; text-decoration: underline;">
-                    ( {{ $student->parent->nama_ayah ?: ($student->parent->nama_ibu ?: '..............................') }} )
-                </span>
+                <div style="width: 220px; text-align: left; margin-right: auto;">
+                    <span style="font-weight: bold; text-decoration: underline;">
+                        ( {{ $student->parent->nama_ayah ?: ($student->parent->nama_ibu ?: '..............................') }} )
+                    </span>
+                </div>
             </td>
-            <td style="border: none !important; padding: 0; text-align: right;">
-                <span style="font-weight: bold; text-decoration: underline;">
-                    ( {{ strtoupper($student->nama_lengkap) }} )
-                </span>
+            <td style="border: none !important; padding: 0;">
+                <div style="width: 220px; text-align: left; margin-left: auto;">
+                    <span style="font-weight: bold; text-decoration: underline;">
+                        ( {{ strtoupper($student->nama_lengkap) }} )
+                    </span>
+                </div>
             </td>
         </tr>
     </table>
