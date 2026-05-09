@@ -71,9 +71,12 @@ class VerifikasiPengumuman extends Component
         if ($this->activeTab === 'verifikasi') {
             // Only show verified students for final acceptance/rejection
             $query->where('status_seleksi', 'verified');
-        } else {
-            // Tab Pengumuman: Only accepted
+        } elseif ($this->activeTab === 'diterima') {
+            // Only accepted students
             $query->where('status_seleksi', 'accepted');
+        } elseif ($this->activeTab === 'ditolak') {
+            // Only rejected students
+            $query->where('status_seleksi', 'rejected');
         }
 
         return $query;
@@ -85,14 +88,29 @@ class VerifikasiPengumuman extends Component
 
     public function confirmAction($studentId, $type)
     {
-        $this->selectedStudentForAction = $studentId;
-        $this->actionType = $type;
+        if ($type === 'bulk') {
+            if (empty($this->selectedStudents)) {
+                session()->flash('error', 'Pilih minimal satu siswa untuk diverifikasi.');
+                return;
+            }
+            $this->actionType = 'bulk';
+            $this->selectedStudentForAction = null;
+        } else {
+            $this->selectedStudentForAction = $studentId;
+            $this->actionType = $type;
+        }
+        
         $this->alasan = '';
         $this->dispatch('show-action-modal');
     }
 
     public function verifyStudent()
     {
+        if ($this->actionType === 'bulk') {
+            $this->bulkVerify();
+            return;
+        }
+
         if (!$this->selectedStudentForAction) return;
 
         $student = Student::findOrFail($this->selectedStudentForAction);
@@ -135,6 +153,7 @@ class VerifikasiPengumuman extends Component
     {
         if (empty($this->selectedStudents)) {
             session()->flash('error', 'Pilih minimal satu siswa untuk diverifikasi.');
+            $this->dispatch('hide-action-modal');
             return;
         }
 
@@ -150,6 +169,7 @@ class VerifikasiPengumuman extends Component
                     $path = AdmissionPath::find($pathId);
                     DB::rollBack();
                     session()->flash('error', 'Verifikasi massal gagal: Kuota jalur ' . $path->nama . ' tidak mencukupi untuk menerima ' . $countToAccept . ' siswa tambahan.');
+                    $this->dispatch('hide-action-modal');
                     return;
                 }
             }
@@ -161,7 +181,7 @@ class VerifikasiPengumuman extends Component
                     'old_status' => $student->status_seleksi,
                     'new_status' => 'accepted',
                     'changed_by_user_id' => auth()->id(),
-                    'alasan' => 'Verifikasi massal oleh Panitia',
+                    'alasan' => $this->alasan ?: 'Verifikasi massal oleh Panitia',
                 ]);
             }
 
@@ -172,9 +192,13 @@ class VerifikasiPengumuman extends Component
             session()->flash('success', count($this->selectedStudents) . ' siswa berhasil diverifikasi secara massal.');
             $this->selectedStudents = [];
             $this->selectAll = false;
+            $this->alasan = '';
+            $this->actionType = '';
+            $this->dispatch('hide-action-modal');
         } catch (\Exception $e) {
             DB::rollBack();
             session()->flash('error', 'Terjadi kesalahan sistem: ' . $e->getMessage());
+            $this->dispatch('hide-action-modal');
         }
     }
 

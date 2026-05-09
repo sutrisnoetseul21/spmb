@@ -14,14 +14,15 @@
     <div class="bg-white p-2 rounded-3xl border border-slate-200 shadow-xl shadow-slate-200/50 flex flex-wrap gap-2 sticky top-20 z-40 backdrop-blur-md bg-white/90">
         @php
             $tabs = [
-                ['id' => 'verifikasi', 'label' => 'Verifikasi Data Siswa', 'icon' => '🛡️'],
-                ['id' => 'pengumuman', 'label' => 'Persiapan Pengumuman', 'icon' => '📢'],
+                ['id' => 'verifikasi', 'label' => 'Verifikasi', 'icon' => '🛡️'],
+                ['id' => 'diterima', 'label' => 'Siswa Diterima', 'icon' => '✅'],
+                ['id' => 'ditolak', 'label' => 'Siswa Ditolak', 'icon' => '🚫'],
             ];
         @endphp
         @foreach($tabs as $tab)
             <button 
                 wire:click="setTab('{{ $tab['id'] }}')"
-                class="flex-1 min-w-[150px] px-4 py-3 rounded-2xl transition-all flex items-center justify-center gap-2 {{ $activeTab == $tab['id'] ? 'bg-[#0f5bd7] text-white shadow-lg shadow-blue-200' : 'bg-slate-50 text-slate-600 hover:bg-slate-100' }}"
+                class="flex-1 min-w-[120px] px-4 py-3 rounded-2xl transition-all flex items-center justify-center gap-2 {{ $activeTab == $tab['id'] ? 'bg-[#0f5bd7] text-white shadow-lg shadow-blue-200' : 'bg-slate-50 text-slate-600 hover:bg-slate-100' }}"
             >
                 <span class="text-lg">{{ $tab['icon'] }}</span>
                 <span class="text-xs font-black uppercase tracking-wider hidden sm:inline">{{ $tab['label'] }}</span>
@@ -63,8 +64,7 @@
 
                 @if($activeTab === 'verifikasi')
                     <button 
-                        wire:click="bulkVerify" 
-                        onclick="confirm('Anda yakin ingin meluluskan (verifikasi) siswa yang dipilih?') || event.stopImmediatePropagation()"
+                        wire:click="confirmAction(null, 'bulk')"
                         class="w-full md:w-auto px-6 py-3 bg-emerald-600 hover:bg-emerald-700 text-white rounded-2xl font-black text-[10px] uppercase tracking-widest shadow-lg shadow-emerald-200 active:scale-95 transition-all flex items-center justify-center gap-2 whitespace-nowrap"
                         x-bind:disabled="selected.length === 0"
                         x-bind:class="selected.length === 0 ? 'opacity-50 cursor-not-allowed' : ''"
@@ -76,8 +76,8 @@
             </div>
         </div>
 
-        @if($activeTab === 'pengumuman')
-            <!-- Quota Status Bar (Only visible in Pengumuman) -->
+        @if($activeTab === 'diterima')
+            <!-- Quota Status Bar (Only visible in Diterima) -->
             <div class="bg-blue-50/50 border-b border-blue-100 p-6 flex gap-4 overflow-x-auto snap-x hide-scrollbar">
                 @foreach($paths as $path)
                     <div class="min-w-[200px] flex-shrink-0 bg-white border border-blue-100 rounded-2xl p-4 shadow-sm snap-start">
@@ -98,7 +98,7 @@
 
         <!-- Data Table -->
         <div class="overflow-x-auto relative">
-            <div wire:loading.delay wire:target="search, pathFilter, activeTab, bulkVerify, verifyStudent" class="absolute inset-0 bg-white/60 backdrop-blur-sm z-10 flex items-center justify-center">
+            <div wire:loading.delay wire:target="search, pathFilter, activeTab, bulkVerify, verifyStudent, confirmAction" class="absolute inset-0 bg-white/60 backdrop-blur-sm z-10 flex items-center justify-center">
                 <div class="w-8 h-8 border-4 border-blue-600 border-t-transparent rounded-full animate-spin"></div>
             </div>
 
@@ -116,7 +116,7 @@
                         </th>
                         @endif
                         <th class="p-4 text-[10px] font-black text-slate-400 uppercase tracking-widest">Pendaftar</th>
-                        <th class="p-4 text-[10px] font-black text-slate-400 uppercase tracking-widest hidden md:table-cell text-center">Ranking</th>
+                        <th class="p-4 text-[10px] font-black text-slate-400 uppercase tracking-widest hidden md:table-cell text-center">Ranking / Kuota</th>
                         <th class="p-4 text-[10px] font-black text-slate-400 uppercase tracking-widest hidden lg:table-cell">Jalur</th>
                         <th class="p-4 text-[10px] font-black text-slate-400 uppercase tracking-widest text-center">Status</th>
                         <th class="p-4 text-[10px] font-black text-slate-400 uppercase tracking-widest text-right">Aksi</th>
@@ -155,9 +155,16 @@
                                 </div>
                             </td>
                             <td class="p-4 hidden md:table-cell text-center">
-                                <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-slate-100 text-slate-700 text-xs font-black border border-slate-200">
-                                    {{ $student->rank_number }}
-                                </span>
+                                <div class="flex flex-col items-center gap-1">
+                                    <span class="inline-flex items-center justify-center px-3 py-1 rounded-full bg-slate-100 text-slate-700 text-[10px] font-black border border-slate-200 shadow-sm">
+                                        {{ $student->rank_number }} / {{ $student->admissionPath?->kuota ?: '∞' }}
+                                    </span>
+                                    @if($student->rank_number > ($student->admissionPath?->kuota ?: 999999))
+                                        <span class="text-[8px] font-black text-amber-600 uppercase tracking-tighter">Di luar kuota</span>
+                                    @else
+                                        <span class="text-[8px] font-black text-emerald-600 uppercase tracking-tighter">Dalam kuota</span>
+                                    @endif
+                                </div>
                             </td>
                             <td class="p-4 hidden lg:table-cell">
                                 <span class="inline-flex items-center px-2.5 py-1 rounded-lg text-[10px] font-black uppercase tracking-wider bg-slate-100 text-slate-600 border border-slate-200">
@@ -171,22 +178,22 @@
                             </td>
                             <td class="p-4 text-center">
                                 @if($student->status_seleksi === 'accepted')
-                                    <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[10px] font-black uppercase tracking-widest bg-emerald-50 text-emerald-600 border border-emerald-200">
+                                    <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[10px] font-black uppercase tracking-widest bg-emerald-50 text-emerald-600 border border-emerald-200 shadow-sm">
                                         <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Diterima
                                     </span>
                                 @elseif($student->status_seleksi === 'rejected')
-                                    <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[10px] font-black uppercase tracking-widest bg-red-50 text-red-600 border border-red-200">
+                                    <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[10px] font-black uppercase tracking-widest bg-red-50 text-red-600 border border-red-200 shadow-sm">
                                         <span class="w-1.5 h-1.5 rounded-full bg-red-500"></span> Ditolak
                                     </span>
                                 @else
-                                    <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[10px] font-black uppercase tracking-widest bg-amber-50 text-amber-600 border border-amber-200">
+                                    <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[10px] font-black uppercase tracking-widest bg-amber-50 text-amber-600 border border-amber-200 shadow-sm">
                                         <span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span> Menunggu
                                     </span>
                                 @endif
                             </td>
                             <td class="p-4 text-right">
-                                @if($activeTab === 'verifikasi')
-                                    <div class="flex items-center justify-end gap-2">
+                                <div class="flex items-center justify-end gap-2">
+                                    @if($activeTab === 'verifikasi')
                                         <!-- Terima Action -->
                                         <button wire:click="confirmAction({{ $student->id }}, 'accepted')" class="p-2 bg-emerald-50 text-emerald-600 hover:bg-emerald-600 hover:text-white rounded-xl transition-all shadow-sm active:scale-95" title="Terima/Valid">
                                             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
@@ -195,13 +202,18 @@
                                         <button wire:click="confirmAction({{ $student->id }}, 'rejected')" class="p-2 bg-red-50 text-red-600 hover:bg-red-600 hover:text-white rounded-xl transition-all shadow-sm active:scale-95" title="Tolak">
                                             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
                                         </button>
-                                    </div>
-                                @else
-                                    <!-- In Pengumuman Tab, allow revert to verified with modal -->
-                                    <button wire:click="confirmAction({{ $student->id }}, 'verified')" class="text-[10px] font-black text-slate-400 uppercase tracking-widest hover:text-red-500 transition-colors">
-                                        Batal Terima
-                                    </button>
-                                @endif
+                                    @elseif($activeTab === 'diterima')
+                                        <!-- In Diterima Tab, allow revert to verified with modal -->
+                                        <button wire:click="confirmAction({{ $student->id }}, 'verified')" class="text-[10px] font-black text-slate-400 uppercase tracking-widest hover:text-red-500 transition-colors">
+                                            Batal Terima
+                                        </button>
+                                    @else
+                                        <!-- In Ditolak Tab, allow revert to verified -->
+                                        <button wire:click="confirmAction({{ $student->id }}, 'verified')" class="text-[10px] font-black text-slate-400 uppercase tracking-widest hover:text-blue-500 transition-colors">
+                                            Urungkan Tolak
+                                        </button>
+                                    @endif
+                                </div>
                             </td>
                         </tr>
                     @empty
@@ -244,11 +256,11 @@
             <div class="p-8">
                 <div class="w-16 h-16 rounded-2xl flex items-center justify-center mb-6" 
                     :class="{
-                        'bg-emerald-50 text-emerald-600': $wire.actionType === 'accepted',
+                        'bg-emerald-50 text-emerald-600': $wire.actionType === 'accepted' || $wire.actionType === 'bulk',
                         'bg-red-50 text-red-600': $wire.actionType === 'rejected',
                         'bg-amber-50 text-amber-600': $wire.actionType === 'verified'
                     }">
-                    <template x-if="$wire.actionType === 'accepted'">
+                    <template x-if="$wire.actionType === 'accepted' || $wire.actionType === 'bulk'">
                         <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
                     </template>
                     <template x-if="$wire.actionType === 'rejected'">
@@ -260,7 +272,7 @@
                 </div>
 
                 <h2 class="text-2xl font-black text-slate-900 tracking-tight mb-2">
-                    <span x-text="$wire.actionType === 'accepted' ? 'Konfirmasi Terima' : ($wire.actionType === 'rejected' ? 'Konfirmasi Tolak' : 'Batalkan Penerimaan')"></span>
+                    <span x-text="$wire.actionType === 'accepted' ? 'Konfirmasi Terima' : ($wire.actionType === 'rejected' ? 'Konfirmasi Tolak' : ($wire.actionType === 'bulk' ? 'Verifikasi Massal' : 'Batalkan Penerimaan'))"></span>
                 </h2>
                 <p class="text-slate-500 font-medium text-sm mb-8">Berikan alasan atau catatan verifikasi untuk siswa ini (opsional).</p>
 
@@ -288,7 +300,7 @@
                             wire:loading.attr="disabled"
                             class="flex-1 px-6 py-4 text-white rounded-2xl font-black text-[10px] uppercase tracking-widest shadow-lg transition-all active:scale-95 flex items-center justify-center gap-2"
                             :class="{
-                                'bg-emerald-600 hover:bg-emerald-700 shadow-emerald-200': $wire.actionType === 'accepted',
+                                'bg-emerald-600 hover:bg-emerald-700 shadow-emerald-200': $wire.actionType === 'accepted' || $wire.actionType === 'bulk',
                                 'bg-red-600 hover:bg-red-700 shadow-red-200': $wire.actionType === 'rejected',
                                 'bg-amber-600 hover:bg-amber-700 shadow-amber-200': $wire.actionType === 'verified'
                             }"
