@@ -109,7 +109,7 @@
 </head>
 <body>
     <div class="toolbar">
-        <a href="{{ url()->previous() }}" class="btn btn-back">Kembali</a>
+        <a href="{{ route('dashboard-panitia') }}" class="btn btn-back">Beranda</a>
         <button onclick="window.print()" class="btn btn-print">Cetak Sekarang</button>
     </div>
 

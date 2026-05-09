@@ -307,7 +307,10 @@
 <div class="page">
     <!-- Toolbar -->
     <div class="toolbar">
-        <a href="{{ url()->previous() }}" class="back-btn">← Kembali</a>
+        <div style="display: flex; gap: 8px;">
+            <a href="{{ route('dashboard-panitia') }}" class="back-btn">Beranda</a>
+            <a href="{{ route('ukur-jarak') }}" class="back-btn">Menu Ukur Jarak</a>
+        </div>
         <button type="button" class="print-btn" onclick="window.print()">🖨️ Cetak / Simpan PDF</button>
     </div>
 
