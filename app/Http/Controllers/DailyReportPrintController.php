@@ -80,6 +80,8 @@ class DailyReportPrintController extends Controller
 
                     $stats[] = [
                         'name' => $range->name,
+                        'male_count' => (clone $query)->where('jenis_kelamin', 'L')->count(),
+                        'female_count' => (clone $query)->where('jenis_kelamin', 'P')->count(),
                         'count' => $query->count(),
                     ];
                 }
@@ -102,16 +104,20 @@ class DailyReportPrintController extends Controller
 
                     $stats[] = [
                         'name' => $range->name,
+                        'male_count' => (clone $query)->whereHas('student', fn($q) => $q->where('jenis_kelamin', 'L'))->count(),
+                        'female_count' => (clone $query)->whereHas('student', fn($q) => $q->where('jenis_kelamin', 'P'))->count(),
                         'count' => $query->count(),
                     ];
                 }
             } else {
                 $type = 'lainnya';
+                $q = Student::where('admission_path_id', $path->id)
+                    ->whereDate('tanggal_mendaftar', $selectedDate);
                 $stats[] = [
                     'name' => 'Total Pendaftar Hari Ini',
-                    'count' => Student::where('admission_path_id', $path->id)
-                        ->whereDate('tanggal_mendaftar', $selectedDate)
-                        ->count(),
+                    'male_count' => (clone $q)->where('jenis_kelamin', 'L')->count(),
+                    'female_count' => (clone $q)->where('jenis_kelamin', 'P')->count(),
+                    'count' => $q->count(),
                 ];
             }
 

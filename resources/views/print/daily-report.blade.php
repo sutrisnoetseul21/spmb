@@ -359,8 +359,8 @@
 
     <!-- JUDUL LAPORAN -->
     <div class="judul-laporan">
-        <div class="judul-line">LAPORAN PENDAFTARAN</div>
-        <div class="judul-line">SPMB {{ strtoupper($school->nama_sekolah ?? 'SEKOLAH') }} TP {{ $tahunPelajaran }}</div>
+        <div class="judul-line">LAPORAN HARIAN PENDAFTARAN SPMB</div>
+        <div class="judul-line">{{ strtoupper($school->nama_sekolah ?? 'SEKOLAH') }} TP {{ $tahunPelajaran }}</div>
     </div>
 
     <!-- INFO SECTION (tanpa border) -->
@@ -433,18 +433,22 @@
                                             Keterangan
                                         @endif
                                     </th>
-                                    <th class="text-right">Jumlah</th>
+                                    <th class="text-right">L</th>
+                                    <th class="text-right">P</th>
+                                    <th class="text-right">Total</th>
                                 </tr>
                             </thead>
                             <tbody>
                                 @forelse ($pathData['stats'] as $stat)
                                     <tr>
                                         <td>{{ $stat['name'] }}</td>
-                                        <td class="text-right">{{ $stat['count'] }} Siswa</td>
+                                        <td class="text-right">{{ $stat['male_count'] }}</td>
+                                        <td class="text-right">{{ $stat['female_count'] }}</td>
+                                        <td class="text-right">{{ $stat['count'] }}</td>
                                     </tr>
                                 @empty
                                     <tr>
-                                        <td colspan="2">Belum ada data pendaftaran di tanggal ini.</td>
+                                        <td colspan="4">Belum ada data pendaftaran di tanggal ini.</td>
                                     </tr>
                                 @endforelse
                             </tbody>
