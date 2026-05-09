@@ -158,7 +158,62 @@ class VerifikasiPengumuman extends Component
             }])
             ->get();
 
-        $students = $this->getStudentsQuery()->latest()->paginate(20);
+        // 1. Get all ranked student IDs for each path to determine ranking numbers
+        $pathRankings = [];
+        $relevantPaths = $this->pathFilter ? [$this->pathFilter] : $paths->pluck('id')->toArray();
+        
+        foreach ($relevantPaths as $pId) {
+            $pathObj = AdmissionPath::find($pId);
+            if (!$pathObj) continue;
+
+            $allSortedQuery = Student::where('admission_path_id', $pId)
+                ->whereIn('status_seleksi', ['verified', 'accepted', 'reserve', 'draft']); // Include all for rank calculation in verifikasi
+
+            if ($pathObj->dasar_seleksi === 'nilai') {
+                $allSortedQuery->leftJoin('student_grades', 'students.id', '=', 'student_grades.student_id')
+                    ->orderByRaw('student_grades.skor_akhir IS NULL ASC, student_grades.skor_akhir DESC')
+                    ->orderBy('students.created_at', 'ASC')
+                    ->select('students.id');
+            } else {
+                $allSortedQuery->orderByRaw('jarak_sekolah_meter IS NULL ASC, jarak_sekolah_meter ASC')
+                    ->orderBy('students.created_at', 'ASC')
+                    ->select('students.id');
+            }
+            
+            $pathRankings[$pId] = $allSortedQuery->pluck('id')->toArray();
+        }
+
+        // 2. Build Main Query for Display
+        $query = $this->getStudentsQuery();
+
+        // Apply Ranking Sort
+        if ($this->pathFilter) {
+            $pathObj = AdmissionPath::find($this->pathFilter);
+            if ($pathObj->dasar_seleksi === 'nilai') {
+                $query->leftJoin('student_grades', 'students.id', '=', 'student_grades.student_id')
+                    ->orderByRaw('student_grades.skor_akhir IS NULL ASC, student_grades.skor_akhir DESC')
+                    ->orderBy('students.created_at', 'ASC')
+                    ->select('students.*');
+            } else {
+                $query->orderByRaw('jarak_sekolah_meter IS NULL ASC, jarak_sekolah_meter ASC')
+                    ->orderBy('students.created_at', 'ASC')
+                    ->select('students.*');
+            }
+        } else {
+            // Sort by path first, then by criteria
+            $query->orderBy('admission_path_id');
+            // This is complex for mixed paths, but usually users filter by path.
+        }
+
+        $students = $query->paginate(20);
+
+        // Append ranking data
+        $students->getCollection()->transform(function ($student) use ($pathRankings) {
+            $allIds = $pathRankings[$student->admission_path_id] ?? [];
+            $rankIndex = array_search($student->id, $allIds);
+            $student->rank_number = $rankIndex !== false ? $rankIndex + 1 : '-';
+            return $student;
+        });
 
         return view('livewire.panitia.verifikasi-pengumuman', [
             'students' => $students,

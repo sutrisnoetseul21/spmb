@@ -104,7 +104,7 @@
                         </th>
                         @endif
                         <th class="p-4 text-[10px] font-black text-slate-400 uppercase tracking-widest">Pendaftar</th>
-                        <th class="p-4 text-[10px] font-black text-slate-400 uppercase tracking-widest hidden md:table-cell">Kontak</th>
+                        <th class="p-4 text-[10px] font-black text-slate-400 uppercase tracking-widest hidden md:table-cell text-center">Ranking</th>
                         <th class="p-4 text-[10px] font-black text-slate-400 uppercase tracking-widest hidden lg:table-cell">Jalur</th>
                         <th class="p-4 text-[10px] font-black text-slate-400 uppercase tracking-widest text-center">Status</th>
                         <th class="p-4 text-[10px] font-black text-slate-400 uppercase tracking-widest text-right">Aksi</th>
@@ -127,10 +127,17 @@
                                 <div class="font-bold text-slate-900 text-sm mb-0.5">{{ $student->nama_lengkap }}</div>
                                 <div class="text-[10px] text-slate-500 font-medium tracking-wider">
                                     NISN: <span class="font-bold text-slate-700">{{ $student->nisn }}</span> • Reg: <span class="font-bold text-slate-700">{{ $student->no_pendaftaran ?? '-' }}</span>
+                                    @if($student->admissionPath?->dasar_seleksi === 'nilai')
+                                        • Nilai: <span class="font-bold text-blue-600">{{ $student->grade->skor_akhir ?? '0' }}</span>
+                                    @else
+                                        • Jarak: <span class="font-bold text-emerald-600">{{ number_format($student->jarak_sekolah_meter ?? 0, 0, ',', '.') }}m</span>
+                                    @endif
                                 </div>
                             </td>
-                            <td class="p-4 hidden md:table-cell text-sm text-slate-600 font-medium">
-                                {{ $student->no_hp_ortu ?? '-' }}
+                            <td class="p-4 hidden md:table-cell text-center">
+                                <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-slate-100 text-slate-700 text-xs font-black border border-slate-200">
+                                    {{ $student->rank_number }}
+                                </span>
                             </td>
                             <td class="p-4 hidden lg:table-cell">
                                 <span class="inline-flex items-center px-2.5 py-1 rounded-lg text-[10px] font-black uppercase tracking-wider bg-slate-100 text-slate-600 border border-slate-200">
