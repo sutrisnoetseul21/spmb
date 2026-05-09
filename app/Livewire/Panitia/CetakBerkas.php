@@ -27,7 +27,8 @@ class CetakBerkas extends Component
 
         $user = Auth::user();
         $this->searchResults = Student::query()
-            ->where('status_seleksi', '!=', 'withdrawn')
+            ->whereNotNull('no_pendaftaran')
+            ->whereIn('status_seleksi', ['draft', 'verified', 'accepted', 'rejected'])
             ->when($user->school_info_id, fn($q) => $q->where('school_info_id', $user->school_info_id))
             ->where(function($q) use ($value) {
                 $q->where('nisn', 'like', "%{$value}%")
