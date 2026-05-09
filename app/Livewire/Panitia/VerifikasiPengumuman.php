@@ -57,7 +57,7 @@ class VerifikasiPengumuman extends Component
         $activeYear = AcademicYear::where('is_aktif', true)->first();
 
         $query = Student::query()
-            ->with(['admissionPath'])
+            ->with(['admissionPath', 'statusChangeHistories.user'])
             ->when($activeYear, fn($q) => $q->where('academic_year_id', $activeYear->id))
             ->when($this->search, function ($q) {
                 $q->where(function($sub) {
@@ -79,21 +79,56 @@ class VerifikasiPengumuman extends Component
         return $query;
     }
 
-    public function verifyStudent($studentId, $status)
-    {
-        // Status can be 'accepted', 'rejected', 'reserve', 'revisi' (if supported, else we just use verified for now)
-        // Let's assume 'accepted' means passed verifikasi.
-        $student = Student::findOrFail($studentId);
+    public $alasan = '';
+    public $selectedStudentForAction = null;
+    public $actionType = ''; // 'accepted' or 'rejected'
 
-        if ($status === 'accepted') {
+    public function confirmAction($studentId, $type)
+    {
+        $this->selectedStudentForAction = $studentId;
+        $this->actionType = $type;
+        $this->alasan = '';
+        $this->dispatch('show-action-modal');
+    }
+
+    public function verifyStudent()
+    {
+        if (!$this->selectedStudentForAction) return;
+
+        $student = Student::findOrFail($this->selectedStudentForAction);
+        $oldStatus = $student->status_seleksi;
+
+        if ($this->actionType === 'accepted') {
             if (!$this->checkQuotaAvailable($student->admission_path_id, 1)) {
                 session()->flash('error', 'Gagal memverifikasi: Kuota jalur ' . $student->admissionPath->nama . ' telah penuh.');
+                $this->dispatch('hide-action-modal');
                 return;
             }
         }
 
-        $student->update(['status_seleksi' => $status]);
-        session()->flash('success', 'Status siswa berhasil diperbarui menjadi ' . strtoupper($status));
+        $student->update(['status_seleksi' => $this->actionType]);
+
+        // Record history
+        $labelStatus = [
+            'accepted' => 'Diterima',
+            'rejected' => 'Ditolak',
+            'verified' => 'Dibatalkan Penerimaannya',
+        ];
+
+        \App\Models\StatusChangeHistory::create([
+            'student_id' => $student->id,
+            'old_status' => $oldStatus,
+            'new_status' => $this->actionType,
+            'changed_by_user_id' => auth()->id(),
+            'alasan' => $this->alasan ?: ($labelStatus[$this->actionType] . ' oleh Panitia'),
+        ]);
+
+        session()->flash('success', 'Status siswa ' . $student->nama_lengkap . ' berhasil diperbarui menjadi ' . strtoupper($this->actionType));
+        
+        $this->dispatch('hide-action-modal');
+        $this->selectedStudentForAction = null;
+        $this->actionType = '';
+        $this->alasan = '';
     }
 
     public function bulkVerify()
@@ -117,6 +152,17 @@ class VerifikasiPengumuman extends Component
                     session()->flash('error', 'Verifikasi massal gagal: Kuota jalur ' . $path->nama . ' tidak mencukupi untuk menerima ' . $countToAccept . ' siswa tambahan.');
                     return;
                 }
+            }
+
+            // Record history for each
+            foreach ($students as $student) {
+                \App\Models\StatusChangeHistory::create([
+                    'student_id' => $student->id,
+                    'old_status' => $student->status_seleksi,
+                    'new_status' => 'accepted',
+                    'changed_by_user_id' => auth()->id(),
+                    'alasan' => 'Verifikasi massal oleh Panitia',
+                ]);
             }
 
             // If all quotas are fine, proceed to accept

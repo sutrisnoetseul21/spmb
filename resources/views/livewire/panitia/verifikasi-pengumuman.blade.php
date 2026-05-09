@@ -139,10 +139,18 @@
                                 <div class="font-bold text-slate-900 text-sm mb-0.5">{{ $student->nama_lengkap }}</div>
                                 <div class="text-[10px] text-slate-500 font-medium tracking-wider">
                                     NISN: <span class="font-bold text-slate-700">{{ $student->nisn }}</span> • Reg: <span class="font-bold text-slate-700">{{ $student->no_pendaftaran ?? '-' }}</span>
-                                    @if($student->admissionPath?->dasar_seleksi === 'nilai')
-                                        • Nilai: <span class="font-bold text-blue-600">{{ $student->grade->skor_akhir ?? '0' }}</span>
-                                    @else
-                                        • Jarak: <span class="font-bold text-emerald-600">{{ number_format($student->jarak_sekolah_meter ?? 0, 0, ',', '.') }}m</span>
+                                    
+                                    @php
+                                        $lastHistory = $student->statusChangeHistories->sortByDesc('created_at')->first();
+                                    @endphp
+                                    @if($lastHistory)
+                                        <div class="mt-2 flex items-center gap-2 p-2 bg-slate-100/80 rounded-xl border border-slate-200">
+                                            <div class="flex-shrink-0 w-6 h-6 rounded-lg bg-white flex items-center justify-center text-[10px] font-black text-blue-600 shadow-sm border border-slate-100">@</div>
+                                            <div class="leading-tight">
+                                                <div class="text-[9px] font-black text-slate-900 uppercase tracking-tighter">{{ $lastHistory->user->name ?? 'System' }}</div>
+                                                <div class="text-[9px] italic text-slate-500 font-medium truncate max-w-[180px]" title="{{ $lastHistory->alasan }}">{{ $lastHistory->alasan }}</div>
+                                            </div>
+                                        </div>
                                     @endif
                                 </div>
                             </td>
@@ -155,6 +163,11 @@
                                 <span class="inline-flex items-center px-2.5 py-1 rounded-lg text-[10px] font-black uppercase tracking-wider bg-slate-100 text-slate-600 border border-slate-200">
                                     {{ $student->admissionPath?->nama ?? 'Belum Dipilih' }}
                                 </span>
+                                @if($student->admissionPath?->dasar_seleksi === 'nilai')
+                                    <div class="mt-1 text-[10px] font-bold text-blue-600 uppercase tracking-widest">Skor: {{ $student->grade->skor_akhir ?? '0' }}</div>
+                                @else
+                                    <div class="mt-1 text-[10px] font-bold text-emerald-600 uppercase tracking-widest">Jarak: {{ number_format($student->jarak_sekolah_meter ?? 0, 0, ',', '.') }}m</div>
+                                @endif
                             </td>
                             <td class="p-4 text-center">
                                 @if($student->status_seleksi === 'accepted')
@@ -175,17 +188,17 @@
                                 @if($activeTab === 'verifikasi')
                                     <div class="flex items-center justify-end gap-2">
                                         <!-- Terima Action -->
-                                        <button wire:click="verifyStudent({{ $student->id }}, 'accepted')" class="p-2 bg-emerald-50 text-emerald-600 hover:bg-emerald-600 hover:text-white rounded-xl transition-colors" title="Terima/Valid">
+                                        <button wire:click="confirmAction({{ $student->id }}, 'accepted')" class="p-2 bg-emerald-50 text-emerald-600 hover:bg-emerald-600 hover:text-white rounded-xl transition-all shadow-sm active:scale-95" title="Terima/Valid">
                                             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
                                         </button>
                                         <!-- Tolak Action -->
-                                        <button wire:click="verifyStudent({{ $student->id }}, 'rejected')" class="p-2 bg-red-50 text-red-600 hover:bg-red-600 hover:text-white rounded-xl transition-colors" title="Tolak">
+                                        <button wire:click="confirmAction({{ $student->id }}, 'rejected')" class="p-2 bg-red-50 text-red-600 hover:bg-red-600 hover:text-white rounded-xl transition-all shadow-sm active:scale-95" title="Tolak">
                                             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
                                         </button>
                                     </div>
                                 @else
-                                    <!-- In Pengumuman Tab, maybe allow revert or just view -->
-                                    <button wire:click="verifyStudent({{ $student->id }}, 'verified')" class="text-[10px] font-black text-slate-400 uppercase tracking-widest hover:text-red-500 transition-colors" onclick="confirm('Batalkan status diterima siswa ini?') || event.stopImmediatePropagation()">
+                                    <!-- In Pengumuman Tab, allow revert to verified with modal -->
+                                    <button wire:click="confirmAction({{ $student->id }}, 'verified')" class="text-[10px] font-black text-slate-400 uppercase tracking-widest hover:text-red-500 transition-colors">
                                         Batal Terima
                                     </button>
                                 @endif
@@ -210,5 +223,82 @@
                 {{ $students->links() }}
             </div>
         @endif
+    </div>
+
+    <!-- Reason Modal -->
+    <div 
+        x-data="{ show: false }" 
+        x-on:show-action-modal.window="show = true" 
+        x-on:hide-action-modal.window="show = false"
+        x-show="show" 
+        x-cloak
+        class="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm"
+    >
+        <div 
+            x-show="show"
+            x-transition:enter="transition ease-out duration-300"
+            x-transition:enter-start="opacity-0 scale-95"
+            x-transition:enter-end="opacity-100 scale-100"
+            class="bg-white rounded-[2rem] shadow-2xl w-full max-w-md overflow-hidden border border-slate-100"
+        >
+            <div class="p-8">
+                <div class="w-16 h-16 rounded-2xl flex items-center justify-center mb-6" 
+                    :class="{
+                        'bg-emerald-50 text-emerald-600': $wire.actionType === 'accepted',
+                        'bg-red-50 text-red-600': $wire.actionType === 'rejected',
+                        'bg-amber-50 text-amber-600': $wire.actionType === 'verified'
+                    }">
+                    <template x-if="$wire.actionType === 'accepted'">
+                        <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                    </template>
+                    <template x-if="$wire.actionType === 'rejected'">
+                        <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+                    </template>
+                    <template x-if="$wire.actionType === 'verified'">
+                        <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 15L3 9m0 0l6-6M3 9h12a6 6 0 010 12h-3" /></svg>
+                    </template>
+                </div>
+
+                <h2 class="text-2xl font-black text-slate-900 tracking-tight mb-2">
+                    <span x-text="$wire.actionType === 'accepted' ? 'Konfirmasi Terima' : ($wire.actionType === 'rejected' ? 'Konfirmasi Tolak' : 'Batalkan Penerimaan')"></span>
+                </h2>
+                <p class="text-slate-500 font-medium text-sm mb-8">Berikan alasan atau catatan verifikasi untuk siswa ini (opsional).</p>
+
+                <div class="space-y-6">
+                    <div>
+                        <label class="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-3">Alasan / Catatan</label>
+                        <textarea 
+                            wire:model="alasan"
+                            rows="3" 
+                            class="w-full px-4 py-3 bg-slate-50 border-2 border-slate-100 focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-500/5 rounded-2xl font-semibold text-sm transition-all placeholder-slate-400"
+                            placeholder="Masukan alasan..."
+                        ></textarea>
+                    </div>
+
+                    <div class="flex items-center gap-3">
+                        <button 
+                            x-on:click="show = false" 
+                            type="button"
+                            class="flex-1 px-6 py-4 bg-slate-50 hover:bg-slate-100 text-slate-600 rounded-2xl font-black text-[10px] uppercase tracking-widest transition-all"
+                        >
+                            Batal
+                        </button>
+                        <button 
+                            wire:click="verifyStudent"
+                            wire:loading.attr="disabled"
+                            class="flex-1 px-6 py-4 text-white rounded-2xl font-black text-[10px] uppercase tracking-widest shadow-lg transition-all active:scale-95 flex items-center justify-center gap-2"
+                            :class="{
+                                'bg-emerald-600 hover:bg-emerald-700 shadow-emerald-200': $wire.actionType === 'accepted',
+                                'bg-red-600 hover:bg-red-700 shadow-red-200': $wire.actionType === 'rejected',
+                                'bg-amber-600 hover:bg-amber-700 shadow-amber-200': $wire.actionType === 'verified'
+                            }"
+                        >
+                            <span wire:loading.remove wire:target="verifyStudent">Konfirmasi</span>
+                            <span wire:loading wire:target="verifyStudent" class="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
 </div>
