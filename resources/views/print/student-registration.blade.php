@@ -387,11 +387,6 @@
 
     <!-- TTD AREA -->
     @include('print.partials.ttd-ortu-anak', ['student' => $student])
-
-    @include('print.partials.ttd-ketua-panitia', [
-        'school' => $student->schoolInfo,
-        'tanggalCetak' => now()->translatedFormat('d F Y')
-    ])
 </div>
 
 <script>
