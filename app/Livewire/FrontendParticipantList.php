@@ -360,12 +360,14 @@ class FrontendParticipantList extends Component
                 'nama_lengkap' => $student->nama_lengkap,
                 'nisn' => $student->nisn,
                 'nik' => $student->nik,
+                'no_hp' => $student->no_hp,
             ];
         } elseif ($section === 'nilai') {
             $grade = $student->grade;
             $this->editData = [
                 'rata_rata_rapor' => $grade?->rata_rata_rapor ?? 0,
-                'nilai_tka' => $grade?->nilai_tka ?? 0,
+                'nilai_tka_mtk' => $grade?->nilai_tka_mtk ?? 0,
+                'nilai_tka_bindo' => $grade?->nilai_tka_bindo ?? 0,
                 'skor_akhir' => $grade?->skor_akhir ?? 0,
             ];
         }
@@ -383,14 +385,16 @@ class FrontendParticipantList extends Component
                 'nama_lengkap' => $this->editData['nama_lengkap'],
                 'nisn' => $this->editData['nisn'],
                 'nik' => $this->editData['nik'],
+                'no_hp' => $this->editData['no_hp'],
             ]);
         } elseif ($this->editSection === 'nilai') {
             $student->grade()->updateOrCreate(
                 ['student_id' => $student->id],
                 [
                     'rata_rata_rapor' => $this->editData['rata_rata_rapor'],
-                    'nilai_tka' => $this->editData['nilai_tka'],
-                    'skor_akhir' => $this->calculateSkorAkhir($this->editData),
+                    'nilai_tka_mtk' => $this->editData['nilai_tka_mtk'],
+                    'nilai_tka_bindo' => $this->editData['nilai_tka_bindo'],
+                    // Note: skor_akhir and nilai_tka will be handled by StudentGrade model hook
                 ]
             );
         }
@@ -404,8 +408,12 @@ class FrontendParticipantList extends Component
         $bobotRapot = (float)(\App\Models\AppSetting::where('key', 'bobot_rapot')->first()?->value ?? 25);
         $bobotTka = (float)(\App\Models\AppSetting::where('key', 'bobot_tka')->first()?->value ?? 75);
 
+        $mtk = (float)($data['nilai_tka_mtk'] ?? 0);
+        $bindo = (float)($data['nilai_tka_bindo'] ?? 0);
+        $tkaAvg = ($mtk + $bindo) / 2;
+
         $rapor = (float)($data['rata_rata_rapor'] ?? 0) * ($bobotRapot / 100);
-        $tka = (float)($data['nilai_tka'] ?? 0) * ($bobotTka / 100);
+        $tka = $tkaAvg * ($bobotTka / 100);
 
         return $rapor + $tka;
     }

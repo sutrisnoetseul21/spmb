@@ -700,25 +700,43 @@
                                         <label class="block text-[10px] font-black text-slate-500 uppercase tracking-widest mb-1.5 ml-1">NIK</label>
                                         <input type="text" wire:model="editData.nik" maxlength="16" class="w-full px-4 py-3 bg-slate-50 border-2 border-slate-100 rounded-2xl text-sm font-bold focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 transition-all">
                                     </div>
+                                    <div class="col-span-2">
+                                        <label class="block text-[10px] font-black text-slate-500 uppercase tracking-widest mb-1.5 ml-1">No. HP / WhatsApp</label>
+                                        <input type="text" wire:model="editData.no_hp" class="w-full px-4 py-3 bg-slate-50 border-2 border-slate-100 rounded-2xl text-sm font-bold focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 transition-all">
+                                    </div>
                                 </div>
                             </div>
                         @elseif($editSection === 'nilai')
                             <div class="space-y-4">
                                 <div class="grid grid-cols-2 gap-4">
-                                    <div>
+                                    <div class="col-span-2">
                                         <label class="block text-[10px] font-black text-slate-500 uppercase tracking-widest mb-1.5 ml-1">Rata-rata Rapor</label>
-                                        <input type="number" step="0.01" wire:model="editData.rata_rata_rapor" class="w-full px-4 py-3 bg-slate-50 border-2 border-slate-100 rounded-2xl text-sm font-bold focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 transition-all">
+                                        <input type="number" step="0.01" wire:model.live="editData.rata_rata_rapor" class="w-full px-4 py-3 bg-slate-50 border-2 border-slate-100 rounded-2xl text-sm font-bold focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 transition-all">
                                     </div>
                                     <div>
-                                        <label class="block text-[10px] font-black text-slate-500 uppercase tracking-widest mb-1.5 ml-1">Nilai TKA</label>
-                                        <input type="number" step="0.01" wire:model="editData.nilai_tka" class="w-full px-4 py-3 bg-slate-50 border-2 border-slate-100 rounded-2xl text-sm font-bold focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 transition-all">
+                                        <label class="block text-[10px] font-black text-slate-500 uppercase tracking-widest mb-1.5 ml-1">Nilai TKA MTK</label>
+                                        <input type="number" step="0.01" wire:model.live="editData.nilai_tka_mtk" class="w-full px-4 py-3 bg-slate-50 border-2 border-slate-100 rounded-2xl text-sm font-bold focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 transition-all">
+                                    </div>
+                                    <div>
+                                        <label class="block text-[10px] font-black text-slate-500 uppercase tracking-widest mb-1.5 ml-1">Nilai TKA B.Indo</label>
+                                        <input type="number" step="0.01" wire:model.live="editData.nilai_tka_bindo" class="w-full px-4 py-3 bg-slate-50 border-2 border-slate-100 rounded-2xl text-sm font-bold focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 transition-all">
                                     </div>
                                 </div>
                                 <div class="p-4 bg-emerald-50 rounded-2xl border border-emerald-100">
                                     <div class="flex justify-between items-center">
                                         <span class="text-[10px] font-black text-emerald-700 uppercase tracking-widest">Estimasi Skor Akhir</span>
                                         <span class="text-xl font-black text-emerald-600">
-                                            {{ number_format(($editData['rata_rata_rapor'] ?? 0) * 0.25 + ($editData['nilai_tka'] ?? 0) * 0.75, 2) }}
+                                            @php
+                                                $bobotRapot = (float)(\App\Models\AppSetting::where('key', 'bobot_rapot')->first()?->value ?? 25);
+                                                $bobotTka = (float)(\App\Models\AppSetting::where('key', 'bobot_tka')->first()?->value ?? 75);
+                                                $mtk = (float)($editData['nilai_tka_mtk'] ?? 0);
+                                                $bindo = (float)($editData['nilai_tka_bindo'] ?? 0);
+                                                $tkaAvg = ($mtk + $bindo) / 2;
+                                                $rapor = (float)($editData['rata_rata_rapor'] ?? 0) * ($bobotRapot / 100);
+                                                $tka = $tkaAvg * ($bobotTka / 100);
+                                                $total = $rapor + $tka;
+                                            @endphp
+                                            {{ number_format($total, 2) }}
                                         </span>
                                     </div>
                                 </div>

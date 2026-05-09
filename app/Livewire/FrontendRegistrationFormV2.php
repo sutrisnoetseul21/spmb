@@ -39,7 +39,7 @@ class FrontendRegistrationFormV2 extends Component
                 'nama_wali' => '', 'nik_wali' => '', 'tahun_lahir_wali' => '', 'pendidikan_wali' => '', 'pekerjaan_wali' => '', 'penghasilan_wali' => '',
             ];
             $this->data['grade_data'] = $student->grade?->toArray() ?? [
-                'rata_rata_rapor' => 0, 'nilai_tka' => 0, 'skor_prestasi' => 0, 'skor_akhir' => 0,
+                'rata_rata_rapor' => 0, 'nilai_tka' => 0, 'nilai_tka_mtk' => 0, 'nilai_tka_bindo' => 0, 'skor_prestasi' => 0, 'skor_akhir' => 0,
             ];
             $this->data['achievements_data'] = $student->achievements->toArray() ?? [];
             $this->data['documents_data'] = $student->documents->toArray() ?? [];
@@ -75,6 +75,29 @@ class FrontendRegistrationFormV2 extends Component
         $this->schoolsOfOrigin = SchoolOfOrigin::where('school_info_id', $schoolId)->get();
     }
 
+    public function updated($propertyName)
+    {
+        if (str_starts_with($propertyName, 'data.grade_data.')) {
+            $mtk = (float)($this->data['grade_data']['nilai_tka_mtk'] ?? 0);
+            $bindo = (float)($this->data['grade_data']['nilai_tka_bindo'] ?? 0);
+            $rapor = (float)($this->data['grade_data']['rata_rata_rapor'] ?? 0);
+            $prestasi = (float)($this->data['grade_data']['skor_prestasi'] ?? 0);
+            
+            // Calculate TKA Average
+            $tka = ($mtk + $bindo) / 2;
+            $this->data['grade_data']['nilai_tka'] = round($tka, 2);
+            
+            // Calculate Skor Akhir (Weighted: 25% Rapor, 75% TKA) + Prestasi
+            $bobotRapot = (float)(\App\Models\AppSetting::where('key', 'bobot_rapot')->first()?->value ?? 25);
+            $bobotTka = (float)(\App\Models\AppSetting::where('key', 'bobot_tka')->first()?->value ?? 75);
+            
+            $skorRapor = $rapor * ($bobotRapot / 100);
+            $skorTka = $tka * ($bobotTka / 100);
+            
+            $this->data['grade_data']['skor_akhir'] = round($skorRapor + $skorTka + $prestasi, 2);
+        }
+    }
+
     public function saveSection(string $section)
     {
         if ($this->readonly) return;
@@ -103,8 +126,8 @@ class FrontendRegistrationFormV2 extends Component
                     'tanggal_lahir' => $this->data['tanggal_lahir'] ?? null,
                     'jumlah_saudara_kandung' => $this->data['jumlah_saudara_kandung'] ?? 0,
                     'anak_ke' => $this->data['anak_ke'] ?? 1,
-                    'email' => $this->data['email'] ?? null,
                     'no_hp' => $this->data['no_hp'] ?? null,
+                    'email' => $this->data['email'] ?? null,
                 ]);
             } elseif ($section === 'alamat') {
                 $student->update([

@@ -226,14 +226,18 @@
                                     <span class="w-2 h-2 bg-indigo-500 rounded-full"></span>
                                     Data Nilai (Patokan Seleksi Prestasi)
                                 </h4>
-                                <div class="grid grid-cols-1 sm:grid-cols-3 gap-6">
+                                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
                                     <div class="p-5 bg-white border-2 border-slate-200 rounded-2xl space-y-2">
                                         <label class="text-[10px] font-extrabold text-slate-400 uppercase tracking-widest block">Rata-rata Rapor</label>
                                         <input type="number" step="0.01" wire:model.blur="grade_data.rata_rata_rapor" class="w-full text-2xl font-black text-slate-900 border-none p-0 focus:ring-0 bg-transparent">
                                     </div>
                                     <div class="p-5 bg-white border-2 border-slate-200 rounded-2xl space-y-2">
-                                        <label class="text-[10px] font-extrabold text-slate-400 uppercase tracking-widest block">Nilai SHTKA</label>
-                                        <input type="number" step="0.01" wire:model.blur="grade_data.nilai_tka" class="w-full text-2xl font-black text-slate-900 border-none p-0 focus:ring-0 bg-transparent">
+                                        <label class="text-[10px] font-extrabold text-slate-400 uppercase tracking-widest block">Nilai TKA MTK</label>
+                                        <input type="number" step="0.01" wire:model.blur="grade_data.nilai_tka_mtk" class="w-full text-2xl font-black text-slate-900 border-none p-0 focus:ring-0 bg-transparent">
+                                    </div>
+                                    <div class="p-5 bg-white border-2 border-slate-200 rounded-2xl space-y-2">
+                                        <label class="text-[10px] font-extrabold text-slate-400 uppercase tracking-widest block">Nilai TKA B.Indo</label>
+                                        <input type="number" step="0.01" wire:model.blur="grade_data.nilai_tka_bindo" class="w-full text-2xl font-black text-slate-900 border-none p-0 focus:ring-0 bg-transparent">
                                     </div>
                                     <div class="p-5 bg-blue-600 border border-blue-500 rounded-2xl shadow-lg shadow-blue-100 space-y-2">
                                         <label class="text-[10px] font-extrabold text-blue-100 uppercase tracking-widest block">Total Skor Akhir</label>
@@ -718,14 +722,18 @@
                     <p class="text-slate-500 font-medium mt-1">Input nilai rapor dan prestasi pendukung lainnya.</p>
                 </div>
 
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-6 mb-10">
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-10">
                     <div class="p-6 bg-white border border-2 border-slate-300 rounded-2xl shadow-sm space-y-3">
                         <label class="text-[10px] font-extrabold text-slate-400 uppercase tracking-widest block">Rata-rata Rapor</label>
                         <input type="number" step="0.01" wire:model.blur="grade_data.rata_rata_rapor" class="w-full text-2xl font-black text-slate-900 border-none p-0 focus:ring-0 bg-transparent">
                     </div>
                     <div class="p-6 bg-white border border-2 border-slate-300 rounded-2xl shadow-sm space-y-3">
-                        <label class="text-[10px] font-extrabold text-slate-400 uppercase tracking-widest block text-red-100">Nilai SHTKA</label>
-                        <input type="number" step="0.01" wire:model.blur="grade_data.nilai_tka" class="w-full text-2xl font-black text-slate-900 border-none p-0 focus:ring-0 bg-transparent">
+                        <label class="text-[10px] font-extrabold text-slate-400 uppercase tracking-widest block">Nilai TKA MTK</label>
+                        <input type="number" step="0.01" wire:model.blur="grade_data.nilai_tka_mtk" class="w-full text-2xl font-black text-slate-900 border-none p-0 focus:ring-0 bg-transparent">
+                    </div>
+                    <div class="p-6 bg-white border border-2 border-slate-300 rounded-2xl shadow-sm space-y-3">
+                        <label class="text-[10px] font-extrabold text-slate-400 uppercase tracking-widest block">Nilai TKA B.Indo</label>
+                        <input type="number" step="0.01" wire:model.blur="grade_data.nilai_tka_bindo" class="w-full text-2xl font-black text-slate-900 border-none p-0 focus:ring-0 bg-transparent">
                     </div>
                     <div class="p-6 bg-blue-600 border border-blue-500 rounded-2xl shadow-lg shadow-blue-100 space-y-3">
                         <label class="text-[10px] font-extrabold text-blue-100 uppercase tracking-widest block">Total Skor Akhir</label>

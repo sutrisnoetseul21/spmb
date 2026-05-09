@@ -229,25 +229,39 @@ class FrontendRegistrationForm extends Component implements HasForms
                                         ->numeric()
                                         ->live(onBlur: true)
                                         ->afterStateUpdated(function (Forms\Set $set, Forms\Get $get) {
-                                            $total = (float)($get('rata_rata_rapor') ?? 0) + (float)($get('nilai_tka_mtk') ?? 0) + (float)($get('nilai_tka_bindo') ?? 0) + (float)($get('skor_prestasi') ?? 0);
-                                            $set('skor_akhir', $total);
+                                            $mtk = (float)($get('nilai_tka_mtk') ?? 0);
+                                            $bindo = (float)($get('nilai_tka_bindo') ?? 0);
+                                            $set('nilai_tka', round(($mtk + $bindo) / 2, 2));
+                                            $total = (float)($get('rata_rata_rapor') ?? 0) + (float)(($mtk + $bindo) / 2) + (float)($get('skor_prestasi') ?? 0);
+                                            $set('skor_akhir', round($total, 2));
                                         }),
                                     Forms\Components\TextInput::make('nilai_tka_mtk')
                                         ->label('Nilai TKA MTK')
                                         ->numeric()
                                         ->live(onBlur: true)
                                         ->afterStateUpdated(function (Forms\Set $set, Forms\Get $get) {
-                                            $total = (float)($get('rata_rata_rapor') ?? 0) + (float)($get('nilai_tka_mtk') ?? 0) + (float)($get('nilai_tka_bindo') ?? 0) + (float)($get('skor_prestasi') ?? 0);
-                                            $set('skor_akhir', $total);
+                                            $mtk = (float)($get('nilai_tka_mtk') ?? 0);
+                                            $bindo = (float)($get('nilai_tka_bindo') ?? 0);
+                                            $set('nilai_tka', round(($mtk + $bindo) / 2, 2));
+                                            $total = (float)($get('rata_rata_rapor') ?? 0) + (float)(($mtk + $bindo) / 2) + (float)($get('skor_prestasi') ?? 0);
+                                            $set('skor_akhir', round($total, 2));
                                         }),
                                     Forms\Components\TextInput::make('nilai_tka_bindo')
                                         ->label('Nilai TKA B.Indo')
                                         ->numeric()
                                         ->live(onBlur: true)
                                         ->afterStateUpdated(function (Forms\Set $set, Forms\Get $get) {
-                                            $total = (float)($get('rata_rata_rapor') ?? 0) + (float)($get('nilai_tka_mtk') ?? 0) + (float)($get('nilai_tka_bindo') ?? 0) + (float)($get('skor_prestasi') ?? 0);
-                                            $set('skor_akhir', $total);
+                                            $mtk = (float)($get('nilai_tka_mtk') ?? 0);
+                                            $bindo = (float)($get('nilai_tka_bindo') ?? 0);
+                                            $set('nilai_tka', round(($mtk + $bindo) / 2, 2));
+                                            $total = (float)($get('rata_rata_rapor') ?? 0) + (float)(($mtk + $bindo) / 2) + (float)($get('skor_prestasi') ?? 0);
+                                            $set('skor_akhir', round($total, 2));
                                         }),
+                                    Forms\Components\TextInput::make('nilai_tka')
+                                        ->label('Total TKA (Rata-rata)')
+                                        ->numeric()
+                                        ->readOnly()
+                                        ->extraAttributes(['class' => 'bg-gray-100']),
                                     Forms\Components\TextInput::make('skor_prestasi')
                                         ->label('Rekap Skor Prestasi')
                                         ->numeric()
@@ -283,7 +297,9 @@ class FrontendRegistrationForm extends Component implements HasForms
                                             $rapor = (float)($get('grade_data.rata_rata_rapor') ?? 0);
                                             $mtk = (float)($get('grade_data.nilai_tka_mtk') ?? 0);
                                             $bindo = (float)($get('grade_data.nilai_tka_bindo') ?? 0);
-                                            $set('grade_data.skor_akhir', $rapor + $mtk + $bindo + $skorPrestasi);
+                                            $tka = ($mtk + $bindo) / 2;
+                                            $set('grade_data.nilai_tka', round($tka, 2));
+                                            $set('grade_data.skor_akhir', round($rapor + $tka + $skorPrestasi, 2));
                                         }),
                                 ]),
                         ]),

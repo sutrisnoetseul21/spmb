@@ -370,18 +370,25 @@
     @if($currentStep == 5)
         <div class="step-content">
             <h3 class="step-title">Nilai & Akademik</h3>
-            <div class="score-summary">
+            <div class="score-summary" style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.5rem; margin-bottom: 2.5rem;">
                 <div class="score-card">
                     <span class="score-label">Rata-rata Rapor</span>
                     <input type="number" step="0.01" wire:model.live="grade_data.rata_rata_rapor" class="form-input score-input">
                 </div>
                 <div class="score-card">
-                    <span class="score-label">Nilai SHTKA</span>
-                    <input type="number" step="0.01" wire:model.live="grade_data.nilai_tka" class="form-input score-input">
-                </div>
-                <div class="score-card highlight">
                     <span class="score-label">Total Skor Akhir</span>
-                    <span class="score-value">{{ number_format($grade_data['skor_akhir'], 2) }}</span>
+                    <span class="score-value" style="font-size: 1.75rem; font-weight: 800; color: #2563eb; display: block; margin-top: 0.5rem;">{{ number_format($grade_data['skor_akhir'], 2) }}</span>
+                </div>
+            </div>
+
+            <div class="score-summary" style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.5rem; margin-bottom: 2.5rem;">
+                <div class="score-card">
+                    <span class="score-label">Nilai TKA MTK</span>
+                    <input type="number" step="0.01" wire:model.live="grade_data.nilai_tka_mtk" class="form-input score-input">
+                </div>
+                <div class="score-card">
+                    <span class="score-label">Nilai TKA B.Indo</span>
+                    <input type="number" step="0.01" wire:model.live="grade_data.nilai_tka_bindo" class="form-input score-input">
                 </div>
             </div>
 

@@ -293,8 +293,13 @@
             <td class="label-cell">10. KONTAK PERSON</td>
             <td class="colon-cell">:</td>
             <td colspan="4">
-                {{ $student->no_hp_ortu }} &nbsp;&nbsp;&nbsp;
-                {{ $student->email }}
+                @if(filled($student->no_hp))
+                    {{ $student->no_hp }} (Siswa)
+                @endif
+                @if(filled($student->no_hp_ortu))
+                    {{ filled($student->no_hp) ? ' / ' : '' }} {{ $student->no_hp_ortu }} (Orang Tua)
+                @endif
+                &nbsp;&nbsp;&nbsp; {{ $student->email }}
             </td>
         </tr>
     </table>

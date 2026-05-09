@@ -10,14 +10,22 @@
     </div>
 
     {{-- Nilai Grid --}}
-    <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+    <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
         <div class="{{ $fs }}">
             <label class="{{ $lb }}">Rata-rata Rapor</label>
-            <input type="number" step="0.01" wire:model="data.grade_data.rata_rata_rapor" @disabled($readonly) class="{{ $ic }}">
+            <input type="number" step="0.01" wire:model.live.blur="data.grade_data.rata_rata_rapor" @disabled($readonly) class="{{ $ic }}">
         </div>
         <div class="{{ $fs }}">
-            <label class="{{ $lb }}">Nilai SHTKA</label>
-            <input type="number" step="0.01" wire:model="data.grade_data.nilai_tka" @disabled($readonly) class="{{ $ic }}">
+            <label class="{{ $lb }}">Nilai TKA MTK</label>
+            <input type="number" step="0.01" wire:model.live.blur="data.grade_data.nilai_tka_mtk" @disabled($readonly) class="{{ $ic }}">
+        </div>
+        <div class="{{ $fs }}">
+            <label class="{{ $lb }}">Nilai TKA B.Indo</label>
+            <input type="number" step="0.01" wire:model.live.blur="data.grade_data.nilai_tka_bindo" @disabled($readonly) class="{{ $ic }}">
+        </div>
+        <div class="{{ $fs }}">
+            <label class="{{ $lb }}">Total TKA (Rata-rata)</label>
+            <input type="number" step="0.01" wire:model="data.grade_data.nilai_tka" disabled class="{{ $ic }} bg-slate-100">
         </div>
         <div class="{{ $fs }}">
             <label class="{{ $lb }}">Skor Prestasi</label>
