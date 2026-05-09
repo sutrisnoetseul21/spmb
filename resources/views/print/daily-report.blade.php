@@ -253,7 +253,7 @@
 
         .ttd-right {
             float: right;
-            text-align: center;
+            text-align: left;
             width: 250px;
             font-family: Arial, sans-serif;
             font-size: 12pt;

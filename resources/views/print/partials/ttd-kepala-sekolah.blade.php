@@ -11,18 +11,21 @@
 @endphp
 
 <div class="ttd-area">
-    <div class="ttd-right" style="font-family: Arial, sans-serif; font-size: 12pt;">
+    <div class="ttd-right" style="font-family: Arial, sans-serif; font-size: 11pt; text-align: left;">
         <div class="ttd-tempat-tanggal">{{ $kecamatan }}{{ $kecamatan && $tanggalCetak ? ', ' : '' }}{{ $tanggalCetak }}</div>
-        <div class="ttd-jabatan" style="margin-bottom: 60px;">Kepala Sekolah</div>
+        <div class="ttd-jabatan">Kepala Sekolah</div>
         
-        <div class="ttd-nama" style="font-weight: bold; text-decoration: underline; text-transform: uppercase;">
+        <div class="ttd-space" style="height: 60px;"></div>
+        
+        <div class="ttd-nama" style="font-weight: bold; text-decoration: underline;">
             {{ $namaKepalaSekolah ?: '..............................' }}
         </div>
         
         @if($nipKs)
-        <div class="ttd-nip" style="font-weight: normal; margin-top: 4px;">
+        <div class="ttd-nip" style="margin-top: 2px;">
             NIP. {{ $nipKs }}
         </div>
         @endif
     </div>
+    <div style="clear: both;"></div>
 </div>

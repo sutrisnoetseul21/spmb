@@ -19,7 +19,11 @@ class DailyReportPrintController extends Controller
     {
         $user = $request->user();
         $selectedDate = $request->string('tanggal')->toString() ?: now()->toDateString();
-        $schoolId = $user?->school_info_id ?: ($request->integer('school_info_id') ?: null);
+        $schoolId = $user?->school_info_id ?: $request->integer('school_info_id');
+        
+        if (!$schoolId) {
+            $schoolId = SchoolInfo::first()?->id;
+        }
 
         $baseQuery = Student::query()
             ->when($schoolId, fn ($query) => $query->where('school_info_id', $schoolId))
