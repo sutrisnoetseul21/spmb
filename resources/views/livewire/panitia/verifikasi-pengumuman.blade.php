@@ -1,4 +1,15 @@
-<div class="space-y-6">
+<div class="space-y-6" x-data="{ 
+    selected: @entangle('selectedStudents'),
+    selectAll: false,
+    toggleAll() {
+        this.selectAll = !this.selectAll;
+        if (this.selectAll) {
+            this.selected = Array.from(document.querySelectorAll('.student-checkbox')).map(el => el.value);
+        } else {
+            this.selected = [];
+        }
+    }
+}">
     <!-- Tab Navigation -->
     <div class="bg-white p-2 rounded-3xl border border-slate-200 shadow-xl shadow-slate-200/50 flex flex-wrap gap-2 sticky top-20 z-40 backdrop-blur-md bg-white/90">
         @php
@@ -39,11 +50,11 @@
         <div class="p-6 border-b border-slate-100 bg-slate-50/50 flex flex-col md:flex-row items-center justify-between gap-4">
             <div class="flex-1 w-full max-w-md relative">
                 <svg class="w-5 h-5 absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
-                <input type="text" wire:model.live.debounce.300ms="search" placeholder="Cari nama, NISN, atau no daftar..." class="w-full pl-12 pr-4 py-3 bg-white border-2 border-slate-200 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 rounded-2xl font-semibold text-sm transition-all placeholder-slate-400">
+                <input type="text" wire:model.live.debounce.1500ms="search" placeholder="Cari nama, NISN, atau no daftar..." class="w-full pl-12 pr-4 py-3 bg-white border-2 border-slate-200 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 rounded-2xl font-semibold text-sm transition-all placeholder-slate-400">
             </div>
             
             <div class="w-full md:w-auto flex items-center gap-3">
-                <select wire:model.live="pathFilter" class="w-full md:w-48 px-4 py-3 bg-white border-2 border-slate-200 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 rounded-2xl font-bold text-xs text-slate-700 transition-all appearance-none cursor-pointer">
+                <select wire:model.lazy="pathFilter" class="w-full md:w-48 px-4 py-3 bg-white border-2 border-slate-200 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 rounded-2xl font-bold text-xs text-slate-700 transition-all appearance-none cursor-pointer">
                     <option value="">Semua Jalur</option>
                     @foreach($paths as $path)
                         <option value="{{ $path->id }}">{{ $path->nama }}</option>
@@ -54,11 +65,12 @@
                     <button 
                         wire:click="bulkVerify" 
                         onclick="confirm('Anda yakin ingin meluluskan (verifikasi) siswa yang dipilih?') || event.stopImmediatePropagation()"
-                        class="w-full md:w-auto px-6 py-3 bg-emerald-600 hover:bg-emerald-700 text-white rounded-2xl font-black text-[10px] uppercase tracking-widest shadow-lg shadow-emerald-200 active:scale-95 transition-all flex items-center justify-center gap-2 whitespace-nowrap {{ empty($selectedStudents) ? 'opacity-50 cursor-not-allowed' : '' }}"
-                        {{ empty($selectedStudents) ? 'disabled' : '' }}
+                        class="w-full md:w-auto px-6 py-3 bg-emerald-600 hover:bg-emerald-700 text-white rounded-2xl font-black text-[10px] uppercase tracking-widest shadow-lg shadow-emerald-200 active:scale-95 transition-all flex items-center justify-center gap-2 whitespace-nowrap"
+                        x-bind:disabled="selected.length === 0"
+                        x-bind:class="selected.length === 0 ? 'opacity-50 cursor-not-allowed' : ''"
                     >
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
-                        Verifikasi Massal ({{ count($selectedStudents) }})
+                        Verifikasi Massal (<span x-text="selected.length"></span>)
                     </button>
                 @endif
             </div>
@@ -96,7 +108,7 @@
                         @if($activeTab === 'verifikasi')
                         <th class="p-4 w-12 text-center">
                             <label class="relative inline-flex items-center cursor-pointer">
-                                <input type="checkbox" wire:model.live="selectAll" class="sr-only peer">
+                                <input type="checkbox" x-model="selectAll" x-on:change="toggleAll()" class="sr-only peer">
                                 <div class="w-5 h-5 border-2 border-slate-300 rounded bg-white peer-checked:bg-blue-600 peer-checked:border-blue-600 transition-colors flex items-center justify-center">
                                     <svg class="w-3 h-3 text-white opacity-0 peer-checked:opacity-100" fill="none" stroke="currentColor" stroke-width="4" viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg>
                                 </div>
@@ -116,7 +128,7 @@
                             @if($activeTab === 'verifikasi')
                             <td class="p-4 text-center">
                                 <label class="relative inline-flex items-center cursor-pointer">
-                                    <input type="checkbox" wire:model.live="selectedStudents" value="{{ $student->id }}" class="sr-only peer">
+                                    <input type="checkbox" x-model="selected" value="{{ $student->id }}" class="student-checkbox sr-only peer">
                                     <div class="w-5 h-5 border-2 border-slate-300 rounded bg-white peer-checked:bg-blue-600 peer-checked:border-blue-600 transition-colors flex items-center justify-center">
                                         <svg class="w-3 h-3 text-white opacity-0 peer-checked:opacity-100" fill="none" stroke="currentColor" stroke-width="4" viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg>
                                     </div>
@@ -173,7 +185,7 @@
                                     </div>
                                 @else
                                     <!-- In Pengumuman Tab, maybe allow revert or just view -->
-                                    <button wire:click="verifyStudent({{ $student->id }}, 'draft')" class="text-[10px] font-black text-slate-400 uppercase tracking-widest hover:text-red-500 transition-colors" onclick="confirm('Batalkan status diterima siswa ini?') || event.stopImmediatePropagation()">
+                                    <button wire:click="verifyStudent({{ $student->id }}, 'verified')" class="text-[10px] font-black text-slate-400 uppercase tracking-widest hover:text-red-500 transition-colors" onclick="confirm('Batalkan status diterima siswa ini?') || event.stopImmediatePropagation()">
                                         Batal Terima
                                     </button>
                                 @endif
