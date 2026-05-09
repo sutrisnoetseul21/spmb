@@ -14,6 +14,9 @@ use Livewire\Component;
 use Livewire\WithPagination;
 use Livewire\WithFileUploads;
 use Illuminate\Support\Facades\Auth;
+use Intervention\Image\ImageManager;
+use Intervention\Image\Drivers\Gd\Driver;
+use Illuminate\Support\Facades\Storage;
 
 class PengaturanSpmb extends Component
 {
@@ -66,6 +69,7 @@ class PengaturanSpmb extends Component
     protected $rules = [
         'nama_sekolah' => 'required|min:5',
         'npsn' => 'required|numeric',
+        'logo' => 'nullable|image|max:2048', // 2MB max
     ];
 
     public function mount()
@@ -172,11 +176,29 @@ class PengaturanSpmb extends Component
         ];
 
         if ($this->logo) {
-            $logoName = 'logo_' . time() . '.' . $this->logo->extension();
-            $this->logo->storeAs('public/school', $logoName);
-            $updateData['logo'] = 'school/' . $logoName;
-            $this->currentLogo = $updateData['logo'];
-            $this->logo = null;
+            try {
+                $logoName = 'logo_' . time() . '.' . $this->logo->extension();
+                $path = $this->logo->storeAs('school', $logoName, 'public');
+                
+                // Compress Image
+                $manager = new ImageManager(new Driver());
+                $fullPath = Storage::disk('public')->path($path);
+                
+                if (file_exists($fullPath)) {
+                    $image = $manager->read($fullPath);
+                    if ($image->width() > 1920) {
+                        $image->scale(width: 1920);
+                    }
+                    $image->toJpeg(80)->save($fullPath);
+                }
+
+                $updateData['logo'] = 'school/' . $logoName;
+                $this->currentLogo = $updateData['logo'];
+                $this->logo = null;
+            } catch (\Exception $e) {
+                session()->flash('error', 'Gagal menyimpan logo: ' . $e->getMessage());
+                return;
+            }
         }
 
         $school->update($updateData);
