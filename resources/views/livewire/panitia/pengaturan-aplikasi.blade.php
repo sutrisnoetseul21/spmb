@@ -269,7 +269,10 @@
                     <tbody class="divide-y divide-slate-100">
                         @foreach($inputers as $user)
                         <tr>
-                            <td class="px-6 py-4 font-bold text-sm text-slate-700">{{ $user->name }}</td>
+                            <td class="px-6 py-4">
+                                <div class="font-bold text-sm text-slate-700">{{ $user->name }}</div>
+                                <div class="text-[10px] font-black text-slate-400 uppercase tracking-widest mt-0">NIP: {{ $user->nip ?? '-' }}</div>
+                            </td>
                             <td class="px-6 py-4 text-xs font-bold text-slate-500">{{ $user->email }}</td>
                             <td class="px-6 py-4 text-right">
                                 <div class="flex items-center justify-end gap-4">
@@ -295,8 +298,19 @@
         <div class="bg-white w-full max-w-lg rounded-[2.5rem] shadow-2xl relative z-10 p-8">
             <h3 class="text-lg font-black text-slate-800 uppercase tracking-widest mb-8">{{ $userId ? 'Edit Akun' : 'Tambah Akun' }}</h3>
             <div class="space-y-6">
-                <div><label class="block text-[10px] font-black text-slate-400 mb-1.5 uppercase tracking-widest">Nama</label><input type="text" wire:model="user_name" class="w-full px-5 py-3 bg-slate-50 border-2 border-slate-200 rounded-2xl font-bold text-sm"></div>
-                <div><label class="block text-[10px] font-black text-slate-400 mb-1.5 uppercase tracking-widest">Email</label><input type="email" wire:model="user_email" class="w-full px-5 py-3 bg-slate-50 border-2 border-slate-200 rounded-2xl font-bold text-sm"></div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-[10px] font-black text-slate-400 mb-1.5 uppercase tracking-widest">Nama</label>
+                        <input type="text" wire:model="user_name" class="w-full px-5 py-3 bg-slate-50 border-2 border-slate-200 rounded-2xl font-bold text-sm">
+                        @error('user_name') <span class="text-[10px] text-red-500 font-bold">{{ $message }}</span> @enderror
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-black text-slate-400 mb-1.5 uppercase tracking-widest">NIP (Opsional)</label>
+                        <input type="text" wire:model="user_nip" class="w-full px-5 py-3 bg-slate-50 border-2 border-slate-200 rounded-2xl font-bold text-sm" placeholder="Nomor Induk Pegawai">
+                        @error('user_nip') <span class="text-[10px] text-red-500 font-bold">{{ $message }}</span> @enderror
+                    </div>
+                </div>
+                <div><label class="block text-[10px] font-black text-slate-400 mb-1.5 uppercase tracking-widest">Email</label><input type="email" wire:model="user_email" class="w-full px-5 py-3 bg-slate-50 border-2 border-slate-200 rounded-2xl font-bold text-sm"> @error('user_email') <span class="text-[10px] text-red-500 font-bold">{{ $message }}</span> @enderror</div>
                 <div class="grid grid-cols-2 gap-4">
                     <div><label class="block text-[10px] font-black text-slate-400 mb-1.5 uppercase tracking-widest">Pass</label><input type="password" wire:model="user_password" class="w-full px-5 py-3 bg-slate-50 border-2 border-slate-200 rounded-2xl font-bold text-sm"></div>
                     <div><label class="block text-[10px] font-black text-slate-400 mb-1.5 uppercase tracking-widest">Konf</label><input type="password" wire:model="user_password_confirmation" class="w-full px-5 py-3 bg-slate-50 border-2 border-slate-200 rounded-2xl font-bold text-sm"></div>

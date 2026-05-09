@@ -36,7 +36,7 @@ class PengaturanAplikasi extends Component
     // Tab: Akun Panitia
     public $showUserModal = false;
     public $userId;
-    public $user_name, $user_email, $user_password, $user_password_confirmation;
+    public $user_name, $user_nip, $user_email, $user_password, $user_password_confirmation;
     public $showPermissionModal = false;
     public $user_permissions = []; // To store dashboard toggles
 
@@ -154,11 +154,12 @@ class PengaturanAplikasi extends Component
         if ($id) {
             $user = User::findOrFail($id);
             $this->user_name = $user->name;
+            $this->user_nip = $user->nip;
             $this->user_email = $user->email;
             $this->user_password = '';
             $this->user_password_confirmation = '';
         } else {
-            $this->reset(['user_name', 'user_email', 'user_password', 'user_password_confirmation']);
+            $this->reset(['user_name', 'user_nip', 'user_email', 'user_password', 'user_password_confirmation']);
         }
         $this->showUserModal = true;
     }
@@ -191,10 +192,16 @@ class PengaturanAplikasi extends Component
     {
         if (!Auth::user()->hasAnyRole(['superadmin', 'admin_sekolah'])) abort(403);
 
-        $this->validate(['user_name' => 'required|string|max:255', 'user_email' => 'required|email|unique:users,email,' . $this->userId, 'user_password' => $this->userId ? 'nullable|min:8|confirmed' : 'required|min:8|confirmed']);
+        $this->validate([
+            'user_name' => 'required|string|max:255', 
+            'user_nip' => 'nullable|string|max:25',
+            'user_email' => 'required|email|unique:users,email,' . $this->userId, 
+            'user_password' => $this->userId ? 'nullable|min:8|confirmed' : 'required|min:8|confirmed'
+        ]);
         $schoolId = Auth::user()->school_info_id ?? SchoolInfo::first()?->id ?? 1;
         $user = User::updateOrCreate(['id' => $this->userId], [
             'name' => $this->user_name, 
+            'nip' => $this->user_nip,
             'email' => $this->user_email, 
             'school_info_id' => $schoolId, 
             'password' => $this->user_password ? Hash::make($this->user_password) : User::find($this->userId)->password,

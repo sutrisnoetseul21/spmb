@@ -171,12 +171,6 @@
             margin-top: 24px;
         }
 
-        .ttd-header {
-            text-align: right;
-            font-size: 12pt;
-            margin-bottom: 16px;
-        }
-
         .ttd-row {
             display: flex;
             justify-content: space-between;
@@ -188,14 +182,35 @@
             font-size: 12pt;
         }
 
-        .ttd-col .title {
+        .ttd-col-right {
+            width: 45%;
+            display: flex;
+            justify-content: center;
+        }
+
+        .ttd-content-right {
+            text-align: left;
+            display: inline-block;
+        }
+
+        .ttd-col .title, .ttd-content-right .title {
             font-weight: normal;
             margin-bottom: 60px; /* space for signature */
         }
 
-        .ttd-col .name {
+        .ttd-col .name, .ttd-content-right .name {
             font-weight: bold;
             text-decoration: underline;
+        }
+
+        .ttd-content-right .nip {
+            font-size: 11pt;
+            font-weight: normal;
+            margin-top: 0px;
+        }
+
+        .ttd-content-right .date {
+            margin-bottom: 4px;
         }
 
         /* === LAMPIRAN FOTO === */
@@ -355,18 +370,21 @@
 
     <!-- AREA TANDA TANGAN -->
     <div class="ttd-area">
-        <div class="ttd-header">
-            {{ $value($school->kecamatan) }}, {{ $tanggalIndo }}
-        </div>
-
         <div class="ttd-row">
             <div class="ttd-col">
+                <br>
                 <div class="title">Orang Tua / Wali</div>
                 <div class="name">{{ filled($parentName) ? $parentName : '..............................' }}</div>
             </div>
-            <div class="ttd-col">
-                <div class="title">Ketua Panitia</div>
-                <div class="name">{{ filled($ketuaPanitia) ? $ketuaPanitia : '..............................' }}</div>
+            <div class="ttd-col-right">
+                <div class="ttd-content-right">
+                    <div class="date">Majenang, {{ $tanggalIndo }}</div>
+                    <div class="title">Panitia Ukur Jarak</div>
+                    <div class="name">{{ $student->createdBy->name ?? '..............................' }}</div>
+                    @if($student->createdBy?->nip)
+                        <div class="nip">NIP. {{ $student->createdBy->nip }}</div>
+                    @endif
+                </div>
             </div>
         </div>
     </div>

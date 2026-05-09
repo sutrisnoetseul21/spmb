@@ -21,6 +21,7 @@ class UkurJarakPrintController extends Controller
                 'schoolOfOrigin',
                 'parent',
                 'documents',
+                'createdBy',
             ])
             ->whereKey($student->getKey());
 
