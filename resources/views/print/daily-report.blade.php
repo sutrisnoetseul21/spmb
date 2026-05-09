@@ -7,7 +7,7 @@
     <style>
         @page {
             size: A4 portrait;
-            margin: 1.5cm 2cm;
+            margin: 1cm 1.5cm;
         }
 
         * {
@@ -129,7 +129,7 @@
         /* === JUDUL LAPORAN === */
         .judul-laporan {
             text-align: center;
-            margin: 20px 0 4px 0;
+            margin: 10px 0 4px 0;
         }
 
         .judul-laporan .judul-line {
@@ -143,7 +143,7 @@
 
         /* === INFO SECTION (tanpa border) === */
         .info-section {
-            margin: 16px 0 20px 0;
+            margin: 8px 0 12px 0;
         }
 
         .info-section table {
@@ -175,7 +175,7 @@
 
         /* === DATA SECTIONS === */
         .section {
-            margin-bottom: 16px;
+            margin-bottom: 12px;
             border: 1px solid #cbd5e1;
             border-radius: 6px;
             overflow: hidden;
@@ -183,8 +183,8 @@
 
         .section-title {
             margin: 0;
-            padding: 10px 14px;
-            font-size: 12pt;
+            padding: 6px 12px;
+            font-size: 11pt;
             font-weight: 700;
             font-family: Arial, sans-serif;
             background: #f8fafc;
@@ -192,12 +192,12 @@
         }
 
         .section-body {
-            padding: 12px;
+            padding: 8px;
         }
 
         .grid {
             display: grid;
-            gap: 14px;
+            gap: 10px;
         }
 
         .grid.cards {
@@ -213,8 +213,8 @@
 
         .path-card h3 {
             margin: 0;
-            padding: 8px 12px;
-            font-size: 11pt;
+            padding: 6px 10px;
+            font-size: 10pt;
             font-family: Arial, sans-serif;
             background: #f8fafc;
             border-bottom: 1px solid #cbd5e1;
@@ -229,7 +229,7 @@
 
         table.data-table th,
         table.data-table td {
-            padding: 6px 10px;
+            padding: 4px 8px;
             border: 1px solid #cbd5e1;
             text-align: left;
             vertical-align: top;
@@ -248,7 +248,7 @@
 
         /* === TTD AREA === */
         .ttd-area {
-            margin-top: 30px;
+            margin-top: 20px;
         }
 
         .ttd-right {
@@ -268,7 +268,7 @@
         }
 
         .ttd-space {
-            height: 60px;
+            height: 40px;
         }
 
         .ttd-nama {
