@@ -155,7 +155,11 @@
                                                 $prettyName = $this->availableTypes[$doc->jenis_dokumen] ?? $doc->jenis_dokumen;
                                             @endphp
                                             <h4 class="text-sm font-black text-slate-900 group-hover:text-indigo-600 transition-colors truncate">{{ $prettyName }}</h4>
-                                            <p class="text-[10px] font-bold text-slate-400 mt-1 uppercase tracking-widest">{{ $doc->created_at->locale('id')->isoFormat('D MMM YYYY, HH:mm') }}</p>
+                                            <div class="flex items-center gap-2 mt-1">
+                                                <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">{{ $doc->created_at->locale('id')->isoFormat('D MMM YYYY, HH:mm') }}</p>
+                                                <span class="text-[10px] text-slate-300">•</span>
+                                                <p class="text-[10px] font-black text-indigo-400 uppercase tracking-widest">{{ $this->getFileSize($doc->file_path) }}</p>
+                                            </div>
                                         </div>
                                     </div>
 

@@ -487,7 +487,27 @@ class FrontendRegistrationV3 extends Component
                 'password' => bcrypt($this->nisn), // Default password is NISN
             ];
 
-            $student = Student::create($studentData);
+            if ($this->ukur_jarak_student_id) {
+                $student = Student::findOrFail($this->ukur_jarak_student_id);
+                $student->update($studentData);
+                $student->update(['is_ukur_jarak_used' => true]);
+            } else {
+                // Cek sekali lagi apakah ada draft ukur jarak dengan NIK/NISN yang sama (jika user tidak memilih lewat pencarian)
+                $existingDraft = Student::where('is_ukur_jarak', true)
+                    ->where('is_ukur_jarak_used', false)
+                    ->where(function($q) {
+                        if ($this->nisn) $q->where('nisn', $this->nisn);
+                        if ($this->nik) $q->orWhere('nik', $this->nik);
+                    })->first();
+
+                if ($existingDraft) {
+                    $student = $existingDraft;
+                    $student->update($studentData);
+                    $student->update(['is_ukur_jarak_used' => true]);
+                } else {
+                    $student = Student::create($studentData);
+                }
+            }
 
             // Save Parents - Clean empty strings to null
             $cleanedParentData = array_map(fn($value) => $value === '' ? null : $value, $this->parent_data);

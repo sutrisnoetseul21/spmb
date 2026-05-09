@@ -392,17 +392,17 @@
                     <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
                         <div class="space-y-2">
                             <label class="text-sm font-extrabold text-slate-700 ml-1">NISN <span class="text-rose-500">*</span></label>
-                            <input type="text" wire:model="nisn" class="w-full px-4 py-3 bg-white border-2 border-slate-300 rounded-xl font-bold text-slate-700 focus:ring-4 focus:ring-blue-100 focus:border-blue-500 transition-all @error('nisn') border-red-500 bg-red-50 @enderror" placeholder="10 Digit NISN">
+                            <input type="text" wire:model="nisn" maxlength="10" class="w-full px-4 py-3 bg-white border-2 border-slate-300 rounded-xl font-bold text-slate-700 focus:ring-4 focus:ring-blue-100 focus:border-blue-500 transition-all @error('nisn') border-red-500 bg-red-50 @enderror" placeholder="10 Digit NISN">
                             @error('nisn') <p class="text-xs font-bold text-red-500 mt-1 ml-1">{{ $message }}</p> @enderror
                         </div>
                         <div class="space-y-2">
                             <label class="text-sm font-extrabold text-slate-700 ml-1">NIK <span class="text-rose-500">*</span></label>
-                            <input type="text" wire:model="nik" class="w-full px-4 py-3 bg-white border-2 border-slate-300 rounded-xl font-bold text-slate-700 focus:ring-4 focus:ring-blue-100 focus:border-blue-500 transition-all @error('nik') border-red-500 bg-red-50 @enderror" placeholder="16 Digit NIK">
+                            <input type="text" wire:model="nik" maxlength="16" class="w-full px-4 py-3 bg-white border-2 border-slate-300 rounded-xl font-bold text-slate-700 focus:ring-4 focus:ring-blue-100 focus:border-blue-500 transition-all @error('nik') border-red-500 bg-red-50 @enderror" placeholder="16 Digit NIK">
                             @error('nik') <p class="text-xs font-bold text-red-500 mt-1 ml-1">{{ $message }}</p> @enderror
                         </div>
                         <div class="space-y-2">
                             <label class="text-sm font-extrabold text-slate-700 ml-1 text-red-100">Nomor KK</label>
-                            <input type="text" wire:model="no_kk" class="w-full px-4 py-3 bg-white border-2 border-slate-300 rounded-xl font-bold text-slate-700 focus:ring-4 focus:ring-blue-100 focus:border-blue-500 transition-all" placeholder="16 Digit No. KK">
+                            <input type="text" wire:model="no_kk" maxlength="16" class="w-full px-4 py-3 bg-white border-2 border-slate-300 rounded-xl font-bold text-slate-700 focus:ring-4 focus:ring-blue-100 focus:border-blue-500 transition-all" placeholder="16 Digit No. KK">
                         </div>
                     </div>
 
@@ -429,7 +429,7 @@
                         </div>
                         <div class="space-y-2">
                             <label class="text-sm font-extrabold text-slate-700 ml-1 text-red-100">No. Akta Lahir</label>
-                            <input type="text" wire:model="no_reg_akta" class="w-full px-4 py-3 bg-white border-2 border-slate-300 rounded-xl font-bold text-slate-700 focus:ring-4 focus:ring-blue-100 focus:border-blue-500 transition-all" placeholder="No. Registrasi Akta">
+                            <input type="text" wire:model="no_reg_akta" maxlength="50" class="w-full px-4 py-3 bg-white border-2 border-slate-300 rounded-xl font-bold text-slate-700 focus:ring-4 focus:ring-blue-100 focus:border-blue-500 transition-all" placeholder="No. Registrasi Akta">
                         </div>
                     </div>
 

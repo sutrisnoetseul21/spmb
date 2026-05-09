@@ -161,4 +161,17 @@ class ManageStudentFiles extends Component
         }
         return $file->store($folder, 'public');
     }
+
+    public function getFileSize($path)
+    {
+        try {
+            if (Storage::disk('public')->exists($path)) {
+                $bytes = Storage::disk('public')->size($path);
+                if ($bytes < 1024) return $bytes . ' B';
+                if ($bytes < 1048576) return round($bytes / 1024, 2) . ' KB';
+                return round($bytes / 1048576, 2) . ' MB';
+            }
+        } catch (\Exception $e) {}
+        return '-';
+    }
 }
