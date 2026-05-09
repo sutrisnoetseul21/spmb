@@ -135,8 +135,8 @@
         <!-- 4. Daftar Peringkat/Siswa Per Jalur -->
         @include('print.partials.peringkat-pengumuman', ['pathReports' => $pathReports])
 
-        <!-- 5. Tanda Tangan Kepala Sekolah -->
-        @include('print.partials.ttd-kepala-sekolah', ['school' => $selectedSchool, 'tanggalCetak' => $tanggalCetak])
+        <!-- 5. Tanda Tangan Gabungan (KS & Panitia) -->
+        @include('print.partials.ttd-ks-panitia', ['school' => $selectedSchool, 'tanggalCetak' => $tanggalCetak])
 
         <div style="margin-top: 30px; font-size: 9pt; color: #666; font-style: italic;">
             * Dokumen ini merupakan pengumuman resmi hasil seleksi PPDB Digital yang telah diverifikasi oleh Panitia.
