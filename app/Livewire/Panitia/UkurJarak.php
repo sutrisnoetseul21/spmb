@@ -22,6 +22,10 @@ class UkurJarak extends Component
     public $showSuccessModal = false;
     public $savedStudentId;
 
+    // Quick Add School
+    public $showQuickSchoolModal = false;
+    public $new_school_nama, $new_school_npsn;
+
     public $student_id;
     public $school_of_origin_id;
     public $searchOriginSchool = '';
@@ -139,7 +143,31 @@ class UkurJarak extends Component
 
             // Handle file upload
             if ($this->bukti_jarak) {
-                $path = $this->bukti_jarak->store('dokumen_siswa', 'public');
+                // Compression logic
+                $extension = strtolower($this->bukti_jarak->extension());
+                if (in_array($extension, ['jpg', 'jpeg', 'png', 'webp'])) {
+                    try {
+                        $manager = \Intervention\Image\ImageManager::gd();
+                        $image = $manager->read($this->bukti_jarak->getRealPath());
+                        
+                        // Resize if too large (max width 1200px)
+                        if ($image->width() > 1200) {
+                            $image->scale(width: 1200);
+                        }
+                        
+                        $fileName = 'compressed_' . time() . '_' . $this->bukti_jarak->hashName();
+                        $path = 'dokumen_siswa/' . $fileName;
+                        
+                        // Use public disk
+                        $encoded = $image->toJpeg(75); // 75% quality
+                        \Illuminate\Support\Facades\Storage::disk('public')->put($path, (string)$encoded);
+                    } catch (\Exception $e) {
+                        // Fallback if compression fails
+                        $path = $this->bukti_jarak->store('dokumen_siswa', 'public');
+                    }
+                } else {
+                    $path = $this->bukti_jarak->store('dokumen_siswa', 'public');
+                }
                 
                 // Save or update document
                 StudentDocument::updateOrCreate(
@@ -184,7 +212,32 @@ class UkurJarak extends Component
 
     public function resetForm()
     {
-        $this->reset(['nama_siswa', 'nisn', 'nik', 'jarak_meter', 'bukti_jarak', 'school_of_origin_id', 'searchOriginSchool', 'student_id', 'showSuccessModal', 'savedStudentId', 'existing_bukti_url', 'existing_bukti_ext']);
+        $this->reset(['nama_siswa', 'nisn', 'nik', 'jarak_meter', 'bukti_jarak', 'school_of_origin_id', 'searchOriginSchool', 'student_id', 'showSuccessModal', 'savedStudentId', 'existing_bukti_url', 'existing_bukti_ext', 'showQuickSchoolModal', 'new_school_nama', 'new_school_npsn']);
+    }
+
+    public function saveQuickSchool()
+    {
+        $this->validate([
+            'new_school_nama' => 'required|min:3',
+            'new_school_npsn' => 'nullable|numeric|digits:8',
+        ]);
+
+        $activeYear = \App\Models\AcademicYear::where('is_aktif', true)->first();
+        $schoolId = Auth::user()->school_info_id ?: \App\Models\SchoolInfo::first()?->id;
+
+        $school = SchoolOfOrigin::create([
+            'nama' => $this->new_school_nama,
+            'npsn' => $this->new_school_npsn,
+            'school_info_id' => $schoolId,
+            'academic_year_id' => $activeYear?->id,
+        ]);
+
+        $this->school_of_origin_id = $school->id;
+        $this->searchOriginSchool = $school->nama;
+        $this->showQuickSchoolModal = false;
+        $this->reset(['new_school_nama', 'new_school_npsn']);
+        
+        $this->dispatch('notify', ['type' => 'success', 'message' => 'Sekolah baru berhasil ditambahkan!']);
     }
 
     public function render()

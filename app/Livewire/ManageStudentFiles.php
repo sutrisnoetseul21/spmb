@@ -69,7 +69,7 @@ class ManageStudentFiles extends Component
             'jenisDokumen' => 'required|string|max:255',
         ]);
 
-        $path = $this->newFile->store('student-docs', 'public');
+        $path = $this->storeCompressedFile($this->newFile, 'student-docs');
 
         $this->student->documents()->create([
             'jenis_dokumen' => $this->jenisDokumen,
@@ -98,7 +98,7 @@ class ManageStudentFiles extends Component
             }
 
             // Store new file
-            $path = $this->replacementFile->store('student-docs', 'public');
+            $path = $this->storeCompressedFile($this->replacementFile, 'student-docs');
             
             $doc->update([
                 'file_path' => $path,
@@ -135,5 +135,30 @@ class ManageStudentFiles extends Component
             'searchResults' => $searchResults,
             'search' => $this->search,
         ]);
+    }
+
+    private function storeCompressedFile($file, $folder)
+    {
+        $extension = strtolower($file->extension());
+        if (in_array($extension, ['jpg', 'jpeg', 'png', 'webp'])) {
+            try {
+                $manager = \Intervention\Image\ImageManager::gd();
+                $image = $manager->read($file->getRealPath());
+                
+                if ($image->width() > 1200) {
+                    $image->scale(width: 1200);
+                }
+                
+                $fileName = 'compressed_' . time() . '_' . $file->hashName();
+                $path = $folder . '/' . $fileName;
+                
+                $encoded = $image->toJpeg(75);
+                \Illuminate\Support\Facades\Storage::disk('public')->put($path, (string)$encoded);
+                return $path;
+            } catch (\Exception $e) {
+                return $file->store($folder, 'public');
+            }
+        }
+        return $file->store($folder, 'public');
     }
 }

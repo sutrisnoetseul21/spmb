@@ -509,7 +509,7 @@ class FrontendRegistrationV3 extends Component
             // Save Documents
             foreach ($this->documents_data as $doc) {
                 if ($doc['file_path']) {
-                    $path = $doc['file_path']->store('student-docs', 'public');
+                    $path = $this->storeCompressedFile($doc['file_path'], 'student-docs');
                     $student->documents()->create([
                         'jenis_dokumen' => $doc['jenis_dokumen'],
                         'file_path' => $path,
@@ -542,7 +542,7 @@ class FrontendRegistrationV3 extends Component
                 if (is_array($this->berkas_pendukung_jalur)) {
                     foreach ($this->berkas_pendukung_jalur as $index => $file) {
                         if ($file) {
-                            $filePath = $file->store('student-docs', 'public');
+                            $filePath = $this->storeCompressedFile($file, 'student-docs');
                             $student->documents()->create([
                                 'jenis_dokumen' => $jenisLabel . ' ' . ($index + 1),
                                 'file_path' => $filePath,
@@ -551,7 +551,7 @@ class FrontendRegistrationV3 extends Component
                     }
                 } else {
                     // Fallback just in case
-                    $filePath = $this->berkas_pendukung_jalur->store('student-docs', 'public');
+                    $filePath = $this->storeCompressedFile($this->berkas_pendukung_jalur, 'student-docs');
                     $student->documents()->create([
                         'jenis_dokumen' => $jenisLabel,
                         'file_path' => $filePath,
@@ -658,5 +658,30 @@ class FrontendRegistrationV3 extends Component
                                 ->get(),
             'registrationDates' => $registrationDates,
         ]);
+    }
+
+    private function storeCompressedFile($file, $folder)
+    {
+        $extension = strtolower($file->extension());
+        if (in_array($extension, ['jpg', 'jpeg', 'png', 'webp'])) {
+            try {
+                $manager = \Intervention\Image\ImageManager::gd();
+                $image = $manager->read($file->getRealPath());
+                
+                if ($image->width() > 1200) {
+                    $image->scale(width: 1200);
+                }
+                
+                $fileName = 'compressed_' . time() . '_' . $file->hashName();
+                $path = $folder . '/' . $fileName;
+                
+                $encoded = $image->toJpeg(75);
+                \Illuminate\Support\Facades\Storage::disk('public')->put($path, (string)$encoded);
+                return $path;
+            } catch (\Exception $e) {
+                return $file->store($folder, 'public');
+            }
+        }
+        return $file->store($folder, 'public');
     }
 }
