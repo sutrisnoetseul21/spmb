@@ -48,14 +48,20 @@ class CetakBerkas extends Component
 
     public function getAvailableDatesProperty()
     {
-        $user = Auth::user();
-        return Student::query()
-            ->when($user->school_info_id, fn($q) => $q->where('school_info_id', $user->school_info_id))
-            ->selectRaw('DATE(created_at) as report_date')
-            ->distinct()
-            ->orderByDesc('report_date')
-            ->pluck('report_date')
-            ->all();
+        $activeYear = AcademicYear::where('is_aktif', true)->first();
+        if (!$activeYear) return [];
+
+        $schedule = \App\Models\PpdbSchedule::where('academic_year_id', $activeYear->id)
+            ->whereNull('school_info_id')
+            ->first();
+
+        if (!$schedule) return [];
+
+        return collect([
+            $schedule->tgl_pendaftaran_1?->toDateString(),
+            $schedule->tgl_pendaftaran_2?->toDateString(),
+            $schedule->tgl_pendaftaran_3?->toDateString(),
+        ])->filter()->values()->all();
     }
 
     public function mount()

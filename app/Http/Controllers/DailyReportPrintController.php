@@ -23,7 +23,7 @@ class DailyReportPrintController extends Controller
 
         $baseQuery = Student::query()
             ->when($schoolId, fn ($query) => $query->where('school_info_id', $schoolId))
-            ->whereDate('created_at', $selectedDate);
+            ->whereDate('tanggal_mendaftar', $selectedDate);
 
         $totalPendaftar = $baseQuery->count();
 
@@ -34,7 +34,7 @@ class DailyReportPrintController extends Controller
 
         $dailyRaw = Student::query()
             ->when($schoolId, fn ($query) => $query->where('school_info_id', $schoolId))
-            ->whereDate('created_at', $selectedDate)
+            ->whereDate('tanggal_mendaftar', $selectedDate)
             ->select('admission_path_id', DB::raw('count(*) as count'))
             ->groupBy('admission_path_id')
             ->get();
@@ -64,7 +64,7 @@ class DailyReportPrintController extends Controller
 
                 foreach ($distanceRanges as $range) {
                     $query = Student::where('admission_path_id', $path->id)
-                        ->whereDate('created_at', $selectedDate);
+                        ->whereDate('tanggal_mendaftar', $selectedDate);
 
                     if ($range->min_distance !== null) {
                         $query->where('jarak_sekolah_meter', '>=', $range->min_distance);
@@ -85,7 +85,7 @@ class DailyReportPrintController extends Controller
                 foreach ($scoreRanges as $range) {
                     $query = StudentGrade::whereHas('student', function ($query) use ($path, $selectedDate) {
                         $query->where('admission_path_id', $path->id)
-                            ->whereDate('created_at', $selectedDate);
+                            ->whereDate('tanggal_mendaftar', $selectedDate);
                     });
 
                     if ($range->min_score !== null) {
@@ -106,7 +106,7 @@ class DailyReportPrintController extends Controller
                 $stats[] = [
                     'name' => 'Total Pendaftar Hari Ini',
                     'count' => Student::where('admission_path_id', $path->id)
-                        ->whereDate('created_at', $selectedDate)
+                        ->whereDate('tanggal_mendaftar', $selectedDate)
                         ->count(),
                 ];
             }

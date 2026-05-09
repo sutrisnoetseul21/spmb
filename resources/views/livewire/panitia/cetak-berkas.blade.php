@@ -83,7 +83,7 @@
                         class="w-full px-4 py-3 bg-slate-50 border-2 border-slate-300 focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 rounded-2xl font-bold text-sm transition-all"
                     >
                         @forelse($availableDates as $date)
-                            <option value="{{ $date }}">{{ \Carbon\Carbon::parse($date)->translatedFormat('d F Y') }}</option>
+                            <option value="{{ $date }}">{{ \Carbon\Carbon::parse($date)->locale('id')->translatedFormat('d F Y') }}</option>
                         @empty
                             <option value="">Tidak ada data tanggal</option>
                         @endforelse
