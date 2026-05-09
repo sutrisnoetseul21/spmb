@@ -19,6 +19,8 @@ class UkurJarak extends Component
     public $nik;
     public $jarak_meter;
     public $bukti_jarak; // File upload
+    public $showSuccessModal = false;
+    public $savedStudentId;
 
     public $student_id;
     public $school_of_origin_id;
@@ -54,8 +56,18 @@ class UkurJarak extends Component
     {
         return [
             'nama_siswa' => 'required|string|max:255',
-            'nisn' => 'nullable|numeric|digits:10',
-            'nik' => 'required|numeric|digits:16',
+            'nisn' => [
+                'nullable', 
+                'numeric', 
+                'digits:10', 
+                \Illuminate\Validation\Rule::unique('students', 'nisn')->ignore($this->student_id)
+            ],
+            'nik' => [
+                'required', 
+                'numeric', 
+                'digits:16', 
+                \Illuminate\Validation\Rule::unique('students', 'nik')->ignore($this->student_id)
+            ],
             'jarak_meter' => 'required|numeric|min:0',
             'school_of_origin_id' => 'required',
             'bukti_jarak' => ($this->student_id ? 'nullable|' : 'required|') . 'file|mimes:jpg,jpeg,png,pdf|max:2048',
@@ -65,7 +77,9 @@ class UkurJarak extends Component
     protected $messages = [
         'nama_siswa.required' => 'Nama lengkap wajib diisi.',
         'nisn.digits' => 'NISN harus 10 digit angka.',
+        'nisn.unique' => 'NISN ini sudah terdaftar di sistem.',
         'nik.required' => 'NIK wajib diisi.',
+        'nik.unique' => 'NIK ini sudah terdaftar di sistem.',
         'school_of_origin_id.required' => 'Sekolah Asal wajib diisi.',
         'nik.digits' => 'NIK harus 16 digit angka.',
         'jarak_meter.required' => 'Jarak ke sekolah wajib diisi.',
@@ -142,8 +156,13 @@ class UkurJarak extends Component
 
             DB::commit();
 
+            $this->savedStudentId = $student->id;
+            $this->showSuccessModal = true;
+            
             session()->flash('success', 'Data ukuran jarak atas nama ' . $this->nama_siswa . ' berhasil disimpan!');
-            $this->reset(['nama_siswa', 'nisn', 'nik', 'jarak_meter', 'bukti_jarak', 'school_of_origin_id', 'searchOriginSchool']);
+            // We don't reset everything yet so the modal can show context if needed, 
+            // or we reset and just keep the student ID for the print link.
+            // $this->reset(['nama_siswa', 'nisn', 'nik', 'jarak_meter', 'bukti_jarak', 'school_of_origin_id', 'searchOriginSchool']);
             
         } catch (\Exception $e) {
             DB::rollBack();
@@ -161,6 +180,11 @@ class UkurJarak extends Component
     {
         $this->school_of_origin_id = null;
         $this->searchOriginSchool = '';
+    }
+
+    public function resetForm()
+    {
+        $this->reset(['nama_siswa', 'nisn', 'nik', 'jarak_meter', 'bukti_jarak', 'school_of_origin_id', 'searchOriginSchool', 'student_id', 'showSuccessModal', 'savedStudentId', 'existing_bukti_url', 'existing_bukti_ext']);
     }
 
     public function render()

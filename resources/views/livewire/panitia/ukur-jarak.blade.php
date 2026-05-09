@@ -161,4 +161,45 @@
             </button>
         </div>
     </form>
+
+    <!-- Success Modal -->
+    <div x-show="$wire.showSuccessModal" 
+         class="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-900/90 backdrop-blur-sm"
+         x-transition:enter="transition ease-out duration-300"
+         x-transition:enter-start="opacity-0 scale-95"
+         x-transition:enter-end="opacity-100 scale-100"
+         x-transition:leave="transition ease-in duration-200"
+         x-transition:leave-start="opacity-100 scale-100"
+         x-transition:leave-end="opacity-0 scale-95"
+         x-cloak>
+        <div class="bg-white w-full max-w-lg rounded-[2.5rem] shadow-2xl overflow-hidden p-8 text-center relative" @click.away="$wire.resetForm()">
+            <!-- Icon Success -->
+            <div class="w-20 h-20 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto mb-6">
+                <svg class="w-10 h-10" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+            </div>
+
+            <h3 class="text-2xl font-black text-slate-900 mb-2">Data Berhasil Disimpan!</h3>
+            <p class="text-slate-500 font-medium mb-8 leading-relaxed">
+                Data ukuran jarak atas nama <span class="text-slate-900 font-bold">{{ $nama_siswa }}</span> telah berhasil dicatat ke dalam sistem.
+            </p>
+
+            <div class="grid grid-cols-1 gap-3">
+                @if($savedStudentId)
+                <a href="{{ route('admin.students.print-ukur-jarak', $savedStudentId) }}" target="_blank" 
+                   class="w-full py-4 bg-indigo-600 hover:bg-indigo-700 text-white rounded-2xl font-black text-sm uppercase tracking-widest transition-all flex items-center justify-center gap-2 shadow-lg shadow-indigo-200">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M6.72 6.72l10.56 10.56m0-10.56L6.72 17.28" stroke-linecap="round" stroke-linejoin="round"/><path d="M17 18.5a1.5 1.5 0 100-3 1.5 1.5 0 000 3zM7 18.5a1.5 1.5 0 100-3 1.5 1.5 0 000 3zM17 8.5a1.5 1.5 0 100-3 1.5 1.5 0 000 3zM7 8.5a1.5 1.5 0 100-3 1.5 1.5 0 000 3z" stroke-linecap="round" stroke-linejoin="round"/><path d="M4.5 12h15M12 4.5v15" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    {{-- Reusing a print-like icon if available, or just a simple one --}}
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4"/></svg>
+                    Cetak Bukti Ukur
+                </a>
+                @endif
+
+                <button type="button" wire:click="resetForm"
+                   class="w-full py-4 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-2xl font-black text-sm uppercase tracking-widest transition-all flex items-center justify-center gap-2">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M12 4.5v15m7.5-7.5h-15"/></svg>
+                    Ukur Jarak Lagi
+                </button>
+            </div>
+        </div>
+    </div>
 </div>
