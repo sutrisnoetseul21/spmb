@@ -26,7 +26,9 @@
                 <div class="mt-5">
                     <h4 class="text-sm font-black tracking-tight text-slate-900">{{ $doc['jenis_dokumen'] ?? 'Dokumen' }}</h4>
                 </div>
-                <a href="{{ Storage::url($doc['file_path']) }}" target="_blank" class="mt-6 inline-flex w-full items-center justify-center rounded-[1.1rem] border border-slate-200 bg-white px-4 py-3 text-xs font-black uppercase tracking-[0.18em] text-slate-700 transition hover:border-slate-300 hover:bg-slate-50">
+                <a href="{{ Storage::url($doc['file_path']) }}" 
+                   @click.prevent="previewUrl = '{{ Storage::url($doc['file_path']) }}'; previewType = '{{ str_ends_with(strtolower($doc['file_path']), '.pdf') ? 'pdf' : 'image' }}'; showPreview = true"
+                   class="mt-6 inline-flex w-full items-center justify-center rounded-[1.1rem] border border-slate-200 bg-white px-4 py-3 text-xs font-black uppercase tracking-[0.18em] text-slate-700 transition hover:border-slate-300 hover:bg-slate-50">
                     Lihat Berkas
                 </a>
             </div>

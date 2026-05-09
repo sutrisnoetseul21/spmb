@@ -19,7 +19,7 @@
     $sb = 'inline-flex items-center justify-center rounded-[1.15rem] bg-blue-600 px-8 py-4 text-sm font-black uppercase tracking-[0.18em] text-white transition duration-200 hover:bg-blue-700 hover:shadow-xl hover:shadow-blue-200 active:scale-[0.98]';
 @endphp
 
-<div x-data="{ activeTab: @entangle('activeTab') }" class="mx-auto max-w-6xl px-4 pb-8 sm:px-6 lg:px-0">
+<div x-data="{ activeTab: @entangle('activeTab'), showPreview: false, previewUrl: '', previewType: '' }" class="mx-auto max-w-6xl px-4 pb-8 sm:px-6 lg:px-0">
     @if (session()->has('success'))
         <div x-data="{ show: true }" 
              x-show="show" 
@@ -90,4 +90,38 @@
         @include('livewire.v2-tabs.tab-akademik', compact('fs','lb','ic','sb'))
         @include('livewire.v2-tabs.tab-berkas', compact('fs','lb','ic','sb'))
     </section>
+
+    <!-- Preview Modal -->
+    <div x-show="showPreview" 
+         class="fixed inset-0 z-[150] flex items-center justify-center p-4 bg-slate-900/90 backdrop-blur-sm"
+         x-transition:enter="transition ease-out duration-300"
+         x-transition:enter-start="opacity-0 scale-95"
+         x-transition:enter-end="opacity-100 scale-100"
+         x-transition:leave="transition ease-in duration-200"
+         x-transition:leave-start="opacity-100 scale-100"
+         x-transition:leave-end="opacity-0 scale-95"
+         x-cloak>
+        <div class="bg-white w-full max-w-5xl h-[90vh] rounded-3xl shadow-2xl overflow-hidden flex flex-col relative" @click.away="showPreview = false">
+            <div class="p-4 border-b border-slate-100 flex items-center justify-between bg-white shrink-0">
+                <h3 class="text-sm font-black text-slate-900 uppercase tracking-tight">Pratinjau Dokumen</h3>
+                <button @click="showPreview = false" class="p-2 text-slate-400 hover:text-rose-500 hover:bg-rose-50 rounded-xl transition-all">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+            <div class="flex-1 bg-slate-50 overflow-auto flex items-center justify-center p-4">
+                <template x-if="previewType === 'image'">
+                    <img :src="previewUrl" class="max-w-full max-h-full object-contain rounded-lg shadow-lg">
+                </template>
+                <template x-if="previewType === 'pdf'">
+                    <iframe :src="previewUrl" class="w-full h-full rounded-lg border-0 bg-white" frameborder="0"></iframe>
+                </template>
+            </div>
+            <div class="p-4 bg-white border-t border-slate-100 flex justify-end shrink-0">
+                <a :href="previewUrl" target="_blank" class="px-6 py-2 bg-blue-600 text-white rounded-xl font-black text-xs uppercase tracking-widest hover:bg-blue-700 transition-all flex items-center gap-2">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+                    Buka di Tab Baru
+                </a>
+            </div>
+        </div>
+    </div>
 </div>

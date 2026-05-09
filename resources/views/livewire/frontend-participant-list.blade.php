@@ -8,7 +8,7 @@
     $pageEnd = min($participants->lastPage(), $participants->currentPage() + 1);
 @endphp
 
-<div>
+<div x-data="{ showPreview: false, previewUrl: '', previewType: '' }">
 <div class="bg-white rounded-2xl border border-slate-200 shadow-xl shadow-slate-200/50 overflow-hidden">
     <!-- Header & Search Section -->
     <div class="bg-gradient-to-br from-[#0f5bd7] via-[#1497de] to-[#14b8a6] p-6 sm:p-8 text-white text-center">
@@ -194,7 +194,9 @@
                                     $doc = $participant->documents->where('jenis_dokumen', 'bukti_jarak')->first();
                                 @endphp
                                 @if($doc)
-                                    <a href="{{ Storage::url($doc->file_path) }}" target="_blank" class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-blue-50 text-blue-700 rounded-lg hover:bg-blue-100 transition-colors">
+                                    <a href="{{ Storage::url($doc->file_path) }}" 
+                                       @click.prevent="previewUrl = '{{ Storage::url($doc->file_path) }}'; previewType = '{{ str_ends_with(strtolower($doc->file_path), '.pdf') ? 'pdf' : 'image' }}'; showPreview = true"
+                                       class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-blue-50 text-blue-700 rounded-lg hover:bg-blue-100 transition-colors">
                                         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg> Lihat
                                     </a>
                                 @else
@@ -807,7 +809,9 @@
                                     <div class="p-6 bg-slate-50 rounded-2xl border-2 border-slate-100 text-center">
                                         <svg class="w-12 h-12 text-slate-400 mx-auto mb-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
                                         <p class="text-sm font-bold text-slate-600 mb-4">Dokumen berupa PDF</p>
-                                        <a href="{{ Storage::url($doc->file_path) }}" target="_blank" class="inline-flex px-4 py-2 bg-blue-500 text-white text-xs font-black rounded-lg hover:bg-blue-600 transition-colors">Buka PDF</a>
+                                        <a href="{{ Storage::url($doc->file_path) }}" 
+                                           @click.prevent="previewUrl = '{{ Storage::url($doc->file_path) }}'; previewType = '{{ str_ends_with(strtolower($doc->file_path), '.pdf') ? 'pdf' : 'image' }}'; showPreview = true"
+                                           class="inline-flex px-4 py-2 bg-blue-500 text-white text-xs font-black rounded-lg hover:bg-blue-600 transition-colors">Buka PDF</a>
                                     </div>
                                 @endif
                             @else
@@ -820,5 +824,39 @@
         </div>
     </div>
     @endif
+
+    <!-- Preview Modal -->
+    <div x-show="showPreview" 
+         class="fixed inset-0 z-[150] flex items-center justify-center p-4 bg-slate-900/90 backdrop-blur-sm"
+         x-transition:enter="transition ease-out duration-300"
+         x-transition:enter-start="opacity-0 scale-95"
+         x-transition:enter-end="opacity-100 scale-100"
+         x-transition:leave="transition ease-in duration-200"
+         x-transition:leave-start="opacity-100 scale-100"
+         x-transition:leave-end="opacity-0 scale-95"
+         x-cloak>
+        <div class="bg-white w-full max-w-5xl h-[90vh] rounded-3xl shadow-2xl overflow-hidden flex flex-col relative" @click.away="showPreview = false">
+            <div class="p-4 border-b border-slate-100 flex items-center justify-between bg-white shrink-0">
+                <h3 class="text-sm font-black text-slate-900 uppercase tracking-tight">Pratinjau Dokumen</h3>
+                <button @click="showPreview = false" class="p-2 text-slate-400 hover:text-rose-500 hover:bg-rose-50 rounded-xl transition-all">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+            <div class="flex-1 bg-slate-50 overflow-auto flex items-center justify-center p-4">
+                <template x-if="previewType === 'image'">
+                    <img :src="previewUrl" class="max-w-full max-h-full object-contain rounded-lg shadow-lg">
+                </template>
+                <template x-if="previewType === 'pdf'">
+                    <iframe :src="previewUrl" class="w-full h-full rounded-lg border-0 bg-white" frameborder="0"></iframe>
+                </template>
+            </div>
+            <div class="p-4 bg-white border-t border-slate-100 flex justify-end shrink-0">
+                <a :href="previewUrl" target="_blank" class="px-6 py-2 bg-blue-600 text-white rounded-xl font-black text-xs uppercase tracking-widest hover:bg-blue-700 transition-all flex items-center gap-2">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+                    Buka di Tab Baru
+                </a>
+            </div>
+        </div>
+    </div>
 </div>
 </div>
