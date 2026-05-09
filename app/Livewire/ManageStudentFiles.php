@@ -15,13 +15,34 @@ class ManageStudentFiles extends Component
     public Student $student;
     public $newFile;
     public $jenisDokumen = '';
+    public $replacementFile;
+    public $replacingId;
     
     // Search properties
     public string $search = '';
 
     public function mount(Student $student)
     {
-        $this->student = $student;
+        $this->student = $student->load('documents', 'admissionPath');
+    }
+
+    public function getAvailableTypesProperty()
+    {
+        $types = [
+            'KK' => 'Kartu Keluarga',
+            'Akta' => 'Akta Kelahiran',
+            'Ijazah' => 'Ijazah / SKL',
+            'Rapor' => 'Rapor',
+            'KIP' => 'Kartu PIP/KIP',
+            'Pas Foto' => 'Pas Foto',
+        ];
+
+        // Tambah Bukti Jarak jika zonasi/ukur jarak digunakan
+        if ($this->student->admissionPath?->dasar_seleksi === 'jarak' || $this->student->is_ukur_jarak) {
+            $types['bukti_jarak'] = 'Bukti Jarak (Surat Domisili/KK)';
+        }
+
+        return $types;
     }
 
     public function updatingSearch(): void
@@ -59,6 +80,35 @@ class ManageStudentFiles extends Component
         $this->jenisDokumen = '';
         
         $this->dispatch('notify', ['type' => 'success', 'message' => 'Berkas berhasil diunggah.']);
+    }
+
+    public function updatedReplacementFile()
+    {
+        if (!$this->replacingId || !$this->replacementFile) return;
+
+        $this->validate([
+            'replacementFile' => 'required|file|max:2048',
+        ]);
+
+        $doc = StudentDocument::find($this->replacingId);
+        if ($doc && $doc->student_id === $this->student->id) {
+            // Delete old file
+            if ($doc->file_path) {
+                Storage::disk('public')->delete($doc->file_path);
+            }
+
+            // Store new file
+            $path = $this->replacementFile->store('student-docs', 'public');
+            
+            $doc->update([
+                'file_path' => $path,
+            ]);
+
+            $this->dispatch('notify', ['type' => 'success', 'message' => 'Berkas berhasil diperbarui.']);
+        }
+
+        $this->replacementFile = null;
+        $this->replacingId = null;
     }
 
     public function selectStudent($id)
