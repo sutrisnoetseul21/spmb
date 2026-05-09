@@ -330,3 +330,6 @@ Route::middleware('auth')->get('/adminspmb/laporan/print', SummaryReportPrintCon
 
 Route::middleware('auth')->get('/adminspmb/pengumuman/print', AnnouncementPrintController::class)
     ->name('admin.announcement.print');
+
+Route::middleware('auth')->get('/adminspmb/asal-sekolah/print', \App\Http\Controllers\SchoolOriginReportPrintController::class)
+    ->name('admin.school-origin-report.print');

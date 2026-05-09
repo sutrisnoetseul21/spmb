@@ -122,6 +122,13 @@ class CetakBerkas extends Component
         ]);
     }
 
+    public function printSiswaPerSekolah()
+    {
+        return redirect()->route('admin.school-origin-report.print', [
+            'school_info_id' => Auth::user()->school_info_id,
+        ]);
+    }
+
     public function render()
     {
         return view('livewire.panitia.cetak-berkas', [
