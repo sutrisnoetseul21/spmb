@@ -185,7 +185,7 @@
 
 <div class="page">
     <div class="toolbar">
-        <a href="{{ url()->previous() }}" class="back-btn">Kembali</a>
+        <a href="{{ route('dashboard-panitia') }}" class="back-btn">Beranda</a>
         <button type="button" class="print-btn" onclick="window.print()">Cetak / Simpan PDF</button>
     </div>
 
@@ -211,18 +211,22 @@
             <td class="colon-cell">:</td>
             <td style="width: 250px;">{{ $student->no_pendaftaran }}</td>
             <td style="width: 50px;">
-                @if($student->admissionPath->dasar_seleksi == 'jarak')
+                @if($student->admissionPath?->dasar_seleksi == 'jarak' || ($student->is_ukur_jarak && !$student->admissionPath))
                     Jarak
-                @else
+                @elseif($student->admissionPath?->dasar_seleksi == 'nilai')
                     Nilai
+                @else
+                    -
                 @endif
             </td>
             <td class="colon-cell">:</td>
             <td>
-                @if($student->admissionPath->dasar_seleksi == 'jarak')
+                @if($student->admissionPath?->dasar_seleksi == 'jarak' || ($student->is_ukur_jarak && !$student->admissionPath))
                     {{ $student->jarak_sekolah_meter }} Meter
-                @else
+                @elseif($student->admissionPath?->dasar_seleksi == 'nilai')
                     {{ $student->grade->skor_akhir ?? '-' }}
+                @else
+                    -
                 @endif
             </td>
         </tr>
