@@ -69,8 +69,8 @@ class VerifikasiPengumuman extends Component
             ->when($this->pathFilter, fn($q) => $q->where('admission_path_id', $this->pathFilter));
 
         if ($this->activeTab === 'verifikasi') {
-            // Include students waiting for verification (or needing revision). Exclude 'accepted' and 'rejected'.
-            $query->whereNotIn('status_seleksi', ['accepted', 'rejected']);
+            // Only show verified students for final acceptance/rejection
+            $query->where('status_seleksi', 'verified');
         } else {
             // Tab Pengumuman: Only accepted
             $query->where('status_seleksi', 'accepted');
@@ -167,7 +167,7 @@ class VerifikasiPengumuman extends Component
             if (!$pathObj) continue;
 
             $allSortedQuery = Student::where('admission_path_id', $pId)
-                ->whereIn('status_seleksi', ['verified', 'accepted', 'reserve', 'draft']); // Include all for rank calculation in verifikasi
+                ->whereIn('status_seleksi', ['verified', 'accepted', 'reserve']); // Only these enter the official ranking
 
             if ($pathObj->dasar_seleksi === 'nilai') {
                 $allSortedQuery->leftJoin('student_grades', 'students.id', '=', 'student_grades.student_id')
