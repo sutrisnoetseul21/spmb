@@ -36,9 +36,11 @@ class SummaryReportPrintController extends Controller
         ])->filter()->values()->all();
 
         $baseQuery = Student::query()
-            ->when($schoolId, fn ($query) => $query->where('school_info_id', $schoolId));
+            ->when($schoolId, fn ($query) => $query->where('school_info_id', $schoolId))
+            ->whereIn('status_seleksi', ['verified', 'accepted', 'rejected', 'reserve'])
+            ->whereIn(DB::raw('DATE(tanggal_mendaftar)'), $allowedDates);
 
-        $totalPendaftar = $baseQuery->whereIn('tanggal_mendaftar', $allowedDates)->count();
+        $totalPendaftar = $baseQuery->count();
 
         $paths = AdmissionPath::query()
             ->where('status', true)
@@ -47,7 +49,8 @@ class SummaryReportPrintController extends Controller
 
         $dailyRaw = Student::query()
             ->when($schoolId, fn ($query) => $query->where('school_info_id', $schoolId))
-            ->whereIn('tanggal_mendaftar', $allowedDates)
+            ->whereIn('status_seleksi', ['verified', 'accepted', 'rejected', 'reserve'])
+            ->whereIn(DB::raw('DATE(tanggal_mendaftar)'), $allowedDates)
             ->select(
                 DB::raw('DATE(tanggal_mendaftar) as date'),
                 'admission_path_id',
@@ -75,8 +78,8 @@ class SummaryReportPrintController extends Controller
             ];
         }
 
-        $distanceRanges = DistanceRange::all();
-        $scoreRanges = ScoreRange::all();
+        $distanceRanges = DistanceRange::orderBy('min_distance', 'asc')->get();
+        $scoreRanges = ScoreRange::orderBy('min_score', 'desc')->get();
         $pathStats = [];
 
         foreach ($paths as $path) {
@@ -88,7 +91,8 @@ class SummaryReportPrintController extends Controller
 
                 foreach ($distanceRanges as $range) {
                     $query = Student::where('admission_path_id', $path->id)
-                        ->whereIn('tanggal_mendaftar', $allowedDates);
+                        ->whereIn('status_seleksi', ['verified', 'accepted', 'rejected', 'reserve'])
+                        ->whereIn(DB::raw('DATE(tanggal_mendaftar)'), $allowedDates);
 
                     if ($range->min_distance !== null) {
                         $query->where('jarak_sekolah_meter', '>=', $range->min_distance);
@@ -111,7 +115,8 @@ class SummaryReportPrintController extends Controller
                 foreach ($scoreRanges as $range) {
                     $query = StudentGrade::whereHas('student', function ($query) use ($path, $allowedDates) {
                         $query->where('admission_path_id', $path->id)
-                            ->whereIn('tanggal_mendaftar', $allowedDates);
+                            ->whereIn('status_seleksi', ['verified', 'accepted', 'rejected', 'reserve'])
+                            ->whereIn(DB::raw('DATE(tanggal_mendaftar)'), $allowedDates);
                     });
 
                     if ($range->min_score !== null) {
@@ -132,12 +137,46 @@ class SummaryReportPrintController extends Controller
             } else {
                 $type = 'lainnya';
                 $q = Student::where('admission_path_id', $path->id)
-                    ->whereIn('tanggal_mendaftar', $allowedDates);
+                    ->whereIn('status_seleksi', ['verified', 'accepted', 'rejected', 'reserve'])
+                    ->whereIn(DB::raw('DATE(tanggal_mendaftar)'), $allowedDates);
                 $stats[] = [
                     'name' => 'Total Pendaftar Keseluruhan',
                     'male_count' => (clone $q)->where('jenis_kelamin', 'L')->count(),
                     'female_count' => (clone $q)->where('jenis_kelamin', 'P')->count(),
                     'count' => $q->count(),
+                ];
+            }
+
+            // Calculate "Lainnya" if there's a mismatch
+            $totalInPath = Student::where('admission_path_id', $path->id)
+                ->whereIn('status_seleksi', ['verified', 'accepted', 'rejected', 'reserve'])
+                ->whereIn(DB::raw('DATE(tanggal_mendaftar)'), $allowedDates)
+                ->count();
+            
+            $totalInRanges = array_sum(array_column($stats, 'count'));
+            
+            if ($totalInPath > $totalInRanges) {
+                $diff = $totalInPath - $totalInRanges;
+                
+                $totalMaleInPath = Student::where('admission_path_id', $path->id)
+                    ->whereIn('status_seleksi', ['verified', 'accepted', 'rejected', 'reserve'])
+                    ->whereIn(DB::raw('DATE(tanggal_mendaftar)'), $allowedDates)
+                    ->where('jenis_kelamin', 'L')
+                    ->count();
+                $totalFemaleInPath = Student::where('admission_path_id', $path->id)
+                    ->whereIn('status_seleksi', ['verified', 'accepted', 'rejected', 'reserve'])
+                    ->whereIn(DB::raw('DATE(tanggal_mendaftar)'), $allowedDates)
+                    ->where('jenis_kelamin', 'P')
+                    ->count();
+                
+                $maleInRanges = array_sum(array_column($stats, 'male_count'));
+                $femaleInRanges = array_sum(array_column($stats, 'female_count'));
+                
+                $stats[] = [
+                    'name' => 'Data Belum Lengkap / Diluar Range',
+                    'male_count' => max(0, $totalMaleInPath - $maleInRanges),
+                    'female_count' => max(0, $totalFemaleInPath - $femaleInRanges),
+                    'count' => $diff,
                 ];
             }
 
