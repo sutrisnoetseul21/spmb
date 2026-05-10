@@ -105,6 +105,7 @@ class FrontendRegistrationFormV3 extends Component implements HasForms
                             Forms\Components\Hidden::make('school_info_id'),
                             Forms\Components\Hidden::make('academic_year_id'),
                             Forms\Components\Hidden::make('created_by')->default(fn() => auth()->id()),
+                            Forms\Components\Hidden::make('student_id'),
                         ]),
 
                     // STEP 2: IDENTITAS DIRI
@@ -114,8 +115,29 @@ class FrontendRegistrationFormV3 extends Component implements HasForms
                         ->schema([
                             Forms\Components\Grid::make(2)
                                 ->schema([
-                                    Forms\Components\TextInput::make('nisn')->label('NISN')->maxLength(10)->unique('students', 'nisn'),
-                                    Forms\Components\TextInput::make('nik')->label('NIK')->maxLength(16)->required(),
+                                    Forms\Components\TextInput::make('nisn')
+                                        ->label('NISN')
+                                        ->maxLength(10)
+                                        ->unique('students', 'nisn', ignoreRecord: true, modifyRuleUsing: fn ($rule, $get) => $rule->ignore($get('student_id'))),
+                                    Forms\Components\TextInput::make('nik')
+                                        ->label('NIK')
+                                        ->maxLength(16)
+                                        ->required()
+                                        ->live(onBlur: true)
+                                        ->afterStateUpdated(function (Forms\Set $set, $state) {
+                                            if (strlen($state) === 16) {
+                                                $student = \App\Models\Student::where('nik', $state)->first();
+                                                if ($student) {
+                                                    $set('student_id', $student->id);
+                                                    $set('nama_lengkap', $student->nama_lengkap);
+                                                    $set('nisn', $student->nisn);
+                                                    $set('school_of_origin_id', $student->school_of_origin_id);
+                                                    $set('jarak_sekolah_meter', $student->jarak_sekolah_meter);
+                                                } else {
+                                                    $set('student_id', null);
+                                                }
+                                            }
+                                        }),
                                     Forms\Components\TextInput::make('no_kk')->label('Nomor KK')->maxLength(16),
                                     Forms\Components\TextInput::make('no_reg_akta')->label('No Registrasi Akta Lahir'),
                                 ]),
@@ -386,27 +408,36 @@ class FrontendRegistrationFormV3 extends Component implements HasForms
         $data = $this->form->getState();
 
         DB::transaction(function () use ($data) {
-            $studentData = \Illuminate\Support\Arr::except($data, ['parent_data', 'grade_data', 'achievements_data', 'documents_data', 'welfares_data']);
+            $studentData = \Illuminate\Support\Arr::except($data, ['parent_data', 'grade_data', 'achievements_data', 'documents_data', 'welfares_data', 'student_id']);
             
-            $student = Student::create($studentData);
+            $student = Student::updateOrCreate(
+                ['nik' => $data['nik']],
+                $studentData
+            );
 
             if (!empty($data['parent_data'])) {
-                $student->parent()->create($data['parent_data']);
+                $student->parent()->updateOrCreate(['student_id' => $student->id], $data['parent_data']);
             }
             if (!empty($data['grade_data'])) {
-                $student->grade()->create($data['grade_data']);
+                $student->grade()->updateOrCreate(['student_id' => $student->id], $data['grade_data']);
             }
             if (!empty($data['achievements_data'])) {
+                // For achievements, it's safer to sync or clear and recreate since it's a repeater
+                $student->achievements()->delete();
                 foreach ($data['achievements_data'] as $ach) {
                     $student->achievements()->create($ach);
                 }
             }
             if (!empty($data['documents_data'])) {
+                // For documents, we only add new ones or update by type if possible. 
+                // But repeater doesn't easily track which one is which. 
+                // We'll just add them for now, or you might want to handle it differently.
                 foreach ($data['documents_data'] as $doc) {
                     $student->documents()->create($doc);
                 }
             }
             if (!empty($data['welfares_data'])) {
+                $student->welfares()->delete();
                 foreach ($data['welfares_data'] as $wel) {
                     $student->welfares()->create($wel);
                 }
