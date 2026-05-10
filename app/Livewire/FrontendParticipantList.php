@@ -24,7 +24,7 @@ class FrontendParticipantList extends Component
     public string $sortField = 'created_at';
     public string $sortDirection = 'desc';
     
-    public string $currentTab = 'verified'; // verified, draft, deleted, ukur_jarak
+    public string $currentTab = 'verified'; // verified, draft, deleted
     public bool $showDeleteModal = false;
     public bool $showStatusModal = false;
     public $selectedStudentId; // Can be single ID or array of IDs for bulk
@@ -43,6 +43,16 @@ class FrontendParticipantList extends Component
     public bool $showQuickEdit = false;
     public string $editSection = ''; // identitas, nilai, alamat
     public $editData = [];
+    
+    public function mount(): void
+    {
+        // Permission check for panitia
+        if (auth()->check() && !auth()->user()->hasAnyRole(['superadmin', 'admin_sekolah'])) {
+            if (!(auth()->user()->dashboard_permissions['daftar_peserta'] ?? false)) {
+                abort(403, 'Anda tidak memiliki izin untuk mengakses fitur Daftar Peserta.');
+            }
+        }
+    }
 
     public function updatingSearch(): void
     {
@@ -442,8 +452,6 @@ class FrontendParticipantList extends Component
             } elseif ($this->currentTab === 'draft') {
                 $query->where('status_seleksi', 'draft')
                       ->whereNotNull('admission_path_id');
-            } elseif ($this->currentTab === 'ukur_jarak') {
-                $query->where('is_ukur_jarak', true);
             }
         }
 

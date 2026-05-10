@@ -26,6 +26,13 @@ class FrontendRegistrationFormV2 extends Component
 
     public function mount(?Student $student = null, bool $readonly = false): void
     {
+        // Permission check for panitia
+        if (auth()->check() && !auth()->user()->hasAnyRole(['superadmin', 'admin_sekolah'])) {
+            if (!(auth()->user()->dashboard_permissions['daftar_peserta'] ?? false)) {
+                abort(403, 'Anda tidak memiliki izin untuk mengakses detail data peserta.');
+            }
+        }
+
         $this->student = $student;
         $this->readonly = $readonly;
 

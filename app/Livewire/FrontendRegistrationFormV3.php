@@ -20,6 +20,13 @@ class FrontendRegistrationFormV3 extends Component implements HasForms
 
     public function mount(): void
     {
+        // Permission check for panitia
+        if (auth()->check() && !auth()->user()->hasAnyRole(['superadmin', 'admin_sekolah'])) {
+            if (!(auth()->user()->dashboard_permissions['registrasi'] ?? false)) {
+                abort(403, 'Anda tidak memiliki izin untuk mengakses fitur Registrasi Siswa Baru.');
+            }
+        }
+
         $this->form->fill([
             'school_info_id' => auth()->user()->school_info_id,
             'school_info_name_display' => auth()->user()?->schoolInfo?->nama_sekolah ?? '-',

@@ -39,16 +39,6 @@
                 Reset
             </button>
             <a 
-                href="{{ route('ukur-jarak') }}" 
-                class="px-6 py-3.5 bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-sm rounded-xl uppercase tracking-wider shadow-lg transform active:scale-95 transition-all flex items-center gap-2"
-            >
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 20l-5.447-2.724A2 2 0 013 15.487V6.513a2 2 0 011.553-1.943L9 2l5.447 2.724A2 2 0 0116 6.663v8.85a2 2 0 01-1.553 1.943L9 20z" />
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 20V2m7 18V4.663M3 6.513l6-2.85 6 2.85 6-2.85M3 15.487l6-2.85 6 2.85 6-2.85" />
-                </svg>
-                Ukur Jarak
-            </a>
-            <a 
                 href="{{ route('pendaftaran') }}" 
                 class="px-6 py-3.5 bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold text-sm rounded-xl uppercase tracking-wider shadow-lg transform active:scale-95 transition-all flex items-center gap-2"
             >
@@ -70,11 +60,6 @@
         <button wire:click="setTab('draft')" class="flex-1 min-w-[150px] py-4 px-6 text-[11px] font-black uppercase tracking-widest border-b-2 transition-all {{ $currentTab === 'draft' ? 'border-amber-500 text-amber-500 bg-amber-50/30' : 'border-transparent text-slate-400 hover:text-slate-600 hover:bg-slate-50' }}">
             <div class="flex items-center justify-center gap-2">
                 <span>📝</span> Draft
-            </div>
-        </button>
-        <button wire:click="setTab('ukur_jarak')" class="flex-1 min-w-[150px] py-4 px-6 text-[11px] font-black uppercase tracking-widest border-b-2 transition-all {{ $currentTab === 'ukur_jarak' ? 'border-emerald-500 text-emerald-500 bg-emerald-50/30' : 'border-transparent text-slate-400 hover:text-slate-600 hover:bg-slate-50' }}">
-            <div class="flex items-center justify-center gap-2">
-                <span>📏</span> Ukur Jarak
             </div>
         </button>
         <button wire:click="setTab('deleted')" class="flex-1 min-w-[150px] py-4 px-6 text-[11px] font-black uppercase tracking-widest border-b-2 transition-all {{ $currentTab === 'deleted' ? 'border-rose-500 text-rose-500 bg-rose-50/30' : 'border-transparent text-slate-400 hover:text-slate-600 hover:bg-slate-50' }}">

@@ -229,19 +229,20 @@
 
         .lampiran .foto-container {
             width: 100%;
-            max-height: 280px;
+            height: 450px;
             overflow: hidden;
             border: 1px solid #000;
             display: flex;
             align-items: center;
             justify-content: center;
-            background: #f9f9f9;
+            background: #fff;
         }
 
         .lampiran .foto-container img {
-            width: 100%;
+            max-width: 100%;
+            max-height: 100%;
+            width: auto;
             height: auto;
-            max-height: 278px;
             object-fit: contain;
         }
 
@@ -271,12 +272,7 @@
             }
 
             .lampiran .foto-container {
-                max-height: none;
-                height: auto;
-            }
-
-            .lampiran .foto-container img {
-                max-height: none;
+                border: 1px solid #000;
             }
         }
     </style>

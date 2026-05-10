@@ -98,6 +98,13 @@ class FrontendRegistrationPure extends Component
 
     public function mount(): void
     {
+        // Permission check for panitia
+        if (auth()->check() && !auth()->user()->hasAnyRole(['superadmin', 'admin_sekolah'])) {
+            if (!(auth()->user()->dashboard_permissions['registrasi'] ?? false)) {
+                abort(403, 'Anda tidak memiliki izin untuk mengakses fitur Registrasi Siswa Baru.');
+            }
+        }
+
         $school = app()->bound('currentSchool') ? app('currentSchool') : SchoolInfo::first();
         $year = AcademicYear::where('is_aktif', true)->first();
 
