@@ -18,6 +18,7 @@ class PengaturanAplikasi extends Component
     use WithFileUploads, WithPagination;
 
     public $activeTab = 'umum';
+    public bool $hasPermission = true;
     
     // Tab: Umum
     public $site_name;
@@ -51,6 +52,11 @@ class PengaturanAplikasi extends Component
 
     public function mount()
     {
+        // Only superadmin and admin_sekolah can access this
+        if (auth()->check() && !auth()->user()->hasAnyRole(['superadmin', 'admin_sekolah'])) {
+            $this->hasPermission = false;
+        }
+
         // Load Umum
         $this->site_name = get_setting('site_name', 'SPMB');
         $this->current_logo = get_setting('site_logo');
