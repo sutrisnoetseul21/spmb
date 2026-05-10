@@ -55,8 +55,8 @@ class DailyReportPrintController extends Controller
             'paths' => collect($paths)->mapWithKeys(fn ($path) => [$path->id => $pathCounts[$path->id] ?? 0])->all(),
         ]];
 
-        $distanceRanges = DistanceRange::all();
-        $scoreRanges = ScoreRange::all();
+        $distanceRanges = DistanceRange::orderBy('min_distance', 'asc')->get();
+        $scoreRanges = ScoreRange::orderBy('min_score', 'desc')->get();
         $pathStats = [];
 
         foreach ($paths as $path) {
@@ -75,7 +75,7 @@ class DailyReportPrintController extends Controller
                     }
 
                     if ($range->max_distance !== null) {
-                        $query->where('jarak_sekolah_meter', '<', $range->max_distance);
+                        $query->where('jarak_sekolah_meter', '<=', $range->max_distance);
                     }
 
                     $stats[] = [
@@ -99,7 +99,7 @@ class DailyReportPrintController extends Controller
                     }
 
                     if ($range->max_score !== null) {
-                        $query->where('skor_akhir', '<', $range->max_score);
+                        $query->where('skor_akhir', '<=', $range->max_score);
                     }
 
                     $stats[] = [
@@ -118,6 +118,39 @@ class DailyReportPrintController extends Controller
                     'male_count' => (clone $q)->where('jenis_kelamin', 'L')->count(),
                     'female_count' => (clone $q)->where('jenis_kelamin', 'P')->count(),
                     'count' => $q->count(),
+                ];
+            }
+
+            // Calculate "Lainnya" if there's a mismatch
+            $totalInPath = Student::where('admission_path_id', $path->id)
+                ->whereDate('tanggal_mendaftar', $selectedDate)
+                ->count();
+            
+            $totalInRanges = array_sum(array_column($stats, 'count'));
+            
+            if ($totalInPath > $totalInRanges) {
+                $diff = $totalInPath - $totalInRanges;
+                
+                // Get gender breakdown for the missing ones
+                // This is a bit complex to get accurately without repeating logic, 
+                // but we can just subtract from the total gender count.
+                $totalMaleInPath = Student::where('admission_path_id', $path->id)
+                    ->whereDate('tanggal_mendaftar', $selectedDate)
+                    ->where('jenis_kelamin', 'L')
+                    ->count();
+                $totalFemaleInPath = Student::where('admission_path_id', $path->id)
+                    ->whereDate('tanggal_mendaftar', $selectedDate)
+                    ->where('jenis_kelamin', 'P')
+                    ->count();
+                
+                $maleInRanges = array_sum(array_column($stats, 'male_count'));
+                $femaleInRanges = array_sum(array_column($stats, 'female_count'));
+                
+                $stats[] = [
+                    'name' => 'Data Belum Lengkap / Diluar Range',
+                    'male_count' => max(0, $totalMaleInPath - $maleInRanges),
+                    'female_count' => max(0, $totalFemaleInPath - $femaleInRanges),
+                    'count' => $diff,
                 ];
             }
 
