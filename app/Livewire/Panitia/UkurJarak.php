@@ -42,6 +42,13 @@
  
     public function mount()
     {
+        // Permission check for panitia
+        if (auth()->check() && !auth()->user()->hasAnyRole(['superadmin', 'admin_sekolah'])) {
+            if (!(auth()->user()->dashboard_permissions['ukur_jarak'] ?? false)) {
+                abort(403, 'Anda tidak memiliki izin untuk mengakses fitur Ukur Jarak.');
+            }
+        }
+
         $id = request()->query('id');
         if ($id) {
             $student = Student::with('documents')->find($id);
