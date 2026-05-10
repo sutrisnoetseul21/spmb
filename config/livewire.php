@@ -183,4 +183,17 @@ return [
     */
 
     'release_token' => 'a',
+
+    /*
+    |---------------------------------------------------------------------------
+    | Asset URL
+    |---------------------------------------------------------------------------
+    |
+    | This value sets the URL for Livewire's frontend assets. We use a custom
+    | query parameter '?v=' (1 letter) to bypass Nginx Proxy Manager's 
+    | security rule which blocks 2-4 letter parameters (like '?id=').
+    |
+    */
+
+    'asset_url' => '/vendor/livewire/livewire.js?v=v1.1.0',
 ];
