@@ -23,6 +23,7 @@ class PengaturanSpmb extends Component
     use WithPagination, WithFileUploads;
 
     public $activeTab = 'informasi';
+    public bool $hasPermission = true;
     
     // Tab: Informasi Sekolah
     public $schoolInfoId;
@@ -76,6 +77,13 @@ class PengaturanSpmb extends Component
 
     public function mount()
     {
+        // Permission check for panitia
+        if (auth()->check() && !auth()->user()->hasAnyRole(['superadmin', 'admin_sekolah'])) {
+            if (!(auth()->user()->dashboard_permissions['pengaturan_spmb'] ?? false)) {
+                $this->hasPermission = false;
+            }
+        }
+
         $user = Auth::user();
         $activeYear = AcademicYear::where('is_aktif', true)->first();
         

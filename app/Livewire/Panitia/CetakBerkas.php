@@ -14,6 +14,7 @@ class CetakBerkas extends Component
     public $searchStudent = '';
     public $searchResults = [];
     public $selectedStudentId = null;
+    public bool $hasPermission = true;
     
     public $reportDate = '';
     public $announcementStatus = 'accepted';
@@ -67,6 +68,13 @@ class CetakBerkas extends Component
 
     public function mount()
     {
+        // Permission check for panitia
+        if (auth()->check() && !auth()->user()->hasAnyRole(['superadmin', 'admin_sekolah'])) {
+            if (!(auth()->user()->dashboard_permissions['cetak_berkas'] ?? false)) {
+                $this->hasPermission = false;
+            }
+        }
+
         $dates = $this->availableDates;
         if (count($dates) > 0) {
             $this->reportDate = $dates[0];
