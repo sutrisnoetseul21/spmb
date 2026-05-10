@@ -80,6 +80,7 @@
                 </svg>
                 Tambah Siswa Baru
             </a>
+
         </div>
     </div>
 
@@ -119,7 +120,6 @@
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5"/></svg>
             </div>
         </div>
-
         <div class="flex-1 relative group">
             <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-slate-400 group-focus-within:text-blue-500">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
@@ -132,6 +132,39 @@
             </select>
             <div class="absolute inset-y-0 right-0 pr-4 flex items-center pointer-events-none text-slate-400">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5"/></svg>
+            </div>
+        </div>
+
+        <div class="relative" x-data="{ open: false }">
+            <button 
+                @click="open = !open"
+                type="button" 
+                class="w-full sm:w-auto px-6 py-3.5 bg-white hover:bg-slate-50 text-slate-700 font-black text-[11px] uppercase tracking-widest rounded-2xl border-2 border-slate-100 transition-all flex items-center justify-center gap-2 shadow-sm"
+            >
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 17.25v1.007a3 3 0 01-.879 2.122L7.5 21h9l-.621-.621A3 3 0 0115 18.257V17.25m6-12V15a2.25 2.25 0 01-2.25 2.25H5.25A2.25 2.25 0 013 15V5.25m18 0A2.25 2.25 0 0018.75 3H5.25A2.25 2.25 0 003 5.25m18 0V12a2.25 2.25 0 01-2.25 2.25H5.25A2.25 2.25 0 013 12V5.25" />
+                </svg>
+                Atur Kolom
+            </button>
+            <div 
+                x-show="open" 
+                @click.away="open = false"
+                x-transition:enter="transition ease-out duration-100"
+                x-transition:enter-start="transform opacity-0 scale-95"
+                x-transition:enter-end="transform opacity-100 scale-100"
+                class="absolute right-0 mt-2 w-64 bg-white border-2 border-slate-100 rounded-2xl shadow-2xl z-50 p-5"
+            >
+                <h4 class="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] mb-4 border-b border-slate-50 pb-2">Konfigurasi Tabel</h4>
+                <div class="grid grid-cols-1 gap-3">
+                    @foreach($visibleColumns as $col => $visible)
+                        <label class="flex items-center gap-3 cursor-pointer group p-2 hover:bg-slate-50 rounded-xl transition-colors">
+                            <input type="checkbox" wire:click="toggleColumn('{{ $col }}')" {{ $visible ? 'checked' : '' }} class="rounded border-slate-300 text-blue-600 focus:ring-blue-500 w-5 h-5 cursor-pointer">
+                            <span class="text-[11px] font-black text-slate-700 uppercase tracking-tight group-hover:text-blue-600 transition-colors">
+                                {{ str_replace('_', ' ', $col) }}
+                            </span>
+                        </label>
+                    @endforeach
+                </div>
             </div>
         </div>
     </div>
@@ -147,6 +180,7 @@
                         <input type="checkbox" wire:model.live="selectAll" class="rounded-md border-slate-300 text-blue-600 focus:ring-blue-500 w-5 h-5 cursor-pointer">
                     </th>
                     @endif
+                    @if($visibleColumns['no_pendaftaran'])
                     <th class="px-6 py-4">
                         <button type="button" class="group inline-flex items-center gap-2 text-xs font-extrabold text-slate-500 uppercase tracking-widest hover:text-blue-600 transition-colors" wire:click="sortBy('no_pendaftaran')">
                             No. Pendaftaran
@@ -159,6 +193,8 @@
                             </span>
                         </button>
                     </th>
+                    @endif
+                    @if($visibleColumns['nama_lengkap'])
                     <th class="px-6 py-4">
                         <button type="button" class="group inline-flex items-center gap-2 text-xs font-extrabold text-slate-500 uppercase tracking-widest hover:text-blue-600 transition-colors" wire:click="sortBy('nama_lengkap')">
                             Nama Lengkap
@@ -171,18 +207,19 @@
                             </span>
                         </button>
                     </th>
+                    @endif
                     @if($currentTab === 'ukur_jarak')
                         <th class="px-6 py-4 text-xs font-extrabold text-slate-500 uppercase tracking-widest">NISN / NIK</th>
                         <th class="px-6 py-4 text-xs font-extrabold text-slate-500 uppercase tracking-widest">Jarak (m)</th>
                         <th class="px-6 py-4 text-xs font-extrabold text-slate-500 uppercase tracking-widest">Bukti</th>
                     @elseif($currentTab !== 'deleted')
-                        <th class="px-6 py-4 text-xs font-extrabold text-slate-500 uppercase tracking-widest">Asal Sekolah</th>
-                        <th class="px-6 py-4 text-xs font-extrabold text-slate-500 uppercase tracking-widest">Jalur</th>
-                        <th class="px-6 py-4 text-xs font-extrabold text-slate-500 uppercase tracking-widest">Jarak / Nilai</th>
-                        <th class="px-6 py-4 text-xs font-extrabold text-slate-500 uppercase tracking-widest">Status</th>
-                        <th class="px-6 py-4 text-xs font-extrabold text-slate-500 uppercase tracking-widest">Penginput</th>
+                        @if($visibleColumns['asal_sekolah']) <th class="px-6 py-4 text-xs font-extrabold text-slate-500 uppercase tracking-widest">Asal Sekolah</th> @endif
+                        @if($visibleColumns['jalur']) <th class="px-6 py-4 text-xs font-extrabold text-slate-500 uppercase tracking-widest">Jalur</th> @endif
+                        @if($visibleColumns['jarak_nilai']) <th class="px-6 py-4 text-xs font-extrabold text-slate-500 uppercase tracking-widest">Jarak / Nilai</th> @endif
+                        @if($visibleColumns['status']) <th class="px-6 py-4 text-xs font-extrabold text-slate-500 uppercase tracking-widest">Status</th> @endif
+                        @if($visibleColumns['penginput']) <th class="px-6 py-4 text-xs font-extrabold text-slate-500 uppercase tracking-widest">Penginput</th> @endif
                     @else
-                        <th class="px-6 py-4 text-xs font-extrabold text-slate-500 uppercase tracking-widest">Asal Sekolah</th>
+                        @if($visibleColumns['asal_sekolah']) <th class="px-6 py-4 text-xs font-extrabold text-slate-500 uppercase tracking-widest">Asal Sekolah</th> @endif
                         <th class="px-6 py-4 text-xs font-extrabold text-slate-500 uppercase tracking-widest">Alasan Hapus</th>
                         <th class="px-6 py-4 text-xs font-extrabold text-slate-500 uppercase tracking-widest">Dihapus Oleh</th>
                     @endif
@@ -197,8 +234,12 @@
                             <input type="checkbox" wire:model.live="selectedParticipants" value="{{ $participant->id }}" class="rounded-md border-slate-300 text-blue-600 focus:ring-blue-500 w-5 h-5 cursor-pointer">
                         </td>
                         @endif
+                        @if($visibleColumns['no_pendaftaran'])
                         <td class="px-6 py-4 whitespace-nowrap text-sm font-extrabold text-blue-600">{{ $participant->no_pendaftaran }}</td>
+                        @endif
+                        @if($visibleColumns['nama_lengkap'])
                         <td class="px-6 py-4 whitespace-nowrap text-sm font-bold text-slate-900">{{ $participant->nama_lengkap }}</td>
+                        @endif
                         @if($currentTab === 'ukur_jarak')
                             <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-600 font-medium">
                                 <div class="flex flex-col gap-1">
@@ -224,15 +265,20 @@
                                 @endif
                             </td>
                         @else
+                            @if($visibleColumns['asal_sekolah'])
                             <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-600 font-medium truncate max-w-[12rem]" title="{{ $participant->schoolOfOrigin?->nama ?? '-' }}">
                                 {{ $participant->schoolOfOrigin?->nama ?? '-' }}
                             </td>
+                            @endif
                             @if($currentTab !== 'deleted')
+                                @if($visibleColumns['jalur'])
                                 <td class="px-6 py-4 whitespace-nowrap">
                                     <span class="inline-flex items-center px-3 py-1 rounded-full text-[11px] font-extrabold bg-blue-50 text-blue-700 border border-blue-100 uppercase tracking-tight">
                                         {{ $participant->admissionPath?->nama ?? '-' }}
                                     </span>
                                 </td>
+                                @endif
+                                @if($visibleColumns['jarak_nilai'])
                                 <td class="px-6 py-4 whitespace-nowrap text-sm font-black text-slate-800">
                                     @if($participant->admissionPath?->dasar_seleksi === 'jarak')
                                         {{ number_format($participant->jarak_sekolah_meter, 0, ',', '.') }} <span class="text-slate-500 text-[10px] uppercase">m</span>
@@ -242,6 +288,8 @@
                                         -
                                     @endif
                                 </td>
+                                @endif
+                                @if($visibleColumns['status'])
                                 <td class="px-6 py-4 whitespace-nowrap">
                                     @php
                                         $statusClass = match($participant->status_seleksi) {
@@ -257,9 +305,12 @@
                                         {{ $this->statusLabel($participant->status_seleksi) }}
                                     </span>
                                 </td>
+                                @endif
+                                @if($visibleColumns['penginput'])
                                 <td class="px-6 py-4 whitespace-nowrap text-[11px] text-slate-500 font-bold uppercase tracking-tighter">
                                     {{ $participant->createdBy?->name ?? 'Siswa/Mandiri' }}
                                 </td>
+                                @endif
                             @else
                                 <td class="px-6 py-4 whitespace-nowrap text-sm text-rose-600 font-bold italic">
                                     {{ $participant->alasan_hapus ?? '-' }}

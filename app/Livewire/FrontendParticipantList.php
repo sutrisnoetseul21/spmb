@@ -33,6 +33,39 @@ class FrontendParticipantList extends Component
     
     public array $selectedParticipants = [];
     public bool $selectAll = false;
+
+    // Column Visibility
+    public array $visibleColumns = [
+        'no_pendaftaran' => true,
+        'nama_lengkap' => true,
+        'asal_sekolah' => true,
+        'jalur' => true,
+        'jarak_nilai' => true,
+        'status' => true,
+        'penginput' => true,
+    ];
+
+    public function mount(): void
+    {
+        if (session()->has('participant_list_columns')) {
+            $this->visibleColumns = array_merge($this->visibleColumns, session('participant_list_columns'));
+        }
+
+        // Permission check for panitia
+        if (auth()->check() && !auth()->user()->hasAnyRole(['superadmin', 'admin_sekolah'])) {
+            if (!(auth()->user()->dashboard_permissions['daftar_peserta'] ?? false)) {
+                $this->hasPermission = false;
+                return;
+            }
+        }
+    }
+
+    public function toggleColumn(string $column): void
+    {
+        $this->visibleColumns[$column] = !$this->visibleColumns[$column];
+        session(['participant_list_columns' => $this->visibleColumns]);
+    }
+
     public bool $confirmDeleteCheck = false;
 
     // Status Modal Properties
@@ -44,17 +77,6 @@ class FrontendParticipantList extends Component
     public string $editSection = ''; // identitas, nilai, alamat
     public $editData = [];
     public bool $hasPermission = true;
-    
-    public function mount(): void
-    {
-        // Permission check for panitia
-        if (auth()->check() && !auth()->user()->hasAnyRole(['superadmin', 'admin_sekolah'])) {
-            if (!(auth()->user()->dashboard_permissions['daftar_peserta'] ?? false)) {
-                $this->hasPermission = false;
-                return;
-            }
-        }
-    }
 
     public function updatingSearch(): void
     {
