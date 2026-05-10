@@ -16,6 +16,7 @@ class LiveRanking extends Component
     public $search = '';
     public $pathId = null;
     public $perPage = 10;
+    public bool $hasPermission = true;
 
     protected $queryString = [
         'search' => ['except' => ''],
@@ -24,6 +25,13 @@ class LiveRanking extends Component
 
     public function mount()
     {
+        // Permission check for panitia
+        if (auth()->check() && !auth()->user()->hasAnyRole(['superadmin', 'admin_sekolah'])) {
+            if (!(auth()->user()->dashboard_permissions['live_ranking'] ?? false)) {
+                $this->hasPermission = false;
+            }
+        }
+
         if (!$this->pathId) {
             $user = auth()->user();
             $activeYear = AcademicYear::where('is_aktif', true)->first();

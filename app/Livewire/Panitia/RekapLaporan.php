@@ -15,10 +15,16 @@ class RekapLaporan extends Component
 {
     public $admission_path_id = null;
     public $selected_date = null;
+    public bool $hasPermission = true;
 
     public function mount()
     {
-        // Initial setup if needed
+        // Permission check for panitia
+        if (auth()->check() && !auth()->user()->hasAnyRole(['superadmin', 'admin_sekolah'])) {
+            if (!(auth()->user()->dashboard_permissions['rekap_laporan'] ?? false)) {
+                $this->hasPermission = false;
+            }
+        }
     }
 
     protected function getAvailableDateOptions(): array
