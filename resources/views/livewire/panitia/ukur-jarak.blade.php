@@ -104,6 +104,7 @@
                             <th class="px-6 py-4 text-xs font-extrabold text-slate-500 uppercase tracking-widest">Sekolah Asal</th>
                             <th class="px-6 py-4 text-xs font-extrabold text-slate-500 uppercase tracking-widest">Jarak (m)</th>
                             <th class="px-6 py-4 text-xs font-extrabold text-slate-500 uppercase tracking-widest">Bukti</th>
+                            <th class="px-6 py-4 text-xs font-extrabold text-slate-500 uppercase tracking-widest">Penginput</th>
                             <th class="px-6 py-4 text-xs font-extrabold text-slate-500 uppercase tracking-widest text-center">Aksi</th>
                         </tr>
                     </thead>
@@ -137,6 +138,9 @@
                                         <span class="text-slate-400 italic text-xs">Tidak ada</span>
                                     @endif
                                 </td>
+                                <td class="px-6 py-4 whitespace-nowrap text-[10px] text-slate-500 font-black uppercase tracking-tighter">
+                                    {{ $participant->createdBy?->name ?? 'System' }}
+                                </td>
                                 <td class="px-6 py-4 whitespace-nowrap text-center">
                                     <div class="flex items-center justify-center gap-1.5">
                                         @if($participant->is_ukur_jarak_used)
@@ -144,12 +148,17 @@
                                                 Digunakan
                                             </span>
                                         @else
+                                            @if($this->canEdit($participant))
                                             <button type="button" wire:click="setMode('form', {{ $participant->id }})" class="p-2 bg-amber-400 hover:bg-amber-500 text-slate-900 rounded-lg shadow-sm transform hover:-translate-y-0.5 transition-all" title="Edit Data">
                                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
                                             </button>
+                                            @endif
+                                            
+                                            @if($this->canDelete($participant))
                                             <button type="button" wire:confirm="Yakin ingin menghapus data ini?" wire:click="deleteParticipant({{ $participant->id }})" class="p-2 bg-rose-500 hover:bg-rose-600 text-white rounded-lg shadow-sm transform hover:-translate-y-0.5 transition-all" title="Hapus Data">
                                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
                                             </button>
+                                            @endif
                                         @endif
                                         <a href="{{ route('admin.students.print-ukur-jarak', $participant) }}" target="_blank" class="p-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg shadow-sm transform hover:-translate-y-0.5 transition-all" title="Cetak Bukti Jarak">
                                             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 6.75V15m6-6v8.25m.503 3.498l4.875-2.437c.381-.19.622-.58.622-1.006V4.82c0-.836-.88-1.38-1.628-1.006l-3.869 1.934c-.317.159-.69.159-1.006 0L9.503 3.252a1.125 1.125 0 00-1.006 0L3.622 5.689C3.24 5.88 3 6.27 3 6.695V19.18c0 .836.88 1.38 1.628 1.006l3.869-1.934c.317-.159.69-.159 1.006 0l4.994 2.497c.317.158.69.158 1.006 0z"/></svg>

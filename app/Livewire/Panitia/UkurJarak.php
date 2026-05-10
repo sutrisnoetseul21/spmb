@@ -139,8 +139,31 @@
         'bukti_jarak.max' => 'Ukuran file maksimal 2MB.',
     ];
  
+    public function canEdit(Student $student): bool
+    {
+        $user = auth()->user();
+        if ($user->hasAnyRole(['superadmin', 'admin_sekolah'])) return true;
+        if ($user->hasRole('input_peserta') && $student->created_by === $user->id) return true;
+        return false;
+    }
+
+    public function canDelete(Student $student): bool
+    {
+        $user = auth()->user();
+        if ($user->hasAnyRole(['superadmin', 'admin_sekolah'])) return true;
+        if ($user->hasRole('input_peserta') && $student->created_by === $user->id) return true;
+        return false;
+    }
+
     public function save()
     {
+        if ($this->student_id) {
+            $existingStudent = Student::find($this->student_id);
+            if ($existingStudent && !$this->canEdit($existingStudent)) {
+                $this->dispatch('notify', ['type' => 'error', 'message' => 'Anda tidak memiliki izin untuk mengedit data ini.']);
+                return;
+            }
+        }
         if (!get_setting('enable_ukur_jarak', true)) {
             session()->flash('error', 'Mohon maaf, fitur ukur jarak saat ini sedang dinonaktifkan oleh Admin.');
             return;
@@ -194,9 +217,11 @@
     public function deleteParticipant($id)
     {
         $student = Student::find($id);
-        if ($student) {
+        if ($student && $this->canDelete($student)) {
             $student->delete();
             $this->dispatch('notify', ['type' => 'success', 'message' => 'Data ukur jarak berhasil dihapus.']);
+        } else {
+            $this->dispatch('notify', ['type' => 'error', 'message' => 'Anda tidak memiliki izin untuk menghapus data ini.']);
         }
     }
  
