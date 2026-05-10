@@ -450,7 +450,7 @@ class FrontendParticipantList extends Component
             $query->onlyTrashed();
         } else {
             if ($this->currentTab === 'verified') {
-                $query->where('status_seleksi', 'verified');
+                $query->whereIn('status_seleksi', ['verified', 'accepted', 'rejected', 'reserve']);
             } elseif ($this->currentTab === 'draft') {
                 $query->where('status_seleksi', 'draft')
                       ->whereNotNull('admission_path_id');
