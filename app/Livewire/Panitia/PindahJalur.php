@@ -24,8 +24,19 @@ class PindahJalur extends Component
     public $reason = '';
     public $confirmation = false;
     public $agreement = false;
+    public bool $hasPermission = true;
 
     protected $updatesQueryString = ['search'];
+
+    public function mount()
+    {
+        // Permission check for panitia
+        if (auth()->check() && !auth()->user()->hasAnyRole(['superadmin', 'admin_sekolah'])) {
+            if (!(auth()->user()->dashboard_permissions['pindah_jalur'] ?? false)) {
+                $this->hasPermission = false;
+            }
+        }
+    }
 
     public function updatingSearch()
     {

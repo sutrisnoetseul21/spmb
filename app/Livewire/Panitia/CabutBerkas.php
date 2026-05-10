@@ -25,8 +25,19 @@ class CabutBerkas extends Component
 
     // Modal state for Restoration
     public $showRestoreModal = false;
+    public bool $hasPermission = true;
 
     protected $updatesQueryString = ['search', 'viewMode'];
+
+    public function mount()
+    {
+        // Permission check for panitia
+        if (auth()->check() && !auth()->user()->hasAnyRole(['superadmin', 'admin_sekolah'])) {
+            if (!(auth()->user()->dashboard_permissions['cabut_berkas'] ?? false)) {
+                $this->hasPermission = false;
+            }
+        }
+    }
 
     public function updatingSearch()
     {
