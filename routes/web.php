@@ -300,6 +300,17 @@ Route::middleware('school.resolve')->group(function () {
         Route::get('/pengaturan-aplikasi', function () {
             return view('panitia.pengaturan-aplikasi');
         })->name('pengaturan-aplikasi');
+
+        Route::get('/backup/download', function (\Illuminate\Http\Request $request) {
+            $path = $request->query('path');
+            if (!$path || !\Illuminate\Support\Facades\Storage::disk('backups')->exists($path)) {
+                abort(404, 'File backup tidak ditemukan.');
+            }
+            return \Illuminate\Support\Facades\Storage::disk('backups')->download($path, basename($path), [
+                'Content-Type' => 'application/zip',
+                'Content-Disposition' => 'attachment; filename="' . basename($path) . '"',
+            ]);
+        })->name('backup.download')->middleware('role:superadmin|admin_sekolah');
     });
 
     Route::middleware(['auth', 'role:superadmin'])->group(function () {

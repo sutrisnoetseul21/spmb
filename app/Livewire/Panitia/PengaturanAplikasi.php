@@ -5,6 +5,8 @@ namespace App\Livewire\Panitia;
 use App\Models\AppSetting;
 use App\Models\User;
 use App\Models\SchoolInfo;
+use App\Services\BackupService;
+use App\Exports\ParticipantsExport;
 use Livewire\Component;
 use Livewire\WithFileUploads;
 use Livewire\WithPagination;
@@ -12,6 +14,9 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Str;
+use Maatwebsite\Excel\Facades\Excel;
 
 class PengaturanAplikasi extends Component
 {
@@ -49,6 +54,12 @@ class PengaturanAplikasi extends Component
     public $info_jalur;
     public $info_prosedur;
     public $info_catatan;
+
+    // Tab: Backup & Restore
+    public $backups = [];
+    public $restoreFile;
+    public $confirmPassword;
+    public $isProcessing = false;
 
     public function mount()
     {
@@ -90,6 +101,10 @@ class PengaturanAplikasi extends Component
         $jadwalJson = get_setting('info_jadwal');
         $decodedJadwal = json_decode($jadwalJson, true);
         $this->info_jadwal = is_array($decodedJadwal) ? $decodedJadwal : [];
+
+        if ($this->activeTab === 'backup') {
+            $this->loadBackups();
+        }
     }
 
     public function setTab($tab)
@@ -100,6 +115,9 @@ class PengaturanAplikasi extends Component
         $this->activeTab = $tab;
         if ($tab === 'akun') {
             $this->resetPage();
+        }
+        if ($tab === 'backup') {
+            $this->loadBackups();
         }
     }
 
@@ -280,6 +298,99 @@ class PengaturanAplikasi extends Component
 
         Cache::flush();
         session()->flash('success', 'Halaman informasi berhasil diperbarui.');
+    }
+
+    // --- BACKUP & RESTORE METHODS ---
+
+    public function loadBackups()
+    {
+        $this->backups = app(BackupService::class)->getBackupList();
+    }
+
+    public function runBackup(string $option = 'all')
+    {
+        $this->isProcessing = true;
+        try {
+            app(BackupService::class)->runBackup($option);
+            $this->loadBackups();
+            session()->flash('success', 'Backup berhasil dibuat.');
+        } catch (\Exception $e) {
+            session()->flash('error', 'Gagal membuat backup: ' . $e->getMessage());
+        }
+        $this->isProcessing = false;
+    }
+
+    public function downloadBackup(string $path)
+    {
+        if (!Storage::disk('backups')->exists($path)) {
+            session()->flash('error', 'File backup tidak ditemukan di server.');
+            return;
+        }
+
+        return redirect()->route('backup.download', ['path' => $path]);
+    }
+
+    public function deleteBackup(string $path)
+    {
+        app(BackupService::class)->deleteBackup($path);
+        $this->loadBackups();
+        session()->flash('success', 'File backup berhasil dihapus.');
+    }
+
+    public function exportExcel()
+    {
+        return Excel::download(new ParticipantsExport, 'DATA_PESERTA_SPMB_' . date('Ymd_His') . '.xlsx');
+    }
+
+    public function runRestore()
+    {
+        $this->validate([
+            'restoreFile' => 'required|file|max:51200', // max 50MB
+            'confirmPassword' => 'required'
+        ]);
+
+        if (!Hash::check($this->confirmPassword, auth()->user()->getAuthPassword())) {
+            $this->addError('confirmPassword', 'Password konfirmasi salah.');
+            return;
+        }
+
+        $this->isProcessing = true;
+
+        try {
+            // Put app in maintenance mode
+            Artisan::call('down');
+
+            // Store uploaded file temporarily in backups disk
+            $path = $this->restoreFile->storeAs('restores', 'restore_' . time() . '_' . $this->restoreFile->getClientOriginalName(), 'backups');
+            
+            $backupService = app(BackupService::class);
+            
+            // Backup current state first
+            $backupService->runBackup('db');
+
+            // Determine if it's DB or Storage (very basic check)
+            $fileName = $this->restoreFile->getClientOriginalName();
+            if (Str::contains(Str::lower($fileName), 'db') || Str::endsWith($fileName, '.sql')) {
+                $backupService->restoreDatabase($path);
+                session()->flash('success', 'Database berhasil direstore.');
+            } else if (Str::contains(Str::lower($fileName), 'storage')) {
+                $backupService->restoreStorage($path);
+                session()->flash('success', 'Storage berhasil direstore.');
+            } else {
+                // Try as DB if not specified
+                $backupService->restoreDatabase($path);
+                session()->flash('success', 'Data berhasil direstore.');
+            }
+
+            Artisan::call('up');
+            $this->reset(['restoreFile', 'confirmPassword']);
+            $this->loadBackups();
+        } catch (\Exception $e) {
+            Artisan::call('up');
+            session()->flash('error', 'Gagal restore: ' . $e->getMessage());
+        }
+
+        $this->isProcessing = false;
     }
 
     public function render()
