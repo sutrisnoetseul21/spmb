@@ -15,6 +15,17 @@ class BerkasIndex extends Component
     public string $search = '';
     public string $pathFilter = '';
     public int $perPage = 10;
+    public bool $hasPermission = true;
+
+    public function mount()
+    {
+        // Permission check for panitia
+        if (auth()->check() && !auth()->user()->hasAnyRole(['superadmin', 'admin_sekolah'])) {
+            if (!(auth()->user()->dashboard_permissions['berkas_siswa'] ?? false)) {
+                $this->hasPermission = false;
+            }
+        }
+    }
 
     public function updatingSearch(): void
     {

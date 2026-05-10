@@ -18,6 +18,16 @@ class VerifikasiPengumuman extends Component
     public $pathFilter = '';
     public $selectedStudents = [];
     public $selectAll = false;
+    public bool $hasPermission = true;
+    public function mount()
+    {
+        // Permission check for panitia
+        if (auth()->check() && !auth()->user()->hasAnyRole(['superadmin', 'admin_sekolah'])) {
+            if (!(auth()->user()->dashboard_permissions['verifikasi'] ?? false)) {
+                $this->hasPermission = false;
+            }
+        }
+    }
 
     // Reset pagination when search or filter changes
     public function updatingSearch()

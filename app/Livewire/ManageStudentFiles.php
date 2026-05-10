@@ -17,6 +17,7 @@ class ManageStudentFiles extends Component
     public $jenisDokumen = '';
     public $replacementFile;
     public $replacingId;
+    public bool $hasPermission = true;
     
     // Search properties
     public string $search = '';
@@ -24,6 +25,13 @@ class ManageStudentFiles extends Component
     public function mount(Student $student)
     {
         $this->student = $student->load('documents', 'admissionPath');
+
+        // Permission check for panitia
+        if (auth()->check() && !auth()->user()->hasAnyRole(['superadmin', 'admin_sekolah'])) {
+            if (!(auth()->user()->dashboard_permissions['berkas_siswa'] ?? false)) {
+                $this->hasPermission = false;
+            }
+        }
     }
 
     public function getAvailableTypesProperty()
