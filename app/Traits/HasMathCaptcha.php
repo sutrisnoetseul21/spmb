@@ -8,6 +8,11 @@ trait HasMathCaptcha
 {
     protected function generateMathCaptcha()
     {
+        // If question already exists in session, return it (to prevent mismatch on re-renders)
+        if (session()->has('math_captcha_question') && session()->has('math_captcha_answer')) {
+            return session('math_captcha_question');
+        }
+
         $num1 = rand(1, 10);
         $num2 = rand(1, 10);
         $operators = ['+', '-', '*'];
@@ -18,7 +23,6 @@ trait HasMathCaptcha
                 $answer = $num1 + $num2;
                 break;
             case '-':
-                // Ensure positive result for simplicity
                 if ($num1 < $num2) {
                     $temp = $num1;
                     $num1 = $num2;
@@ -31,16 +35,23 @@ trait HasMathCaptcha
                 break;
         }
 
-        Session::put('math_captcha_answer', $answer);
+        $question = "{$num1} {$operator} {$num2} = ?";
+        
+        session()->put('math_captcha_answer', $answer);
+        session()->put('math_captcha_question', $question);
+        session()->save(); // Force save session
 
-        return "{$num1} {$operator} {$num2} = ?";
+        return $question;
     }
 
     protected function verifyMathCaptcha($input)
     {
-        $answer = Session::get('math_captcha_answer');
-        Session::forget('math_captcha_answer');
+        $answer = session('math_captcha_answer');
+        
+        // Always forget after verification attempt to prevent replay
+        session()->forget(['math_captcha_answer', 'math_captcha_question']);
+        session()->save();
 
-        return $input !== null && (int)$input === (int)$answer;
+        return $input !== null && trim($input) !== '' && (int)$input === (int)$answer;
     }
 }

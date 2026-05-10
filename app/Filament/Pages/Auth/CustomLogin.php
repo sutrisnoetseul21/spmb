@@ -19,13 +19,7 @@ class CustomLogin extends Login
     public function mount(): void
     {
         parent::mount();
-        
-        if (!session()->has('math_captcha_answer')) {
-            $this->math_question = $this->generateMathCaptcha();
-        } else {
-            // Retrieve existing question if possible, or just generate new
-            $this->math_question = $this->generateMathCaptcha();
-        }
+        $this->math_question = $this->generateMathCaptcha();
     }
 
     public function form(Form $form): Form
