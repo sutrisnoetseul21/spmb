@@ -88,12 +88,18 @@ class JadwalPpdb extends Page
             FormSection::make('Timeline Pelaksanaan')
                 ->description('Atur tanggal pelaksanaan untuk setiap tahap SPMB.')
                 ->schema([
-                    Fieldset::make('Pendaftaran (3 Hari)')
+                    Fieldset::make('Pendaftaran (4 Hari)')
                         ->schema([
                             DatePicker::make('tgl_pendaftaran_1')->label('Hari Ke-1')->required(),
                             DatePicker::make('tgl_pendaftaran_2')->label('Hari Ke-2')->required(),
                             DatePicker::make('tgl_pendaftaran_3')->label('Hari Ke-3')->required(),
-                        ])->columns(3),
+                            DatePicker::make('tgl_pendaftaran_4')->label('Hari Ke-4')->required(),
+                        ])->columns(4),
+                    Fieldset::make('Ukur Jarak (2 Hari)')
+                        ->schema([
+                            DatePicker::make('tgl_ukur_jarak_1')->label('Hari Ke-1'),
+                            DatePicker::make('tgl_ukur_jarak_2')->label('Hari Ke-2'),
+                        ])->columns(2),
                     Fieldset::make('Analisis dan Pengesahan')
                         ->schema([
                             DatePicker::make('tgl_analisis_mulai')->label('Mulai'),

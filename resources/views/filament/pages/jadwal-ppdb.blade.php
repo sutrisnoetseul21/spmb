@@ -40,7 +40,7 @@
                     </div>
                     <div class="md:col-span-2 text-gray-700 dark:text-gray-300 font-medium">
                         @php
-                            $regDates = collect([$schedule->tgl_pendaftaran_1, $schedule->tgl_pendaftaran_2, $schedule->tgl_pendaftaran_3])->filter();
+                            $regDates = collect([$schedule->tgl_pendaftaran_1, $schedule->tgl_pendaftaran_2, $schedule->tgl_pendaftaran_3, $schedule->tgl_pendaftaran_4])->filter();
                             if ($regDates->isNotEmpty()) {
                                 $months = $regDates->map(fn($d) => $d->format('m-Y'))->unique();
                                 if ($months->count() === 1) {
@@ -49,6 +49,30 @@
                                     echo ($days->isNotEmpty() ? $days->implode(', ') . ' dan ' : '') . $lastDay . ' ' . $regDates->first()->translatedFormat('F Y');
                                 } else {
                                     echo $regDates->map(fn($d) => $d->translatedFormat('d F Y'))->implode(', ');
+                                }
+                            } else {
+                                echo '-';
+                            }
+                        @endphp
+                    </div>
+                </div>
+
+                <div class="p-6 grid grid-cols-1 md:grid-cols-3 gap-4 items-start hover:bg-gray-50 dark:hover:bg-white/5 transition">
+                    <div class="font-medium text-gray-900 dark:text-white flex items-center gap-2 mt-1">
+                        <x-filament::icon icon="heroicon-m-map-pin" class="w-5 h-5 text-primary-500" />
+                        Jadwal Ukur Jarak
+                    </div>
+                    <div class="md:col-span-2 text-gray-700 dark:text-gray-300 font-medium">
+                        @php
+                            $distDates = collect([$schedule->tgl_ukur_jarak_1, $schedule->tgl_ukur_jarak_2])->filter();
+                            if ($distDates->isNotEmpty()) {
+                                $months = $distDates->map(fn($d) => $d->format('m-Y'))->unique();
+                                if ($months->count() === 1) {
+                                    $days = $distDates->map(fn($d) => $d->format('j'));
+                                    $lastDay = $days->pop();
+                                    echo ($days->isNotEmpty() ? $days->implode(', ') . ' dan ' : '') . $lastDay . ' ' . $distDates->first()->translatedFormat('F Y');
+                                } else {
+                                    echo $distDates->map(fn($d) => $d->translatedFormat('d F Y'))->implode(', ');
                                 }
                             } else {
                                 echo '-';
