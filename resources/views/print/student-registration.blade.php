@@ -7,7 +7,7 @@
     <style>
         @page {
             size: A4 portrait;
-            margin: 1.5cm 2cm;
+            margin: 0.8cm 1.2cm;
         }
 
         * {
@@ -26,7 +26,6 @@
 
         .page {
             width: 210mm;
-            min-height: 297mm;
             padding: 0;
             margin: 0 auto;
         }
@@ -58,9 +57,9 @@
             display: flex;
             align-items: center;
             gap: 16px;
-            padding-bottom: 8px;
+            padding-bottom: 5px;
             border-bottom: 3px double #000;
-            margin-bottom: 20px;
+            margin-bottom: 10px;
             font-family: "Times New Roman", Times, serif;
         }
 
@@ -105,7 +104,7 @@
         /* === JUDUL === */
         .judul-container {
             text-align: center;
-            margin: 10px 0;
+            margin: 5px 0;
             font-family: Arial, Helvetica, sans-serif;
         }
 
@@ -117,15 +116,16 @@
 
         .judul-sub {
             font-size: 11pt;
-            font-weight: normal;
+            font-weight: bold;
+            line-height: 1.15;
         }
 
         .section-header {
             font-weight: bold;
-            margin-top: 8px;
-            margin-bottom: 4px;
+            margin-top: 3px;
+            margin-bottom: 1px;
             border-bottom: 2px solid #000;
-            padding-bottom: 2px;
+            padding-bottom: 1px;
             font-family: Arial, Helvetica, sans-serif;
             font-size: 11pt;
         }
@@ -133,7 +133,7 @@
         table {
             width: 100%;
             border-collapse: collapse;
-            margin-bottom: 5px;
+            margin-bottom: 3px;
         }
 
         table.info-table td {
@@ -148,7 +148,6 @@
             text-align: center;
             font-size: 11pt;
         }
-
         table.data-table th {
             background: #f2f2f2;
         }
@@ -157,9 +156,32 @@
         .colon-cell { width: 15px; text-align: center; }
 
         @media print {
+            html, body {
+                margin: 0 !important;
+                padding: 0 !important;
+                overflow: hidden;
+            }
             .toolbar { display: none !important; }
             body { background: white; }
-            .page { width: 100%; margin: 0; }
+            .page {
+                width: 100%;
+                margin: 0;
+                padding: 0;
+                border: none;
+                box-sizing: border-box;
+                overflow: hidden;
+                height: auto;
+                min-height: auto;
+            }
+            .section-header, 
+            table, 
+            .judul-container, 
+            .kop-surat,
+            .data-table,
+            .info-table {
+                page-break-inside: avoid;
+                break-inside: avoid;
+            }
         }
     </style>
 </head>
