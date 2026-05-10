@@ -63,6 +63,7 @@ class CetakBerkas extends Component
             $schedule->tgl_pendaftaran_1?->toDateString(),
             $schedule->tgl_pendaftaran_2?->toDateString(),
             $schedule->tgl_pendaftaran_3?->toDateString(),
+            $schedule->tgl_pendaftaran_4?->toDateString(),
         ])->filter()->values()->all();
     }
 

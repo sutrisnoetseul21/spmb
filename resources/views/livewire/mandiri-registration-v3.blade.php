@@ -191,6 +191,25 @@
                                 <span class="w-2 h-2 bg-amber-500 rounded-full"></span>
                                 Data Jarak (Patokan Seleksi Zonasi)
                             </h4>
+
+                            @if($schedule && ($schedule->tgl_ukur_jarak_1 || $schedule->tgl_ukur_jarak_2))
+                            <div class="mb-6 p-4 bg-white/60 rounded-xl border border-amber-200 flex items-start gap-4 text-left">
+                                <div class="w-10 h-10 rounded-lg bg-amber-100 flex items-center justify-center text-amber-600 flex-shrink-0">
+                                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                                </div>
+                                <div>
+                                    <p class="text-[10px] font-black text-amber-600 uppercase tracking-[0.2em] mb-1">Informasi Jadwal Ukur Jarak</p>
+                                    <div class="flex flex-wrap gap-x-4 gap-y-1">
+                                        @if($schedule->tgl_ukur_jarak_1)
+                                            <span class="text-xs font-bold text-slate-700">Hari 1: <span class="text-amber-700">{{ $schedule->tgl_ukur_jarak_1->locale('id')->isoFormat('dddd, D MMMM YYYY') }}</span></span>
+                                        @endif
+                                        @if($schedule->tgl_ukur_jarak_2)
+                                            <span class="text-xs font-bold text-slate-700">Hari 2: <span class="text-amber-700">{{ $schedule->tgl_ukur_jarak_2->locale('id')->isoFormat('dddd, D MMMM YYYY') }}</span></span>
+                                        @endif
+                                    </div>
+                                </div>
+                            </div>
+                            @endif
                             <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
                                 <div class="space-y-2">
                                     <label class="text-sm font-extrabold text-slate-700 ml-1">Jarak ke Sekolah (meter) <span class="text-rose-500">*</span></label>

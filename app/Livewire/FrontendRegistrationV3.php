@@ -139,6 +139,7 @@ class FrontendRegistrationV3 extends Component
             if ($schedule->tgl_pendaftaran_1) $registrationDates[] = $schedule->tgl_pendaftaran_1->format('Y-m-d');
             if ($schedule->tgl_pendaftaran_2) $registrationDates[] = $schedule->tgl_pendaftaran_2->format('Y-m-d');
             if ($schedule->tgl_pendaftaran_3) $registrationDates[] = $schedule->tgl_pendaftaran_3->format('Y-m-d');
+            if ($schedule->tgl_pendaftaran_4) $registrationDates[] = $schedule->tgl_pendaftaran_4->format('Y-m-d');
         }
 
         $today = now()->format('Y-m-d');
@@ -692,6 +693,7 @@ class FrontendRegistrationV3 extends Component
             if ($schedule->tgl_pendaftaran_1) $registrationDates[$schedule->tgl_pendaftaran_1->format('Y-m-d')] = $schedule->tgl_pendaftaran_1->locale('id')->isoFormat('dddd, D MMMM YYYY');
             if ($schedule->tgl_pendaftaran_2) $registrationDates[$schedule->tgl_pendaftaran_2->format('Y-m-d')] = $schedule->tgl_pendaftaran_2->locale('id')->isoFormat('dddd, D MMMM YYYY');
             if ($schedule->tgl_pendaftaran_3) $registrationDates[$schedule->tgl_pendaftaran_3->format('Y-m-d')] = $schedule->tgl_pendaftaran_3->locale('id')->isoFormat('dddd, D MMMM YYYY');
+            if ($schedule->tgl_pendaftaran_4) $registrationDates[$schedule->tgl_pendaftaran_4->format('Y-m-d')] = $schedule->tgl_pendaftaran_4->locale('id')->isoFormat('dddd, D MMMM YYYY');
         }
 
         $admissionPaths = AdmissionPath::where('school_info_id', $this->school_info_id)->where('academic_year_id', $this->academic_year_id)->get();
@@ -709,7 +711,8 @@ class FrontendRegistrationV3 extends Component
                                 ->take(100)
                                 ->get(),
             'registrationDates' => $registrationDates,
-            'isBlocked' => $isBlocked
+            'isBlocked' => $isBlocked,
+            'schedule' => $schedule
         ]);
     }
 
