@@ -31,7 +31,8 @@
             </div>
             <h4 class="text-sm font-black text-orange-900 uppercase tracking-widest">Download Excel</h4>
             <p class="text-[10px] text-orange-600 font-bold">Ekspor data peserta ke format Excel (.xlsx).</p>
-            <button wire:click="exportExcel" class="w-full py-3 bg-orange-600 text-white rounded-xl font-black text-[10px] uppercase tracking-widest shadow-lg active:scale-95 transition-all">Download Excel</button>
+            <!-- Direct link for Excel to avoid Livewire issues -->
+            <a href="{{ route('backup.excel') }}" class="w-full py-3 bg-orange-600 text-white rounded-xl font-black text-[10px] uppercase tracking-widest shadow-lg active:scale-95 transition-all inline-block">Download Excel</a>
         </div>
     </div>
 
@@ -105,9 +106,10 @@
                         <td class="px-6 py-4 text-xs font-bold text-slate-400">{{ $b['date'] }}</td>
                         <td class="px-6 py-4 text-right">
                             <div class="flex items-center justify-end gap-3">
-                                <button wire:click="downloadBackup('{{ $b['path'] }}')" class="p-2 text-blue-600 hover:bg-blue-50 rounded-xl transition-all" title="Download">
+                                <!-- Direct link for Backup ZIP to avoid Livewire issues -->
+                                <a href="{{ route('backup.download', ['path' => $b['path']]) }}" class="p-2 text-blue-600 hover:bg-blue-50 rounded-xl transition-all" title="Download">
                                     <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
-                                </button>
+                                </a>
                                 <button onclick="confirm('Hapus backup ini?') || event.stopImmediatePropagation()" wire:click="deleteBackup('{{ $b['path'] }}')" class="p-2 text-rose-500 hover:bg-rose-50 rounded-xl transition-all" title="Hapus">
                                     <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
                                 </button>

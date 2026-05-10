@@ -1,319 +1,122 @@
 <?php
 
-use App\Http\Controllers\DailyReportPrintController;
-use App\Http\Controllers\AnnouncementPrintController;
-use App\Http\Controllers\SummaryReportPrintController;
-use App\Http\Controllers\StudentPrintController;
-use App\Http\Controllers\UkurJarakPrintController;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Http\Request;
+use Maatwebsite\Excel\Facades\Excel;
+use App\Exports\ParticipantsExport;
 
-// ============================================================
-// Route Group: Domain-based (Production) — middleware deteksi domain
-// ============================================================
-Route::middleware('school.resolve')->group(function () {
-    
-    // --- BERANDA ---
-    Route::get('/', function () {
-        return view('welcome');
-    });
+/*
+|--------------------------------------------------------------------------
+| Web Routes
+|--------------------------------------------------------------------------
+|
+*/
 
-    // --- INFORMASI ---
-    Route::get('/informasi', function () {
-        return view('informasi');
-    });
+Route::get('/', function () {
+    return view('welcomev3');
+})->name('home');
 
-    // --- LOGIN SISWA BARU (PORTAL) ---
-    Route::get('/login-siswa', function () {
-        return view('login-siswa');
-    })->name('login-siswa');
+Route::get('/informasi', function () {
+    return view('informasi');
+})->name('informasi');
 
-    // Google OAuth Routes
-    Route::get('/auth/google', [\App\Http\Controllers\StudentAuthController::class, 'redirectToGoogle'])->name('auth.google');
-    Route::get('/auth/google/callback', [\App\Http\Controllers\StudentAuthController::class, 'handleGoogleCallback']);
-    Route::match(['get', 'post'], '/logout-siswa', [\App\Http\Controllers\StudentAuthController::class, 'logout'])->name('logout-siswa');
+Route::get('/kuota-pendaftaran', function () {
+    return view('kuota-pendaftaran');
+})->name('kuota-pendaftaran');
 
-    // --- DASHBOARD SISWA (PORTAL MANDIRI) ---
-    // Akses diatur di dalam komponen Livewire (cek session & auth guard)
-    Route::get('/dashboard-siswa', function () {
-        return view('student-dashboard-page');
-    })->name('student.dashboard');
+Route::get('/pendaftaran', function () {
+    return view('pendaftaranv3');
+})->name('pendaftaran');
 
-    // --- REKAPITULASI ---
-    Route::get('/rekapitulasi', function () {
-        $activeYear = \App\Models\AcademicYear::where('is_aktif', true)->first();
-        $currentSchool = app()->bound('currentSchool') ? app('currentSchool') : null;
+Route::get('/cek-status', function () {
+    return view('cek-status');
+})->name('cek-status');
 
-        $totalDT = 0;
-        $totalPendaftar = 0;
-        $distribusiJalur = collect();
-
-        if ($activeYear) {
-            $schoolQuery = \App\Models\SchoolInfo::whereHas('academicYears', fn ($q) => $q->where('academic_years.id', $activeYear->id));
-
-            if ($currentSchool) {
-                $schoolQuery->where('id', $currentSchool->id);
-            }
-
-            $schools = $schoolQuery->get();
-            $totalDT = $schools->sum('daya_tampung');
-
-            // Pendaftar
-            $pendaftarQuery = \App\Models\Student::where('academic_year_id', $activeYear->id)
-                ->whereIn('status_seleksi', ['verified', 'accepted', 'reserve']);
-
-            if ($currentSchool) {
-                $pendaftarQuery->where('school_info_id', $currentSchool->id);
-            }
-
-            $totalPendaftar = $pendaftarQuery->count();
-
-            // Distribusi per jalur
-            $pathQuery = \App\Models\AdmissionPath::where('academic_year_id', $activeYear->id)->where('status', true);
-            if ($currentSchool) {
-                $pathQuery->where('school_info_id', $currentSchool->id);
-            }
-            $paths = $pathQuery->get();
-
-            $pathGroups = $paths->groupBy('nama');
-            foreach ($pathGroups as $nama => $group) {
-                $totalKuota = $group->sum('kuota');
-                $avgPersen = round($group->avg('kuota_persen'));
-                $pathIds = $group->pluck('id');
-                $count = \App\Models\Student::whereIn('admission_path_id', $pathIds)
-                    ->whereIn('status_seleksi', ['verified', 'accepted', 'reserve'])
-                    ->count();
-
-                $distribusiJalur->push([
-                    'nama' => $nama,
-                    'persen' => $avgPersen,
-                    'kuota' => $totalKuota,
-                    'pendaftar' => $count,
-                ]);
-            }
+Route::middleware([
+    'auth',
+    config('jetstream.auth_session'),
+    'verified',
+])->group(function () {
+    Route::get('/dashboard', function () {
+        if (auth()->user()->hasRole('superadmin')) {
+            return view('dashboard');
+        } elseif (auth()->user()->hasRole('admin_sekolah')) {
+            return view('dashboard');
+        } elseif (auth()->user()->hasRole('panitia')) {
+            return view('dashboard');
+        } elseif (auth()->user()->hasRole('input_peserta')) {
+            return view('dashboard');
         }
+        return view('dashboard-user');
+    })->name('dashboard');
 
-        $rasioGlobal = $totalDT > 0 ? round($totalPendaftar / $totalDT, 2) : 0;
-
-        return view('rekapitulasi', compact('totalDT', 'totalPendaftar', 'rasioGlobal', 'distribusiJalur', 'activeYear'));
-    });
-
-    // --- KUOTA PENDAFTARAN ---
-    Route::get('/kuota-pendaftaran', function () {
-        $activeYear = \App\Models\AcademicYear::where('is_aktif', true)->first();
-        $currentSchool = app()->bound('currentSchool') ? app('currentSchool') : null;
-
-        $schools = collect();
-        if ($activeYear) {
-            $query = \App\Models\SchoolInfo::whereHas('academicYears', function ($q) use ($activeYear) {
-                $q->where('academic_years.id', $activeYear->id);
-            })->with(['admissionPaths' => function ($q) use ($activeYear) {
-                $q->where('academic_year_id', $activeYear->id)->where('status', true);
-            }]);
-
-            if ($currentSchool) {
-                $query->where('id', $currentSchool->id);
-            }
-
-            $schools = $query->orderBy('nama_sekolah')->get();
-        }
-
-        return view('kuota-pendaftaran', compact('schools', 'activeYear'));
-    });
-
-    // --- PERINGKAT ---
-    Route::get('/peringkat', function (\Illuminate\Http\Request $request) {
-        if (!get_setting('enable_peringkat', true)) {
-            abort(404, 'Halaman peringkat saat ini sedang dinonaktifkan.');
-        }
-        $activeYear = \App\Models\AcademicYear::where('is_aktif', true)->first();
-        $currentSchool = app()->bound('currentSchool') ? app('currentSchool') : null;
-
-        $schools = collect();
-        $paths = collect();
-        $selectedSchool = null;
-        $rankingPerJalur = collect();
-        $searchResult = null;
-
-        if ($activeYear) {
-            $schoolQuery = \App\Models\SchoolInfo::whereHas('academicYears', fn ($q) => $q->where('academic_years.id', $activeYear->id))
-                ->orderBy('nama_sekolah');
-
-            if ($currentSchool) {
-                $schoolQuery->where('id', $currentSchool->id);
-            }
-
-            $schools = $schoolQuery->get();
-        }
-
-        // Auto-select school jika mode per-sekolah
-        $sekolahId = $request->input('sekolah');
-        if (!$sekolahId && $currentSchool) {
-            $sekolahId = $currentSchool->id;
-        }
-
-        if ($sekolahId && $activeYear) {
-            $selectedSchool = \App\Models\SchoolInfo::find($sekolahId);
-            $paths = \App\Models\AdmissionPath::where('status', true)
-                ->where('academic_year_id', $activeYear->id)
-                ->where('school_info_id', $sekolahId)
-                ->get();
-
-            $pathsToRank = $paths;
-            if ($request->filled('jalur')) {
-                $pathsToRank = $paths->where('id', $request->jalur);
-            }
-
-            foreach ($pathsToRank as $path) {
-                $query = \App\Models\Student::where('admission_path_id', $path->id)
-                    ->whereIn('status_seleksi', ['verified', 'accepted', 'reserve']);
-
-                if ($path->dasar_seleksi === 'nilai') {
-                    $query->leftJoin('student_grades', 'students.id', '=', 'student_grades.student_id')
-                          ->orderByRaw('student_grades.skor_akhir IS NULL ASC, student_grades.skor_akhir DESC')
-                          ->orderBy('students.created_at', 'ASC')
-                          ->select('students.*', 'student_grades.skor_akhir');
-                } else {
-                    $query->orderByRaw('jarak_sekolah_meter IS NULL ASC, jarak_sekolah_meter ASC')
-                          ->orderBy('students.created_at', 'ASC');
-                }
-
-                $students = $query->get()->map(function ($student, $index) use ($path) {
-                    $student->ranking = $index + 1;
-                    $student->status_kuota = ($index + 1) <= $path->kuota ? 'Diterima' : 'Tidak Diterima';
-                    return $student;
-                });
-
-                $rankingPerJalur->push(['path' => $path, 'students' => $students]);
-            }
-
-            if ($request->filled('cari')) {
-                foreach ($rankingPerJalur as $item) {
-                    $found = $item['students']->first(function ($s) use ($request) {
-                        return stripos($s->no_pendaftaran, $request->cari) !== false;
-                    });
-                    if ($found) {
-                        $searchResult = ['student' => $found, 'path' => $item['path']];
-                        break;
-                    }
-                }
-            }
-        }
-
-        return view('peringkat', compact('schools', 'paths', 'selectedSchool', 'rankingPerJalur', 'searchResult', 'activeYear'));
-    });
-
-    // --- PENGUMUMAN ---
-    Route::get('/pengumuman', function () {
-        return view('pengumuman');
-    });
-
-    // --- STATISTIK (Redirected to Rekapitulasi) ---
-    Route::get('/statistik', function () {
-        return redirect(public_url('/rekapitulasi'));
-    });
-
-    // --- LOGIN PANITIA ---
-    Route::get('/login-panitia', [\App\Http\Controllers\FrontendAuthController::class, 'showLoginForm'])->name('login-panitia');
-    Route::post('/login-panitia', [\App\Http\Controllers\FrontendAuthController::class, 'login']);
-    Route::match(['get', 'post'], '/logout-panitia', [\App\Http\Controllers\FrontendAuthController::class, 'logout'])->name('logout-panitia');
-
-    // --- PENDAFTARAN SISWA MANDIRI ---
-    Route::get('/pendaftaran-siswa', function () {
-        return view('pendaftaran-siswa');
-    })->name('pendaftaran-siswa');
-
-    Route::get('/pendaftaran-siswa/edit/{student}', function (\App\Models\Student $student) {
-        return view('pendaftaran-siswa-edit', ['student' => $student]);
-    })->name('pendaftaran-siswa.edit');
-
-    // --- FRONTEND PANITIA ROUTES ---
-    Route::middleware(['auth', 'role:input_peserta|superadmin|admin_sekolah'])->group(function () {
-        Route::get('/dashboard-panitia', function () {
-            return view('dashboard-panitia');
-        })->name('dashboard-panitia');
-
-        Route::get('/pendaftaran', function () {
-            return view('pendaftaranv3');
-        })->name('pendaftaran');
-
-        Route::get('/pendaftaranv2', function () {
-            return view('pendaftaranv2');
-        })->name('pendaftaranv2');
-
-        Route::get('/pendaftaran/edit/{student}', function (\App\Models\Student $student) {
-            return view('pendaftaran-edit', ['student' => $student]);
-        })->name('pendaftaran.edit');
-
-        Route::get('/pendaftaran/view/{student}', function (\App\Models\Student $student) {
-            return view('pendaftaran-view', ['student' => $student]);
-        })->name('pendaftaran.view');
-
-        Route::get('/pendaftaran/berkas', function () {
-            return view('pendaftaran-berkas-index');
-        })->name('pendaftaran.berkas.index');
-
-        Route::get('/pendaftaran/berkas/{student}', function (\App\Models\Student $student) {
-            return view('pendaftaran-berkas', ['student' => $student]);
-        })->name('pendaftaran.berkas');
-
+    Route::middleware(['role:superadmin|admin_sekolah|panitia|input_peserta'])->group(function () {
+        Route::get('/registrasi', function () {
+            return view('registrasi');
+        })->name('registrasi');
 
         Route::get('/daftar-peserta', function () {
             return view('daftar-peserta');
         })->name('daftar-peserta');
 
         Route::get('/pindah-jalur', function () {
-            return view('panitia.pindah-jalur');
+            return view('pindah-jalur');
         })->name('pindah-jalur');
 
-        Route::get('/verifikasi-pengumuman', function () {
-            return view('panitia.verifikasi-pengumuman');
-        })->name('verifikasi-pengumuman');
-
-        Route::get('/ukur-jarak', function () {
-            return view('panitia.ukur-jarak');
-        })->name('ukur-jarak');
-
-        Route::get('/live-ranking', function () {
-            return view('panitia.live-ranking');
-        })->name('live-ranking');
-
-        Route::get('/asal-sekolah', function () {
-            return view('panitia.asal-sekolah');
-        })->name('asal-sekolah');
-
-        Route::get('/rekap-laporan', function () {
-            return view('panitia.rekap-laporan');
-        })->name('rekap-laporan');
-
         Route::get('/cabut-berkas', function () {
-            return view('panitia.cabut-berkas');
+            return view('cabut-berkas');
         })->name('cabut-berkas');
 
+        Route::get('/berkas-siswa', function () {
+            return view('berkas-siswa');
+        })->name('berkas-siswa');
+
+        Route::get('/verifikasi', function () {
+            return view('verifikasi');
+        })->name('verifikasi');
+
+        Route::get('/ukur-jarak', function () {
+            return view('ukur-jarak');
+        })->name('ukur-jarak');
+
+        Route::get('/rekap-laporan', function () {
+            return view('rekap-laporan');
+        })->name('rekap-laporan');
+
+        Route::get('/live-ranking', function () {
+            return view('live-ranking');
+        })->name('live-ranking');
+
         Route::get('/cetak-berkas', function () {
-            return view('panitia.cetak-berkas');
+            return view('cetak-berkas');
         })->name('cetak-berkas');
-
+        
         Route::get('/pengaturan-spmb', function () {
-            return view('panitia.pengaturan-spmb');
+            return view('pengaturan-spmb');
         })->name('pengaturan-spmb');
+    });
 
+    Route::middleware(['role:superadmin|admin_sekolah'])->group(function () {
         Route::get('/pengaturan-aplikasi', function () {
             return view('panitia.pengaturan-aplikasi');
         })->name('pengaturan-aplikasi');
 
-        Route::get('/backup/download', function (\Illuminate\Http\Request $request) {
+        // Secure Download Routes for Backup & Excel
+        Route::get('/backup/download', function (Request $request) {
             $path = $request->query('path');
-            if (!$path || !\Illuminate\Support\Facades\Storage::disk('backups')->exists($path)) {
+            if (!$path || !Storage::disk('backups')->exists($path)) {
                 abort(404, 'File backup tidak ditemukan.');
             }
-            return \Illuminate\Support\Facades\Storage::disk('backups')->download($path, basename($path), [
-                'Content-Type' => 'application/zip',
-                'Content-Disposition' => 'attachment; filename="' . basename($path) . '"',
-            ]);
-        })->name('backup.download')->middleware('role:superadmin|admin_sekolah');
+            return Storage::disk('backups')->download($path);
+        })->name('backup.download');
+
+        Route::get('/backup/export-excel', function () {
+            return Excel::download(new ParticipantsExport, 'DATA_PESERTA_SPMB_' . date('Ymd_His') . '.xlsx');
+        })->name('backup.excel');
     });
 
-    Route::middleware(['auth', 'role:superadmin'])->group(function () {
+    Route::middleware(['role:superadmin'])->group(function () {
         Route::get('/informasi-sekolah', function () {
             return view('informasi-sekolah');
         })->name('informasi-sekolah');
@@ -323,24 +126,3 @@ Route::middleware('school.resolve')->group(function () {
         })->name('jalur-pendaftaran');
     });
 });
-
-// ============================================================
-// Route: Admin Print (tidak terpengaruh multi-domain)
-// ============================================================
-Route::middleware('auth')->get('/adminspmb/students/{student}/print', StudentPrintController::class)
-    ->name('admin.students.print');
-
-Route::middleware('auth')->get('/adminspmb/students/{student}/print-ukur-jarak', UkurJarakPrintController::class)
-    ->name('admin.students.print-ukur-jarak');
-
-Route::middleware('auth')->get('/adminspmb/laporan-harian/print', DailyReportPrintController::class)
-    ->name('admin.daily-report.print');
-
-Route::middleware('auth')->get('/adminspmb/laporan/print', SummaryReportPrintController::class)
-    ->name('admin.summary-report.print');
-
-Route::middleware('auth')->get('/adminspmb/pengumuman/print', AnnouncementPrintController::class)
-    ->name('admin.announcement.print');
-
-Route::middleware('auth')->get('/adminspmb/asal-sekolah/print', \App\Http\Controllers\SchoolOriginReportPrintController::class)
-    ->name('admin.school-origin-report.print');
