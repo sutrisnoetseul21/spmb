@@ -1,0 +1,126 @@
+<div class="p-8 space-y-12" wire:key="tab-backup">
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <!-- Backup Options Cards -->
+        <div class="bg-blue-50 p-8 rounded-[2.5rem] border border-blue-100 flex flex-col items-center text-center space-y-4">
+            <div class="w-16 h-16 bg-blue-600 rounded-2xl flex items-center justify-center shadow-lg shadow-blue-200">
+                <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M4 7v10c0 2 1 3 3 3h10c2 0 3-1 3-3V7c0-2-1-3-3-3H7c-2 0-3 1-3 3zM12 11v4m-2-2h4"/></svg>
+            </div>
+            <h4 class="text-sm font-black text-blue-900 uppercase tracking-widest">Backup Database</h4>
+            <p class="text-[10px] text-blue-600 font-bold">Ekspor data database ke format SQL/ZIP.</p>
+            <button wire:click="runBackup('db')" wire:loading.attr="disabled" class="w-full py-3 bg-blue-600 text-white rounded-xl font-black text-[10px] uppercase tracking-widest shadow-lg active:scale-95 transition-all">
+                <span wire:loading.remove wire:target="runBackup('db')">Jalankan Backup DB</span>
+                <span wire:loading wire:target="runBackup('db')">Memproses...</span>
+            </button>
+        </div>
+
+        <div class="bg-emerald-50 p-8 rounded-[2.5rem] border border-emerald-100 flex flex-col items-center text-center space-y-4">
+            <div class="w-16 h-16 bg-emerald-600 rounded-2xl flex items-center justify-center shadow-lg shadow-emerald-200">
+                <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M5 19a2 2 0 01-2-2V7a2 2 0 012-2h4l2 2h4a2 2 0 012 2v1M5 19h14a2 2 0 002-2v-5M5 19v-2m14 2v-2"/></svg>
+            </div>
+            <h4 class="text-sm font-black text-emerald-900 uppercase tracking-widest">Backup Storage</h4>
+            <p class="text-[10px] text-emerald-600 font-bold">Ekspor semua file berkas dan foto siswa.</p>
+            <button wire:click="runBackup('files')" wire:loading.attr="disabled" class="w-full py-3 bg-emerald-600 text-white rounded-xl font-black text-[10px] uppercase tracking-widest shadow-lg active:scale-95 transition-all">
+                <span wire:loading.remove wire:target="runBackup('files')">Jalankan Backup Storage</span>
+                <span wire:loading wire:target="runBackup('files')">Memproses...</span>
+            </button>
+        </div>
+
+        <div class="bg-orange-50 p-8 rounded-[2.5rem] border border-orange-100 flex flex-col items-center text-center space-y-4">
+            <div class="w-16 h-16 bg-orange-600 rounded-2xl flex items-center justify-center shadow-lg shadow-orange-200">
+                <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+            </div>
+            <h4 class="text-sm font-black text-orange-900 uppercase tracking-widest">Download Excel</h4>
+            <p class="text-[10px] text-orange-600 font-bold">Ekspor data peserta ke format Excel (.xlsx).</p>
+            <button wire:click="exportExcel" class="w-full py-3 bg-orange-600 text-white rounded-xl font-black text-[10px] uppercase tracking-widest shadow-lg active:scale-95 transition-all">Download Excel</button>
+        </div>
+    </div>
+
+    <!-- Restore Section -->
+    <div class="bg-slate-900 text-white p-8 rounded-[2.5rem] shadow-2xl relative overflow-hidden">
+        <div class="absolute top-0 right-0 p-8 opacity-10">
+            <svg class="w-32 h-32" fill="currentColor" viewBox="0 0 24 24"><path d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+        </div>
+        
+        <div class="relative z-10 space-y-6">
+            <div>
+                <h4 class="text-lg font-black uppercase tracking-[0.2em] text-white">Restore System</h4>
+                <p class="text-xs text-rose-400 font-bold mt-2 uppercase tracking-widest">⚠️ PERINGATAN: RESTORE AKAN MENGHAPUS/MENIMPA DATA SAAT INI.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="space-y-4">
+                    <label class="block text-[10px] font-black text-slate-300 uppercase tracking-widest ml-1">Pilih File Backup (.zip / .sql)</label>
+                    <div class="relative">
+                        <input type="file" wire:model="restoreFile" class="w-full px-5 py-4 bg-white/10 border-2 border-white/20 rounded-2xl font-bold text-xs text-white file:hidden cursor-pointer hover:border-blue-400 transition-all">
+                        <div class="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none">
+                            <svg class="w-5 h-5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+                        </div>
+                    </div>
+                    @error('restoreFile') <span class="text-[10px] text-rose-400 font-bold">{{ $message }}</span> @enderror
+                </div>
+
+                <div class="space-y-4">
+                    <label class="block text-[10px] font-black text-slate-300 uppercase tracking-widest ml-1">Konfirmasi Password Admin</label>
+                    <input type="password" wire:model="confirmPassword" placeholder="Masukkan password Anda" class="w-full px-5 py-4 bg-white/10 border-2 border-white/20 rounded-2xl font-bold text-xs text-white focus:border-blue-400 transition-all outline-none placeholder:text-slate-500">
+                    @error('confirmPassword') <span class="text-[10px] text-rose-400 font-bold">{{ $message }}</span> @enderror
+                </div>
+            </div>
+
+            <div class="pt-4 flex justify-end">
+                <button onclick="confirm('Apakah Anda benar-benar yakin ingin menjalankan Restore? Data saat ini akan digantikan.') || event.stopImmediatePropagation()" wire:click="runRestore" wire:loading.attr="disabled" class="px-10 py-4 bg-rose-600 text-white rounded-2xl font-black text-xs uppercase tracking-[0.2em] shadow-lg shadow-rose-900/40 hover:bg-rose-700 active:scale-95 transition-all">
+                    <span wire:loading.remove wire:target="runRestore">Jalankan Restore Sekarang</span>
+                    <span wire:loading wire:target="runRestore">Proses Restore Berjalan...</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- History Section -->
+    <div class="space-y-6">
+        <h4 class="text-xs font-black text-blue-600 uppercase tracking-widest flex items-center gap-2">
+            <span class="w-2 h-2 bg-blue-600 rounded-full"></span>
+            Riwayat Backup Tersedia
+        </h4>
+        
+        <div class="overflow-hidden rounded-[2rem] border border-slate-200">
+            <table class="w-full text-left border-collapse">
+                <thead>
+                    <tr class="bg-slate-50">
+                        <th class="px-6 py-4 text-[10px] font-black text-slate-500 uppercase tracking-widest border-b">Nama File</th>
+                        <th class="px-6 py-4 text-[10px] font-black text-slate-500 uppercase tracking-widest border-b">Ukuran</th>
+                        <th class="px-6 py-4 text-[10px] font-black text-slate-500 uppercase tracking-widest border-b">Tanggal Dibuat</th>
+                        <th class="px-6 py-4 text-[10px] font-black text-slate-500 uppercase tracking-widest border-b text-right">Aksi</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                    @forelse($backups as $b)
+                    <tr class="hover:bg-slate-50/50 transition-colors">
+                        <td class="px-6 py-4">
+                            <div class="font-bold text-sm text-slate-700 flex items-center gap-2">
+                                @if(Str::contains($b['name'], 'db')) 🗄️ @elseif(Str::contains($b['name'], 'storage')) 📁 @else 📄 @endif
+                                {{ $b['name'] }}
+                            </div>
+                        </td>
+                        <td class="px-6 py-4 text-xs font-bold text-slate-500">{{ round($b['size'] / 1024 / 1024, 2) }} MB</td>
+                        <td class="px-6 py-4 text-xs font-bold text-slate-400">{{ $b['date'] }}</td>
+                        <td class="px-6 py-4 text-right">
+                            <div class="flex items-center justify-end gap-3">
+                                <button wire:click="downloadBackup('{{ $b['path'] }}')" class="p-2 text-blue-600 hover:bg-blue-50 rounded-xl transition-all" title="Download">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                                </button>
+                                <button onclick="confirm('Hapus backup ini?') || event.stopImmediatePropagation()" wire:click="deleteBackup('{{ $b['path'] }}')" class="p-2 text-rose-500 hover:bg-rose-50 rounded-xl transition-all" title="Hapus">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                    @empty
+                    <tr>
+                        <td colspan="4" class="px-6 py-12 text-center text-slate-400 font-bold text-xs uppercase tracking-widest">Belum ada riwayat backup.</td>
+                    </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
