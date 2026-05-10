@@ -692,6 +692,7 @@
                     </div>
                 </div>
 
+                <!-- Pendaftaran Mandiri -->
                 <div class="bg-slate-50 p-6 rounded-3xl border border-slate-200 flex flex-col justify-between">
                     <div>
                         <div class="flex items-center gap-3 mb-2">
@@ -711,10 +712,44 @@
                     </div>
                 </div>
 
-                <!-- Placeholder untuk Fitur Mendatang -->
-                <div class="bg-slate-50 p-6 rounded-3xl border border-slate-200 border-dashed flex flex-col items-center justify-center text-center opacity-60">
-                    <div class="text-2xl mb-2">🔜</div>
-                    <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest">Fitur Baru Segera Hadir</p>
+                <!-- Pendaftaran Panitia -->
+                <div class="bg-slate-50 p-6 rounded-3xl border border-slate-200 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center gap-3 mb-2">
+                            <div class="w-10 h-10 bg-white rounded-xl flex items-center justify-center text-xl shadow-sm">👨‍🏫</div>
+                            <h5 class="text-sm font-black text-slate-800 uppercase tracking-tight">Pendaftaran Panitia</h5>
+                        </div>
+                        <p class="text-[11px] font-bold text-slate-500 leading-relaxed mb-6">
+                            Jika dinonaktifkan, panitia tidak bisa menginput data siswa baru di luar jadwal yang ditentukan.
+                        </p>
+                    </div>
+                    <div class="flex items-center justify-between bg-white px-4 py-3 rounded-2xl border border-slate-100 shadow-sm">
+                        <span class="text-[10px] font-black text-slate-400 uppercase tracking-widest">Status Fitur</span>
+                        <label class="relative inline-flex items-center cursor-pointer">
+                            <input type="checkbox" wire:model="enable_pendaftaran_panitia" class="sr-only peer">
+                            <div class="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Ukur Jarak -->
+                <div class="bg-slate-50 p-6 rounded-3xl border border-slate-200 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center gap-3 mb-2">
+                            <div class="w-10 h-10 bg-white rounded-xl flex items-center justify-center text-xl shadow-sm">📏</div>
+                            <h5 class="text-sm font-black text-slate-800 uppercase tracking-tight">Fitur Ukur Jarak</h5>
+                        </div>
+                        <p class="text-[11px] font-bold text-slate-500 leading-relaxed mb-6">
+                            Gunakan ini untuk menutup akses input pengukuran jarak oleh panitia jika masa pengukuran telah usai.
+                        </p>
+                    </div>
+                    <div class="flex items-center justify-between bg-white px-4 py-3 rounded-2xl border border-slate-100 shadow-sm">
+                        <span class="text-[10px] font-black text-slate-400 uppercase tracking-widest">Status Fitur</span>
+                        <label class="relative inline-flex items-center cursor-pointer">
+                            <input type="checkbox" wire:model="enable_ukur_jarak" class="sr-only peer">
+                            <div class="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
+                        </label>
+                    </div>
                 </div>
             </div>
 

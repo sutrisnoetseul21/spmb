@@ -417,6 +417,12 @@ class FrontendRegistrationV3 extends Component
 
     public function save()
     {
+        $isPanitia = auth()->check() && auth()->user()->hasAnyRole(['superadmin', 'admin_sekolah', 'panitia', 'input_peserta']);
+        if ($isPanitia && !get_setting('enable_pendaftaran_panitia', true)) {
+            session()->flash('error', 'Mohon maaf, penginputan pendaftaran oleh panitia saat ini sedang dinonaktifkan.');
+            return;
+        }
+
         $this->validateStep();
         
         DB::beginTransaction();
@@ -669,6 +675,9 @@ class FrontendRegistrationV3 extends Component
 
         $admissionPaths = AdmissionPath::where('school_info_id', $this->school_info_id)->where('academic_year_id', $this->academic_year_id)->get();
         $selectedDasarSeleksi = $admissionPaths->firstWhere('id', $this->admission_path_id)?->dasar_seleksi;
+        
+        $isPanitia = auth()->check() && auth()->user()->hasAnyRole(['superadmin', 'admin_sekolah', 'panitia', 'input_peserta']);
+        $isBlocked = $isPanitia && !get_setting('enable_pendaftaran_panitia', true);
 
         return view('livewire.frontend-registration-v3', [
             'admissionPaths' => $admissionPaths,
@@ -679,6 +688,7 @@ class FrontendRegistrationV3 extends Component
                                 ->take(100)
                                 ->get(),
             'registrationDates' => $registrationDates,
+            'isBlocked' => $isBlocked
         ]);
     }
 

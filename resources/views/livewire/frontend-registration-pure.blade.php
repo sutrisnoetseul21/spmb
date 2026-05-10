@@ -1,4 +1,17 @@
 <div class="wizard-container">
+    @if($isBlocked)
+        <div class="step-content text-center py-12 animate-in fade-in zoom-in duration-500">
+            <div style="font-size: 5rem; margin-bottom: 2rem;">🛑</div>
+            <h3 class="step-title" style="margin-bottom: 1rem;">Fitur Pendaftaran Panitia Ditutup</h3>
+            <p style="color: #64748b; font-weight: 500; max-width: 28rem; margin: 0 auto 2.5rem; line-height: 1.6;">
+                Mohon maaf, penginputan data siswa baru oleh panitia saat ini dinonaktifkan sementara oleh Admin. Silakan hubungi koordinator pendaftaran untuk informasi lebih lanjut.
+            </p>
+            <a href="{{ route('dashboard-panitia') }}" style="display: inline-flex; align-items: center; gap: 0.75rem; padding: 0.9rem 2rem; border-radius: 1.25rem; background: #1e293b; color: white; font-weight: 800; font-size: 0.95rem; text-decoration: none; transition: all 0.2s;">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+                Kembali ke Beranda
+            </a>
+        </div>
+    @else
     <!-- Stepper Navigation -->
     <div class="wizard-stepper">
         @for($i = 1; $i <= $totalSteps; $i++)
@@ -567,6 +580,7 @@
             </button>
         @endif
     </div>
+    @endif
 
     <style>
         .alert-danger { background: #fee2e2; border: 1px solid #ef4444; color: #b91c1c; padding: 1rem; border-radius: 1rem; font-weight: 600; font-size: 0.9rem; }

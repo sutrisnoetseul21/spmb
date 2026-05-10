@@ -95,6 +95,11 @@ class UkurJarak extends Component
 
     public function save()
     {
+        if (!get_setting('enable_ukur_jarak', true)) {
+            session()->flash('error', 'Mohon maaf, fitur ukur jarak saat ini sedang dinonaktifkan oleh Admin.');
+            return;
+        }
+
         $this->validate();
 
         DB::beginTransaction();
@@ -250,6 +255,7 @@ class UkurJarak extends Component
                                 
         return view('livewire.panitia.ukur-jarak', [
             'schoolsOfOrigin' => $schoolsOfOrigin,
+            'isBlocked' => !get_setting('enable_ukur_jarak', true)
         ]);
     }
 }

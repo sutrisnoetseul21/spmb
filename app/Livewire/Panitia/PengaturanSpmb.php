@@ -65,6 +65,8 @@ class PengaturanSpmb extends Component
     public $reg_no_prefix_mandiri = '';
     public $enable_peringkat = true;
     public $enable_pendaftaran_mandiri = true;
+    public $enable_pendaftaran_panitia = true;
+    public $enable_ukur_jarak = true;
 
     protected $rules = [
         'nama_sekolah' => 'required|min:5',
@@ -133,6 +135,8 @@ class PengaturanSpmb extends Component
         $this->reg_no_prefix_mandiri = AppSetting::where('key', 'reg_no_prefix_mandiri')->first()?->value ?? '';
         $this->enable_peringkat = AppSetting::where('key', 'enable_peringkat')->first()?->value != '0'; // Default true
         $this->enable_pendaftaran_mandiri = AppSetting::where('key', 'enable_pendaftaran_mandiri')->first()?->value != '0'; // Default true
+        $this->enable_pendaftaran_panitia = AppSetting::where('key', 'enable_pendaftaran_panitia')->first()?->value != '0'; // Default true
+        $this->enable_ukur_jarak = AppSetting::where('key', 'enable_ukur_jarak')->first()?->value != '0'; // Default true
     }
 
     public function setTab($tab)
@@ -424,6 +428,11 @@ class PengaturanSpmb extends Component
         AppSetting::updateOrCreate(['key' => 'reg_no_auto_mandiri'], ['value' => $this->reg_no_auto_mandiri ? '1' : '0', 'type' => 'boolean']);
         AppSetting::updateOrCreate(['key' => 'reg_no_prefix_mandiri'], ['value' => $this->reg_no_prefix_mandiri, 'type' => 'string']);
         
+        \Illuminate\Support\Facades\Cache::forget('app_setting_reg_no_auto');
+        \Illuminate\Support\Facades\Cache::forget('app_setting_reg_no_prefix');
+        \Illuminate\Support\Facades\Cache::forget('app_setting_reg_no_auto_mandiri');
+        \Illuminate\Support\Facades\Cache::forget('app_setting_reg_no_prefix_mandiri');
+
         session()->flash('success', 'Pengaturan sistem aplikasi berhasil disimpan!');
     }
 
@@ -431,8 +440,14 @@ class PengaturanSpmb extends Component
     {
         AppSetting::updateOrCreate(['key' => 'enable_peringkat'], ['value' => $this->enable_peringkat ? '1' : '0', 'type' => 'boolean']);
         AppSetting::updateOrCreate(['key' => 'enable_pendaftaran_mandiri'], ['value' => $this->enable_pendaftaran_mandiri ? '1' : '0', 'type' => 'boolean']);
+        AppSetting::updateOrCreate(['key' => 'enable_pendaftaran_panitia'], ['value' => $this->enable_pendaftaran_panitia ? '1' : '0', 'type' => 'boolean']);
+        AppSetting::updateOrCreate(['key' => 'enable_ukur_jarak'], ['value' => $this->enable_ukur_jarak ? '1' : '0', 'type' => 'boolean']);
         
-        // Simpan ke cache agar langsung terasa efeknya jika ada pengecekan cache
+        // Bersihkan cache spesifik sesuai helper get_setting
+        \Illuminate\Support\Facades\Cache::forget('app_setting_enable_peringkat');
+        \Illuminate\Support\Facades\Cache::forget('app_setting_enable_pendaftaran_mandiri');
+        \Illuminate\Support\Facades\Cache::forget('app_setting_enable_pendaftaran_panitia');
+        \Illuminate\Support\Facades\Cache::forget('app_setting_enable_ukur_jarak');
         \Illuminate\Support\Facades\Cache::forget('settings'); 
         
         session()->flash('success', 'Pengaturan fitur baru berhasil diperbarui!');

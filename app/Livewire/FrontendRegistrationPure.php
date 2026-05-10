@@ -237,6 +237,12 @@ class FrontendRegistrationPure extends Component
 
     public function save()
     {
+        $isPanitia = auth()->check() && auth()->user()->hasAnyRole(['superadmin', 'admin_sekolah', 'panitia', 'input_peserta']);
+        if ($isPanitia && !get_setting('enable_pendaftaran_panitia', true)) {
+            session()->flash('error', 'Mohon maaf, penginputan pendaftaran oleh panitia saat ini sedang dinonaktifkan.');
+            return;
+        }
+
         $this->validate(); // Now this will use rules() method
 
         try {
@@ -355,10 +361,14 @@ class FrontendRegistrationPure extends Component
             if ($schedule->tgl_pendaftaran_3) $registrationDates[$schedule->tgl_pendaftaran_3->format('Y-m-d')] = $schedule->tgl_pendaftaran_3->locale('id')->isoFormat('dddd, D MMMM YYYY');
         }
 
+        $isPanitia = auth()->check() && auth()->user()->hasAnyRole(['superadmin', 'admin_sekolah', 'panitia', 'input_peserta']);
+        $isBlocked = $isPanitia && !get_setting('enable_pendaftaran_panitia', true);
+
         return view('livewire.frontend-registration-pure', [
             'admissionPaths' => AdmissionPath::where('school_info_id', $this->school_info_id)->where('academic_year_id', $this->academic_year_id)->get(),
             'schoolsOfOrigin' => SchoolOfOrigin::orderBy('nama')->get(),
             'registrationDates' => $registrationDates,
+            'isBlocked' => $isBlocked
         ]);
     }
 }
