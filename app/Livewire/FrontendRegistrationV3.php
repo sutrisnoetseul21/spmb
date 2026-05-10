@@ -437,20 +437,32 @@ class FrontendRegistrationV3 extends Component
         DB::beginTransaction();
         try {
             if ($this->isAutoNumbering) {
-                // Generate next number based on prefix + sequence
+                // Generate next number based on the HIGHEST existing registration number string
                 $lastStudent = Student::where('academic_year_id', $this->academic_year_id)
                     ->where('no_pendaftaran', 'like', $this->autoNumberPrefix . '%')
-                    ->orderBy('id', 'desc')
+                    ->orderBy('no_pendaftaran', 'desc') // Order by number string, not ID
                     ->first();
                 
                 $nextNumber = 1;
                 if ($lastStudent) {
                     $lastNo = str_replace($this->autoNumberPrefix, '', $lastStudent->no_pendaftaran);
-                    // Extract numeric part in case there's any non-numeric suffix
                     preg_match('/\d+/', $lastNo, $matches);
                     $nextNumber = isset($matches[0]) ? (int)$matches[0] + 1 : 1;
                 }
-                $this->no_pendaftaran = $this->autoNumberPrefix . str_pad($nextNumber, 3, '0', STR_PAD_LEFT);
+
+                // Safety loop to ensure uniqueness
+                while (true) {
+                    $candidateNo = $this->autoNumberPrefix . str_pad($nextNumber, 3, '0', STR_PAD_LEFT);
+                    $exists = Student::where('no_pendaftaran', $candidateNo)
+                        ->where('academic_year_id', $this->academic_year_id)
+                        ->exists();
+                    
+                    if (!$exists) {
+                        $this->no_pendaftaran = $candidateNo;
+                        break;
+                    }
+                    $nextNumber++;
+                }
             }
 
             $googleData = session('google_auth_data');
