@@ -178,7 +178,9 @@
                     @elseif($currentTab !== 'deleted')
                         <th class="px-6 py-4 text-xs font-extrabold text-slate-500 uppercase tracking-widest">Asal Sekolah</th>
                         <th class="px-6 py-4 text-xs font-extrabold text-slate-500 uppercase tracking-widest">Jalur</th>
+                        <th class="px-6 py-4 text-xs font-extrabold text-slate-500 uppercase tracking-widest">Jarak / Nilai</th>
                         <th class="px-6 py-4 text-xs font-extrabold text-slate-500 uppercase tracking-widest">Status</th>
+                        <th class="px-6 py-4 text-xs font-extrabold text-slate-500 uppercase tracking-widest">Penginput</th>
                     @else
                         <th class="px-6 py-4 text-xs font-extrabold text-slate-500 uppercase tracking-widest">Asal Sekolah</th>
                         <th class="px-6 py-4 text-xs font-extrabold text-slate-500 uppercase tracking-widest">Alasan Hapus</th>
@@ -231,6 +233,15 @@
                                         {{ $participant->admissionPath?->nama ?? '-' }}
                                     </span>
                                 </td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm font-black text-slate-800">
+                                    @if($participant->admissionPath?->dasar_seleksi === 'jarak')
+                                        {{ number_format($participant->jarak_sekolah_meter, 0, ',', '.') }} <span class="text-slate-500 text-[10px] uppercase">m</span>
+                                    @elseif($participant->admissionPath?->dasar_seleksi === 'nilai')
+                                        {{ number_format($participant->grade?->skor_akhir ?? 0, 2, ',', '.') }}
+                                    @else
+                                        -
+                                    @endif
+                                </td>
                                 <td class="px-6 py-4 whitespace-nowrap">
                                     @php
                                         $statusClass = match($participant->status_seleksi) {
@@ -245,6 +256,9 @@
                                     <span class="inline-flex items-center px-3 py-1 rounded-full text-[11px] font-extrabold border {{ $statusClass }} uppercase tracking-tight">
                                         {{ $this->statusLabel($participant->status_seleksi) }}
                                     </span>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap text-[11px] text-slate-500 font-bold uppercase tracking-tighter">
+                                    {{ $participant->createdBy?->name ?? 'Siswa/Mandiri' }}
                                 </td>
                             @else
                                 <td class="px-6 py-4 whitespace-nowrap text-sm text-rose-600 font-bold italic">
@@ -268,6 +282,7 @@
                                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
                                             </button>
 
+                                            @if($this->canEdit($participant))
                                             <a href="{{ url('/ukur-jarak?id=' . $participant->id) }}" class="p-2 bg-amber-400 hover:bg-amber-500 text-slate-900 rounded-lg shadow-sm transform hover:-translate-y-0.5 transition-all" title="Edit Jarak">
                                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
                                             </a>
@@ -275,16 +290,20 @@
                                             <a href="{{ route('pendaftaran.berkas', $participant) }}" class="p-2 bg-indigo-500 hover:bg-indigo-600 text-white rounded-lg shadow-sm transform hover:-translate-y-0.5 transition-all" title="Manajemen Berkas">
                                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12.75V12A2.25 2.25 0 014.5 9.75h15A2.25 2.25 0 0121.75 12v.75m-8.69-6.44l-2.12-2.12a1.5 1.5 0 00-1.061-.44H4.5A2.25 2.25 0 002.25 6v12a2.25 2.25 0 002.25 2.25h15A2.25 2.25 0 0021.75 18V9a2.25 2.25 0 00-2.25-2.25h-5.379a1.5 1.5 0 01-1.06-.44z" /></svg>
                                             </a>
+                                            @endif
 
+                                            @if($this->canDelete($participant))
                                             <button type="button" wire:click="deleteParticipant({{ $participant->id }})" class="p-2 bg-rose-500 hover:bg-rose-600 text-white rounded-lg shadow-sm transform hover:-translate-y-0.5 transition-all" title="Hapus Data">
                                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
                                             </button>
+                                            @endif
 
                                             <a href="{{ route('admin.students.print-ukur-jarak', $participant) }}" target="_blank" class="p-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg shadow-sm transform hover:-translate-y-0.5 transition-all" title="Cetak Bukti Jarak">
                                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 6.75V15m6-6v8.25m.503 3.498l4.875-2.437c.381-.19.622-.58.622-1.006V4.82c0-.836-.88-1.38-1.628-1.006l-3.869 1.934c-.317.159-.69.159-1.006 0L9.503 3.252a1.125 1.125 0 00-1.006 0L3.622 5.689C3.24 5.88 3 6.27 3 6.695V19.18c0 .836.88 1.38 1.628 1.006l3.869-1.934c.317-.159.69-.159 1.006 0l4.994 2.497c.317.158.69.158 1.006 0z"/></svg>
                                             </a>
                                         @endif
                                     @else
+                                        @if(auth()->user()->hasAnyRole(['superadmin', 'admin_sekolah']))
                                         <button 
                                             type="button" 
                                             wire:click="openStatusModal({{ $participant->id }})" 
@@ -293,11 +312,13 @@
                                         >
                                             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V1M17.5 2.5l-10 10L15 15l10-10z"/></svg>
                                         </button>
+                                        @endif
 
                                         <a href="{{ route('pendaftaran.view', $participant) }}" class="p-2 bg-blue-500 hover:bg-blue-600 text-white rounded-lg shadow-sm transform hover:-translate-y-0.5 transition-all" title="Lihat Detail">
                                             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
                                         </a>
 
+                                        @if($this->canEdit($participant))
                                         <a 
                                             href="{{ route('pendaftaran.berkas', $participant) }}" 
                                             class="p-2 bg-indigo-500 hover:bg-indigo-600 text-white rounded-lg shadow-sm transform hover:-translate-y-0.5 transition-all" 
@@ -309,7 +330,9 @@
                                         <a href="{{ route('pendaftaran.edit', $participant) }}" class="p-2 bg-amber-400 hover:bg-amber-500 text-slate-900 rounded-lg shadow-sm transform hover:-translate-y-0.5 transition-all" title="Edit Data">
                                             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
                                         </a>
+                                        @endif
 
+                                        @if($this->canDelete($participant))
                                         <button 
                                             type="button" 
                                             wire:click="deleteParticipant({{ $participant->id }})" 
@@ -318,6 +341,7 @@
                                         >
                                             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
                                         </button>
+                                        @endif
 
                                         <a href="{{ route('admin.students.print', $participant) }}" target="_blank" class="p-2 bg-slate-600 hover:bg-slate-700 text-white rounded-lg shadow-sm transform hover:-translate-y-0.5 transition-all" title="Cetak Berkas">
                                             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>

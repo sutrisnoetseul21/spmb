@@ -175,16 +175,12 @@ class FrontendParticipantList extends Component
     {
         $user = auth()->user();
         
-        // Superadmin can delete
-        if ($user->hasRole('superadmin')) return true;
+        // Superadmin and Admin Sekolah can delete
+        if ($user->hasAnyRole(['superadmin', 'admin_sekolah'])) return true;
         
         // Inputer can delete if they created it
         if ($user->hasRole('input_peserta') && $student->created_by === $user->id) return true;
         
-        // Admin sekolah can delete if it's ukur_jarak (draft and no path) and not used
-        if ($user->hasRole('admin_sekolah') && $student->is_ukur_jarak && !$student->is_ukur_jarak_used) return true;
-
-        // Admin sekolah CANNOT delete (as per instructions) for normal students
         return false;
     }
 
