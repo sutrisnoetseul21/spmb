@@ -32,7 +32,8 @@ class PengaturanSpmb extends Component
 
     // Tab: Jadwal
     public $scheduleId;
-    public $tgl_pendaftaran_1, $tgl_pendaftaran_2, $tgl_pendaftaran_3;
+    public $tgl_pendaftaran_1, $tgl_pendaftaran_2, $tgl_pendaftaran_3, $tgl_pendaftaran_4;
+    public $tgl_ukur_jarak_1, $tgl_ukur_jarak_2;
     public $tgl_analisis_mulai, $tgl_analisis_selesai;
     public $tgl_pengumuman;
     public $tgl_daftar_ulang_1, $tgl_daftar_ulang_2;
@@ -121,6 +122,9 @@ class PengaturanSpmb extends Component
                 $this->tgl_pendaftaran_1 = $schedule->tgl_pendaftaran_1?->format('Y-m-d');
                 $this->tgl_pendaftaran_2 = $schedule->tgl_pendaftaran_2?->format('Y-m-d');
                 $this->tgl_pendaftaran_3 = $schedule->tgl_pendaftaran_3?->format('Y-m-d');
+                $this->tgl_pendaftaran_4 = $schedule->tgl_pendaftaran_4?->format('Y-m-d');
+                $this->tgl_ukur_jarak_1 = $schedule->tgl_ukur_jarak_1?->format('Y-m-d');
+                $this->tgl_ukur_jarak_2 = $schedule->tgl_ukur_jarak_2?->format('Y-m-d');
                 $this->tgl_analisis_mulai = $schedule->tgl_analisis_mulai?->format('Y-m-d');
                 $this->tgl_analisis_selesai = $schedule->tgl_analisis_selesai?->format('Y-m-d');
                 $this->tgl_pengumuman = $schedule->tgl_pengumuman?->format('Y-m-d');
@@ -229,6 +233,9 @@ class PengaturanSpmb extends Component
                 'tgl_pendaftaran_1' => $this->tgl_pendaftaran_1,
                 'tgl_pendaftaran_2' => $this->tgl_pendaftaran_2,
                 'tgl_pendaftaran_3' => $this->tgl_pendaftaran_3,
+                'tgl_pendaftaran_4' => $this->tgl_pendaftaran_4,
+                'tgl_ukur_jarak_1' => $this->tgl_ukur_jarak_1,
+                'tgl_ukur_jarak_2' => $this->tgl_ukur_jarak_2,
                 'tgl_analisis_mulai' => $this->tgl_analisis_mulai,
                 'tgl_analisis_selesai' => $this->tgl_analisis_selesai,
                 'tgl_pengumuman' => $this->tgl_pengumuman,

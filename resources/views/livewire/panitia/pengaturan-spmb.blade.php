@@ -223,9 +223,9 @@
                 <div class="p-6 bg-slate-50 rounded-3xl border-2 border-slate-200 space-y-6">
                     <h4 class="text-xs font-black text-amber-600 uppercase tracking-widest flex items-center gap-2">
                         <span class="w-2 h-2 bg-amber-600 rounded-full"></span>
-                        Tahap Pendaftaran (3 Hari)
+                        Tahap Pendaftaran (4 Hari)
                     </h4>
-                    <div class="grid grid-cols-3 gap-4">
+                    <div class="grid grid-cols-4 gap-4">
                         <div>
                             <label class="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1.5 ml-1">Hari Ke-1</label>
                             <input type="date" wire:model="tgl_pendaftaran_1" class="w-full px-3 py-3 bg-white border-2 border-slate-300 focus:border-amber-500 rounded-2xl font-bold text-xs transition-all">
@@ -237,6 +237,28 @@
                         <div>
                             <label class="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1.5 ml-1">Hari Ke-3</label>
                             <input type="date" wire:model="tgl_pendaftaran_3" class="w-full px-3 py-3 bg-white border-2 border-slate-300 focus:border-amber-500 rounded-2xl font-bold text-xs transition-all">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1.5 ml-1">Hari Ke-4</label>
+                            <input type="date" wire:model="tgl_pendaftaran_4" class="w-full px-3 py-3 bg-white border-2 border-slate-300 focus:border-amber-500 rounded-2xl font-bold text-xs transition-all">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Group 1.5: Ukur Jarak -->
+                <div class="p-6 bg-slate-50 rounded-3xl border-2 border-slate-200 space-y-6">
+                    <h4 class="text-xs font-black text-blue-600 uppercase tracking-widest flex items-center gap-2">
+                        <span class="w-2 h-2 bg-blue-600 rounded-full"></span>
+                        Jadwal Ukur Jarak (2 Hari)
+                    </h4>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1.5 ml-1">Hari Ke-1</label>
+                            <input type="date" wire:model="tgl_ukur_jarak_1" class="w-full px-3 py-3 bg-white border-2 border-slate-300 focus:border-blue-500 rounded-2xl font-bold text-xs transition-all">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1.5 ml-1">Hari Ke-2</label>
+                            <input type="date" wire:model="tgl_ukur_jarak_2" class="w-full px-3 py-3 bg-white border-2 border-slate-300 focus:border-blue-500 rounded-2xl font-bold text-xs transition-all">
                         </div>
                     </div>
                 </div>
