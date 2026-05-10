@@ -181,6 +181,28 @@
     ];
     $hari = $hariIndo[$tglMendaftar->format('l')];
     $tanggalFormatted = $tglMendaftar->day . ' ' . $bulanIndo[$tglMendaftar->month] . ' ' . $tglMendaftar->year;
+
+    $cleanText = function($text) {
+        if (!$text || $text === '-') return '-';
+        // 1. Remove prefix like "05) "
+        $text = preg_replace('/^\d+\)\s*/', '', $text);
+        
+        // 2. Handle income format
+        if (str_contains($text, 'Rp.')) {
+            $text = str_replace('Rp.', '', $text);
+            $text = str_replace('.000.000', ' jt', $text);
+            $text = str_replace('.000', ' rb', $text);
+            $text = str_replace('000.000', ' jt', $text); // fallback for non-dot
+            $text = str_replace('000', ' rb', $text);
+            
+            // "5 jt-20 jt" -> "5-20 jt"
+            if (substr_count($text, ' jt') > 1) {
+                $text = preg_replace('/ jt(?=.* jt)/', '', $text);
+            }
+        }
+        
+        return $text;
+    };
 @endphp
 
 <div class="page">
@@ -371,9 +393,9 @@
                 <tr><td class="label-cell">1. Nama Ayah</td><td class="colon-cell">:</td><td>{{ $student->parent->nama_ayah ?? '-' }}</td></tr>
                 <tr><td>2. Tahun Lahir</td><td>:</td><td>{{ $student->parent->tahun_lahir_ayah ?? '-' }}</td></tr>
                 <tr><td>3. NIK Ayah</td><td>:</td><td>{{ $student->parent->nik_ayah ?? '-' }}</td></tr>
-                <tr><td>4. Pendidikan</td><td>:</td><td>{{ $student->parent->pendidikan_ayah ?? '-' }}</td></tr>
-                <tr><td>5. Pekerjaan</td><td>:</td><td>{{ $student->parent->pekerjaan_ayah ?? '-' }}</td></tr>
-                <tr><td>6. Penghasilan</td><td>:</td><td>{{ $student->parent->penghasilan_ayah ?? '-' }}</td></tr>
+                <tr><td>4. Pendidikan</td><td>:</td><td>{{ $cleanText($student->parent->pendidikan_ayah) }}</td></tr>
+                <tr><td>5. Pekerjaan</td><td>:</td><td>{{ $cleanText($student->parent->pekerjaan_ayah) }}</td></tr>
+                <tr><td>6. Penghasilan</td><td>:</td><td>{{ $cleanText($student->parent->penghasilan_ayah) }}</td></tr>
             </table>
         </div>
         <div style="flex: 1;">
@@ -382,9 +404,9 @@
                 <tr><td class="label-cell">1. Nama Ibu</td><td class="colon-cell">:</td><td>{{ $student->parent->nama_ibu ?? '-' }}</td></tr>
                 <tr><td>2. Tahun Lahir</td><td>:</td><td>{{ $student->parent->tahun_lahir_ibu ?? '-' }}</td></tr>
                 <tr><td>3. NIK Ibu</td><td>:</td><td>{{ $student->parent->nik_ibu ?? '-' }}</td></tr>
-                <tr><td>4. Pendidikan</td><td>:</td><td>{{ $student->parent->pendidikan_ibu ?? '-' }}</td></tr>
-                <tr><td>5. Pekerjaan</td><td>:</td><td>{{ $student->parent->pekerjaan_ibu ?? '-' }}</td></tr>
-                <tr><td>6. Penghasilan</td><td>:</td><td>{{ $student->parent->penghasilan_ibu ?? '-' }}</td></tr>
+                <tr><td>4. Pendidikan</td><td>:</td><td>{{ $cleanText($student->parent->pendidikan_ibu) }}</td></tr>
+                <tr><td>5. Pekerjaan</td><td>:</td><td>{{ $cleanText($student->parent->pekerjaan_ibu) }}</td></tr>
+                <tr><td>6. Penghasilan</td><td>:</td><td>{{ $cleanText($student->parent->penghasilan_ibu) }}</td></tr>
             </table>
         </div>
     </div>
