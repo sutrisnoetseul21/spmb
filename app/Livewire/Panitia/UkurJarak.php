@@ -93,6 +93,21 @@
         }
     }
  
+    public function selectSchool($id)
+    {
+        $school = SchoolOfOrigin::find($id);
+        if ($school) {
+            $this->school_of_origin_id = $school->id;
+            $this->searchOriginSchool = $school->nama;
+        }
+    }
+
+    public function clearSchool()
+    {
+        $this->school_of_origin_id = null;
+        $this->searchOriginSchool = '';
+    }
+
     private function resetForm()
     {
         $this->reset([
@@ -143,7 +158,7 @@
     {
         $user = auth()->user();
         if ($user->hasAnyRole(['superadmin', 'admin_sekolah'])) return true;
-        if ($user->hasRole('input_peserta') && $student->created_by === $user->id) return true;
+        if ($user->hasAnyRole(['panitia', 'input_peserta']) && $student->created_by === $user->id) return true;
         return false;
     }
 
@@ -151,7 +166,7 @@
     {
         $user = auth()->user();
         if ($user->hasAnyRole(['superadmin', 'admin_sekolah'])) return true;
-        if ($user->hasRole('input_peserta') && $student->created_by === $user->id) return true;
+        if ($user->hasAnyRole(['panitia', 'input_peserta']) && $student->created_by === $user->id) return true;
         return false;
     }
 
@@ -260,7 +275,7 @@
                       ->orWhere('nik', 'like', '%' . $this->search . '%')
                       ->orWhere('nisn', 'like', '%' . $this->search . '%');
                 })
-                ->with(['schoolOfOrigin', 'documents'])
+                ->with(['schoolOfOrigin', 'documents', 'createdBy'])
                 ->latest()
                 ->paginate($this->perPage);
  

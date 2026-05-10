@@ -270,15 +270,20 @@
                                     </div>
                                 @else
                                     <div class="relative" x-data="{ open: false }" @click.away="open = false">
-                                        <div class="relative group">
-                                            <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-slate-400 group-focus-within:text-blue-500">
-                                                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                                        <div class="flex gap-2">
+                                            <div class="relative group flex-1">
+                                                <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-slate-400 group-focus-within:text-blue-500">
+                                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                                                </div>
+                                                <input type="text" 
+                                                    wire:model.live.debounce.300ms="searchOriginSchool"
+                                                    @focus="open = true"
+                                                    placeholder="Ketik Nama Sekolah..."
+                                                    class="w-full pl-11 pr-4 py-3.5 bg-slate-50 border-2 border-slate-100 focus:bg-white focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 rounded-2xl font-bold text-sm transition-all @error('school_of_origin_id') border-red-300 bg-red-50 @enderror">
                                             </div>
-                                            <input type="text" 
-                                                wire:model.live.debounce.300ms="searchOriginSchool"
-                                                @focus="open = true"
-                                                placeholder="Ketik Nama Sekolah..."
-                                                class="w-full pl-11 pr-4 py-3.5 bg-slate-50 border-2 border-slate-100 focus:bg-white focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 rounded-2xl font-bold text-sm transition-all @error('school_of_origin_id') border-red-300 bg-red-50 @enderror">
+                                            <button type="button" wire:click="$set('showQuickSchoolModal', true)" class="flex-shrink-0 w-[54px] h-[54px] bg-indigo-50 text-indigo-600 rounded-2xl border-2 border-indigo-100 flex items-center justify-center hover:bg-indigo-100 transition-all shadow-sm group-hover:scale-105 active:scale-95" title="Tambah Sekolah Baru">
+                                                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path d="M12 4v16m8-8H4"/></svg>
+                                            </button>
                                         </div>
                                         
                                         <div x-show="open" class="absolute z-50 w-full mt-2 bg-white border-2 border-slate-100 rounded-2xl shadow-2xl max-h-64 overflow-y-auto">
