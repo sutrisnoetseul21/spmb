@@ -7,7 +7,7 @@
     <style>
         @page {
             size: A4;
-            margin: 1.5cm 2cm;
+            margin: 1.5cm 2cm 2cm 2cm;
         }
 
         * {
@@ -139,6 +139,7 @@
         /* === BIODATA === */
         .biodata {
             margin-bottom: 16px;
+            break-inside: avoid;
         }
 
         .biodata table {
@@ -169,6 +170,7 @@
         /* === TTD AREA === */
         .ttd-area {
             margin-top: 24px;
+            break-inside: avoid;
         }
 
         .ttd-row {
@@ -215,8 +217,9 @@
 
         /* === LAMPIRAN FOTO === */
         .lampiran {
-            margin-top: 24px;
+            margin-top: 20px;
             text-align: center;
+            break-inside: avoid;
         }
 
         .lampiran .lampiran-title {
@@ -229,7 +232,7 @@
 
         .lampiran .foto-container {
             width: 100%;
-            height: 450px;
+            height: 400px;
             overflow: hidden;
             border: 1px solid #000;
             display: flex;
