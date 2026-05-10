@@ -180,7 +180,7 @@ class RekapLaporan extends Component
                         ->whereIn(DB::raw('DATE(tanggal_mendaftar)'), $scheduledDates)
                         ->when($date, fn($q) => $q->whereDate('tanggal_mendaftar', $date));
                     if ($range->min_distance !== null) $q->where('jarak_sekolah_meter', '>=', $range->min_distance);
-                    if ($range->max_distance !== null) $q->where('jarak_sekolah_meter', '<', $range->max_distance);
+                    if ($range->max_distance !== null) $q->where('jarak_sekolah_meter', '<=', $range->max_distance);
                     
                     $stats[] = ['name' => $range->name, 'count' => $q->count()];
                 }
@@ -194,7 +194,7 @@ class RekapLaporan extends Component
                            ->when($date, fn($d) => $d->whereDate('tanggal_mendaftar', $date));
                     });
                     if ($range->min_score !== null) $q->where('skor_akhir', '>=', $range->min_score);
-                    if ($range->max_score !== null) $q->where('skor_akhir', '<', $range->max_score);
+                    if ($range->max_score !== null) $q->where('skor_akhir', '<=', $range->max_score);
                     
                     $stats[] = ['name' => $range->name, 'count' => $q->count()];
                 }

@@ -99,7 +99,7 @@ class SummaryReportPrintController extends Controller
                     }
 
                     if ($range->max_distance !== null) {
-                        $query->where('jarak_sekolah_meter', '<', $range->max_distance);
+                        $query->where('jarak_sekolah_meter', '<=', $range->max_distance);
                     }
 
                     $stats[] = [
@@ -124,7 +124,7 @@ class SummaryReportPrintController extends Controller
                     }
 
                     if ($range->max_score !== null) {
-                        $query->where('skor_akhir', '<', $range->max_score);
+                        $query->where('skor_akhir', '<=', $range->max_score);
                     }
 
                     $stats[] = [
