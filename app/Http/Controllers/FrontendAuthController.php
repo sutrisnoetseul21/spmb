@@ -4,12 +4,16 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use App\Traits\HasMathCaptcha;
+use App\Traits\HasCloudflareTurnstile;
 
 class FrontendAuthController extends Controller
 {
+    use HasMathCaptcha, HasCloudflareTurnstile;
     public function showLoginForm()
     {
-        return view('auth.login-panitia');
+        $math_question = $this->generateMathCaptcha();
+        return view('auth.login-panitia', compact('math_question'));
     }
 
     public function login(Request $request)
@@ -17,9 +21,28 @@ class FrontendAuthController extends Controller
         $credentials = $request->validate([
             'email' => ['required', 'email'],
             'password' => ['required'],
+            'captcha' => ['required', 'numeric'],
+            'cf-turnstile-response' => [config('services.cloudflare.secret_key') ? 'required' : 'nullable'],
         ]);
 
-        if (Auth::attempt($credentials, $request->boolean('remember'))) {
+        if (config('services.cloudflare.secret_key') && !$this->verifyTurnstile($request->input('cf-turnstile-response'))) {
+            return back()->withErrors([
+                'captcha' => 'Verifikasi keamanan (Turnstile) gagal. Silakan coba lagi.',
+            ])->withInput();
+        }
+
+        if (!$this->verifyMathCaptcha($request->captcha)) {
+            return back()->withErrors([
+                'captcha' => 'Jawaban perhitungan salah. Silakan coba lagi.',
+            ])->withInput();
+        }
+
+        $authCredentials = [
+            'email' => $credentials['email'],
+            'password' => $credentials['password'],
+        ];
+
+        if (Auth::attempt($authCredentials, $request->boolean('remember'))) {
             $request->session()->regenerate();
 
             $user = Auth::user();

@@ -39,7 +39,7 @@ class AdminPanelProvider extends PanelProvider
                     ->url('/dashboard-panitia')
                     ->icon('heroicon-o-squares-2x2'),
             ])
-            ->login()
+            ->login(\App\Filament\Pages\Auth\CustomLogin::class)
             ->brandLogo(fn () => new \Illuminate\Support\HtmlString('
                 <div class="flex items-center gap-3">
                     ' . (get_setting('site_logo') ? '<img src="' . asset('storage/' . get_setting('site_logo')) . '" alt="Logo" class="fi-logo h-10">' : '') . '
@@ -57,6 +57,12 @@ class AdminPanelProvider extends PanelProvider
             ->renderHook(
                 'panels::head.done',
                 fn (): string => '<link rel="stylesheet" href="' . asset('resources/css/filament-custom.css') . '">',
+            )
+            ->renderHook(
+                'panels::body.start',
+                fn (): string => config('services.cloudflare.site_key') 
+                    ? '<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>' 
+                    : '',
             )
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\\Filament\\Resources')
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\\Filament\\Pages')

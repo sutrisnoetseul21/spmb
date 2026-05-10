@@ -124,6 +124,9 @@
             color: var(--primary);
         }
     </style>
+    @if(config('services.cloudflare.site_key'))
+        <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+    @endif
 </head>
 <body>
     <div class="login-container">
@@ -155,6 +158,20 @@
             <div class="form-group" style="display: flex; align-items: center; gap: 0.5rem;">
                 <input type="checkbox" id="remember" name="remember" style="width: 1rem; height: 1rem; accent-color: var(--primary);">
                 <label for="remember" style="font-size: 0.875rem; color: #475569;">Ingat saya</label>
+            </div>
+
+            @if(config('services.cloudflare.site_key'))
+                <div class="form-group" style="display: flex; justify-content: center; margin-bottom: 1rem;">
+                    <div class="cf-turnstile" data-sitekey="{{ config('services.cloudflare.site_key') }}" data-theme="light"></div>
+                </div>
+            @endif
+
+            <div class="form-group" style="padding: 1rem; background: #f1f5f9; border-radius: 0.75rem; border: 1px dashed #cbd5e1; margin-bottom: 1.5rem;">
+                <label class="form-label" for="captcha">Keamanan: <span style="color: var(--primary); font-weight: 800;">{{ $math_question }}</span></label>
+                <input class="form-input" id="captcha" type="number" name="captcha" required placeholder="Berapa hasil hitungan di atas?">
+                @error('captcha')
+                    <p style="color: #ef4444; font-size: 0.75rem; margin-top: 0.5rem; font-weight: 600;">{{ $message }}</p>
+                @enderror
             </div>
 
             <button type="submit" class="btn-submit">
