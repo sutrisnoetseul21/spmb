@@ -7,6 +7,8 @@ use App\Models\AdmissionPath;
 use App\Models\DistanceRange;
 use App\Models\ScoreRange;
 use App\Models\StudentGrade;
+use App\Models\AcademicYear;
+use App\Models\PpdbSchedule;
 use Livewire\Component;
 use Illuminate\Support\Facades\DB;
 use Carbon\Carbon;
@@ -29,11 +31,25 @@ class RekapLaporan extends Component
 
     protected function getAvailableDateOptions(): array
     {
+        $activeYear = AcademicYear::where('is_aktif', true)->first();
+        $schedule = PpdbSchedule::where('academic_year_id', $activeYear->id ?? 0)
+            ->whereNull('school_info_id')
+            ->first();
+
+        $scheduledDates = [];
+        if ($schedule) {
+            if ($schedule->tgl_pendaftaran_1) $scheduledDates[] = $schedule->tgl_pendaftaran_1->toDateString();
+            if ($schedule->tgl_pendaftaran_2) $scheduledDates[] = $schedule->tgl_pendaftaran_2->toDateString();
+            if ($schedule->tgl_pendaftaran_3) $scheduledDates[] = $schedule->tgl_pendaftaran_3->toDateString();
+        }
+
+        if (empty($scheduledDates)) return [];
+
         $user = auth()->user();
         return Student::query()
             ->when($user->school_info_id, fn ($query) => $query->where('school_info_id', $user->school_info_id))
+            ->whereIn(DB::raw('DATE(tanggal_mendaftar)'), $scheduledDates)
             ->selectRaw('DATE(tanggal_mendaftar) as report_date')
-            ->whereNotNull('tanggal_mendaftar')
             ->distinct()
             ->orderByDesc('report_date')
             ->pluck('report_date')
@@ -50,10 +66,25 @@ class RekapLaporan extends Component
         $pathId = $this->admission_path_id;
         $date = $this->selected_date;
 
+        // Get Scheduled Dates
+        $activeYear = AcademicYear::where('is_aktif', true)->first();
+        $schedule = PpdbSchedule::where('academic_year_id', $activeYear->id ?? 0)
+            ->whereNull('school_info_id')
+            ->first();
+
+        $scheduledDates = [];
+        if ($schedule) {
+            if ($schedule->tgl_pendaftaran_1) $scheduledDates[] = $schedule->tgl_pendaftaran_1->toDateString();
+            if ($schedule->tgl_pendaftaran_2) $scheduledDates[] = $schedule->tgl_pendaftaran_2->toDateString();
+            if ($schedule->tgl_pendaftaran_3) $scheduledDates[] = $schedule->tgl_pendaftaran_3->toDateString();
+        }
+
         // Base Query for Stats
         $baseQuery = Student::query()
             ->when($schoolId, fn($q) => $q->where('school_info_id', $schoolId))
             ->when($pathId, fn($q) => $q->where('admission_path_id', $pathId))
+            ->whereIn('status_seleksi', ['verified', 'accepted', 'rejected', 'reserve'])
+            ->whereIn(DB::raw('DATE(tanggal_mendaftar)'), $scheduledDates)
             ->when($date, fn($q) => $q->whereDate('tanggal_mendaftar', $date));
 
         // Available Paths for current school
@@ -68,6 +99,8 @@ class RekapLaporan extends Component
             'perempuan' => (clone $baseQuery)->where('jenis_kelamin', 'P')->count(),
             'hari_ini' => Student::query()
                 ->when($schoolId, fn($q) => $q->where('school_info_id', $schoolId))
+                ->whereIn('status_seleksi', ['verified', 'accepted', 'rejected', 'reserve'])
+                ->whereIn(DB::raw('DATE(tanggal_mendaftar)'), $scheduledDates)
                 ->whereDate('tanggal_mendaftar', today())
                 ->count(),
             'total_kuota' => $paths->sum('kuota'),
@@ -77,6 +110,8 @@ class RekapLaporan extends Component
         $dailyRaw = Student::query()
             ->when($schoolId, fn($q) => $q->where('school_info_id', $schoolId))
             ->when($pathId, fn($q) => $q->where('admission_path_id', $pathId))
+            ->whereIn('status_seleksi', ['verified', 'accepted', 'rejected', 'reserve'])
+            ->whereIn(DB::raw('DATE(tanggal_mendaftar)'), $scheduledDates)
             ->select(
                 DB::raw('DATE(tanggal_mendaftar) as date'),
                 'admission_path_id',
@@ -126,8 +161,8 @@ class RekapLaporan extends Component
 
         // 3. Distribution Stats Logic
         $distributionStats = [];
-        $distanceRanges = DistanceRange::all();
-        $scoreRanges = ScoreRange::all();
+        $distanceRanges = DistanceRange::orderBy('min_distance', 'asc')->get();
+        $scoreRanges = ScoreRange::orderBy('min_score', 'desc')->get();
 
         $pathsToReport = $pathId 
             ? AdmissionPath::where('id', $pathId)->get()
@@ -141,21 +176,25 @@ class RekapLaporan extends Component
                 $type = 'jarak';
                 foreach($distanceRanges as $range) {
                     $q = Student::where('admission_path_id', $path->id)
+                        ->whereIn('status_seleksi', ['verified', 'accepted', 'rejected', 'reserve'])
+                        ->whereIn(DB::raw('DATE(tanggal_mendaftar)'), $scheduledDates)
                         ->when($date, fn($q) => $q->whereDate('tanggal_mendaftar', $date));
                     if ($range->min_distance !== null) $q->where('jarak_sekolah_meter', '>=', $range->min_distance);
-                    if ($range->max_distance !== null) $q->where('jarak_sekolah_meter', '<', $range->max_distance);
+                    if ($range->max_distance !== null) $q->where('jarak_sekolah_meter', '<=', $range->max_distance);
                     
                     $stats[] = ['name' => $range->name, 'count' => $q->count()];
                 }
             } elseif ($path->dasar_seleksi === 'nilai') {
                 $type = 'nilai';
                 foreach($scoreRanges as $range) {
-                    $q = StudentGrade::whereHas('student', function($sq) use ($path, $date) {
+                    $q = StudentGrade::whereHas('student', function($sq) use ($path, $date, $scheduledDates) {
                         $sq->where('admission_path_id', $path->id)
+                           ->whereIn('status_seleksi', ['verified', 'accepted', 'rejected', 'reserve'])
+                           ->whereIn(DB::raw('DATE(tanggal_mendaftar)'), $scheduledDates)
                            ->when($date, fn($d) => $d->whereDate('tanggal_mendaftar', $date));
                     });
                     if ($range->min_score !== null) $q->where('skor_akhir', '>=', $range->min_score);
-                    if ($range->max_score !== null) $q->where('skor_akhir', '<', $range->max_score);
+                    if ($range->max_score !== null) $q->where('skor_akhir', '<=', $range->max_score);
                     
                     $stats[] = ['name' => $range->name, 'count' => $q->count()];
                 }
@@ -163,8 +202,28 @@ class RekapLaporan extends Component
                 $stats[] = [
                     'name' => 'Pendaftar',
                     'count' => Student::where('admission_path_id', $path->id)
+                        ->whereIn('status_seleksi', ['verified', 'accepted', 'rejected', 'reserve'])
+                        ->whereIn(DB::raw('DATE(tanggal_mendaftar)'), $scheduledDates)
                         ->when($date, fn($q) => $q->whereDate('tanggal_mendaftar', $date))
+                        ->when($schoolId, fn($q) => $q->where('school_info_id', $schoolId))
                         ->count()
+                ];
+            }
+
+            // Calculate "Lainnya" for consistent totals
+            $totalInPath = Student::where('admission_path_id', $path->id)
+                ->whereIn('status_seleksi', ['verified', 'accepted', 'rejected', 'reserve'])
+                ->whereIn(DB::raw('DATE(tanggal_mendaftar)'), $scheduledDates)
+                ->when($date, fn($q) => $q->whereDate('tanggal_mendaftar', $date))
+                ->when($schoolId, fn($q) => $q->where('school_info_id', $schoolId))
+                ->count();
+            
+            $totalInRanges = array_sum(array_column($stats, 'count'));
+            
+            if ($totalInPath > $totalInRanges) {
+                $stats[] = [
+                    'name' => 'Data Belum Lengkap / Diluar Range',
+                    'count' => $totalInPath - $totalInRanges
                 ];
             }
 

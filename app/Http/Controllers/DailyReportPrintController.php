@@ -8,6 +8,8 @@ use App\Models\SchoolInfo;
 use App\Models\ScoreRange;
 use App\Models\Student;
 use App\Models\StudentGrade;
+use App\Models\AcademicYear;
+use App\Models\PpdbSchedule;
 use Carbon\Carbon;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
@@ -25,8 +27,23 @@ class DailyReportPrintController extends Controller
             $schoolId = SchoolInfo::first()?->id;
         }
 
+        // Get Scheduled Dates
+        $activeYear = AcademicYear::where('is_aktif', true)->first();
+        $schedule = PpdbSchedule::where('academic_year_id', $activeYear->id ?? 0)
+            ->whereNull('school_info_id')
+            ->first();
+
+        $scheduledDates = [];
+        if ($schedule) {
+            if ($schedule->tgl_pendaftaran_1) $scheduledDates[] = $schedule->tgl_pendaftaran_1->toDateString();
+            if ($schedule->tgl_pendaftaran_2) $scheduledDates[] = $schedule->tgl_pendaftaran_2->toDateString();
+            if ($schedule->tgl_pendaftaran_3) $scheduledDates[] = $schedule->tgl_pendaftaran_3->toDateString();
+        }
+
         $baseQuery = Student::query()
             ->when($schoolId, fn ($query) => $query->where('school_info_id', $schoolId))
+            ->whereIn('status_seleksi', ['verified', 'accepted', 'rejected', 'reserve'])
+            ->whereIn(DB::raw('DATE(tanggal_mendaftar)'), $scheduledDates)
             ->whereDate('tanggal_mendaftar', $selectedDate);
 
         $totalPendaftar = $baseQuery->count();
@@ -38,6 +55,8 @@ class DailyReportPrintController extends Controller
 
         $dailyRaw = Student::query()
             ->when($schoolId, fn ($query) => $query->where('school_info_id', $schoolId))
+            ->whereIn('status_seleksi', ['verified', 'accepted', 'rejected', 'reserve'])
+            ->whereIn(DB::raw('DATE(tanggal_mendaftar)'), $scheduledDates)
             ->whereDate('tanggal_mendaftar', $selectedDate)
             ->select('admission_path_id', DB::raw('count(*) as count'))
             ->groupBy('admission_path_id')
@@ -68,6 +87,8 @@ class DailyReportPrintController extends Controller
 
                 foreach ($distanceRanges as $range) {
                     $query = Student::where('admission_path_id', $path->id)
+                        ->whereIn('status_seleksi', ['verified', 'accepted', 'rejected', 'reserve'])
+                        ->whereIn(DB::raw('DATE(tanggal_mendaftar)'), $scheduledDates)
                         ->whereDate('tanggal_mendaftar', $selectedDate);
 
                     if ($range->min_distance !== null) {
@@ -89,8 +110,10 @@ class DailyReportPrintController extends Controller
                 $type = 'nilai';
 
                 foreach ($scoreRanges as $range) {
-                    $query = StudentGrade::whereHas('student', function ($query) use ($path, $selectedDate) {
+                    $query = StudentGrade::whereHas('student', function ($query) use ($path, $selectedDate, $scheduledDates) {
                         $query->where('admission_path_id', $path->id)
+                            ->whereIn('status_seleksi', ['verified', 'accepted', 'rejected', 'reserve'])
+                            ->whereIn(DB::raw('DATE(tanggal_mendaftar)'), $scheduledDates)
                             ->whereDate('tanggal_mendaftar', $selectedDate);
                     });
 
@@ -112,6 +135,8 @@ class DailyReportPrintController extends Controller
             } else {
                 $type = 'lainnya';
                 $q = Student::where('admission_path_id', $path->id)
+                    ->whereIn('status_seleksi', ['verified', 'accepted', 'rejected', 'reserve'])
+                    ->whereIn(DB::raw('DATE(tanggal_mendaftar)'), $scheduledDates)
                     ->whereDate('tanggal_mendaftar', $selectedDate);
                 $stats[] = [
                     'name' => 'Total Pendaftar Hari Ini',
@@ -123,6 +148,8 @@ class DailyReportPrintController extends Controller
 
             // Calculate "Lainnya" if there's a mismatch
             $totalInPath = Student::where('admission_path_id', $path->id)
+                ->whereIn('status_seleksi', ['verified', 'accepted', 'rejected', 'reserve'])
+                ->whereIn(DB::raw('DATE(tanggal_mendaftar)'), $scheduledDates)
                 ->whereDate('tanggal_mendaftar', $selectedDate)
                 ->count();
             
@@ -135,10 +162,14 @@ class DailyReportPrintController extends Controller
                 // This is a bit complex to get accurately without repeating logic, 
                 // but we can just subtract from the total gender count.
                 $totalMaleInPath = Student::where('admission_path_id', $path->id)
+                    ->whereIn('status_seleksi', ['verified', 'accepted', 'rejected', 'reserve'])
+                    ->whereIn(DB::raw('DATE(tanggal_mendaftar)'), $scheduledDates)
                     ->whereDate('tanggal_mendaftar', $selectedDate)
                     ->where('jenis_kelamin', 'L')
                     ->count();
                 $totalFemaleInPath = Student::where('admission_path_id', $path->id)
+                    ->whereIn('status_seleksi', ['verified', 'accepted', 'rejected', 'reserve'])
+                    ->whereIn(DB::raw('DATE(tanggal_mendaftar)'), $scheduledDates)
                     ->whereDate('tanggal_mendaftar', $selectedDate)
                     ->where('jenis_kelamin', 'P')
                     ->count();
