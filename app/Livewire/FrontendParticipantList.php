@@ -433,9 +433,11 @@ class FrontendParticipantList extends Component
 
         $query = Student::query()
             ->with([
-                'admissionPath:id,nama',
+                'admissionPath:id,nama,dasar_seleksi',
                 'schoolOfOrigin:id,nama',
                 'deletedBy:id,name',
+                'createdBy:id,name',
+                'grade',
                 'documents',
             ])
             ->where('school_info_id', $schoolId)
