@@ -19,6 +19,7 @@
     public string $viewMode = 'list'; // list or form
     public string $search = '';
     public int $perPage = 10;
+    public bool $hasPermission = true;
  
     // Form state
     public $nama_siswa;
@@ -45,7 +46,8 @@
         // Permission check for panitia
         if (auth()->check() && !auth()->user()->hasAnyRole(['superadmin', 'admin_sekolah'])) {
             if (!(auth()->user()->dashboard_permissions['ukur_jarak'] ?? false)) {
-                abort(403, 'Anda tidak memiliki izin untuk mengakses fitur Ukur Jarak.');
+                $this->hasPermission = false;
+                return;
             }
         }
 

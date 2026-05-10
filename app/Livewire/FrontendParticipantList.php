@@ -43,13 +43,15 @@ class FrontendParticipantList extends Component
     public bool $showQuickEdit = false;
     public string $editSection = ''; // identitas, nilai, alamat
     public $editData = [];
+    public bool $hasPermission = true;
     
     public function mount(): void
     {
         // Permission check for panitia
         if (auth()->check() && !auth()->user()->hasAnyRole(['superadmin', 'admin_sekolah'])) {
             if (!(auth()->user()->dashboard_permissions['daftar_peserta'] ?? false)) {
-                abort(403, 'Anda tidak memiliki izin untuk mengakses fitur Daftar Peserta.');
+                $this->hasPermission = false;
+                return;
             }
         }
     }
