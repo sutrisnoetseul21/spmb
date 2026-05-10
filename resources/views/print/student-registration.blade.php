@@ -190,6 +190,7 @@
         // 2. Handle income format
         if (str_contains($text, 'Rp.')) {
             $text = str_replace('Rp.', '', $text);
+            $text = str_replace(['999.999', '999.999'], '1 jt', $text);
             $text = str_replace('.000.000', ' jt', $text);
             $text = str_replace('.000', ' rb', $text);
             $text = str_replace('000.000', ' jt', $text); // fallback for non-dot
