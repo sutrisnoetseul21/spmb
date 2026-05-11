@@ -41,6 +41,7 @@
         <div class="{{ $fs }}">
             <label class="{{ $lb }}">Agama</label>
             <select wire:model="data.agama" @disabled($readonly) class="{{ $ic }}">
+                <option value="">Pilih Agama</option>
                 <option value="Islam">Islam</option>
                 <option value="Kristen">Kristen</option>
                 <option value="Katolik">Katolik</option>

@@ -10,7 +10,7 @@ class SchoolInfo extends Model
         'nama_sekolah', 'slug', 'domain', 'npsn', 'nss', 'alamat', 'kelurahan', 'kecamatan',
         'kabupaten_kota', 'provinsi', 'kode_pos', 'telepon', 'email',
         'website', 'kepala_sekolah', 'nip_ks', 'nama_ketua_panitia', 'nip_ketua_panitia',
-        'akreditasi', 'daya_tampung', 'logo',
+        'akreditasi', 'daya_tampung', 'logo', 'logo_kanan',
     ];
 
     public function academicYears(): \Illuminate\Database\Eloquent\Relations\BelongsToMany

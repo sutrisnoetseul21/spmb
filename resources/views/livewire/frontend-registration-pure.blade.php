@@ -124,6 +124,7 @@
                 <div class="form-group">
                     <label>Agama</label>
                     <select wire:model="agama" class="form-input">
+                        <option value="">Pilih Agama</option>
                         <option value="Islam">Islam</option>
                         <option value="Kristen">Kristen</option>
                         <option value="Katolik">Katolik</option>
