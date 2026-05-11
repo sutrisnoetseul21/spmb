@@ -24,7 +24,7 @@
             <td style="width: 50%; border: none !important; padding: 0;">
                 <div style="width: 220px; text-align: left; margin-left: auto;">
                     {{ $student->schoolInfo->kecamatan ?? '...................' }}, {{ $tanggalFormatted }}<br>
-                    Calon Murid Baru
+                    Petugas Panitia
                 </div>
             </td>
         </tr>
@@ -43,8 +43,11 @@
             <td style="border: none !important; padding: 0;">
                 <div style="width: 220px; text-align: left; margin-left: auto;">
                     <span style="font-weight: bold; text-decoration: underline;">
-                        ( {{ strtoupper($student->nama_lengkap) }} )
+                        ( {{ auth()->user()->name ?? strtoupper($student->nama_lengkap) }} )
                     </span>
+                    @if(auth()->check() && auth()->user()->nip)
+                        <div style="font-size: 9pt; margin-top: 2px;">NIP. {{ auth()->user()->nip }}</div>
+                    @endif
                 </div>
             </td>
         </tr>

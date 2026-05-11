@@ -64,15 +64,17 @@
         }
 
         .kop-logo {
-            width: 90px;
+            width: 85px;
+            height: 85px;
             flex-shrink: 0;
             display: flex;
             align-items: center;
+            justify-content: center;
         }
 
         .kop-logo img {
-            width: 100%;
-            height: auto;
+            max-width: 100%;
+            max-height: 100%;
             object-fit: contain;
         }
 
@@ -235,7 +237,7 @@
     </div>
 
     <!-- KOP SURAT -->
-    @include('print.partials.kop-surat', ['school' => $school])
+    @include('print.partials.kop-surat-2logo', ['school' => $school])
 
     <!-- JUDUL -->
     <div class="judul-container">
@@ -313,7 +315,7 @@
         <tr>
             <td class="label-cell">6. Agama</td>
             <td class="colon-cell">:</td>
-            <td colspan="4">-</td>
+            <td colspan="4">{{ $student->agama ?? '-' }}</td>
         </tr>
         <tr>
             <td class="label-cell">7. Jumlah Saudara</td>

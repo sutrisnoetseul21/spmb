@@ -21,6 +21,8 @@ class SchoolInfoManager extends Component
     public string $kepala_sekolah = '';
     public $logo; // For temporary file
     public ?string $existingLogo = null;
+    public $logo_kanan; // For temporary file
+    public ?string $existingLogoKanan = null;
     
     public string $alamat = '';
     public string $telepon = '';
@@ -37,6 +39,7 @@ class SchoolInfoManager extends Component
         'akreditasi' => 'nullable|string|max:255',
         'kepala_sekolah' => 'nullable|string|max:255',
         'logo' => 'nullable|image|max:1024', // 1MB Max
+        'logo_kanan' => 'nullable|image|max:1024', // 1MB Max
         'alamat' => 'required|string|max:500',
         'telepon' => 'required|string|max:20',
         'email' => 'required|email|max:255',
@@ -57,6 +60,7 @@ class SchoolInfoManager extends Component
             $this->akreditasi = $this->school->akreditasi ?? '';
             $this->kepala_sekolah = $this->school->kepala_sekolah ?? '';
             $this->existingLogo = $this->school->logo;
+            $this->existingLogoKanan = $this->school->logo_kanan;
             $this->alamat = $this->school->alamat ?? '';
             $this->telepon = $this->school->telepon ?? '';
             $this->email = $this->school->email ?? '';
@@ -109,6 +113,15 @@ class SchoolInfoManager extends Component
             }
             $data['logo'] = $this->logo->store('school-logos', 'public');
             $this->existingLogo = $data['logo'];
+        }
+
+        if ($this->logo_kanan) {
+            // Delete old logo if exists
+            if ($this->existingLogoKanan) {
+                Storage::disk('public')->delete($this->existingLogoKanan);
+            }
+            $data['logo_kanan'] = $this->logo_kanan->store('school-logos', 'public');
+            $this->existingLogoKanan = $data['logo_kanan'];
         }
 
         // Use updateOrCreate if school record doesn't exist

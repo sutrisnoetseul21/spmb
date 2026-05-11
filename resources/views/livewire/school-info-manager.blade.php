@@ -45,7 +45,7 @@
                 </div>
             </div>
 
-            <div class="form-grid-3">
+            <div class="form-grid">
                 <div class="form-group">
                     <label>Akreditasi</label>
                     <input type="text" wire:model="akreditasi" {{ !$isEditing ? 'disabled' : '' }} class="form-input {{ !$isEditing ? 'disabled' : '' }} @error('akreditasi') is-invalid @enderror" placeholder="Contoh: A">
@@ -56,8 +56,11 @@
                     <input type="text" wire:model="kepala_sekolah" {{ !$isEditing ? 'disabled' : '' }} class="form-input {{ !$isEditing ? 'disabled' : '' }} @error('kepala_sekolah') is-invalid @enderror" placeholder="Nama Lengkap">
                     @error('kepala_sekolah') <span class="error-msg">{{ $message }}</span> @enderror
                 </div>
+            </div>
+
+            <div class="form-grid">
                 <div class="form-group">
-                    <label>Logo Sekolah</label>
+                    <label>Logo Sekolah (Kiri)</label>
                     @if($isEditing)
                         <input type="file" wire:model="logo" class="form-input @error('logo') is-invalid @enderror">
                         @error('logo') <span class="error-msg">{{ $message }}</span> @enderror
@@ -65,6 +68,21 @@
                         <div class="logo-preview-mini">
                             @if($existingLogo)
                                 <img src="{{ Storage::url($existingLogo) }}" alt="Logo">
+                            @else
+                                <span class="no-logo">No Logo</span>
+                            @endif
+                        </div>
+                    @endif
+                </div>
+                <div class="form-group">
+                    <label>Logo Sekolah (Kanan)</label>
+                    @if($isEditing)
+                        <input type="file" wire:model="logo_kanan" class="form-input @error('logo_kanan') is-invalid @enderror">
+                        @error('logo_kanan') <span class="error-msg">{{ $message }}</span> @enderror
+                    @else
+                        <div class="logo-preview-mini">
+                            @if($existingLogoKanan)
+                                <img src="{{ Storage::url($existingLogoKanan) }}" alt="Logo Kanan">
                             @else
                                 <span class="no-logo">No Logo</span>
                             @endif

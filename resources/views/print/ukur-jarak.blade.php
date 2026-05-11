@@ -75,15 +75,17 @@
         }
 
         .kop-logo {
-            width: 90px;
+            width: 85px;
+            height: 85px;
             flex-shrink: 0;
             display: flex;
             align-items: center;
+            justify-content: center;
         }
 
         .kop-logo img {
-            width: 100%;
-            height: auto;
+            max-width: 100%;
+            max-height: 100%;
             object-fit: contain;
         }
 
@@ -329,7 +331,7 @@
     </div>
 
     <!-- KOP SURAT (dari partial) -->
-    @include('print.partials.kop-surat', ['school' => $school])
+    @include('print.partials.kop-surat-2logo', ['school' => $school])
 
     <!-- JUDUL -->
     <div class="judul">BUKTI PENGUKURAN JARAK</div>

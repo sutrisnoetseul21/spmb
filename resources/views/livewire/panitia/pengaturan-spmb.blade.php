@@ -172,36 +172,74 @@
                 </div>
             </div>
 
-            <div class="p-6 bg-slate-50 rounded-3xl border-2 border-dashed border-slate-200">
-                <div class="flex flex-col md:flex-row items-center gap-8">
-                    <div class="relative group">
-                        <div class="w-32 h-32 bg-white rounded-2xl border-2 border-slate-200 flex items-center justify-center overflow-hidden shadow-inner">
-                            @if ($logo)
-                                <img src="{{ $logo->temporaryUrl() }}" class="w-full h-full object-contain p-2">
-                            @elseif ($currentLogo)
-                                <img src="{{ asset('storage/' . $currentLogo) }}" class="w-full h-full object-contain p-2">
-                            @else
-                                <div class="text-center p-4">
-                                    <svg class="w-10 h-10 text-slate-300 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
-                                    <span class="text-[8px] font-black text-slate-400 uppercase block mt-2">No Logo</span>
-                                </div>
-                            @endif
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <!-- Logo Kiri -->
+                <div class="p-6 bg-slate-50 rounded-3xl border-2 border-dashed border-slate-200">
+                    <div class="flex flex-col md:flex-row items-center gap-8">
+                        <div class="relative group">
+                            <div class="w-24 h-24 bg-white rounded-2xl border-2 border-slate-200 flex items-center justify-center overflow-hidden shadow-inner">
+                                @if ($logo)
+                                    <img src="{{ $logo->temporaryUrl() }}" class="w-full h-full object-contain p-2">
+                                @elseif ($currentLogo)
+                                    <img src="{{ asset('storage/' . $currentLogo) }}" class="w-full h-full object-contain p-2">
+                                @else
+                                    <div class="text-center p-4">
+                                        <svg class="w-10 h-10 text-slate-300 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                                        <span class="text-[8px] font-black text-slate-400 uppercase block mt-2">No Logo</span>
+                                    </div>
+                                @endif
+                            </div>
+                            <div wire:loading wire:target="logo" class="absolute inset-0 bg-white/80 backdrop-blur-sm rounded-2xl flex items-center justify-center">
+                                <div class="w-6 h-6 border-4 border-blue-600 border-t-transparent rounded-full animate-spin"></div>
+                            </div>
                         </div>
-                        <div wire:loading wire:target="logo" class="absolute inset-0 bg-white/80 backdrop-blur-sm rounded-2xl flex items-center justify-center">
-                            <div class="w-6 h-6 border-4 border-blue-600 border-t-transparent rounded-full animate-spin"></div>
+                        
+                        <div class="flex-1 text-center md:text-left">
+                            <h5 class="text-sm font-black text-slate-900 mb-1">Logo Sekolah (Kiri)</h5>
+                            <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-4">Format PNG/JPG, Maks 2MB.</p>
+                            
+                            <label class="inline-flex items-center gap-2 px-5 py-2.5 bg-white border-2 border-slate-300 hover:border-blue-500 hover:text-blue-600 rounded-xl font-black text-[10px] uppercase tracking-widest cursor-pointer transition-all active:scale-95 shadow-sm">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M12 4v16m8-8H4"/></svg>
+                                Pilih Logo
+                                <input type="file" wire:model="logo" class="hidden">
+                            </label>
+                            @error('logo') <span class="block mt-2 text-[10px] font-bold text-rose-500 uppercase tracking-wider">{{ $message }}</span> @enderror
                         </div>
                     </div>
-                    
-                    <div class="flex-1 text-center md:text-left">
-                        <h5 class="text-sm font-black text-slate-900 mb-1">Logo Resmi Sekolah</h5>
-                        <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-4">Format PNG/JPG, Maks 2MB. Disarankan latar belakang transparan.</p>
+                </div>
+
+                <!-- Logo Kanan -->
+                <div class="p-6 bg-slate-50 rounded-3xl border-2 border-dashed border-slate-200">
+                    <div class="flex flex-col md:flex-row items-center gap-8">
+                        <div class="relative group">
+                            <div class="w-24 h-24 bg-white rounded-2xl border-2 border-slate-200 flex items-center justify-center overflow-hidden shadow-inner">
+                                @if ($logo_kanan)
+                                    <img src="{{ $logo_kanan->temporaryUrl() }}" class="w-full h-full object-contain p-2">
+                                @elseif ($currentLogoKanan)
+                                    <img src="{{ asset('storage/' . $currentLogoKanan) }}" class="w-full h-full object-contain p-2">
+                                @else
+                                    <div class="text-center p-4">
+                                        <svg class="w-10 h-10 text-slate-300 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                                        <span class="text-[8px] font-black text-slate-400 uppercase block mt-2">No Logo</span>
+                                    </div>
+                                @endif
+                            </div>
+                            <div wire:loading wire:target="logo_kanan" class="absolute inset-0 bg-white/80 backdrop-blur-sm rounded-2xl flex items-center justify-center">
+                                <div class="w-6 h-6 border-4 border-blue-600 border-t-transparent rounded-full animate-spin"></div>
+                            </div>
+                        </div>
                         
-                        <label class="inline-flex items-center gap-2 px-5 py-2.5 bg-white border-2 border-slate-300 hover:border-blue-500 hover:text-blue-600 rounded-xl font-black text-[10px] uppercase tracking-widest cursor-pointer transition-all active:scale-95 shadow-sm">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M12 4v16m8-8H4"/></svg>
-                            Pilih File Logo
-                            <input type="file" wire:model="logo" class="hidden">
-                        </label>
-                        @error('logo') <span class="block mt-2 text-[10px] font-bold text-rose-500 uppercase tracking-wider">{{ $message }}</span> @enderror
+                        <div class="flex-1 text-center md:text-left">
+                            <h5 class="text-sm font-black text-slate-900 mb-1">Logo Sekolah (Kanan)</h5>
+                            <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-4">Format PNG/JPG, Maks 2MB.</p>
+                            
+                            <label class="inline-flex items-center gap-2 px-5 py-2.5 bg-white border-2 border-slate-300 hover:border-blue-500 hover:text-blue-600 rounded-xl font-black text-[10px] uppercase tracking-widest cursor-pointer transition-all active:scale-95 shadow-sm">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M12 4v16m8-8H4"/></svg>
+                                Pilih Logo
+                                <input type="file" wire:model="logo_kanan" class="hidden">
+                            </label>
+                            @error('logo_kanan') <span class="block mt-2 text-[10px] font-bold text-rose-500 uppercase tracking-wider">{{ $message }}</span> @enderror
+                        </div>
                     </div>
                 </div>
             </div>

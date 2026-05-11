@@ -355,7 +355,7 @@
     </div>
 
     <!-- KOP SURAT (dari partial) -->
-    @include('print.partials.kop-surat', ['school' => $school])
+    @include('print.partials.kop-surat-2logo', ['school' => $school])
 
     <!-- JUDUL LAPORAN -->
     <div class="judul-laporan">

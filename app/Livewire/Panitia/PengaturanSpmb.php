@@ -29,6 +29,7 @@ class PengaturanSpmb extends Component
     public $schoolInfoId;
     public $nama_sekolah, $npsn, $alamat, $kelurahan, $kecamatan, $kabupaten_kota, $provinsi, $kode_pos, $telepon, $email, $website, $kepala_sekolah, $nip_ks, $nama_ketua_panitia, $nip_ketua_panitia, $daya_tampung;
     public $logo, $currentLogo;
+    public $logo_kanan, $currentLogoKanan;
 
     // Tab: Jadwal
     public $scheduleId;
@@ -74,6 +75,7 @@ class PengaturanSpmb extends Component
         'nama_sekolah' => 'required|min:5',
         'npsn' => 'required|numeric',
         'logo' => 'nullable|image|max:2048', // 2MB max
+        'logo_kanan' => 'nullable|image|max:2048', // 2MB max
     ];
 
     public function mount()
@@ -109,6 +111,7 @@ class PengaturanSpmb extends Component
             $this->nip_ketua_panitia = $school->nip_ketua_panitia;
             $this->daya_tampung = $school->daya_tampung;
             $this->currentLogo = $school->logo;
+            $this->currentLogoKanan = $school->logo_kanan;
         }
 
         // Load Schedule
@@ -213,6 +216,32 @@ class PengaturanSpmb extends Component
                 $this->logo = null;
             } catch (\Exception $e) {
                 session()->flash('error', 'Gagal menyimpan logo: ' . $e->getMessage());
+                return;
+            }
+        }
+
+        if ($this->logo_kanan) {
+            try {
+                $logoName = 'logo_kanan_' . time() . '.' . $this->logo_kanan->extension();
+                $path = $this->logo_kanan->storeAs('school', $logoName, 'public');
+                
+                // Compress Image
+                $manager = new ImageManager(new Driver());
+                $fullPath = Storage::disk('public')->path($path);
+                
+                if (file_exists($fullPath)) {
+                    $image = $manager->read($fullPath);
+                    if ($image->width() > 1920) {
+                        $image->scale(width: 1920);
+                    }
+                    $image->toJpeg(80)->save($fullPath);
+                }
+
+                $updateData['logo_kanan'] = 'school/' . $logoName;
+                $this->currentLogoKanan = $updateData['logo_kanan'];
+                $this->logo_kanan = null;
+            } catch (\Exception $e) {
+                session()->flash('error', 'Gagal menyimpan logo kanan: ' . $e->getMessage());
                 return;
             }
         }

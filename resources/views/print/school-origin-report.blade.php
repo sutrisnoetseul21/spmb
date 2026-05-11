@@ -132,7 +132,7 @@
 
     <div class="container">
         <!-- 1. Kop Surat -->
-        @include('print.partials.kop-surat', ['school' => $selectedSchool])
+        @include('print.partials.kop-surat-2logo', ['school' => $selectedSchool])
 
         <!-- Judul -->
         <div class="judul-halaman">
