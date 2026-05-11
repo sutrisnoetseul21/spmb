@@ -139,13 +139,23 @@
                                 <div class="text-[9px] text-slate-400 font-bold mt-1 uppercase tracking-widest italic">Dicabut pada: {{ $student->updated_at->format('d M Y H:i') }}</div>
                             </td>
                             <td class="px-6 py-4 whitespace-nowrap text-center">
-                                <button 
-                                    wire:click="openRestoreModal({{ $student->id }})"
-                                    class="inline-flex items-center gap-2 px-4 py-2 bg-emerald-500 text-white hover:bg-emerald-600 rounded-xl text-[11px] font-black uppercase tracking-wider transition-all transform hover:-translate-y-0.5 shadow-md shadow-emerald-100"
-                                >
-                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M9 15L3 9m0 0l6-6M3 9h12a6 6 0 010 12h-3"/></svg>
-                                    Pulihkan
-                                </button>
+                                <div class="flex items-center justify-center gap-2">
+                                    <a
+                                        href="{{ route('admin.cabut-berkas.print', $student->id) }}"
+                                        target="_blank"
+                                        class="inline-flex items-center gap-1.5 px-3 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-[10px] font-black uppercase tracking-wider shadow-sm transition-all"
+                                    >
+                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6.72 13.829c-.24.03-.48.062-.72.096m.72-.096a42.415 42.415 0 0110.56 0m-10.56 0L6.75 19.77m10.56-5.941l-.72 5.882M10.5 18.796h3M11.25 16.5h1.5M9.75 21h4.5M3 16.5h18M6.375 4.5h11.25a2.25 2.25 0 012.25 2.25v8.25a2.25 2.25 0 01-2.25 2.25H6.375A2.25 2.25 0 014.125 15V6.75a2.25 2.25 0 012.25-2.25z"/></svg>
+                                        Cetak Surat
+                                    </a>
+                                    <button 
+                                        wire:click="openRestoreModal({{ $student->id }})"
+                                        class="inline-flex items-center gap-1.5 px-3 py-2 bg-emerald-500 text-white hover:bg-emerald-600 rounded-xl text-[10px] font-black uppercase tracking-wider transition-all shadow-md shadow-emerald-100"
+                                    >
+                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M9 15L3 9m0 0l6-6M3 9h12a6 6 0 010 12h-3"/></svg>
+                                        Pulihkan
+                                    </button>
+                                </div>
                             </td>
                         @endif
                     </tr>
