@@ -25,7 +25,12 @@ class CabutBerkas extends Component
 
     // Modal state for Restoration
     public $showRestoreModal = false;
+    public $agreement = false;
     public bool $hasPermission = true;
+
+    // Success Modal state
+    public $showSuccessModal = false;
+    public $savedStudentId;
 
     protected $updatesQueryString = ['search', 'viewMode'];
 
@@ -103,7 +108,8 @@ class CabutBerkas extends Component
 
             DB::commit();
 
-            session()->flash('success', "Berkas {$student->nama_lengkap} berhasil dicabut.");
+            $this->savedStudentId = $student->id;
+            $this->showSuccessModal = true;
             $this->closeModals();
 
         } catch (\Exception $e) {
@@ -138,6 +144,11 @@ class CabutBerkas extends Component
             DB::rollBack();
             session()->flash('error', "Gagal memulihkan berkas: " . $e->getMessage());
         }
+    }
+
+    public function resetCabutBerkas()
+    {
+        $this->showSuccessModal = false;
     }
 
     public function render()

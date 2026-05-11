@@ -26,6 +26,10 @@ class PindahJalur extends Component
     public $agreement = false;
     public bool $hasPermission = true;
 
+    // Success Modal state
+    public $showSuccessModal = false;
+    public $savedHistoryId;
+
     protected $updatesQueryString = ['search'];
 
     public function mount()
@@ -111,7 +115,7 @@ class PindahJalur extends Component
                 'catatan_verifikasi' => $updatedVerificationNote,
             ]);
 
-            PathChangeHistory::create([
+            $history = PathChangeHistory::create([
                 'student_id' => $student->id,
                 'old_path_id' => $oldPathId,
                 'new_path_id' => $this->targetPathId,
@@ -121,13 +125,19 @@ class PindahJalur extends Component
 
             DB::commit();
 
-            session()->flash('success', "Berhasil memindahkan {$student->nama_lengkap} ke jalur {$newPathName}");
+            $this->savedHistoryId = $history->id;
+            $this->showSuccessModal = true;
             $this->closeModal();
 
         } catch (\Exception $e) {
             DB::rollBack();
             session()->flash('error', "Gagal memindahkan jalur: " . $e->getMessage());
         }
+    }
+
+    public function resetPindahJalur()
+    {
+        $this->showSuccessModal = false;
     }
 
     public function render()

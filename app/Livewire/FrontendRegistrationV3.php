@@ -34,6 +34,11 @@ class FrontendRegistrationV3 extends Component
     public $ukur_jarak_student_id = null;
     public $ukur_jarak_student = null;
     
+    // Popup State
+    public $showConfirmModal = false;
+    public $showSuccessModal = false;
+    public $newStudentId = null;
+    
     // Step 2: Data Diri
     public $nama_lengkap;
     public $nisn;
@@ -425,8 +430,16 @@ class FrontendRegistrationV3 extends Component
         }
     }
 
+    public function confirmSave()
+    {
+        $this->validateStep();
+        $this->showConfirmModal = true;
+    }
+
     public function save()
     {
+        $this->showConfirmModal = false;
+
         $isPanitia = auth()->check() && auth()->user()->hasAnyRole(['superadmin', 'admin_sekolah', 'panitia', 'input_peserta']);
         if ($isPanitia && !get_setting('enable_pendaftaran_panitia', true)) {
             session()->flash('error', 'Mohon maaf, penginputan pendaftaran oleh panitia saat ini sedang dinonaktifkan.');
@@ -626,13 +639,19 @@ class FrontendRegistrationV3 extends Component
                 return redirect()->route('student.dashboard');
             }
 
-            session()->flash('success', 'Pendaftaran berhasil disimpan untuk ' . $this->nama_lengkap);
-            return redirect()->to('/daftar-peserta');
+            // Jika panitia, tampilkan popup sukses dengan opsi lanjutan
+            $this->newStudentId = $student->id;
+            $this->showSuccessModal = true;
 
         } catch (\Exception $e) {
             DB::rollBack();
             session()->flash('error', 'Terjadi kesalahan: ' . $e->getMessage());
         }
+    }
+
+    public function resetRegistration()
+    {
+        return redirect()->route('pendaftaran');
     }
 
     public function copyParentToWali($type)

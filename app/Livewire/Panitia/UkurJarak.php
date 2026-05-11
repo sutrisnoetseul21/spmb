@@ -27,6 +27,7 @@
     public $nik;
     public $jarak_meter;
     public $bukti_jarak; // File upload
+    public $showConfirmModal = false;
     public $showSuccessModal = false;
     public $savedStudentId;
  
@@ -170,8 +171,16 @@
         return false;
     }
 
+    public function confirmSave()
+    {
+        $this->validate();
+        $this->showConfirmModal = true;
+    }
+
     public function save()
     {
+        $this->showConfirmModal = false;
+        
         if ($this->student_id) {
             $existingStudent = Student::find($this->student_id);
             if ($existingStudent && !$this->canEdit($existingStudent)) {
@@ -183,8 +192,6 @@
             session()->flash('error', 'Mohon maaf, fitur ukur jarak saat ini sedang dinonaktifkan oleh Admin.');
             return;
         }
- 
-        $this->validate();
  
         try {
             DB::beginTransaction();
@@ -228,13 +235,18 @@
             DB::commit();
             
             $this->savedStudentId = $student->id;
-            session()->flash('success', 'Data ukur jarak berhasil disimpan!');
-            $this->setMode('list');
+            $this->showSuccessModal = true;
  
         } catch (\Exception $e) {
             DB::rollBack();
             session()->flash('error', 'Gagal menyimpan data: ' . $e->getMessage());
         }
+    }
+
+    public function resetUkurJarak()
+    {
+        $this->showSuccessModal = false;
+        $this->setMode('list');
     }
  
     public function deleteParticipant($id)
