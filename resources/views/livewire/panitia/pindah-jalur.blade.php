@@ -291,6 +291,7 @@
                         <th class="px-6 py-4 text-[10px] font-black text-slate-400 uppercase tracking-widest">Siswa</th>
                         <th class="px-6 py-4 text-[10px] font-black text-slate-400 uppercase tracking-widest">Perubahan Jalur</th>
                         <th class="px-6 py-4 text-[10px] font-black text-slate-400 uppercase tracking-widest">Alasan</th>
+                        <th class="px-6 py-4 text-[10px] font-black text-slate-400 uppercase tracking-widest text-center">Aksi</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100">
@@ -314,10 +315,20 @@
                             <td class="px-6 py-4">
                                 <p class="text-[11px] font-medium text-slate-600 max-w-xs italic">{{ $history->alasan }}</p>
                             </td>
+                            <td class="px-6 py-4 text-center whitespace-nowrap">
+                                <a 
+                                    href="{{ route('admin.path-change.print', $history->id) }}"
+                                    target="_blank"
+                                    class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-[10px] font-black uppercase tracking-wider shadow-sm transition-all"
+                                >
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6.72 13.829c-.24.03-.48.062-.72.096m.72-.096a42.415 42.415 0 0110.56 0m-10.56 0L6.75 19.77m10.56-5.941l-.72 5.882M10.5 18.796h3M11.25 16.5h1.5M9.75 21h4.5M3 16.5h18M6.375 4.5h11.25a2.25 2.25 0 012.25 2.25v8.25a2.25 2.25 0 01-2.25 2.25H6.375A2.25 2.25 0 014.125 15V6.75a2.25 2.25 0 012.25-2.25z"/></svg>
+                                    Cetak Surat
+                                </a>
+                            </td>
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="4" class="px-6 py-10 text-center text-slate-400 font-bold italic text-sm">Belum ada riwayat perpindahan</td>
+                            <td colspan="5" class="px-6 py-10 text-center text-slate-400 font-bold italic text-sm">Belum ada riwayat perpindahan</td>
                         </tr>
                     @endforelse
                 </tbody>

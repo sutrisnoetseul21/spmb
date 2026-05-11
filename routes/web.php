@@ -5,6 +5,7 @@ use App\Http\Controllers\AnnouncementPrintController;
 use App\Http\Controllers\SummaryReportPrintController;
 use App\Http\Controllers\StudentPrintController;
 use App\Http\Controllers\UkurJarakPrintController;
+use App\Http\Controllers\PathChangePrintController;
 use Illuminate\Support\Facades\Route;
 
 // ============================================================
@@ -333,6 +334,9 @@ Route::middleware('auth')->get('/adminspmb/students/{student}/print', StudentPri
 
 Route::middleware('auth')->get('/adminspmb/students/{student}/print-ukur-jarak', UkurJarakPrintController::class)
     ->name('admin.students.print-ukur-jarak');
+
+Route::middleware('auth')->get('/adminspmb/path-change/{history}/print', PathChangePrintController::class)
+    ->name('admin.path-change.print');
 
 Route::middleware('auth')->get('/adminspmb/laporan-harian/print', DailyReportPrintController::class)
     ->name('admin.daily-report.print');

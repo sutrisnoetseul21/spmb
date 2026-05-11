@@ -438,6 +438,9 @@
 
     <!-- TTD AREA -->
     @include('print.partials.ttd-ortu-anak', ['student' => $student])
+
+    <!-- PAGE 2: BUKTI PENDAFTARAN -->
+    @include('print.partials.bukti-pendaftaran', ['student' => $student, 'school' => $school])
 </div>
 
 <script>
