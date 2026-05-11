@@ -18,7 +18,7 @@
 
         body {
             font-family: Arial, Helvetica, sans-serif;
-            font-size: 11pt;
+            font-size: 12pt;
             line-height: 1.15;
             color: #000;
             background: #fff;
@@ -108,19 +108,19 @@
             margin-bottom: 3px;
             border-bottom: 2px solid #000;
             padding-bottom: 2px;
-            font-size: 11pt;
+            font-size: 12pt;
         }
 
         table.info-table td {
             padding: 4px 0;
             vertical-align: top;
-            font-size: 11pt;
+            font-size: 12pt;
         }
 
         table.data-table th, table.data-table td {
             border: 1px solid #000;
             padding: 6px 8px;
-            font-size: 11pt;
+            font-size: 12pt;
         }
 
         table.data-table th {
@@ -139,12 +139,12 @@
 
         .judul-utama {
             font-weight: bold;
-            font-size: 13pt;
+            font-size: 12pt;
             text-transform: uppercase;
         }
 
         .judul-sub {
-            font-size: 11pt;
+            font-size: 12pt;
             font-weight: bold;
         }
 
@@ -186,7 +186,7 @@
     <div class="judul-container">
         <div class="judul-utama">SURAT KETERANGAN PENCABUTAN BERKAS PENDAFTARAN</div>
         <div class="judul-sub">{{ strtoupper($school->nama_sekolah ?? 'NAMA SEKOLAH') }}</div>
-        <div style="font-size: 11pt;">Tahun Pelajaran {{ $student->academicYear->nama ?? '-' }}</div>
+        <div style="font-size: 12pt; font-weight: bold; text-transform: uppercase;">Tahun Pelajaran {{ $student->academicYear->nama ?? '-' }}</div>
     </div>
 
     <!-- DATA SISWA -->
@@ -258,12 +258,12 @@
 
     <!-- ALASAN PENCABUTAN -->
     <div class="section-header">D. ALASAN PENCABUTAN BERKAS</div>
-    <div style="padding: 12px; border: 1px solid #000; min-height: 70px; font-size: 11pt; line-height: 1.6;">
+    <div style="padding: 12px; border: 1px solid #000; min-height: 70px; font-size: 12pt; line-height: 1.15;">
         {{ $student->alasan_cabut_berkas ?? '-' }}
     </div>
 
     <!-- PERNYATAAN -->
-    <div style="margin-top: 20px; padding: 12px; border: 1px solid #000; background: #fafafa; font-size: 10.5pt; line-height: 1.6;">
+    <div style="margin-top: 20px; padding: 12px; border: 1px solid #000; background: #fafafa; font-size: 12pt; line-height: 1.15;">
         <p>Yang bertanda tangan di bawah ini menyatakan bahwa pencabutan berkas pendaftaran atas nama siswa tersebut di atas adalah <strong>atas permintaan sendiri / orang tua / wali</strong> dan dilakukan secara sukarela tanpa paksaan dari pihak manapun.</p>
     </div>
 

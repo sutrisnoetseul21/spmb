@@ -18,7 +18,7 @@
 
         body {
             font-family: Arial, Helvetica, sans-serif;
-            font-size: 11pt;
+            font-size: 12pt;
             line-height: 1.15;
             color: #000;
             background: #fff;
@@ -108,19 +108,19 @@
             margin-bottom: 3px;
             border-bottom: 2px solid #000;
             padding-bottom: 2px;
-            font-size: 11pt;
+            font-size: 12pt;
         }
 
         table.info-table td {
             padding: 4px 0;
             vertical-align: top;
-            font-size: 11pt;
+            font-size: 12pt;
         }
 
         table.data-table th, table.data-table td {
             border: 1px solid #000;
             padding: 6px 8px;
-            font-size: 11pt;
+            font-size: 12pt;
         }
 
         table.data-table th {
@@ -139,12 +139,12 @@
 
         .judul-utama {
             font-weight: bold;
-            font-size: 13pt;
+            font-size: 12pt;
             text-transform: uppercase;
         }
 
         .judul-sub {
-            font-size: 11pt;
+            font-size: 12pt;
             font-weight: bold;
         }
 
@@ -181,7 +181,7 @@
     <div class="judul-container">
         <div class="judul-utama">SURAT KETERANGAN PINDAH JALUR PENDAFTARAN</div>
         <div class="judul-sub">{{ strtoupper($school->nama_sekolah ?? 'NAMA SEKOLAH') }}</div>
-        <div style="font-size: 11pt;">Tahun Pelajaran {{ $student->academicYear->nama ?? '-' }}</div>
+        <div style="font-size: 12pt; font-weight: bold; text-transform: uppercase;">Tahun Pelajaran {{ $student->academicYear->nama ?? '-' }}</div>
     </div>
 
     <!-- DATA SISWA -->
@@ -240,7 +240,7 @@
 
     <!-- ALASAN PINDAH JALUR -->
     <div class="section-header">C. ALASAN PERPINDAHAN JALUR</div>
-    <div style="padding: 10px; border: 1px solid #000; min-height: 60px; font-size: 11pt; line-height: 1.5;">
+    <div style="padding: 10px; border: 1px solid #000; min-height: 60px; font-size: 12pt; line-height: 1.15;">
         {{ $history->alasan }}
     </div>
 
