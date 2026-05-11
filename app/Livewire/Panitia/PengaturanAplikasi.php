@@ -60,6 +60,7 @@ class PengaturanAplikasi extends Component
     public $restoreFile;
     public $confirmPassword;
     public $isProcessing = false;
+    public $mysqlDumpFound = true;
 
     public function mount()
     {
@@ -104,7 +105,26 @@ class PengaturanAplikasi extends Component
 
         if ($this->activeTab === 'backup') {
             $this->loadBackups();
+            $this->checkMysqlDump();
         }
+    }
+
+    public function checkMysqlDump()
+    {
+        $process = proc_open('which mysqldump || which mariadb-dump', [
+            1 => ['pipe', 'w'],
+            2 => ['pipe', 'w'],
+        ], $pipes);
+        
+        $output = stream_get_contents($pipes[1]);
+        $error = stream_get_contents($pipes[2]);
+        
+        fclose($pipes[1]);
+        fclose($pipes[2]);
+        
+        $returnCode = proc_close($process);
+        
+        $this->mysqlDumpFound = ($returnCode === 0);
     }
 
     public function setTab($tab)
@@ -118,6 +138,7 @@ class PengaturanAplikasi extends Component
         }
         if ($tab === 'backup') {
             $this->loadBackups();
+            $this->checkMysqlDump();
         }
     }
 

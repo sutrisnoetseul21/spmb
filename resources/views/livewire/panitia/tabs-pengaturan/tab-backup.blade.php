@@ -1,4 +1,20 @@
 <div class="p-8 space-y-12" wire:key="tab-backup">
+    @if(!$mysqlDumpFound)
+        <div class="p-6 bg-rose-50 border-2 border-rose-100 rounded-[2rem] flex items-start gap-4 animate-in fade-in slide-in-from-top-4 duration-700">
+            <div class="w-12 h-12 bg-rose-500 rounded-2xl flex items-center justify-center shadow-lg shadow-rose-200 shrink-0">
+                <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+            </div>
+            <div>
+                <h4 class="text-sm font-black text-rose-900 uppercase tracking-widest">Backup Database Bermasalah</h4>
+                <p class="text-xs text-rose-600 font-bold mt-1">Sistem tidak menemukan alat <code class="bg-rose-100 px-1 rounded">mysqldump</code>. Hal ini sering terjadi jika database berjalan di dalam Docker. Backup database mungkin akan gagal.</p>
+                <div class="mt-4 p-4 bg-white/50 rounded-xl border border-rose-200">
+                    <p class="text-[10px] font-black text-rose-800 uppercase tracking-widest mb-2">Solusi:</p>
+                    <code class="text-[10px] font-mono text-rose-700 bg-rose-100/50 p-2 block rounded-lg"># Masuk ke container app dan install mariadb-client<br>apt-get update && apt-get install -y mariadb-client</code>
+                </div>
+            </div>
+        </div>
+    @endif
+
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
         <!-- Backup Options Cards -->
         <div class="bg-blue-50 p-8 rounded-[2.5rem] border border-blue-100 flex flex-col items-center text-center space-y-4">
@@ -97,18 +113,33 @@
                     @forelse($backups as $b)
                     <tr class="hover:bg-slate-50/50 transition-colors">
                         <td class="px-6 py-4">
-                            <div class="font-bold text-sm text-slate-700 flex items-center gap-2">
-                                @if(Str::contains($b['name'], 'db')) 🗄️ @elseif(Str::contains($b['name'], 'storage')) 📁 @else 📄 @endif
-                                {{ $b['name'] }}
+                            <div class="space-y-1">
+                                <div class="font-bold text-sm text-slate-700 flex items-center gap-2">
+                                    @if(Str::contains($b['name'], 'db')) 🗄️ @elseif(Str::contains($b['name'], 'storage')) 📁 @else 📄 @endif
+                                    {{ $b['name'] }}
+                                </div>
+                                @if(dirname($b['path']) !== '.')
+                                    <div class="text-[9px] font-black text-slate-400 uppercase tracking-widest flex items-center gap-1">
+                                        <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M3 7v10c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V9c0-1.1-.9-2-2-2h-6l-2-2H5c-1.1 0-2 .9-2 2z"/></svg>
+                                        {{ dirname($b['path']) }}
+                                    </div>
+                                @endif
                             </div>
                         </td>
-                        <td class="px-6 py-4 text-xs font-bold text-slate-500">{{ round($b['size'] / 1024 / 1024, 2) }} MB</td>
+                        <td class="px-6 py-4 text-xs font-bold text-slate-500">
+                            @if($b['size'] < 1024 * 100)
+                                {{ round($b['size'] / 1024, 2) }} KB
+                            @else
+                                {{ round($b['size'] / 1024 / 1024, 2) }} MB
+                            @endif
+                        </td>
                         <td class="px-6 py-4 text-xs font-bold text-slate-400">{{ $b['date'] }}</td>
                         <td class="px-6 py-4 text-right">
                             <div class="flex items-center justify-end gap-3">
-                                <!-- Direct link for Backup ZIP to avoid Livewire issues -->
-                                <a href="{{ route('backup.download', ['path' => $b['path']]) }}" class="p-2 text-blue-600 hover:bg-blue-50 rounded-xl transition-all" title="Download">
-                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                                <!-- Improved Download Button -->
+                                <a href="{{ route('backup.download', ['path' => $b['path']]) }}" class="inline-flex items-center gap-2 px-3 py-2 bg-blue-50 text-blue-700 rounded-xl hover:bg-blue-600 hover:text-white transition-all font-black text-[10px] uppercase tracking-widest group" title="Download Backup">
+                                    <svg class="w-4 h-4 transition-transform group-hover:translate-y-0.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                                    <span>Download</span>
                                 </a>
                                 <button onclick="confirm('Hapus backup ini?') || event.stopImmediatePropagation()" wire:click="deleteBackup('{{ $b['path'] }}')" class="p-2 text-rose-500 hover:bg-rose-50 rounded-xl transition-all" title="Hapus">
                                     <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>

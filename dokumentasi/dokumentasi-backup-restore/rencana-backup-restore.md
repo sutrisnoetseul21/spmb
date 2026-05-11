@@ -58,4 +58,8 @@ Dokumen ini berisi spesifikasi teknis, strategi keamanan, dan rencana implementa
 *   **Storage**: Menggunakan disk `local` atau `public` untuk penyimpanan sementara hasil backup sebelum diunduh.
 
 ---
-*Terakhir Diperbarui: 10 Mei 2026*
+*Terakhir Diperbarui: 11 Mei 2026*
+
+### Dokumen Terkait:
+- [Solusi Backup Docker](file:///home/projek/ppdb-app-one-school/dokumentasi/dokumentasi-backup-restore/solusi-backup-docker.md)
+- [Panduan Install Server Baru](file:///home/projek/ppdb-app-one-school/dokumentasi/dokumentasi-backup-restore/install-backup-restore-server-baru.md)
