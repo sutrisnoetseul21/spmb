@@ -315,10 +315,17 @@ class FrontendRegistrationPure extends Component
                 $student->welfares()->create($wel);
             }
 
+            // Define student subfolder: [nama_lengkap]_[nisn]
+            $subfolder = \Illuminate\Support\Str::slug($student->nama_lengkap . ' ' . $student->nisn);
+            $folder = 'student-docs/' . $subfolder;
+
             // Save Documents
             foreach ($this->documents_data as $doc) {
                 if ($doc['file_path']) {
-                    $path = $doc['file_path']->store('student-docs', 'public');
+                    $cleanJenis = \Illuminate\Support\Str::slug($doc['jenis_dokumen'] ?: 'berkas');
+                    $firstName = \Illuminate\Support\Str::slug(explode(' ', $student->nama_lengkap)[0]);
+                    $fileName = $cleanJenis . '-' . $firstName . '-' . $student->nisn . '-' . time() . '.' . $doc['file_path']->getClientOriginalExtension();
+                    $path = $doc['file_path']->storeAs($folder, $fileName, 'public');
                     $student->documents()->create([
                         'jenis_dokumen' => $doc['jenis_dokumen'],
                         'file_path' => $path,

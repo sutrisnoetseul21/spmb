@@ -77,7 +77,7 @@ class ManageStudentFiles extends Component
             'jenisDokumen' => 'required|string|max:255',
         ]);
 
-        $path = $this->storeCompressedFile($this->newFile, 'student-docs');
+        $path = $this->storeCompressedFile($this->newFile, $this->jenisDokumen);
 
         $this->student->documents()->create([
             'jenis_dokumen' => $this->jenisDokumen,
@@ -106,7 +106,7 @@ class ManageStudentFiles extends Component
             }
 
             // Store new file
-            $path = $this->storeCompressedFile($this->replacementFile, 'student-docs');
+            $path = $this->storeCompressedFile($this->replacementFile, $doc->jenis_dokumen);
             
             $doc->update([
                 'file_path' => $path,
@@ -145,29 +145,37 @@ class ManageStudentFiles extends Component
         ]);
     }
 
-    private function storeCompressedFile($file, $folder)
+    private function storeCompressedFile($file, $type = 'berkas')
     {
+        // Folder name: [nama_lengkap]_[nisn]
+        $subfolder = \Illuminate\Support\Str::slug($this->student->nama_lengkap . ' ' . $this->student->nisn);
+        $folder = 'student-docs/' . $subfolder;
+
         $extension = strtolower($file->extension());
         if (in_array($extension, ['jpg', 'jpeg', 'png', 'webp'])) {
             try {
                 $manager = \Intervention\Image\ImageManager::gd();
                 $image = $manager->read($file->getRealPath());
                 
-                if ($image->width() > 1200) {
-                    $image->scale(width: 1200);
-                }
-                
-                $fileName = 'compressed_' . time() . '_' . $file->hashName();
+                $cleanJenis = \Illuminate\Support\Str::slug($type ?: 'berkas');
+                $firstName = \Illuminate\Support\Str::slug(explode(' ', $this->student->nama_lengkap)[0]);
+                $fileName = $cleanJenis . '-' . $firstName . '-' . $this->student->nisn . '-' . time() . '.jpg';
                 $path = $folder . '/' . $fileName;
                 
                 $encoded = $image->toJpeg(75);
                 \Illuminate\Support\Facades\Storage::disk('public')->put($path, (string)$encoded);
                 return $path;
             } catch (\Exception $e) {
-                return $file->store($folder, 'public');
+                $cleanJenis = \Illuminate\Support\Str::slug($type ?: 'berkas');
+                $firstName = \Illuminate\Support\Str::slug(explode(' ', $this->student->nama_lengkap)[0]);
+                $fileName = $cleanJenis . '-' . $firstName . '-' . $this->student->nisn . '-' . time() . '.' . $file->getClientOriginalExtension();
+                return $file->storeAs($folder, $fileName, 'public');
             }
         }
-        return $file->store($folder, 'public');
+        $cleanJenis = \Illuminate\Support\Str::slug($type ?: 'berkas');
+        $firstName = \Illuminate\Support\Str::slug(explode(' ', $this->student->nama_lengkap)[0]);
+        $fileName = $cleanJenis . '-' . $firstName . '-' . $this->student->nisn . '-' . time() . '.' . $file->getClientOriginalExtension();
+        return $file->storeAs($folder, $fileName, 'public');
     }
 
     public function getFileSize($path)

@@ -208,8 +208,16 @@
             if ($this->bukti_jarak) {
                 // Delete old document if exists
                 StudentDocument::where('student_id', $student->id)->where('jenis_dokumen', 'bukti_jarak')->delete();
- 
-                $path = $this->bukti_jarak->store('student-docs', 'public');
+
+                // Define student subfolder: [nama_lengkap]_[nisn]
+                $subfolder = \Illuminate\Support\Str::slug($student->nama_lengkap . ' ' . $student->nisn);
+                $folder = 'student-docs/' . $subfolder;
+
+                $cleanJenis = 'bukti-jarak';
+                $firstName = \Illuminate\Support\Str::slug(explode(' ', $student->nama_lengkap)[0]);
+                $fileName = $cleanJenis . '-' . $firstName . '-' . $student->nisn . '-' . time() . '.' . $this->bukti_jarak->getClientOriginalExtension();
+
+                $path = $this->bukti_jarak->storeAs($folder, $fileName, 'public');
                 StudentDocument::create([
                     'student_id' => $student->id,
                     'jenis_dokumen' => 'bukti_jarak',

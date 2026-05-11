@@ -556,10 +556,14 @@ class FrontendRegistrationV3 extends Component
                 $student->welfares()->create($wel);
             }
 
+            // Define student subfolder: [nama_lengkap]_[nisn]
+            $subfolder = \Illuminate\Support\Str::slug($student->nama_lengkap . ' ' . $student->nisn);
+            $folder = 'student-docs/' . $subfolder;
+
             // Save Documents
             foreach ($this->documents_data as $doc) {
                 if ($doc['file_path']) {
-                    $path = $this->storeCompressedFile($doc['file_path'], 'student-docs');
+                    $path = $this->storeCompressedFile($doc['file_path'], $folder, $student, $doc['jenis_dokumen']);
                     $student->documents()->create([
                         'jenis_dokumen' => $doc['jenis_dokumen'],
                         'file_path' => $path,
@@ -592,7 +596,8 @@ class FrontendRegistrationV3 extends Component
                 if (is_array($this->berkas_pendukung_jalur)) {
                     foreach ($this->berkas_pendukung_jalur as $index => $file) {
                         if ($file) {
-                            $filePath = $this->storeCompressedFile($file, 'student-docs');
+                            $pathPrefix = $jenisLabel . '-' . ($index + 1);
+                            $filePath = $this->storeCompressedFile($file, $folder, $student, $pathPrefix);
                             $student->documents()->create([
                                 'jenis_dokumen' => $jenisLabel . ' ' . ($index + 1),
                                 'file_path' => $filePath,
@@ -601,7 +606,7 @@ class FrontendRegistrationV3 extends Component
                     }
                 } else {
                     // Fallback just in case
-                    $filePath = $this->storeCompressedFile($this->berkas_pendukung_jalur, 'student-docs');
+                    $filePath = $this->storeCompressedFile($this->berkas_pendukung_jalur, $folder, $student, $jenisLabel);
                     $student->documents()->create([
                         'jenis_dokumen' => $jenisLabel,
                         'file_path' => $filePath,
@@ -716,9 +721,13 @@ class FrontendRegistrationV3 extends Component
         ]);
     }
 
-    private function storeCompressedFile($file, $folder)
+    private function storeCompressedFile($file, $folder, $student, $type = 'berkas')
     {
         $extension = strtolower($file->extension());
+        $cleanJenis = \Illuminate\Support\Str::slug($type ?: 'berkas');
+        $firstName = \Illuminate\Support\Str::slug(explode(' ', $student->nama_lengkap)[0]);
+        $baseFileName = $cleanJenis . '-' . $firstName . '-' . $student->nisn . '-' . time();
+
         if (in_array($extension, ['jpg', 'jpeg', 'png', 'webp'])) {
             try {
                 $manager = \Intervention\Image\ImageManager::gd();
@@ -728,16 +737,16 @@ class FrontendRegistrationV3 extends Component
                     $image->scale(width: 1200);
                 }
                 
-                $fileName = 'compressed_' . time() . '_' . $file->hashName();
+                $fileName = $baseFileName . '.jpg';
                 $path = $folder . '/' . $fileName;
                 
                 $encoded = $image->toJpeg(75);
                 \Illuminate\Support\Facades\Storage::disk('public')->put($path, (string)$encoded);
                 return $path;
             } catch (\Exception $e) {
-                return $file->store($folder, 'public');
+                return $file->storeAs($folder, $baseFileName . '.' . $extension, 'public');
             }
         }
-        return $file->store($folder, 'public');
+        return $file->storeAs($folder, $baseFileName . '.' . $extension, 'public');
     }
 }
