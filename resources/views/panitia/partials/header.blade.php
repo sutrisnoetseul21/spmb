@@ -20,9 +20,9 @@
             <a href="{{ public_url('/dashboard-panitia') }}" class="nav-item {{ request()->is('dashboard-panitia') ? 'active' : '' }}">
                 Beranda
             </a>
-            @if(Auth::user()->hasAnyRole(['superadmin', 'admin_sekolah']) || (isset(Auth::user()->dashboard_permissions['daftar_peserta']) && Auth::user()->dashboard_permissions['daftar_peserta']))
-            <a href="{{ public_url('/daftar-peserta') }}" class="nav-item {{ request()->is('daftar-peserta') ? 'active' : '' }}">
-                Data Siswa
+            @if(Auth::user()->hasAnyRole(['superadmin', 'admin_sekolah']) || (isset(Auth::user()->dashboard_permissions['ukur_jarak']) && Auth::user()->dashboard_permissions['ukur_jarak']))
+            <a href="{{ public_url('/ukur-jarak') }}" class="nav-item {{ request()->is('ukur-jarak') ? 'active' : '' }}">
+                Ukur Jarak
             </a>
             @endif
             @if(Auth::user()->hasAnyRole(['superadmin', 'admin_sekolah']) || (isset(Auth::user()->dashboard_permissions['registrasi']) && Auth::user()->dashboard_permissions['registrasi']))
@@ -30,19 +30,19 @@
                 Registrasi
             </a>
             @endif
-            @if(Auth::user()->hasAnyRole(['superadmin', 'admin_sekolah']) || (isset(Auth::user()->dashboard_permissions['pindah_jalur']) && Auth::user()->dashboard_permissions['pindah_jalur']))
-            <a href="{{ public_url('/pindah-jalur') }}" class="nav-item {{ request()->is('pindah-jalur') ? 'active' : '' }}">
-                Pindah Jalur
-            </a>
-            @endif
-            @if(Auth::user()->hasAnyRole(['superadmin', 'admin_sekolah']) || (isset(Auth::user()->dashboard_permissions['berkas_siswa']) && Auth::user()->dashboard_permissions['berkas_siswa']))
-            <a href="{{ public_url('/pendaftaran/berkas') }}" class="nav-item {{ request()->is('pendaftaran/berkas*') ? 'active' : '' }}">
-                Berkas Siswa
+            @if(Auth::user()->hasAnyRole(['superadmin', 'admin_sekolah']) || (isset(Auth::user()->dashboard_permissions['daftar_peserta']) && Auth::user()->dashboard_permissions['daftar_peserta']))
+            <a href="{{ public_url('/daftar-peserta') }}" class="nav-item {{ request()->is('daftar-peserta') ? 'active' : '' }}">
+                Data Siswa
             </a>
             @endif
             @if(Auth::user()->hasAnyRole(['superadmin', 'admin_sekolah']) || (isset(Auth::user()->dashboard_permissions['cetak_berkas']) && Auth::user()->dashboard_permissions['cetak_berkas']))
             <a href="{{ public_url('/cetak-berkas') }}" class="nav-item {{ request()->is('cetak-berkas') ? 'active' : '' }}">
                 Cetak Berkas
+            </a>
+            @endif
+            @if(Auth::user()->hasAnyRole(['superadmin', 'admin_sekolah']) || (isset(Auth::user()->dashboard_permissions['berkas_siswa']) && Auth::user()->dashboard_permissions['berkas_siswa']))
+            <a href="{{ public_url('/pendaftaran/berkas') }}" class="nav-item {{ request()->is('pendaftaran/berkas*') ? 'active' : '' }}">
+                Upload Berkas
             </a>
             @endif
         </nav>
@@ -108,20 +108,20 @@
             
             <nav class="mobile-drawer-nav">
                 <a href="{{ public_url('/dashboard-panitia') }}" class="mobile-nav-item {{ request()->is('dashboard-panitia') ? 'active' : '' }}">Beranda</a>
-                @if(Auth::user()->hasAnyRole(['superadmin', 'admin_sekolah']) || (isset(Auth::user()->dashboard_permissions['daftar_peserta']) && Auth::user()->dashboard_permissions['daftar_peserta']))
-                <a href="{{ public_url('/daftar-peserta') }}" class="mobile-nav-item {{ request()->is('daftar-peserta') ? 'active' : '' }}">Data Siswa</a>
+                @if(Auth::user()->hasAnyRole(['superadmin', 'admin_sekolah']) || (isset(Auth::user()->dashboard_permissions['ukur_jarak']) && Auth::user()->dashboard_permissions['ukur_jarak']))
+                <a href="{{ public_url('/ukur-jarak') }}" class="mobile-nav-item {{ request()->is('ukur-jarak') ? 'active' : '' }}">Ukur Jarak</a>
                 @endif
                 @if(Auth::user()->hasAnyRole(['superadmin', 'admin_sekolah']) || (isset(Auth::user()->dashboard_permissions['registrasi']) && Auth::user()->dashboard_permissions['registrasi']))
                 <a href="{{ public_url('/pendaftaran') }}" class="mobile-nav-item {{ request()->is('pendaftaran') ? 'active' : '' }}">Registrasi</a>
                 @endif
-                @if(Auth::user()->hasAnyRole(['superadmin', 'admin_sekolah']) || (isset(Auth::user()->dashboard_permissions['pindah_jalur']) && Auth::user()->dashboard_permissions['pindah_jalur']))
-                <a href="{{ public_url('/pindah-jalur') }}" class="mobile-nav-item {{ request()->is('pindah-jalur') ? 'active' : '' }}">Pindah Jalur</a>
-                @endif
-                @if(Auth::user()->hasAnyRole(['superadmin', 'admin_sekolah']) || (isset(Auth::user()->dashboard_permissions['berkas_siswa']) && Auth::user()->dashboard_permissions['berkas_siswa']))
-                <a href="{{ public_url('/pendaftaran/berkas') }}" class="mobile-nav-item {{ request()->is('pendaftaran/berkas*') ? 'active' : '' }}">Berkas Siswa</a>
+                @if(Auth::user()->hasAnyRole(['superadmin', 'admin_sekolah']) || (isset(Auth::user()->dashboard_permissions['daftar_peserta']) && Auth::user()->dashboard_permissions['daftar_peserta']))
+                <a href="{{ public_url('/daftar-peserta') }}" class="mobile-nav-item {{ request()->is('daftar-peserta') ? 'active' : '' }}">Data Siswa</a>
                 @endif
                 @if(Auth::user()->hasAnyRole(['superadmin', 'admin_sekolah']) || (isset(Auth::user()->dashboard_permissions['cetak_berkas']) && Auth::user()->dashboard_permissions['cetak_berkas']))
                 <a href="{{ public_url('/cetak-berkas') }}" class="mobile-nav-item {{ request()->is('cetak-berkas') ? 'active' : '' }}">Cetak Berkas</a>
+                @endif
+                @if(Auth::user()->hasAnyRole(['superadmin', 'admin_sekolah']) || (isset(Auth::user()->dashboard_permissions['berkas_siswa']) && Auth::user()->dashboard_permissions['berkas_siswa']))
+                <a href="{{ public_url('/pendaftaran/berkas') }}" class="mobile-nav-item {{ request()->is('pendaftaran/berkas*') ? 'active' : '' }}">Upload Berkas</a>
                 @endif
             </nav>
 
