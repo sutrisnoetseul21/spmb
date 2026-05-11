@@ -333,7 +333,7 @@
     </div>
 
     <!-- KOP SURAT -->
-    @include('print.partials.kop-surat', ['school' => $selectedSchool])
+    @include('print.partials.kop-surat-2logo', ['school' => $selectedSchool])
 
     <!-- JUDUL LAPORAN -->
     <div class="judul-laporan" style="text-align: center; margin-bottom: 20px;">
