@@ -130,6 +130,16 @@ class MandiriRegistrationV3 extends Component
             ->take(1)->get();
     }
 
+    public function getSelectedDasarSeleksiProperty()
+    {
+        return AdmissionPath::where('id', $this->regForm->admission_path_id)->first()?->dasar_seleksi;
+    }
+
+    public function getSelectedPathNameProperty()
+    {
+        return AdmissionPath::where('id', $this->regForm->admission_path_id)->first()?->nama_jalur;
+    }
+
     public function selectUkurJarakStudent($id)
     {
         $measurement = DistanceMeasurement::find($id);
