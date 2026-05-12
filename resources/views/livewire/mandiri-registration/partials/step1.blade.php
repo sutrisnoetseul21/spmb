@@ -128,25 +128,40 @@
                         @endif
                     </div>
                 @else
-                    <div class="p-6 bg-rose-50 rounded-2xl border-2 border-rose-100 animate-in shake duration-500">
-                        <div class="flex items-center justify-between mb-4">
-                            <p class="text-[10px] font-black text-rose-500 uppercase tracking-widest flex items-center gap-2">
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
-                                PERINGATAN PENTING
-                            </p>
-                            <button type="button" wire:click="$set('has_measured_distance', null)" class="text-xs font-bold text-rose-600 hover:text-rose-800 underline">Ganti Pilihan</button>
-                        </div>
-                        <div class="space-y-3">
-                            <p class="text-xs font-black text-rose-800 leading-relaxed">
-                                Mohon maaf, pendaftaran jalur <span class="underline decoration-double">{{ $selected_path_name ?? 'Zonasi' }}</span> wajib menyertakan hasil pengukuran jarak resmi.
-                            </p>
-                            <div class="p-4 bg-white/60 rounded-xl border border-rose-200">
-                                <p class="text-[11px] font-bold text-slate-700 leading-relaxed">
-                                    Silakan hubungi **Panitia PPDB** di sekolah tujuan untuk melakukan pengukuran jarak dan mendapatkan **Kode Registrasi Jarak** sebelum melanjutkan pendaftaran mandiri ini.
+                    @if($this->selectedDasarSeleksi === 'jarak')
+                        <div class="p-6 bg-rose-50 rounded-2xl border-2 border-rose-100 animate-in shake duration-500">
+                            <div class="flex items-center justify-between mb-4">
+                                <p class="text-[10px] font-black text-rose-500 uppercase tracking-widest flex items-center gap-2">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+                                    PERINGATAN PENTING
                                 </p>
+                                <button type="button" wire:click="$set('has_measured_distance', null)" class="text-xs font-bold text-rose-600 hover:text-rose-800 underline">Ganti Pilihan</button>
+                            </div>
+                            <div class="space-y-3">
+                                <p class="text-xs font-black text-rose-800 leading-relaxed">
+                                    Mohon maaf, pendaftaran jalur <span class="underline decoration-double">{{ $this->selectedPathName ?? 'Zonasi' }}</span> wajib menyertakan hasil pengukuran jarak resmi.
+                                </p>
+                                <div class="p-4 bg-white/60 rounded-xl border border-rose-200">
+                                    <p class="text-[11px] font-bold text-slate-700 leading-relaxed">
+                                        Silakan hubungi **Panitia PPDB** di sekolah tujuan untuk melakukan pengukuran jarak dan mendapatkan **Kode Registrasi Jarak** sebelum melanjutkan pendaftaran mandiri ini.
+                                    </p>
+                                </div>
                             </div>
                         </div>
-                    </div>
+                    @else
+                        <div class="p-5 bg-slate-50 rounded-2xl border-2 border-slate-200 animate-in fade-in duration-300">
+                            <div class="flex items-center justify-between mb-3">
+                                <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest flex items-center gap-2">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                                    INFORMASI
+                                </p>
+                                <button type="button" wire:click="$set('has_measured_distance', null)" class="text-xs font-bold text-blue-600 hover:text-blue-800 underline">Ganti Pilihan</button>
+                            </div>
+                            <p class="text-xs font-bold text-slate-600 leading-relaxed">
+                                Anda dapat melanjutkan pendaftaran jalur <span class="text-blue-600">{{ $this->selectedPathName }}</span>. Data jarak bersifat opsional untuk jalur ini.
+                            </p>
+                        </div>
+                    @endif
                 @endif
             </div>
             @else
@@ -155,11 +170,12 @@
                 </div>
             @endif
         </div>
+    </div>
 
     {{-- Form Input Nilai (Khusus Jalur Prestasi) - Muncul setelah status jarak ditentukan --}}
-    @if($selectedDasarSeleksi === 'nilai' && ($has_measured_distance === false || ($has_measured_distance === true && $distance_measurement_id)))
-    <div class="mt-8 animate-in slide-in-from-top-4 duration-500">
-        <div class="p-6 bg-blue-50/50 border-2 border-blue-200 rounded-3xl relative overflow-hidden">
+    @if($this->selectedDasarSeleksi === 'nilai' && ($has_measured_distance === false || ($has_measured_distance === true && $distance_measurement_id)))
+    <div class="mt-8 block w-full clear-both animate-in slide-in-from-top-4 duration-500">
+        <div class="p-6 bg-blue-50/50 border-2 border-blue-200 rounded-3xl relative overflow-hidden w-full">
             <h4 class="text-xs font-black text-blue-600 uppercase tracking-[0.2em] mb-6 flex items-center gap-2">
                 <span class="w-2 h-2 bg-blue-600 rounded-full"></span>
                 DATA NILAI (PATOKAN SELEKSI PRESTASI)
