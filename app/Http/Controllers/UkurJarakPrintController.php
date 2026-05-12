@@ -3,27 +3,25 @@
 namespace App\Http\Controllers;
 
 use App\Models\AcademicYear;
-use App\Models\Student;
+use App\Models\DistanceMeasurement;
 use App\Models\SchoolInfo;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
 
 class UkurJarakPrintController extends Controller
 {
-    public function __invoke(Request $request, Student $student): View
+    public function __invoke(Request $request, DistanceMeasurement $measurement): View
     {
         $user = $request->user();
         $activeYear = AcademicYear::where('is_aktif', true)->first();
 
-        $query = Student::query()
+        $query = DistanceMeasurement::query()
             ->with([
                 'schoolInfo',
                 'schoolOfOrigin',
-                'parent',
-                'documents',
-                'createdBy',
+                'creator',
             ])
-            ->whereKey($student->getKey());
+            ->whereKey($measurement->getKey());
 
         if ($user?->school_info_id !== null) {
             $query->where('school_info_id', $user->school_info_id);
@@ -33,13 +31,13 @@ class UkurJarakPrintController extends Controller
             $query->where('academic_year_id', $activeYear->id);
         }
 
-        $student = $query->firstOrFail();
+        $measurement = $query->firstOrFail();
 
         // Get school info
-        $school = $student->schoolInfo ?? SchoolInfo::first();
+        $school = $measurement->schoolInfo ?? SchoolInfo::first();
 
         return view('print.ukur-jarak', [
-            'student' => $student,
+            'measurement' => $measurement,
             'school' => $school,
         ]);
     }

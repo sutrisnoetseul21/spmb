@@ -333,7 +333,7 @@ Route::middleware('school.resolve')->group(function () {
 Route::middleware('auth')->get('/adminspmb/students/{student}/print', StudentPrintController::class)
     ->name('admin.students.print');
 
-Route::middleware('auth')->get('/adminspmb/students/{student}/print-ukur-jarak', UkurJarakPrintController::class)
+Route::middleware('auth')->get('/adminspmb/ukur-jarak/{measurement}/print', UkurJarakPrintController::class)
     ->name('admin.students.print-ukur-jarak');
 
 Route::middleware('auth')->get('/adminspmb/path-change/{history}/print', PathChangePrintController::class)

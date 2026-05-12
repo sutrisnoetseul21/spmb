@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Bukti Pengukuran Jarak - {{ $student->nama_lengkap }}</title>
+    <title>Bukti Pengukuran Jarak - {{ $measurement->nama_lengkap }}</title>
     <style>
         @page {
             size: A4;
@@ -75,8 +75,8 @@
         }
 
         .kop-logo {
-            width: 85px;
-            height: 85px;
+            width: 70px; /* Diperkecil dari sebelumnya */
+            height: 70px;
             flex-shrink: 0;
             display: flex;
             align-items: center;
@@ -95,37 +95,21 @@
             line-height: 1.15;
         }
 
-        .kop-text .line1 {
-            font-size: 14pt;
+        .kop-text .line1, .kop-text .line2 {
+            font-size: 11pt;
             font-weight: bold;
             text-transform: uppercase;
-            letter-spacing: 1px;
-            margin: 0;
-            padding: 0;
-        }
-
-        .kop-text .line2 {
-            font-size: 14pt;
-            font-weight: bold;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            margin: 0;
-            padding: 0;
         }
 
         .kop-text .line3 {
-            font-size: 24pt;
+            font-size: 18pt;
             font-weight: bold;
             text-transform: uppercase;
-            letter-spacing: 1px;
-            margin: 0;
-            padding: 0;
         }
 
         .kop-text .line-alamat {
             font-size: 9pt;
-            margin: 0;
-            padding: 0;
+            font-style: normal;
         }
 
         /* === JUDUL === */
@@ -260,16 +244,23 @@
 
         /* === PRINT === */
         @media print {
+            @page {
+                size: A4;
+                margin: 0; /* Margin fisik kertas diatur oleh CSS @page */
+            }
+
             body {
                 background: #fff;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
             }
 
             .page {
                 margin: 0;
-                padding: 0;
-                width: auto;
-                min-height: auto;
+                width: 100%;
+                min-height: 100%;
                 box-shadow: none;
+                /* Padding dibiarkan agar tetap mengikuti padding 1.5cm 2cm dari layar */
             }
 
             .toolbar {
@@ -285,31 +276,7 @@
 <body>
 @php
     $value = fn ($item) => filled($item) ? $item : '';
-    $logoUrl = $school->logo ? asset('storage/' . $school->logo) : null;
-    $doc = $student->documents->where('jenis_dokumen', 'bukti_jarak')->first();
-    $docUrl = $doc ? \Illuminate\Support\Facades\Storage::url($doc->file_path) : null;
-    $docExt = $doc ? strtolower(pathinfo($doc->file_path, PATHINFO_EXTENSION)) : null;
-    $isImage = in_array($docExt, ['jpg', 'jpeg', 'png', 'webp', 'gif']);
-
-    $parentName = $student->parent?->nama_ayah ?? $student->parent?->nama_ibu ?? '';
-    $ketuaPanitia = get_setting('ketua_panitia', '');
-
-    $alamatLine1Parts = array_filter([
-        $value($school->alamat),
-        $value($school->kelurahan) ? 'Desa ' . $value($school->kelurahan) : '',
-        $value($school->kecamatan) ? 'Kec. ' . $value($school->kecamatan) : '',
-        $value($school->kabupaten_kota) ? 'Kab. ' . $value($school->kabupaten_kota) : '',
-        $value($school->provinsi),
-    ]);
-    $alamatLine1 = implode(', ', $alamatLine1Parts);
-
-    $kontakParts = array_filter([
-        $value($school->telepon) ? 'Telp. ' . $value($school->telepon) : '',
-        $value($school->website) ? 'Laman: ' . $value($school->website) : '',
-        $value($school->email) ? 'Email: ' . $value($school->email) : '',
-    ]);
-    $alamatLine2 = implode(' | ', $kontakParts);
-
+    
     // Indonesian date
     $bulanIndo = [
         1 => 'Januari', 2 => 'Februari', 3 => 'Maret', 4 => 'April',
@@ -324,8 +291,7 @@
     <!-- Toolbar -->
     <div class="toolbar">
         <div style="display: flex; gap: 8px;">
-            <a href="{{ route('dashboard-panitia') }}" class="back-btn">Beranda</a>
-            <a href="{{ route('ukur-jarak') }}" class="back-btn">Menu Ukur Jarak</a>
+            <a href="{{ route('ukur-jarak') }}" class="back-btn">Kembali</a>
         </div>
         <button type="button" class="print-btn" onclick="window.print()">🖨️ Cetak / Simpan PDF</button>
     </div>
@@ -336,35 +302,40 @@
     <!-- JUDUL -->
     <div class="judul">BUKTI PENGUKURAN JARAK</div>
 
-    <!-- BIODATA SISWA -->
+    <!-- BIODATA -->
     <div class="biodata">
         <table>
+            @if($measurement->registration_code)
             <tr>
-                <td class="label-col">Nama</td>
+                <td class="label-col">ID Jarak</td>
                 <td class="sep-col">:</td>
-                <td class="val-col">{{ $student->nama_lengkap }}</td>
-            </tr>
-            @if(filled($student->nik))
-            <tr>
-                <td class="label-col">NIK</td>
-                <td class="sep-col">:</td>
-                <td class="val-col">{{ $student->nik }}</td>
+                <td class="val-col"><strong>{{ $measurement->registration_code }}</strong></td>
             </tr>
             @endif
             <tr>
+                <td class="label-col">Nama</td>
+                <td class="sep-col">:</td>
+                <td class="val-col">{{ $measurement->nama_lengkap }}</td>
+            </tr>
+            <tr>
+                <td class="label-col">NIK</td>
+                <td class="sep-col">:</td>
+                <td class="val-col">{{ $measurement->nik ?? '-' }}</td>
+            </tr>
+            <tr>
                 <td class="label-col">NISN</td>
                 <td class="sep-col">:</td>
-                <td class="val-col">{{ $value($student->nisn) }}</td>
+                <td class="val-col">{{ $measurement->nisn ?? '-' }}</td>
             </tr>
             <tr>
                 <td class="label-col">Asal Sekolah</td>
                 <td class="sep-col">:</td>
-                <td class="val-col">{{ $student->schoolOfOrigin?->nama ?? '-' }}</td>
+                <td class="val-col">{{ $measurement->schoolOfOrigin?->nama ?? '-' }}</td>
             </tr>
             <tr>
                 <td class="label-col">Hasil Ukur Jarak</td>
                 <td class="sep-col">:</td>
-                <td class="val-col"><strong>{{ number_format($student->jarak_sekolah_meter, 0, ',', '.') }} Meter</strong></td>
+                <td class="val-col"><strong>{{ number_format($measurement->jarak_meter, 0, ',', '.') }} Meter</strong></td>
             </tr>
         </table>
     </div>
@@ -373,17 +344,17 @@
     <div class="ttd-area">
         <div class="ttd-row">
             <div class="ttd-col">
-                <br>
+                <br> <!-- Penyeimbang baris tanggal di kanan -->
                 <div class="title">Orang Tua / Wali</div>
-                <div class="name">{{ filled($parentName) ? $parentName : '..............................' }}</div>
+                <div class="name">..............................</div>
             </div>
             <div class="ttd-col-right">
                 <div class="ttd-content-right">
-                    <div class="date">Majenang, {{ $tanggalIndo }}</div>
+                    <div class="date">{{ $school->kecamatan }}, {{ $tanggalIndo }}</div>
                     <div class="title">Panitia Ukur Jarak</div>
-                    <div class="name">{{ $student->createdBy->name ?? '..............................' }}</div>
-                    @if($student->createdBy?->nip)
-                        <div class="nip">NIP. {{ $student->createdBy->nip }}</div>
+                    <div class="name">{{ $measurement->creator->name ?? '..............................' }}</div>
+                    @if($measurement->creator?->nip)
+                        <div class="nip">NIP. {{ $measurement->creator->nip }}</div>
                     @endif
                 </div>
             </div>
@@ -394,12 +365,8 @@
     <div class="lampiran">
         <div class="lampiran-title">Lampiran Bukti Pengukuran Jarak :</div>
         <div class="foto-container">
-            @if($docUrl && $isImage)
-                <img src="{{ $docUrl }}" alt="Bukti Pengukuran Jarak">
-            @elseif($docUrl && $docExt === 'pdf')
-                <div class="no-foto">
-                    Dokumen berupa file PDF — <a href="{{ $docUrl }}" target="_blank">Klik untuk melihat</a>
-                </div>
+            @if($measurement->bukti_jarak)
+                <img src="{{ asset('storage/' . $measurement->bukti_jarak) }}" alt="Bukti Pengukuran Jarak">
             @else
                 <div class="no-foto">Belum ada bukti pengukuran jarak yang diunggah.</div>
             @endif
@@ -411,7 +378,7 @@
     window.addEventListener('load', function () {
         setTimeout(function () {
             window.print();
-        }, 400);
+        }, 500);
     });
 </script>
 </body>
