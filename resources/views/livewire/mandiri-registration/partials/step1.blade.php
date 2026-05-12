@@ -197,21 +197,22 @@
             <div class="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-4 gap-6">
                 <div class="bg-white p-4 rounded-2xl border-2 border-slate-200 shadow-sm space-y-2">
                     <label class="text-[10px] font-extrabold text-slate-400 uppercase tracking-widest block">Rata-rata Rapor</label>
-                    <input type="number" step="0.01" wire:model.blur="academicForm.grade_data.rata_rata_rapor" class="w-full text-xl font-black text-slate-900 border-none p-0 focus:ring-0 bg-transparent">
+                    <input type="number" step="0.01" wire:model.blur="academicForm.grade_data.rata_rata_rapor" placeholder="0.00" class="w-full text-xl font-black text-slate-900 border-none p-0 focus:ring-0 bg-transparent">
                 </div>
                 <div class="bg-white p-4 rounded-2xl border-2 border-slate-200 shadow-sm space-y-2">
                     <label class="text-[10px] font-extrabold text-slate-400 uppercase tracking-widest block">Nilai TKA MTK</label>
-                    <input type="number" step="0.01" wire:model.blur="academicForm.grade_data.nilai_tka_mtk" class="w-full text-xl font-black text-slate-900 border-none p-0 focus:ring-0 bg-transparent">
+                    <input type="number" step="0.01" wire:model.blur="academicForm.grade_data.nilai_tka_mtk" placeholder="0.00" class="w-full text-xl font-black text-slate-900 border-none p-0 focus:ring-0 bg-transparent">
                 </div>
                 <div class="bg-white p-4 rounded-2xl border-2 border-slate-200 shadow-sm space-y-2">
                     <label class="text-[10px] font-extrabold text-slate-400 uppercase tracking-widest block">Nilai TKA B.Indo</label>
-                    <input type="number" step="0.01" wire:model.blur="academicForm.grade_data.nilai_tka_bindo" class="w-full text-xl font-black text-slate-900 border-none p-0 focus:ring-0 bg-transparent">
+                    <input type="number" step="0.01" wire:model.blur="academicForm.grade_data.nilai_tka_bindo" placeholder="0.00" class="w-full text-xl font-black text-slate-900 border-none p-0 focus:ring-0 bg-transparent">
                 </div>
                 <div class="bg-blue-600 p-4 rounded-2xl shadow-lg shadow-blue-100 space-y-2 text-white">
                     <label class="text-[10px] font-extrabold text-blue-100 uppercase tracking-widest block">Total Skor</label>
-                    <div class="text-2xl font-black">{{ number_format($academicForm->grade_data['skor_akhir'] ?? 0, 2) }}</div>
+                    <div class="text-2xl font-black">{{ number_format($academicForm->grade_data['skor_akhir'] ?? 0, 2, '.', '') }}</div>
                 </div>
             </div>
+            <p class="mt-4 text-[10px] font-bold text-blue-500 italic">* Gunakan tanda <strong>titik (.)</strong> sebagai pemisah desimal (Contoh: 85.50)</p>
 
             <div class="mt-6 p-4 bg-white/50 border border-blue-100 rounded-2xl">
                 <p class="text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-3">Upload Bukti Nilai (Rapor/Sertifikat)</p>
