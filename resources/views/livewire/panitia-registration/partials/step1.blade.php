@@ -271,6 +271,75 @@
             </div>
             <p class="mt-4 text-xs font-bold text-blue-500 italic">* Gunakan tanda <strong>titik (.)</strong> sebagai pemisah desimal (Contoh: 85.50)</p>
 
+            {{-- Tambahan Data Prestasi (Panitia) --}}
+            <div class="mt-10 pt-8 border-t border-blue-200">
+                <div class="flex items-center justify-between mb-8">
+                    <h5 class="text-sm font-black text-slate-600 uppercase tracking-widest flex items-center gap-3">
+                        <div class="w-10 h-10 bg-blue-100 text-blue-600 rounded-xl flex items-center justify-center">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-7.714 2.143L11 21l-2.286-6.857L1 12l7.714-2.143L11 3z"/></svg>
+                        </div>
+                        DATA PRESTASI (OPSIONAL)
+                    </h5>
+                    <button type="button" wire:click="addAchievement" class="inline-flex items-center gap-2 px-5 py-2.5 bg-blue-600 text-white rounded-xl text-xs font-black hover:bg-blue-700 transition-all shadow-xl shadow-blue-100 active:scale-95">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path d="M12 4v16m8-8H4"/></svg>
+                        TAMBAH PRESTASI
+                    </button>
+                </div>
+
+                @if(count($academicForm->achievements_data) > 0)
+                    <div class="space-y-6">
+                        @foreach($academicForm->achievements_data as $index => $achievement)
+                            <div class="bg-white p-8 rounded-3xl border-2 border-slate-100 shadow-sm relative group animate-in zoom-in-95 duration-300">
+                                <button type="button" wire:click="removeAchievement({{ $index }})" class="absolute top-6 right-6 p-2 text-slate-300 hover:text-rose-600 transition-colors">
+                                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path d="M6 18L18 6M6 6l12 12"/></svg>
+                                </button>
+                                
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-8 pr-10">
+                                    <div class="space-y-2">
+                                        <label class="text-[11px] font-black text-slate-500 uppercase tracking-widest ml-1">Nama Prestasi/Lomba</label>
+                                        <input type="text" wire:model="academicForm.achievements_data.{{ $index }}.nama_lomba" class="w-full px-5 py-3 bg-slate-50 border-2 border-slate-100 rounded-2xl font-bold text-sm focus:border-blue-500 transition-all" placeholder="Contoh: Juara 1 Tahfidz Qur'an">
+                                    </div>
+                                    <div class="space-y-2">
+                                        <label class="text-[11px] font-black text-slate-500 uppercase tracking-widest ml-1">Tingkat Penyelenggaraan</label>
+                                        <select wire:model="academicForm.achievements_data.{{ $index }}.tingkat" class="w-full px-5 py-3 bg-slate-50 border-2 border-slate-100 rounded-2xl font-bold text-sm focus:border-blue-500 transition-all">
+                                            <option value="Sekolah">Tingkat Sekolah</option>
+                                            <option value="Kecamatan">Tingkat Kecamatan</option>
+                                            <option value="Kabupaten">Tingkat Kabupaten/Kota</option>
+                                            <option value="Provinsi">Tingkat Provinsi</option>
+                                            <option value="Nasional">Tingkat Nasional</option>
+                                            <option value="Internasional">Tingkat Internasional</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="grid grid-cols-1 sm:grid-cols-3 gap-8">
+                                    <div class="space-y-2">
+                                        <label class="text-[11px] font-black text-slate-500 uppercase tracking-widest ml-1">Tahun Perolehan</label>
+                                        <input type="number" wire:model="academicForm.achievements_data.{{ $index }}.tahun" class="w-full px-5 py-3 bg-slate-50 border-2 border-slate-100 rounded-2xl font-bold text-sm focus:border-blue-500 transition-all">
+                                    </div>
+                                    <div class="space-y-2">
+                                        <label class="text-[11px] font-black text-slate-500 uppercase tracking-widest ml-1">Peringkat/Juara</label>
+                                        <select wire:model="academicForm.achievements_data.{{ $index }}.peringkat" class="w-full px-5 py-3 bg-slate-50 border-2 border-slate-100 rounded-2xl font-bold text-sm focus:border-blue-500 transition-all">
+                                            <option value="Juara 1">Juara 1</option>
+                                            <option value="Juara 2">Juara 2</option>
+                                            <option value="Juara 3">Juara 3</option>
+                                            <option value="Harapan">Juara Harapan / Favorit</option>
+                                        </select>
+                                    </div>
+                                    <div class="space-y-2">
+                                        <label class="text-[11px] font-black text-slate-500 uppercase tracking-widest ml-1">Skor Poin Tambahan</label>
+                                        <input type="number" wire:model.blur="academicForm.achievements_data.{{ $index }}.skor" class="w-full px-5 py-3 bg-slate-50 border-2 border-slate-100 rounded-2xl font-bold text-sm text-blue-700 focus:border-blue-500 transition-all">
+                                    </div>
+                                </div>
+                            </div>
+                        @endforeach
+                    </div>
+                @else
+                    <div class="p-10 border-2 border-dashed border-blue-200 rounded-3xl text-center bg-white/30">
+                        <p class="text-xs font-bold text-slate-400">Belum ada data prestasi yang ditambahkan.</p>
+                    </div>
+                @endif
+            </div>
+
             <div class="mt-8 p-6 bg-white/50 border-2 border-dashed border-blue-200 rounded-2xl">
                 <p class="text-xs font-black text-slate-500 uppercase tracking-widest mb-4">Upload Bukti Nilai (Scan Rapor/Piagam)</p>
                 <input type="file" wire:model="docForm.berkas_pendukung_jalur.0" class="block w-full text-sm text-slate-500 file:mr-4 file:py-2.5 file:px-6 file:rounded-xl file:border-0 file:text-xs file:font-black file:bg-blue-100 file:text-blue-700 hover:file:bg-blue-600 hover:file:text-white transition-all cursor-pointer">
