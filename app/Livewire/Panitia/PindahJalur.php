@@ -6,13 +6,15 @@ use App\Models\Student;
 use App\Models\AdmissionPath;
 use App\Models\PathChangeHistory;
 use App\Models\AcademicYear;
+use App\Models\DistanceMeasurement;
 use Livewire\Component;
 use Livewire\WithPagination;
+use Livewire\WithFileUploads;
 use Illuminate\Support\Facades\DB;
 
 class PindahJalur extends Component
 {
-    use WithPagination;
+    use WithPagination, WithFileUploads;
 
     public $search = '';
     public $perPage = 10;
@@ -25,6 +27,13 @@ class PindahJalur extends Component
     public $confirmation = false;
     public $agreement = false;
     public bool $hasPermission = true;
+
+    // Distance Measurement states
+    public $inputDistanceMode = ''; // 'search' or 'manual'
+    public $searchUkurJarak = '';
+    public $selectedDistanceId = null;
+    public $temp_jarak_meter = null;
+    public $temp_bukti_jarak = null;
 
     // Success Modal state
     public $showSuccessModal = false;
@@ -54,6 +63,13 @@ class PindahJalur extends Component
         $this->reason = '';
         $this->confirmation = false;
         $this->agreement = false;
+        
+        $this->inputDistanceMode = '';
+        $this->searchUkurJarak = '';
+        $this->selectedDistanceId = null;
+        $this->temp_jarak_meter = null;
+        $this->temp_bukti_jarak = null;
+        
         $this->showModal = true;
     }
 
@@ -81,6 +97,35 @@ class PindahJalur extends Component
             ->get();
     }
 
+    public function getUkurJarakOptionsProperty()
+    {
+        if (strlen($this->searchUkurJarak) < 3) return collect();
+        $student = $this->selectedStudent;
+        if (!$student) return collect();
+
+        $search = trim($this->searchUkurJarak);
+
+        return DistanceMeasurement::where('academic_year_id', $student->academic_year_id)
+            ->where('is_used', false)
+            ->where(function($query) use ($search) {
+                $query->where('registration_code', strtoupper($search))
+                      ->orWhere('nama_lengkap', 'like', '%' . $search . '%')
+                      ->orWhere('nisn', 'like', '%' . $search . '%');
+            })
+            ->take(5)->get();
+    }
+
+    public function selectDistance($id)
+    {
+        $this->selectedDistanceId = $id;
+    }
+
+    public function clearSelectedDistance()
+    {
+        $this->selectedDistanceId = null;
+        $this->searchUkurJarak = '';
+    }
+
     public function save()
     {
         $this->validate([
@@ -99,19 +144,93 @@ class PindahJalur extends Component
         $student = Student::find($this->selectedStudentId);
         if (!$student) return;
 
+        $newPath = AdmissionPath::find($this->targetPathId);
+        if (!$newPath) return;
+
+        // Validasi Jarak jika jalur tujuan adalah Zonasi dan siswa belum punya ID Jarak
+        if ($newPath->dasar_seleksi === 'jarak' && !$student->distance_measurement_id) {
+            if (!$this->inputDistanceMode) {
+                $this->addError('inputDistanceMode', 'Pilih metode input jarak.');
+                return;
+            }
+
+            if ($this->inputDistanceMode === 'search' && !$this->selectedDistanceId) {
+                $this->addError('searchUkurJarak', 'Silakan cari dan pilih data jarak yang valid.');
+                return;
+            }
+
+            if ($this->inputDistanceMode === 'manual') {
+                $this->validate([
+                    'temp_jarak_meter' => 'required|numeric|min:1',
+                    'temp_bukti_jarak' => 'nullable|file|mimes:pdf,jpg,jpeg,png|max:2048',
+                ], [
+                    'temp_jarak_meter.required' => 'Jarak wajib diisi.',
+                    'temp_jarak_meter.numeric' => 'Jarak harus berupa angka.',
+                ]);
+            }
+        }
+
         try {
             DB::beginTransaction();
 
             $oldPathId = $student->admission_path_id;
             $oldPathName = $student->admissionPath?->nama ?? '-';
-            $newPath = AdmissionPath::find($this->targetPathId);
-            $newPathName = $newPath?->nama ?? '-';
+            $newPathName = $newPath->nama;
+
+            // Handle Distance Logic
+            $finalDistanceId = $student->distance_measurement_id;
+            
+            if ($newPath->dasar_seleksi === 'jarak' && !$finalDistanceId) {
+                if ($this->inputDistanceMode === 'search') {
+                    $finalDistanceId = $this->selectedDistanceId;
+                    DistanceMeasurement::where('id', $finalDistanceId)->update(['is_used' => true]);
+                } elseif ($this->inputDistanceMode === 'manual') {
+                    do {
+                        $code = strtoupper(\Illuminate\Support\Str::random(6));
+                    } while (DistanceMeasurement::where('registration_code', $code)->exists());
+
+                    $newMeasurement = DistanceMeasurement::create([
+                        'registration_code' => $code,
+                        'nama_lengkap' => $student->nama_lengkap,
+                        'nik' => $student->nik,
+                        'nisn' => $student->nisn,
+                        'jarak_meter' => $this->temp_jarak_meter,
+                        'school_of_origin_id' => $student->school_of_origin_id,
+                        'school_info_id' => $student->school_info_id,
+                        'academic_year_id' => $student->academic_year_id,
+                        'created_by' => auth()->id(),
+                        'source' => 'pindah_jalur', 
+                        'is_used' => true,
+                    ]);
+
+                    if ($this->temp_bukti_jarak) {
+                        $subfolder = \Illuminate\Support\Str::slug($student->nama_lengkap . ' ' . $student->nisn);
+                        $path = $this->temp_bukti_jarak->store('distance-docs/' . $subfolder, 'public');
+                        $newMeasurement->update(['bukti_jarak' => $path]);
+                        
+                        // Tambahkan juga sebagai dokumen siswa
+                        $student->documents()->create([
+                            'jenis_dokumen' => 'Bukti Jarak (Surat Domisili/KK)', 
+                            'file_path' => $path, 
+                            'status' => 'valid'
+                        ]);
+                    }
+                    
+                    $finalDistanceId = $newMeasurement->id;
+                    
+                    // Update jarak di periodic data
+                    if ($student->periodic) {
+                        $student->periodic->update(['jarak_sekolah_meter' => $this->temp_jarak_meter]);
+                    }
+                }
+            }
 
             $note = "Pindah jalur dari {$oldPathName} ke {$newPathName} pada " . now()->format('d/m/Y H:i') . ".\nAlasan: " . $this->reason;
             $updatedVerificationNote = $student->catatan_verifikasi ? $student->catatan_verifikasi . "\n\n" . $note : $note;
 
             $student->update([
                 'admission_path_id' => $this->targetPathId,
+                'distance_measurement_id' => $finalDistanceId,
                 'catatan_verifikasi' => $updatedVerificationNote,
             ]);
 
