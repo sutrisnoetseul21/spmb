@@ -90,44 +90,74 @@
 
 <!-- Success Options Modal -->
 @if($showSuccessModal)
-    <div class="fixed inset-0 z-[200] flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-in fade-in duration-300">
-        <div class="bg-white w-full max-w-lg rounded-3xl shadow-2xl overflow-hidden animate-in zoom-in-95 duration-300 border-t-8 border-emerald-500">
-            <div class="p-8 text-center space-y-4">
-                <div class="w-20 h-20 bg-emerald-50 rounded-full flex items-center justify-center mx-auto text-emerald-500 shadow-inner">
-                    <svg class="w-10 h-10" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                </div>
-                <div>
-                    <h3 class="text-2xl font-black text-slate-900 mb-2">Pendaftaran Berhasil!</h3>
-                    <p class="text-sm font-medium text-slate-500 leading-relaxed px-4">Data pendaftaran atas nama <strong class="text-slate-800">{{ $nama_lengkap }}</strong> telah tersimpan ke dalam sistem. Apa yang ingin Anda lakukan selanjutnya?</p>
+    <div class="fixed inset-0 z-[200] flex items-center justify-center p-4 bg-slate-900/80 backdrop-blur-md animate-in fade-in duration-500">
+        <div class="bg-white w-full max-w-xl rounded-[2.5rem] shadow-[0_32px_64px_-12px_rgba(0,0,0,0.2)] overflow-hidden animate-in zoom-in-95 slide-in-from-bottom-10 duration-500 border border-white/20">
+            
+            <!-- Header Section with Celebration Gradient -->
+            <div class="relative bg-gradient-to-br from-emerald-500 via-teal-500 to-cyan-500 p-12 text-center overflow-hidden">
+                <div class="absolute inset-0 bg-grid-white/[0.1] -z-0"></div>
+                <div class="absolute top-0 right-0 -mr-10 -mt-10 w-40 h-40 bg-white/20 rounded-full blur-3xl"></div>
+                <div class="absolute bottom-0 left-0 -ml-10 -mb-10 w-32 h-32 bg-emerald-400/30 rounded-full blur-2xl"></div>
+                
+                <div class="relative z-10 space-y-6">
+                    <div class="w-24 h-24 bg-white/20 backdrop-blur-md rounded-3xl flex items-center justify-center mx-auto shadow-2xl border border-white/30 animate-bounce">
+                        <svg class="w-12 h-12 text-white" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h3 class="text-3xl font-black text-white mb-2 tracking-tight">Pendaftaran Berhasil!</h3>
+                        <p class="text-emerald-50 font-medium text-lg leading-relaxed max-w-md mx-auto">
+                            Data <span class="font-black underline decoration-2 underline-offset-4">{{ $nama_lengkap }}</span> telah aman tersimpan di sistem.
+                        </p>
+                    </div>
                 </div>
             </div>
             
-            <div class="p-6 bg-slate-50 border-t border-slate-100 flex flex-col sm:flex-row gap-3 justify-center items-stretch">
-                <!-- Option 1: Registrasi Baru -->
-                <button wire:click="resetRegistration" class="flex-1 flex flex-col items-center justify-center gap-3 p-5 bg-gradient-to-br from-blue-500 to-blue-600 text-white rounded-2xl hover:from-blue-600 hover:to-blue-700 transition-all shadow-lg shadow-blue-200 hover:-translate-y-1 active:scale-95 group border border-blue-400/50">
-                    <div class="w-12 h-12 bg-white/20 rounded-full flex items-center justify-center group-hover:scale-110 group-hover:bg-white/30 transition-all">
-                        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
-                    </div>
-                    <span class="text-[11px] font-black uppercase tracking-widest text-center leading-tight">Registrasi<br>Baru</span>
-                </button>
+            <!-- Actions Content -->
+            <div class="p-10 bg-white">
+                <p class="text-center text-slate-400 font-bold text-xs uppercase tracking-[0.2em] mb-8">Pilih Tindakan Selanjutnya</p>
+                
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <!-- Option 1: Registrasi Baru -->
+                    <button wire:click="resetRegistration" class="group relative flex flex-col items-center justify-center gap-4 p-6 bg-gradient-to-br from-blue-600 to-indigo-700 text-white rounded-[2rem] transition-all duration-300 hover:-translate-y-2 hover:shadow-2xl hover:shadow-blue-200 border-2 border-white/20 active:scale-95 shadow-xl shadow-blue-100/50">
+                        <div class="w-14 h-14 bg-white/20 backdrop-blur-md rounded-2xl flex items-center justify-center group-hover:scale-110 group-hover:bg-white/30 transition-all duration-300 shadow-inner">
+                            <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
+                        </div>
+                        <span class="text-[11px] font-black uppercase tracking-widest text-center leading-tight">Input<br>Siswa Baru</span>
+                    </button>
 
-                <!-- Option 2: Data Siswa -->
-                <a href="{{ url('/daftar-peserta') }}" class="flex-1 flex flex-col items-center justify-center gap-3 p-5 bg-gradient-to-br from-emerald-500 to-emerald-600 text-white rounded-2xl hover:from-emerald-600 hover:to-emerald-700 transition-all shadow-lg shadow-emerald-200 hover:-translate-y-1 active:scale-95 group border border-emerald-400/50">
-                    <div class="w-12 h-12 bg-white/20 rounded-full flex items-center justify-center group-hover:scale-110 group-hover:bg-white/30 transition-all">
-                        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 6.75h12M8.25 12h12m-12 5.25h12M3.75 6.75h.007v.008H3.75V6.75zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zM3.75 12h.007v.008H3.75V12zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm-.375 5.25h.007v.008H3.75v-.008zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z"/></svg>
-                    </div>
-                    <span class="text-[11px] font-black uppercase tracking-widest text-center leading-tight">Lihat Data<br>Siswa</span>
-                </a>
+                    <!-- Option 2: Data Siswa -->
+                    <a href="{{ url('/daftar-peserta') }}" class="group relative flex flex-col items-center justify-center gap-4 p-6 bg-gradient-to-br from-emerald-500 to-teal-700 text-white rounded-[2rem] transition-all duration-300 hover:-translate-y-2 hover:shadow-2xl hover:shadow-emerald-200 border-2 border-white/20 active:scale-95 shadow-xl shadow-emerald-100/50">
+                        <div class="w-14 h-14 bg-white/20 backdrop-blur-md rounded-2xl flex items-center justify-center group-hover:scale-110 group-hover:bg-white/30 transition-all duration-300 shadow-inner">
+                            <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 6.75h12M8.25 12h12m-12 5.25h12M3.75 6.75h.007v.008H3.75V6.75zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zM3.75 12h.007v.008H3.75V12zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm-.375 5.25h.007v.008H3.75v-.008zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z"/></svg>
+                        </div>
+                        <span class="text-[11px] font-black uppercase tracking-widest text-center leading-tight">Lihat Data<br>Peserta</span>
+                    </a>
 
-                <!-- Option 3: Cetak Berkas -->
-                @if($newStudentId)
-                <a href="{{ route('admin.students.print', $newStudentId) }}" target="_blank" class="flex-1 flex flex-col items-center justify-center gap-3 p-5 bg-gradient-to-br from-orange-400 to-orange-500 text-white rounded-2xl hover:from-orange-500 hover:to-orange-600 transition-all shadow-lg shadow-orange-200 hover:-translate-y-1 active:scale-95 group border border-orange-300/50">
-                    <div class="w-12 h-12 bg-white/20 rounded-full flex items-center justify-center group-hover:scale-110 group-hover:bg-white/30 transition-all">
-                        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6.72 13.829c-.24.03-.48.062-.72.096m.72-.096a42.415 42.415 0 0110.56 0m-10.56 0L6.34 18m10.94-4.171c.24.03.48.062.72.096m-.72-.096L17.66 18m0 0 .229 2.523a1.125 1.125 0 01-1.12 1.227H7.231c-.662 0-1.18-.568-1.12-1.227L6.34 18m11.318 0h1.091A2.25 2.25 0 0021 15.75V9.456c0-1.081-.768-2.015-1.837-2.175a48.055 48.055 0 00-1.913-.247M6.34 18H5.25A2.25 2.25 0 013 15.75V9.456c0-1.081.768-2.015 1.837-2.175a48.041 48.041 0 011.913-.247m10.5 0a48.536 48.536 0 00-10.5 0m10.5 0V3.375c0-.621-.504-1.125-1.125-1.125h-8.25c-.621 0-1.125.504-1.125 1.125v3.659M18 10.5h.008v.008H18V10.5zm-3 0h.008v.008H15V10.5z"/></svg>
+                    <!-- Option 3: Cetak Berkas -->
+                    @if($newStudentId)
+                    <a href="{{ route('admin.students.print', $newStudentId) }}" target="_blank" class="group relative flex flex-col items-center justify-center gap-4 p-6 bg-gradient-to-br from-orange-400 to-rose-600 text-white rounded-[2rem] transition-all duration-300 hover:-translate-y-2 hover:shadow-2xl hover:shadow-orange-200 border-2 border-white/20 active:scale-95 shadow-xl shadow-orange-100/50">
+                        <div class="w-14 h-14 bg-white/20 backdrop-blur-md rounded-2xl flex items-center justify-center group-hover:scale-110 group-hover:bg-white/30 transition-all duration-300 shadow-inner">
+                            <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6.72 13.829c-.24.03-.48.062-.72.096m.72-.096a42.415 42.415 0 0110.56 0m-10.56 0L6.34 18m10.94-4.171c.24.03.48.062.72.096m-.72-.096L17.66 18m0 0 .229 2.523a1.125 1.125 0 01-1.12 1.227H7.231c-.662 0-1.18-.568-1.12-1.227L6.34 18m11.318 0h1.091A2.25 2.25 0 0021 15.75V9.456c0-1.081-.768-2.015-1.837-2.175a48.055 48.055 0 00-1.913-.247M6.34 18H5.25A2.25 2.25 0 013 15.75V9.456c0-1.081.768-2.015 1.837-2.175a48.041 48.041 0 011.913-.247m10.5 0a48.536 48.536 0 00-10.5 0m10.5 0V3.375c0-.621-.504-1.125-1.125-1.125h-8.25c-.621 0-1.125.504-1.125 1.125v3.659M18 10.5h.008v.008H18V10.5zm-3 0h.008v.008H15V10.5z"/></svg>
+                        </div>
+                        <span class="text-[11px] font-black uppercase tracking-widest text-center leading-tight">Cetak Bukti<br>Pendaftaran</span>
+                    </a>
+                    @endif
+                </div>
+            </div>
+            
+            <!-- Footer Progress Info -->
+            <div class="px-10 py-6 bg-slate-50/50 border-t border-slate-100 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <div class="flex -space-x-2">
+                        @for($i=0; $i<3; $i++)
+                            <div class="w-6 h-6 rounded-full border-2 border-white bg-slate-200"></div>
+                        @endfor
                     </div>
-                    <span class="text-[11px] font-black uppercase tracking-widest text-center leading-tight">Cetak<br>Pendaftaran</span>
-                </a>
-                @endif
+                    <span class="text-[10px] font-black text-slate-400 uppercase tracking-widest">Baru saja mendaftar</span>
+                </div>
+                <button wire:click="$set('showSuccessModal', false)" class="text-[10px] font-black text-blue-600 uppercase tracking-widest hover:text-blue-700">Tutup</button>
             </div>
         </div>
     </div>
