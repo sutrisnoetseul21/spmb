@@ -46,10 +46,23 @@
                                     <div class="text-[9px] font-bold text-slate-400 mt-0.5">NPSN: {{ $school->npsn ?? '-' }}</div>
                                 </button>
                             @empty
-                                <div class="p-8 text-center text-xs font-bold text-slate-400">Sekolah tidak ditemukan</div>
+                                <div class="p-8 text-center space-y-3">
+                                    <div class="w-12 h-12 bg-slate-50 rounded-full flex items-center justify-center mx-auto text-slate-300">
+                                        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+                                    </div>
+                                    <p class="text-xs font-bold text-slate-500">Sekolah tidak ditemukan.</p>
+                                    <div class="p-3 bg-amber-50 rounded-xl border border-amber-100">
+                                        <p class="text-[10px] font-bold text-amber-700 leading-relaxed italic">
+                                            Sekolah Anda belum terdaftar? Silakan hubungi **Panitia PPDB** untuk menambahkan data Sekolah Asal Anda ke dalam sistem.
+                                        </p>
+                                    </div>
+                                </div>
                             @endforelse
                         </div>
                     </div>
+                    <p class="text-[10px] font-bold text-slate-400 mt-2 ml-1 leading-relaxed italic">
+                        * Sekolah tidak ditemukan? Silakan hubungi <strong>Panitia PPDB</strong> untuk menambahkan data sekolah asal Anda.
+                    </p>
                 @endif
                 @error('regForm.school_of_origin_id') <p class="text-xs font-bold text-red-500 mt-1 ml-1">{{ $message }}</p> @enderror
             </div>
