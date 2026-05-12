@@ -171,7 +171,7 @@
                         @else
                             <div class="relative" x-data="{ open: false }" @click.away="open = false">
                                 <input type="text" 
-                                    wire:model.live.debounce.300ms="search_ukur_jarak"
+                                    wire:model.live="search_ukur_jarak"
                                     @focus="open = true"
                                     placeholder="Cari berdasarkan Nama, NIK, NISN, atau Kode Registrasi..."
                                     class="w-full px-4 py-3 bg-white border-2 border-amber-200 rounded-xl font-bold text-slate-700 focus:ring-4 focus:ring-amber-100 focus:border-amber-500 transition-all">
@@ -195,16 +195,37 @@
                         @endif
                     </div>
                 @else
-                    <div class="space-y-4">
+                    <div class="space-y-4 animate-in slide-in-from-top-2 duration-300">
                         <div class="flex items-center justify-between">
-                            <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest">Input Manual / Skip</p>
+                            <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest">Input Jarak Langsung (Manual)</p>
                             <button type="button" wire:click="$set('has_measured_distance', null)" class="text-xs font-bold text-amber-600 hover:text-amber-800 underline">Ganti Pilihan</button>
                         </div>
-                        <div class="p-4 bg-slate-100 rounded-xl border border-slate-200">
-                            <p class="text-xs font-bold text-slate-600 leading-relaxed">
-                                Peserta akan mengisi data alamat di langkah berikutnya. Input jarak manual dapat dilakukan di bagian wizard periodik (jika diperlukan oleh jalur tersebut).
-                            </p>
-                        </div>
+                        
+                        @if($selectedDasarSeleksi === 'jarak')
+                            <div class="p-6 bg-amber-50 border-2 border-amber-200 rounded-2xl space-y-5">
+                                <div class="space-y-2">
+                                    <label class="block text-[11px] font-black text-slate-500 uppercase tracking-widest ml-1">Jarak (Meter) <span class="text-rose-500">*</span></label>
+                                    <div class="relative">
+                                        <input type="number" wire:model="temp_jarak_meter" placeholder="Contoh: 1250" class="w-full px-4 py-3 bg-white border-2 border-slate-200 rounded-xl font-bold text-lg focus:border-amber-500 transition-all">
+                                        <div class="absolute inset-y-0 right-0 pr-4 flex items-center pointer-events-none text-slate-400 font-bold text-[10px] uppercase">Meter</div>
+                                    </div>
+                                    @error('temp_jarak_meter') <span class="text-[10px] font-bold text-rose-500 ml-1">{{ $message }}</span> @enderror
+                                </div>
+                                
+                                <div class="space-y-2">
+                                    <label class="block text-[11px] font-black text-slate-500 uppercase tracking-widest ml-1">Upload Bukti Jarak <span class="text-rose-500">*</span></label>
+                                    <input type="file" wire:model="temp_bukti_jarak" class="w-full text-xs font-bold text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-[10px] file:font-black file:bg-amber-100 file:text-amber-700 hover:file:bg-amber-200 cursor-pointer">
+                                    <p class="text-[9px] text-slate-400 font-bold ml-1 italic">* Surat Domisili/KK/Peta (PDF/JPG max 2MB)</p>
+                                    @error('temp_bukti_jarak') <span class="text-[10px] font-bold text-rose-500 ml-1">{{ $message }}</span> @enderror
+                                </div>
+                            </div>
+                        @else
+                            <div class="p-4 bg-slate-100 rounded-xl border border-slate-200">
+                                <p class="text-xs font-bold text-slate-600 leading-relaxed">
+                                    Peserta akan mengisi data alamat di langkah berikutnya. Input jarak manual dapat dilakukan di bagian wizard periodik (jika diperlukan oleh jalur tersebut).
+                                </p>
+                            </div>
+                        @endif
                     </div>
                 @endif
             </div>

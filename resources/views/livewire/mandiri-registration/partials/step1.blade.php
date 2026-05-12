@@ -71,9 +71,10 @@
                                 Ya, Sudah Ada
                             </button>
                             <button type="button" wire:click="$set('has_measured_distance', false)" class="px-5 py-2.5 bg-white border-2 border-slate-200 text-slate-600 hover:bg-slate-50 hover:border-slate-300 rounded-xl font-extrabold text-sm transition-all shadow-sm">
-                                Belum Ada (Skip)
+                                Belum Ada
                             </button>
                         </div>
+                        @error('has_measured_distance') <p class="text-xs font-bold text-red-500 mt-2 bg-red-50 p-3 rounded-lg border border-red-100">{{ $message }}</p> @enderror
                     </div>
                 @elseif($has_measured_distance === true)
                     <div class="space-y-6">
@@ -102,9 +103,10 @@
                         @else
                             <div class="relative" x-data="{ open: false }" @click.away="open = false">
                                 <input type="text" 
-                                    wire:model.live.debounce.300ms="search_ukur_jarak"
+                                    wire:model.live="search_ukur_jarak"
                                     @focus="open = true"
                                     placeholder="Masukkan 6 Digit Kode Registrasi (Contoh: AF23XB)..."
+                                    maxlength="6"
                                     class="w-full px-4 py-3 bg-white border-2 border-amber-200 rounded-xl font-bold text-slate-700 focus:ring-4 focus:ring-amber-100 focus:border-amber-500 transition-all uppercase">
                                 
                                 <div x-show="open" class="absolute z-50 w-full mt-2 bg-white border-2 border-slate-200 rounded-2xl shadow-xl max-h-64 overflow-y-auto">
@@ -126,14 +128,24 @@
                         @endif
                     </div>
                 @else
-                    <div class="p-4 bg-slate-100 rounded-xl border border-slate-200">
+                    <div class="p-6 bg-rose-50 rounded-2xl border-2 border-rose-100 animate-in shake duration-500">
                         <div class="flex items-center justify-between mb-4">
-                            <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest">Informasi</p>
-                            <button type="button" wire:click="$set('has_measured_distance', null)" class="text-xs font-bold text-amber-600 hover:text-amber-800 underline">Ganti Pilihan</button>
+                            <p class="text-[10px] font-black text-rose-500 uppercase tracking-widest flex items-center gap-2">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+                                PERINGATAN PENTING
+                            </p>
+                            <button type="button" wire:click="$set('has_measured_distance', null)" class="text-xs font-bold text-rose-600 hover:text-rose-800 underline">Ganti Pilihan</button>
                         </div>
-                        <p class="text-xs font-bold text-slate-600 leading-relaxed">
-                            Anda dapat melanjutkan pendaftaran. Input jarak manual dapat dilakukan pada langkah Data Periodik (khusus jika diperlukan oleh jalur yang dipilih).
-                        </p>
+                        <div class="space-y-3">
+                            <p class="text-xs font-black text-rose-800 leading-relaxed">
+                                Mohon maaf, pendaftaran jalur <span class="underline decoration-double">{{ $selected_path_name ?? 'Zonasi' }}</span> wajib menyertakan hasil pengukuran jarak resmi.
+                            </p>
+                            <div class="p-4 bg-white/60 rounded-xl border border-rose-200">
+                                <p class="text-[11px] font-bold text-slate-700 leading-relaxed">
+                                    Silakan hubungi **Panitia PPDB** di sekolah tujuan untuk melakukan pengukuran jarak dan mendapatkan **Kode Registrasi Jarak** sebelum melanjutkan pendaftaran mandiri ini.
+                                </p>
+                            </div>
+                        </div>
                     </div>
                 @endif
             </div>

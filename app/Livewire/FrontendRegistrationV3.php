@@ -42,6 +42,10 @@ class FrontendRegistrationV3 extends Component
     public $distance_measurement_id = null;
     public $selected_measurement = null;
     
+    // Panitia Input Jarak Manual (when has_measured_distance is false)
+    public $temp_jarak_meter;
+    public $temp_bukti_jarak;
+    
     // Popup State
     public $showConfirmModal = false;
     public $showSuccessModal = false;
@@ -119,7 +123,7 @@ class FrontendRegistrationV3 extends Component
     // Ukur Jarak Integration Logic
     public function getUkurJarakStudentsProperty()
     {
-        if (empty($this->search_ukur_jarak)) return [];
+        if (strlen($this->search_ukur_jarak) < 6) return [];
         return DistanceMeasurement::where('school_info_id', $this->school_info_id)
             ->where('academic_year_id', $this->academic_year_id)
             ->where('is_used', false)
@@ -154,7 +158,21 @@ class FrontendRegistrationV3 extends Component
 
     public function validateStep(): void
     {
-        if ($this->currentStep == 1) $this->regForm->validate();
+        if ($this->currentStep == 1) {
+            $this->regForm->validate();
+            
+            // Validation for Panitia manual distance input
+            $admissionPath = AdmissionPath::find($this->regForm->admission_path_id);
+            if ($admissionPath?->dasar_seleksi === 'jarak' && $this->has_measured_distance === false) {
+                $this->validate([
+                    'temp_jarak_meter' => 'required|numeric|min:1',
+                    'temp_bukti_jarak' => 'required|file|mimes:jpg,jpeg,png,pdf|max:2048'
+                ], [
+                    'temp_jarak_meter.required' => 'Jarak wajib diisi untuk pendaftaran jalur Zonasi.',
+                    'temp_bukti_jarak.required' => 'Bukti pengukuran jarak wajib diunggah.'
+                ]);
+            }
+        }
         elseif ($this->currentStep == 2) $this->personalForm->validate();
         elseif ($this->currentStep == 3) $this->addressForm->validate();
         elseif ($this->currentStep == 4) $this->parentForm->validate();
@@ -188,6 +206,39 @@ class FrontendRegistrationV3 extends Component
                     }
                     $nextNumber++;
                 }
+            }
+            
+            // NEW LOGIC: Create Distance Measurement on-the-fly for Panitia
+            $admissionPath = AdmissionPath::find($this->regForm->admission_path_id);
+            if ($admissionPath?->dasar_seleksi === 'jarak' && $this->has_measured_distance === false) {
+                // Generate a 6-digit code
+                do {
+                    $code = strtoupper(\Illuminate\Support\Str::random(6));
+                } while (DistanceMeasurement::where('registration_code', $code)->exists());
+
+                $newMeasurement = DistanceMeasurement::create([
+                    'registration_code' => $code,
+                    'nama_lengkap' => $this->personalForm->nama_lengkap,
+                    'nik' => $this->personalForm->nik,
+                    'nisn' => $this->personalForm->nisn,
+                    'jarak_meter' => $this->temp_jarak_meter,
+                    'school_of_origin_id' => $this->regForm->school_of_origin_id,
+                    'school_info_id' => $this->school_info_id,
+                    'academic_year_id' => $this->academic_year_id,
+                    'created_by' => auth()->id(),
+                    'source' => 'pendaftaran', 
+                    'is_used' => true,
+                ]);
+
+                if ($this->temp_bukti_jarak) {
+                    $subfolder = \Illuminate\Support\Str::slug($newMeasurement->nama_lengkap . ' ' . ($newMeasurement->nisn ?? $newMeasurement->registration_code));
+                    $path = $this->temp_bukti_jarak->store('distance-docs/' . $subfolder, 'public');
+                    $newMeasurement->update(['bukti_jarak' => $path]);
+                }
+
+                $this->distance_measurement_id = $newMeasurement->id;
+                $this->selected_measurement = $newMeasurement;
+                $this->periodicForm->jarak_sekolah_meter = $newMeasurement->jarak_meter;
             }
 
             $studentData = array_merge(

@@ -122,7 +122,7 @@ class MandiriRegistrationV3 extends Component
     // Ukur Jarak Integration Logic (Mandiri)
     public function getUkurJarakStudentsProperty()
     {
-        if (empty($this->search_ukur_jarak)) return [];
+        if (strlen($this->search_ukur_jarak) < 6) return [];
         return DistanceMeasurement::where('school_info_id', $this->school_info_id)
             ->where('academic_year_id', $this->academic_year_id)
             ->where('is_used', false)
@@ -164,6 +164,24 @@ class MandiriRegistrationV3 extends Component
     {
         if ($this->currentStep == 1) {
             $this->regForm->validate();
+
+            // Logic: Block if Zonasi and not measured
+            if ($this->selectedDasarSeleksi === 'jarak') {
+                if ($this->has_measured_distance === null) {
+                    $this->addError('has_measured_distance', 'Mohon tentukan status pengukuran jarak Anda.');
+                    throw \Illuminate\Validation\ValidationException::withMessages(['has_measured_distance' => 'Mohon tentukan status pengukuran jarak Anda.']);
+                }
+                
+                if ($this->has_measured_distance === false) {
+                    $this->addError('has_measured_distance', 'Mohon maaf, Anda wajib melakukan pengukuran jarak melalui Panitia terlebih dahulu sebelum mendaftar di jalur Zonasi/Jarak.');
+                    throw \Illuminate\Validation\ValidationException::withMessages(['has_measured_distance' => 'Mohon maaf, Anda wajib melakukan pengukuran jarak melalui Panitia terlebih dahulu sebelum mendaftar di jalur Zonasi/Jarak.']);
+                }
+
+                if ($this->has_measured_distance === true && !$this->distance_measurement_id) {
+                    $this->addError('search_ukur_jarak', 'Silakan cari dan pilih data pengukuran jarak Anda.');
+                    throw \Illuminate\Validation\ValidationException::withMessages(['search_ukur_jarak' => 'Silakan cari dan pilih data pengukuran jarak Anda.']);
+                }
+            }
         } elseif ($this->currentStep == 2) {
             $this->personalForm->validate();
         } elseif ($this->currentStep == 3) {
