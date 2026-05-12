@@ -17,10 +17,10 @@
                 </div>
 
                 <div class="space-y-3">
-                    @foreach($documents_data as $index => $doc)
+                    @foreach($docForm->documents_data as $index => $doc)
                         <div class="p-4 bg-slate-50 rounded-xl border border-slate-100 flex flex-col sm:flex-row items-start sm:items-center gap-4 relative animate-in slide-in-from-right-4 duration-300">
                             <div class="flex-1">
-                                <select wire:model="documents_data.{{ $index }}.jenis_dokumen" class="w-full border-none bg-transparent font-extrabold text-slate-800 text-sm focus:ring-0 p-0">
+                                <select wire:model="docForm.documents_data.{{ $index }}.jenis_dokumen" class="w-full border-none bg-transparent font-extrabold text-slate-800 text-sm focus:ring-0 p-0">
                                     <option value="KK">Kartu Keluarga</option>
                                     <option value="Akta">Akta Kelahiran</option>
                                     <option value="Ijazah">Ijazah / SKL</option>
@@ -30,7 +30,7 @@
                                 </select>
                             </div>
                             <div class="flex-[2] w-full">
-                                <input type="file" wire:model="documents_data.{{ $index }}.file_path" class="w-full text-xs text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-xs file:font-extrabold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100">
+                                <input type="file" wire:model="docForm.documents_data.{{ $index }}.file_path" class="w-full text-xs text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-xs file:font-extrabold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100">
                             </div>
                             <button type="button" wire:click="removeDocument({{ $index }})" class="sm:static absolute top-2 right-2 text-rose-500 hover:bg-rose-50 p-1.5 rounded-lg transition-colors">
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path d="M6 18L18 6M6 6l12 12"/></svg>
@@ -38,7 +38,7 @@
                         </div>
                     @endforeach
 
-                    @if(empty($documents_data))
+                    @if(empty($docForm->documents_data))
                         <div class="py-10 text-center border-2 border-dashed border-slate-100 rounded-xl text-slate-400 text-sm font-bold">Belum ada berkas</div>
                     @endif
                 </div>
@@ -50,19 +50,19 @@
             <div class="bg-slate-900 rounded-2xl p-6 text-white">
                 <h4 class="text-xs font-extrabold text-blue-400 uppercase tracking-widest mb-6">Status Bantuan</h4>
                 <div class="flex gap-2 p-1 bg-white/10 rounded-xl mb-6">
-                    <button type="button" wire:click="toggleKip(true)" class="flex-1 py-2 rounded-lg text-xs font-black transition-all {{ $punya_kip ? 'bg-blue-600 text-white' : 'text-slate-400 hover:text-white' }}">PUNYA KIP</button>
-                    <button type="button" wire:click="toggleKip(false)" class="flex-1 py-2 rounded-lg text-xs font-black transition-all {{ !$punya_kip ? 'bg-rose-600 text-white' : 'text-slate-400 hover:text-white' }}">TIDAK</button>
+                    <button type="button" wire:click="toggleKip(true)" class="flex-1 py-2 rounded-lg text-xs font-black transition-all {{ $docForm->punya_kip ? 'bg-blue-600 text-white' : 'text-slate-400 hover:text-white' }}">PUNYA KIP</button>
+                    <button type="button" wire:click="toggleKip(false)" class="flex-1 py-2 rounded-lg text-xs font-black transition-all {{ !$docForm->punya_kip ? 'bg-rose-600 text-white' : 'text-slate-400 hover:text-white' }}">TIDAK</button>
                 </div>
 
-                @if($punya_kip)
+                @if($docForm->punya_kip)
                     <div class="space-y-4 animate-in slide-in-from-top-4 duration-300">
                         <div class="space-y-2">
                             <label class="text-[10px] font-black text-slate-400 uppercase">Nomor KIP</label>
-                            <input type="text" wire:model="nomor_kip" class="w-full bg-white/5 border-white/10 rounded-xl px-4 py-3 text-sm font-bold focus:ring-blue-500 focus:border-blue-500">
+                            <input type="text" wire:model="docForm.nomor_kip" class="w-full bg-white/5 border-white/10 rounded-xl px-4 py-3 text-sm font-bold focus:ring-blue-500 focus:border-blue-500">
                         </div>
                         <div class="space-y-2">
                             <label class="text-[10px] font-black text-slate-400 uppercase">Status</label>
-                            <select wire:model="penerima_kip" class="w-full bg-white/5 border-white/10 rounded-xl px-4 py-3 text-sm font-bold focus:ring-blue-500 focus:border-blue-500">
+                            <select wire:model="docForm.penerima_kip" class="w-full bg-white/5 border-white/10 rounded-xl px-4 py-3 text-sm font-bold focus:ring-blue-500 focus:border-blue-500">
                                 <option value="1">Tetap Menerima</option>
                                 <option value="0">Menolak</option>
                             </select>
@@ -79,16 +79,16 @@
                     </button>
                 </div>
                 <div class="space-y-3">
-                    @foreach($welfares_data as $index => $welfare)
+                    @foreach($docForm->welfares_data as $index => $welfare)
                         <div class="p-4 bg-slate-50 rounded-xl border border-slate-100 space-y-3 relative group">
                             <button type="button" wire:click="removeWelfare({{ $index }})" class="absolute top-2 right-2 text-slate-300 hover:text-rose-500 transition-colors">
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path d="M6 18L18 6M6 6l12 12"/></svg>
                             </button>
-                            <select wire:model="welfares_data.{{ $index }}.jenis" class="w-full bg-transparent border-none p-0 text-sm font-extrabold text-slate-800 focus:ring-0">
+                            <select wire:model="docForm.welfares_data.{{ $index }}.jenis" class="w-full bg-transparent border-none p-0 text-sm font-extrabold text-slate-800 focus:ring-0">
                                 <option value="01) PKH">PKH</option>
                                 <option value="02) PIP">PIP/KIP</option>
                             </select>
-                            <input type="text" wire:model="welfares_data.{{ $index }}.nomor_kartu" class="w-full bg-white border-2 border-slate-300 rounded-lg px-3 py-2 text-xs font-bold" placeholder="Nomor Kartu">
+                            <input type="text" wire:model="docForm.welfares_data.{{ $index }}.nomor_kartu" class="w-full bg-white border-2 border-slate-300 rounded-lg px-3 py-2 text-xs font-bold" placeholder="Nomor Kartu">
                         </div>
                     @endforeach
                 </div>
