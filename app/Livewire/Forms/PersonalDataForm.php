@@ -59,7 +59,25 @@ class PersonalDataForm extends Form
             'jenis_kelamin' => 'required|in:L,P',
             'agama' => 'required|string|max:255',
             'tempat_lahir' => 'required|string|max:255',
-            'tanggal_lahir' => 'required|date',
+            'tanggal_lahir' => [
+                'required',
+                'date',
+                function ($attribute, $value, $fail) {
+                    $cutOffDate = \Carbon\Carbon::parse('2026-07-01');
+                    $birthDate = \Carbon\Carbon::parse($value);
+                    $age = $birthDate->diffInYears($cutOffDate);
+                    
+                    // Maksimal 15 tahun
+                    if ($age > 15) {
+                        $fail('Usia pendaftar tidak boleh lebih dari 15 tahun pada tanggal 1 Juli 2026.');
+                    }
+                    
+                    // Minimal 9 tahun
+                    if ($age < 9) {
+                        $fail('Usia pendaftar tidak boleh kurang dari 9 tahun pada tanggal 1 Juli 2026.');
+                    }
+                }
+            ],
             'anak_ke' => 'required|numeric|min:1',
             'no_hp' => 'required|string',
         ];

@@ -263,7 +263,16 @@ class MandiriRegistrationV3 extends Component
                 DistanceMeasurement::where('id', $this->distance_measurement_id)->update(['is_used' => true]);
             }
 
-            $student->parent()->create($this->parentForm->all());
+            // Data Cleansing untuk form Orang Tua
+            $parentData = $this->parentForm->all();
+            $parentNumericFields = ['nik_ayah', 'tahun_lahir_ayah', 'penghasilan_ayah', 'nik_ibu', 'tahun_lahir_ibu', 'penghasilan_ibu', 'nik_wali', 'tahun_lahir_wali', 'penghasilan_wali'];
+            foreach ($parentNumericFields as $field) {
+                if (isset($parentData[$field]) && $parentData[$field] === '') {
+                    $parentData[$field] = null;
+                }
+            }
+            $student->parent()->create($parentData);
+
             $student->grade()->create($this->academicForm->grade_data);
 
             foreach ($this->academicForm->achievements_data as $ach) { $student->achievements()->create($ach); }
