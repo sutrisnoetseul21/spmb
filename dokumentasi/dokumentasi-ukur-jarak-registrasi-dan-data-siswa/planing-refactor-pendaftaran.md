@@ -8,7 +8,7 @@ Dokumen ini mencatat rencana dan progres pemecahan file-file besar dalam sistem 
 | :--- | :---: | :--- | :---: |
 | `resources/views/livewire/mandiri-registration-v3.blade.php` | 1.011 | Split HTML per Step (1-7) ke folder `partials` | ✅ Selesai |
 | `app/Livewire/FrontendRegistrationV3.php` | 771 | Gunakan Livewire Form Objects untuk memisah logika validasi | ⏳ Pending |
-| `app/Livewire/MandiriRegistrationV3.php` | 593 | Gunakan Livewire Form Objects & Trait untuk logika navigasi | ⏳ Pending |
+| `app/Livewire/MandiriRegistrationV3.php` | 593 | Gunakan Livewire Form Objects & Trait untuk logika navigasi | ✅ Selesai |
 | `resources/views/print/student-registration.blade.php` | 454 | Pisahkan CSS & gunakan partial untuk komponen surat | ⏳ Pending |
 
 ---
@@ -27,9 +27,10 @@ Dokumen ini mencatat rencana dan progres pemecahan file-file besar dalam sistem 
 - [x] Update file utama untuk menggunakan `@include`.
 
 ### Fase 2: Refactor Logic (Livewire Component)
-- [ ] Identifikasi properti dan aturan validasi per step.
-- [ ] Buat Form Objects (misal: `Step1Form.php`) untuk setiap bagian data.
-- [ ] Pindahkan metode navigasi (`nextStep`, `previousStep`) ke Trait jika memungkinkan.
+- [x] Identifikasi properti dan aturan validasi per step.
+- [x] Buat 7 Form Objects (`RegistrationDataForm`, `PersonalDataForm`, dll).
+- [x] Refactor `MandiriRegistrationV3.php` untuk menggunakan Form Objects.
+- [x] Update binding `wire:model` di seluruh partials.
 
 ### Fase 3: Integrasi & Testing
 - [ ] Pastikan transisi antar step tetap berjalan mulus.
@@ -42,4 +43,6 @@ Dokumen ini mencatat rencana dan progres pemecahan file-file besar dalam sistem 
 - **2026-05-12:** Rencana refactor dibuat dan diupload ke GitHub.
 - **2026-05-12:** Debugging navigasi Step 2 selesai. Implementasi `wire:key` dan perbaikan injeksi email otomatis.
 - **2026-05-12:** Penambahan validasi "Paten" untuk NISN (10 digit) dan NIK (16 digit) serta opsional untuk No KK.
-- **2026-05-12:** Transisi ke Fase 2 (Refactor Logic dengan Form Objects) dimulai.
+- **2026-05-12:** Transisi ke Fase 2 (Refactor Logic dengan Form Objects) selesai. Seluruh logika pendaftaran kini modular.
+- **2026-05-12:** Perbaikan bug "Undefined variable $school_of_origin_id" pada Step 1 setelah refactor.
+- **2026-05-12:** Seluruh perubahan Fase 2 telah di-push ke GitHub.

@@ -11,24 +11,31 @@ use App\Models\AppSetting;
 use Livewire\Component;
 use Livewire\WithFileUploads;
 use Illuminate\Support\Facades\DB;
+use App\Livewire\Forms\RegistrationDataForm;
+use App\Livewire\Forms\PersonalDataForm;
+use App\Livewire\Forms\AddressContactForm;
+use App\Livewire\Forms\ParentDataForm;
+use App\Livewire\Forms\PeriodicDataForm;
+use App\Livewire\Forms\AcademicDataForm;
+use App\Livewire\Forms\DocumentWelfareForm;
 
 class FrontendRegistrationV3 extends Component
 {
     use WithFileUploads;
 
+    public RegistrationDataForm $regForm;
+    public PersonalDataForm $personalForm;
+    public AddressContactForm $addressForm;
+    public ParentDataForm $parentForm;
+    public PeriodicDataForm $periodicForm;
+    public AcademicDataForm $academicForm;
+    public DocumentWelfareForm $docForm;
+
     // Wizard State
     public int $currentStep = 1;
     public int $totalSteps = 7;
     
-    // Step 1: Pendaftaran
-    public $no_pendaftaran;
-    public $tanggal_mendaftar;
-    public $admission_path_id;
-    public $school_of_origin_id;
-    public $status_seleksi = 'verified';
-    public $searchOriginSchool = '';
-    
-    // Ukur Jarak Integration
+    // Ukur Jarak Integration (Specific to Panitia)
     public $has_measured_distance = null;
     public $search_ukur_jarak = '';
     public $ukur_jarak_student_id = null;
@@ -38,72 +45,6 @@ class FrontendRegistrationV3 extends Component
     public $showConfirmModal = false;
     public $showSuccessModal = false;
     public $newStudentId = null;
-    
-    // Step 2: Data Diri
-    public $nama_lengkap;
-    public $nisn;
-    public $nik;
-    public $no_kk;
-    public $no_reg_akta;
-    public $jenis_kelamin = 'L';
-    public $tempat_lahir;
-    public $tanggal_lahir;
-    public $agama = 'Islam';
-    public $jumlah_saudara_kandung = 0;
-    public $anak_ke = 1;
-    public $no_hp;
-    
-    // Step 3: Alamat & Kontak
-    public $alamat_jalan;
-    public $dusun;
-    public $rt;
-    public $rw;
-    public $desa_kelurahan;
-    public $kecamatan;
-    public $kabupaten_kota;
-    public $provinsi;
-    public $kodepos;
-    public $tempat_tinggal = '01) Bersama orang tua';
-    public $mode_transportasi = 'Bersepeda';
-    public $no_hp_ortu;
-    public $no_telp_rumah;
-    public $email;
-
-    // Step 4: Data Orang Tua
-    public $parent_data = [
-        'nama_ayah' => '', 'nik_ayah' => '', 'tahun_lahir_ayah' => '', 'pendidikan_ayah' => '', 'pekerjaan_ayah' => '', 'penghasilan_ayah' => '',
-        'nama_ibu' => '', 'nik_ibu' => '', 'tahun_lahir_ibu' => '', 'pendidikan_ibu' => '', 'pekerjaan_ibu' => '', 'penghasilan_ibu' => '',
-        'nama_wali' => '', 'nik_wali' => '', 'tahun_lahir_wali' => '', 'pendidikan_wali' => '', 'pekerjaan_wali' => '', 'penghasilan_wali' => '',
-    ];
-
-    // Step 5: Akademik & Nilai
-    public $tinggi_badan;
-    public $berat_badan;
-    public $lingkar_kepala;
-    public $jarak_sekolah_meter;
-    public $waktu_tempuh_menit;
-    
-    public $grade_data = [
-        'rata_rata_rapor' => 0,
-        'nilai_tka' => 0,
-        'nilai_tka_mtk' => 0,
-        'nilai_tka_bindo' => 0,
-        'skor_prestasi' => 0,
-        'skor_akhir' => 0,
-    ];
-    
-    public $achievements_data = []; // Repeater: nama_lomba, tingkat, tahun, peringkat, skor, file_piagam
-    
-    // Berkas Pendukung Jalur (upload bukti jarak / raport / piagam) - Repeater
-    public $berkas_pendukung_jalur = [null];
-    
-    // Step 6: Dokumen & Bantuan
-    public $documents_data = []; // Repeater: jenis_dokumen, file_path
-    public $punya_kip = false;
-    public $nomor_kip;
-    public $penerima_kip = true;
-    public $alasan_menolak_pip;
-    public $welfares_data = []; // Repeater: jenis, nomor_kartu, nama_di_kartu
     
     // Common Info
     public $school_info_id;
@@ -122,11 +63,9 @@ class FrontendRegistrationV3 extends Component
 
     public function mount(): void
     {
-        // Permission check for panitia
         if (auth()->check() && !auth()->user()->hasAnyRole(['superadmin', 'admin_sekolah'])) {
             if (!(auth()->user()->dashboard_permissions['registrasi'] ?? false)) {
-                $this->hasPermission = false;
-                return;
+                $this->hasPermission = false; return;
             }
         }
 
@@ -148,149 +87,40 @@ class FrontendRegistrationV3 extends Component
         }
 
         $today = now()->format('Y-m-d');
-        if (in_array($today, $registrationDates)) {
-            $this->tanggal_mendaftar = $today;
-        } elseif (!empty($registrationDates)) {
-            $this->tanggal_mendaftar = $registrationDates[0];
-        } else {
-            $this->tanggal_mendaftar = $today;
-        }
+        $this->regForm->tanggal_mendaftar = in_array($today, $registrationDates) ? $today : ($registrationDates[0] ?? $today);
+        $this->regForm->status_seleksi = 'verified'; // Default for panitia
 
-        // AUTO-FILL dari Google Session jika ada
-        if (session()->has('google_auth_data')) {
-            $googleData = session('google_auth_data');
-            $this->nama_lengkap = $googleData['name'] ?? $this->nama_lengkap;
-            $this->email = $googleData['email'] ?? $this->email;
-        }
-
-        // Load Settings
         $this->isAutoNumbering = AppSetting::where('key', 'reg_no_auto')->first()?->value == '1';
         $this->autoNumberPrefix = AppSetting::where('key', 'reg_no_prefix')->first()?->value ?? '';
-        
-        if ($this->isAutoNumbering) {
-            $this->no_pendaftaran = 'Otomatis (Sistem)';
-        } else {
-            if (!empty($this->autoNumberPrefix)) {
-                $this->no_pendaftaran = $this->autoNumberPrefix;
-            }
-        }
+        $this->regForm->no_pendaftaran = $this->isAutoNumbering ? 'Otomatis (Sistem)' : $this->autoNumberPrefix;
     }
 
-    public function updatedGradeData($value, $key)
-    {
-        $this->calculateTotalScore();
-    }
+    // Logic Observers
+    public function updatedAcademicFormGradeData() { $this->academicForm->calculateTotalScore(); }
+    public function updatedAcademicFormAchievementsData() { $this->academicForm->calculateTotalScore(); }
 
-    public function updatedAchievementsData()
-    {
-        $this->calculateTotalScore();
-    }
+    // Helper Methods
+    public function addAchievement() { $this->academicForm->achievements_data[] = ['nama_lomba' => '', 'tingkat' => 'Kabupaten', 'tahun' => date('Y'), 'peringkat' => 'Juara 1', 'skor' => 0, 'file_piagam' => null]; }
+    public function removeAchievement($index) { unset($this->academicForm->achievements_data[$index]); $this->academicForm->achievements_data = array_values($this->academicForm->achievements_data); $this->academicForm->calculateTotalScore(); }
+    public function addBerkasJalur() { $this->docForm->berkas_pendukung_jalur[] = null; }
+    public function removeBerkasJalur($index) { unset($this->docForm->berkas_pendukung_jalur[$index]); $this->docForm->berkas_pendukung_jalur = array_values($this->docForm->berkas_pendukung_jalur); if (empty($this->docForm->berkas_pendukung_jalur)) $this->docForm->berkas_pendukung_jalur = [null]; }
+    public function addDocument() { $this->docForm->documents_data[] = ['jenis_dokumen' => 'KK', 'file_path' => null]; }
+    public function removeDocument($index) { unset($this->docForm->documents_data[$index]); $this->docForm->documents_data = array_values($this->docForm->documents_data); }
+    public function toggleKip($status) { $this->docForm->punya_kip = $status; if (!$status) { $this->docForm->nomor_kip = null; $this->docForm->penerima_kip = false; } }
+    public function addWelfare() { $this->docForm->welfares_data[] = ['jenis' => '01) PKH', 'nomor_kartu' => '', 'nama_di_kartu' => '']; }
+    public function removeWelfare($index) { unset($this->docForm->welfares_data[$index]); $this->docForm->welfares_data = array_values($this->docForm->welfares_data); }
+    public function copyParentToWali($type) { $this->parentForm->copyToWali($type); }
 
-    public function calculateTotalScore()
-    {
-        $bobotRapot = (float)(AppSetting::where('key', 'bobot_rapot')->first()?->value ?? 25);
-        $bobotTka = (float)(AppSetting::where('key', 'bobot_tka')->first()?->value ?? 75);
-
-        // Sum achievements
-        $skorPrestasi = array_reduce($this->achievements_data, fn ($carry, $item) => $carry + (float)($item['skor'] ?? 0), 0);
-        $this->grade_data['skor_prestasi'] = $skorPrestasi;
-
-        // TKA Average
-        $mtk = (float)($this->grade_data['nilai_tka_mtk'] ?? 0);
-        $bindo = (float)($this->grade_data['nilai_tka_bindo'] ?? 0);
-        $tkaAvg = ($mtk + $bindo) / 2;
-        $this->grade_data['nilai_tka'] = round($tkaAvg, 2);
-
-        $rapor = (float)($this->grade_data['rata_rata_rapor'] ?? 0) * ($bobotRapot / 100);
-        $tka = $tkaAvg * ($bobotTka / 100);
-
-        $this->grade_data['skor_akhir'] = round($rapor + $tka + $skorPrestasi, 2);
-    }
-
-    public function addAchievement()
-    {
-        $this->achievements_data[] = ['nama_lomba' => '', 'tingkat' => 'Kabupaten', 'tahun' => date('Y'), 'peringkat' => 'Juara 1', 'skor' => 0, 'file_piagam' => null];
-    }
-
-    public function removeAchievement($index)
-    {
-        unset($this->achievements_data[$index]);
-        $this->achievements_data = array_values($this->achievements_data);
-        $this->calculateTotalScore();
-    }
-
-    public function addBerkasJalur()
-    {
-        $this->berkas_pendukung_jalur[] = null;
-    }
-
-    public function removeBerkasJalur($index)
-    {
-        unset($this->berkas_pendukung_jalur[$index]);
-        $this->berkas_pendukung_jalur = array_values($this->berkas_pendukung_jalur);
-        if (empty($this->berkas_pendukung_jalur)) {
-            $this->berkas_pendukung_jalur = [null];
-        }
-    }
-
-    public function addDocument()
-    {
-        $this->documents_data[] = ['jenis_dokumen' => 'KK', 'file_path' => null];
-    }
-
-    public function removeDocument($index)
-    {
-        unset($this->documents_data[$index]);
-        $this->documents_data = array_values($this->documents_data);
-    }
-
-    public function toggleKip($status)
-    {
-        $this->punya_kip = $status;
-        if (!$status) {
-            $this->nomor_kip = null;
-            $this->penerima_kip = false;
-        }
-    }
-
-    public function addWelfare()
-    {
-        $this->welfares_data[] = ['jenis' => '01) PKH', 'nomor_kartu' => '', 'nama_di_kartu' => ''];
-    }
-
-    public function removeWelfare($index)
-    {
-        unset($this->welfares_data[$index]);
-        $this->welfares_data = array_values($this->welfares_data);
-    }
-
-    public function nextStep(): void
-    {
-        $this->validateStep();
-        if ($this->currentStep < $this->totalSteps) {
-            $this->currentStep++;
-        }
-    }
-
-    public function prevStep(): void
-    {
-        if ($this->currentStep > 1) {
-            $this->currentStep--;
-        }
-    }
-
+    // Ukur Jarak Integration Logic
     public function getUkurJarakStudentsProperty()
     {
         if (empty($this->search_ukur_jarak)) return [];
-        return Student::where('is_ukur_jarak', true)
-            ->where('is_ukur_jarak_used', false)
+        return Student::where('is_ukur_jarak', true)->where('is_ukur_jarak_used', false)
             ->where(function ($q) {
                 $q->where('nama_lengkap', 'like', '%' . $this->search_ukur_jarak . '%')
                   ->orWhere('nik', 'like', '%' . $this->search_ukur_jarak . '%')
                   ->orWhere('nisn', 'like', '%' . $this->search_ukur_jarak . '%');
-            })
-            ->take(10)
-            ->get();
+            })->take(10)->get();
     }
 
     public function selectUkurJarakStudent($id)
@@ -299,443 +129,153 @@ class FrontendRegistrationV3 extends Component
         if ($student) {
             $this->ukur_jarak_student_id = $id;
             $this->ukur_jarak_student = $student;
-            $this->nama_lengkap = $student->nama_lengkap;
-            $this->nik = $student->nik;
-            $this->nisn = $student->nisn;
-            $this->jarak_sekolah_meter = $student->jarak_sekolah_meter;
-            
+            $this->personalForm->nama_lengkap = $student->nama_lengkap;
+            $this->personalForm->nik = $student->nik;
+            $this->personalForm->nisn = $student->nisn;
+            $this->periodicForm->jarak_sekolah_meter = $student->jarak_sekolah_meter;
             if ($student->school_of_origin_id) {
-                $this->school_of_origin_id = $student->school_of_origin_id;
-                $this->searchOriginSchool = $student->schoolOfOrigin?->nama ?? '';
+                $this->regForm->school_of_origin_id = $student->school_of_origin_id;
+                $this->regForm->searchOriginSchool = $student->schoolOfOrigin?->nama ?? '';
             }
         }
     }
 
-    public function clearUkurJarakSelection()
-    {
-        $this->ukur_jarak_student_id = null;
-        $this->ukur_jarak_student = null;
-        $this->search_ukur_jarak = '';
-    }
+    public function clearUkurJarakSelection() { $this->ukur_jarak_student_id = null; $this->ukur_jarak_student = null; $this->search_ukur_jarak = ''; }
 
-    public function rules()
-    {
-        return [
-            'admission_path_id' => 'required',
-            'school_of_origin_id' => 'required',
-            'tanggal_mendaftar' => 'required|date',
-            'nama_lengkap' => 'required|string|max:255',
-            'nisn' => 'required|numeric|digits:10',
-            'nik' => 'required|numeric|digits:16',
-            'jenis_kelamin' => 'required|in:L,P',
-            'tempat_lahir' => 'required|string|max:255',
-            'tanggal_lahir' => 'required|date',
-            'no_hp' => 'required|string',
-            // Add more rules as needed
-        ];
-    }
+    // Wizard Navigation
+    public function nextStep(): void { $this->validateStep(); if ($this->currentStep < $this->totalSteps) $this->currentStep++; }
+    public function prevStep(): void { if ($this->currentStep > 1) $this->currentStep--; }
 
     public function validateStep(): void
     {
-        if ($this->currentStep == 1) {
-            $this->validate([
-                'admission_path_id' => 'required',
-                'school_of_origin_id' => 'required',
-                'tanggal_mendaftar' => 'required|date',
-                'no_pendaftaran' => [
-                    'nullable',
-                    function ($attribute, $value, $fail) {
-                        if ($value) {
-                            $exists = \App\Models\Student::where('no_pendaftaran', $value)
-                                ->where('academic_year_id', $this->academic_year_id)
-                                ->exists();
-                            if ($exists) {
-                                $fail('Nomor Pendaftaran ini sudah digunakan oleh pendaftar lain.');
-                            }
-                        }
-                    },
-                ],
-            ]);
-        } elseif ($this->currentStep == 2) {
-            $this->validate([
-                'nama_lengkap' => 'required|string|max:255',
-                'jenis_kelamin' => 'required|in:L,P',
-                'agama' => 'required|string',
-                'tempat_lahir' => 'required|string|max:255',
-                'tanggal_lahir' => 'required|date',
-                'anak_ke' => 'required|numeric|min:1',
-                'no_hp' => 'required|string',
-                'email' => [
-                    'nullable',
-                    'email',
-                    function ($attribute, $value, $fail) {
-                        if ($value) {
-                            $exists = \App\Models\Student::where('email', $value)->first();
-                            if ($exists) {
-                                $fail("Email ini sudah digunakan oleh No Pendaftaran: " . $exists->no_pendaftaran);
-                            }
-                        }
-                    },
-                ],
-                'nisn' => [
-                    'nullable',
-                    'numeric',
-                    'digits:10',
-                    function ($attribute, $value, $fail) {
-                        if ($value) {
-                            $query = \App\Models\Student::where('nisn', $value);
-                            if ($this->ukur_jarak_student_id) {
-                                $query->where('id', '!=', $this->ukur_jarak_student_id);
-                            }
-                            $exists = $query->first();
-                            if ($exists && $exists->is_ukur_jarak && !$exists->is_ukur_jarak_used) {
-                                // If it's another draft ukur jarak, we shouldn't fail immediately unless it's another actual registration
-                                // But safely, we can just warn if it's an actual registered student
-                                // Skip fail if it's just an unused draft
-                            } elseif ($exists) {
-                                $fail("NISN ini sudah terdaftar dengan No Pendaftaran: " . ($exists->no_pendaftaran ?? 'Draft'));
-                            }
-                        }
-                    },
-                ],
-                'nik' => [
-                    'required',
-                    'numeric',
-                    'digits:16',
-                    function ($attribute, $value, $fail) {
-                        $query = \App\Models\Student::where('nik', $value);
-                        if ($this->ukur_jarak_student_id) {
-                            $query->where('id', '!=', $this->ukur_jarak_student_id);
-                        }
-                        $exists = $query->first();
-                        if ($exists && $exists->is_ukur_jarak && !$exists->is_ukur_jarak_used) {
-                            // Skip fail if it's just an unused draft
-                        } elseif ($exists) {
-                            $fail("NIK ini sudah terdaftar dengan No Pendaftaran: " . ($exists->no_pendaftaran ?? 'Draft'));
-                        }
-                    },
-                ],
-            ]);
-        } elseif ($this->currentStep == 4) {
-            $this->validate([
-                'parent_data.nama_ayah' => 'required|string|max:255',
-                'parent_data.pendidikan_ayah' => 'required',
-                'parent_data.pekerjaan_ayah' => 'required',
-                'parent_data.penghasilan_ayah' => 'required',
-                'parent_data.nama_ibu' => 'required|string|max:255',
-                'parent_data.pendidikan_ibu' => 'required',
-                'parent_data.pekerjaan_ibu' => 'required',
-                'parent_data.penghasilan_ibu' => 'required',
-            ]);
-        }
+        if ($this->currentStep == 1) $this->regForm->validate();
+        elseif ($this->currentStep == 2) $this->personalForm->validate();
+        elseif ($this->currentStep == 3) $this->addressForm->validate();
+        elseif ($this->currentStep == 4) $this->parentForm->validate();
     }
 
-    public function confirmSave()
-    {
-        $this->validateStep();
-        $this->showConfirmModal = true;
-    }
+    public function confirmSave() { $this->validateStep(); $this->showConfirmModal = true; }
+    public function resetRegistration() { return redirect()->route('pendaftaran'); }
 
     public function save()
     {
         $this->showConfirmModal = false;
-
-        $isPanitia = auth()->check() && auth()->user()->hasAnyRole(['superadmin', 'admin_sekolah', 'panitia', 'input_peserta']);
-        if ($isPanitia && !get_setting('enable_pendaftaran_panitia', true)) {
-            session()->flash('error', 'Mohon maaf, penginputan pendaftaran oleh panitia saat ini sedang dinonaktifkan.');
-            return;
+        if (!get_setting('enable_pendaftaran_panitia', true)) {
+            session()->flash('error', 'Mohon maaf, penginputan pendaftaran oleh panitia saat ini sedang dinonaktifkan.'); return;
         }
 
         $this->validateStep();
-        
         DB::beginTransaction();
         try {
             if ($this->isAutoNumbering) {
-                // Generate next number based on the HIGHEST existing registration number string
                 $lastStudent = Student::where('academic_year_id', $this->academic_year_id)
-                    ->where('no_pendaftaran', 'like', $this->autoNumberPrefix . '%')
-                    ->orderBy('no_pendaftaran', 'desc') // Order by number string, not ID
-                    ->first();
-                
+                    ->where('no_pendaftaran', 'like', $this->autoNumberPrefix . '%')->orderBy('no_pendaftaran', 'desc')->first();
                 $nextNumber = 1;
                 if ($lastStudent) {
-                    $lastNo = str_replace($this->autoNumberPrefix, '', $lastStudent->no_pendaftaran);
-                    preg_match('/\d+/', $lastNo, $matches);
+                    preg_match('/\d+/', str_replace($this->autoNumberPrefix, '', $lastStudent->no_pendaftaran), $matches);
                     $nextNumber = isset($matches[0]) ? (int)$matches[0] + 1 : 1;
                 }
-
-                // Safety loop to ensure uniqueness
                 while (true) {
                     $candidateNo = $this->autoNumberPrefix . str_pad($nextNumber, 3, '0', STR_PAD_LEFT);
-                    $exists = Student::where('no_pendaftaran', $candidateNo)
-                        ->where('academic_year_id', $this->academic_year_id)
-                        ->exists();
-                    
-                    if (!$exists) {
-                        $this->no_pendaftaran = $candidateNo;
-                        break;
+                    if (!Student::where('no_pendaftaran', $candidateNo)->where('academic_year_id', $this->academic_year_id)->exists()) {
+                        $this->regForm->no_pendaftaran = $candidateNo; break;
                     }
                     $nextNumber++;
                 }
             }
 
-            $googleData = session('google_auth_data');
-
-            $studentData = [
-                'no_pendaftaran' => $this->no_pendaftaran,
-                'tanggal_mendaftar' => $this->tanggal_mendaftar,
-                'admission_path_id' => $this->admission_path_id,
-                'school_of_origin_id' => $this->school_of_origin_id,
-                'status_seleksi' => $this->status_seleksi,
-                'nama_lengkap' => $this->nama_lengkap,
-                'nisn' => $this->nisn,
-                'nik' => $this->nik,
-                'no_kk' => $this->no_kk,
-                'no_reg_akta' => $this->no_reg_akta,
-                'jenis_kelamin' => $this->jenis_kelamin,
-                'tempat_lahir' => $this->tempat_lahir,
-                'tanggal_lahir' => $this->tanggal_lahir,
-                'agama' => $this->agama,
-                'jumlah_saudara_kandung' => $this->jumlah_saudara_kandung,
-                'anak_ke' => $this->anak_ke,
-                'alamat_jalan' => $this->alamat_jalan,
-                'dusun' => $this->dusun,
-                'rt' => $this->rt,
-                'rw' => $this->rw,
-                'desa_kelurahan' => $this->desa_kelurahan,
-                'kecamatan' => $this->kecamatan,
-                'kabupaten_kota' => $this->kabupaten_kota,
-                'provinsi' => $this->provinsi,
-                'kodepos' => $this->kodepos,
-                'tempat_tinggal' => $this->tempat_tinggal,
-                'mode_transportasi' => $this->mode_transportasi,
-                'no_hp' => $this->no_hp,
-                'no_hp_ortu' => $this->no_hp_ortu,
-                'email' => $this->email,
-                'tinggi_badan' => $this->tinggi_badan,
-                'berat_badan' => $this->berat_badan,
-                'lingkar_kepala' => $this->lingkar_kepala,
-                'jarak_sekolah_meter' => $this->jarak_sekolah_meter,
-                'waktu_tempuh_menit' => $this->waktu_tempuh_menit,
-                'email' => $this->email,
-                'google_id' => $googleData['google_id'] ?? null,
-                'avatar' => $googleData['avatar'] ?? null,
-                'punya_kip' => $this->punya_kip,
-                'nomor_kip' => $this->nomor_kip,
-                'penerima_kip' => $this->penerima_kip,
-                'alasan_menolak_pip' => $this->alasan_menolak_pip,
-                'school_info_id' => $this->school_info_id,
-                'academic_year_id' => $this->academic_year_id,
-                'created_by' => auth()->id(),
-                'password' => bcrypt($this->nisn), // Default password is NISN
-            ];
+            $studentData = array_merge(
+                $this->regForm->all(), $this->personalForm->all(), $this->addressForm->all(), $this->periodicForm->all(),
+                [
+                    'school_info_id' => $this->school_info_id, 'academic_year_id' => $this->academic_year_id,
+                    'created_by' => auth()->id(), 'password' => bcrypt($this->personalForm->nisn),
+                    'punya_kip' => $this->docForm->punya_kip, 'nomor_kip' => $this->docForm->nomor_kip,
+                    'penerima_kip' => $this->docForm->penerima_kip, 'alasan_menolak_pip' => $this->docForm->alasan_menolak_pip,
+                ]
+            );
+            unset($studentData['searchOriginSchool']);
 
             if ($this->ukur_jarak_student_id) {
                 $student = Student::findOrFail($this->ukur_jarak_student_id);
                 $student->update($studentData);
                 $student->update(['is_ukur_jarak_used' => true]);
             } else {
-                // Cek sekali lagi apakah ada draft ukur jarak dengan NIK/NISN yang sama (jika user tidak memilih lewat pencarian)
-                $existingDraft = Student::where('is_ukur_jarak', true)
-                    ->where('is_ukur_jarak_used', false)
-                    ->where(function($q) {
-                        if ($this->nisn) $q->where('nisn', $this->nisn);
-                        if ($this->nik) $q->orWhere('nik', $this->nik);
-                    })->first();
-
+                $existingDraft = Student::where('is_ukur_jarak', true)->where('is_ukur_jarak_used', false)
+                    ->where(fn($q) => $q->where('nik', $this->personalForm->nik)->orWhere('nisn', $this->personalForm->nisn))->first();
                 if ($existingDraft) {
-                    $student = $existingDraft;
-                    $student->update($studentData);
-                    $student->update(['is_ukur_jarak_used' => true]);
+                    $student = $existingDraft; $student->update($studentData); $student->update(['is_ukur_jarak_used' => true]);
                 } else {
                     $student = Student::create($studentData);
                 }
             }
 
-            // Save Parents - Clean empty strings to null
-            $cleanedParentData = array_map(fn($value) => $value === '' ? null : $value, $this->parent_data);
-            $student->parent()->create($cleanedParentData);
+            $student->parent()->create($this->parentForm->all());
+            $student->grade()->create($this->academicForm->grade_data);
+            foreach ($this->academicForm->achievements_data as $ach) { $student->achievements()->create($ach); }
+            foreach ($this->docForm->welfares_data as $wel) { $student->welfares()->create($wel); }
 
-            // Save Grades
-            $student->grade()->create($this->grade_data);
-
-            // Save Achievements
-            foreach ($this->achievements_data as $ach) {
-                $student->achievements()->create($ach);
-            }
-
-            // Save Welfares
-            foreach ($this->welfares_data as $wel) {
-                $student->welfares()->create($wel);
-            }
-
-            // Define student subfolder: [nama_lengkap]_[nisn]
             $subfolder = \Illuminate\Support\Str::slug($student->nama_lengkap . ' ' . $student->nisn);
             $folder = 'student-docs/' . $subfolder;
 
-            // Save Documents
-            foreach ($this->documents_data as $doc) {
+            foreach ($this->docForm->documents_data as $doc) {
                 if ($doc['file_path']) {
                     $path = $this->storeCompressedFile($doc['file_path'], $folder, $student, $doc['jenis_dokumen']);
-                    $student->documents()->create([
-                        'jenis_dokumen' => $doc['jenis_dokumen'],
-                        'file_path' => $path,
-                    ]);
+                    $student->documents()->create(['jenis_dokumen' => $doc['jenis_dokumen'], 'file_path' => $path]);
                 }
             }
 
-            // Save Berkas Pendukung Jalur (Multiple)
+            // Berkas Jalur logic
             if ($this->has_measured_distance && $this->ukur_jarak_student_id) {
-                // Mark the draft as used
-                Student::where('id', $this->ukur_jarak_student_id)->update(['is_ukur_jarak_used' => true]);
-                
-                // Copy the document from ukur jarak
-                $ukurJarakStudent = Student::with('documents')->find($this->ukur_jarak_student_id);
-                if ($ukurJarakStudent) {
-                    $doc = $ukurJarakStudent->documents->where('jenis_dokumen', 'bukti_jarak')->first();
-                    if ($doc) {
-                        $student->documents()->create([
-                            'jenis_dokumen' => 'Bukti Jarak (Surat Domisili/KK)',
-                            'file_path' => $doc->file_path,
-                            'status' => 'valid',
-                        ]);
-                    }
-                }
-            } elseif (!empty($this->berkas_pendukung_jalur)) {
-                $selectedPath = AdmissionPath::find($this->admission_path_id);
+                $doc = $this->ukur_jarak_student->documents->where('jenis_dokumen', 'bukti_jarak')->first();
+                if ($doc) { $student->documents()->create(['jenis_dokumen' => 'Bukti Jarak (Surat Domisili/KK)', 'file_path' => $doc->file_path, 'status' => 'valid']); }
+            } else {
+                $selectedPath = AdmissionPath::find($this->regForm->admission_path_id);
                 $jenisLabel = ($selectedPath?->dasar_seleksi === 'jarak') ? 'Bukti Jarak (Surat Domisili/KK)' : 'Bukti Nilai (Raport/Piagam)';
-                
-                // If it's an array of files
-                if (is_array($this->berkas_pendukung_jalur)) {
-                    foreach ($this->berkas_pendukung_jalur as $index => $file) {
-                        if ($file) {
-                            $pathPrefix = $jenisLabel . '-' . ($index + 1);
-                            $filePath = $this->storeCompressedFile($file, $folder, $student, $pathPrefix);
-                            $student->documents()->create([
-                                'jenis_dokumen' => $jenisLabel . ' ' . ($index + 1),
-                                'file_path' => $filePath,
-                            ]);
-                        }
+                foreach ($this->docForm->berkas_pendukung_jalur as $index => $file) {
+                    if ($file) {
+                        $filePath = $this->storeCompressedFile($file, $folder, $student, $jenisLabel . '-' . ($index + 1));
+                        $student->documents()->create(['jenis_dokumen' => $jenisLabel . ' ' . ($index + 1), 'file_path' => $filePath]);
                     }
-                } else {
-                    // Fallback just in case
-                    $filePath = $this->storeCompressedFile($this->berkas_pendukung_jalur, $folder, $student, $jenisLabel);
-                    $student->documents()->create([
-                        'jenis_dokumen' => $jenisLabel,
-                        'file_path' => $filePath,
-                    ]);
                 }
             }
 
             DB::commit();
-
-            // Bersihkan sesi google
-            session()->forget('google_auth_data');
-
-            // Jika bukan admin/panitia yang login, maka ini pendaftaran mandiri
-            if (!auth()->check()) {
-                Auth::guard('student')->login($student);
-                session()->flash('success', 'Pendaftaran berhasil! Selamat datang di dashboard pendaftaran Anda.');
-                return redirect()->route('student.dashboard');
-            }
-
-            // Jika panitia, tampilkan popup sukses dengan opsi lanjutan
-            $this->newStudentId = $student->id;
-            $this->showSuccessModal = true;
-
+            $this->newStudentId = $student->id; $this->showSuccessModal = true;
         } catch (\Exception $e) {
-            DB::rollBack();
-            session()->flash('error', 'Terjadi kesalahan: ' . $e->getMessage());
-        }
-    }
-
-    public function resetRegistration()
-    {
-        return redirect()->route('pendaftaran');
-    }
-
-    public function copyParentToWali($type)
-    {
-        if ($type === 'ayah') {
-            $this->parent_data['nama_wali'] = $this->parent_data['nama_ayah'];
-            $this->parent_data['nik_wali'] = $this->parent_data['nik_ayah'];
-            $this->parent_data['tahun_lahir_wali'] = $this->parent_data['tahun_lahir_ayah'];
-            $this->parent_data['pendidikan_wali'] = $this->parent_data['pendidikan_ayah'];
-            $this->parent_data['pekerjaan_wali'] = $this->parent_data['pekerjaan_ayah'];
-            $this->parent_data['penghasilan_wali'] = $this->parent_data['penghasilan_ayah'];
-        } else {
-            $this->parent_data['nama_wali'] = $this->parent_data['nama_ibu'];
-            $this->parent_data['nik_wali'] = $this->parent_data['nik_ibu'];
-            $this->parent_data['tahun_lahir_wali'] = $this->parent_data['tahun_lahir_ibu'];
-            $this->parent_data['pendidikan_wali'] = $this->parent_data['pendidikan_ibu'];
-            $this->parent_data['pekerjaan_wali'] = $this->parent_data['pekerjaan_ibu'];
-            $this->parent_data['penghasilan_wali'] = $this->parent_data['penghasilan_ibu'];
+            DB::rollBack(); session()->flash('error', 'Terjadi kesalahan: ' . $e->getMessage());
         }
     }
 
     public function saveQuickSchool()
     {
-        $this->validate([
-            'new_school_nama' => 'required|min:3',
-            'new_school_npsn' => 'nullable|numeric|digits:8',
-        ]);
-
-        $school = SchoolOfOrigin::create([
-            'nama' => $this->new_school_nama,
-            'npsn' => $this->new_school_npsn,
-            'school_info_id' => $this->school_info_id,
-            'academic_year_id' => $this->academic_year_id,
-        ]);
-
-        $this->school_of_origin_id = $school->id;
-        $this->searchOriginSchool = $school->nama;
-        $this->showQuickSchoolModal = false;
-        $this->reset(['new_school_nama', 'new_school_npsn']);
-        
-        session()->flash('success', 'Sekolah baru berhasil ditambahkan!');
+        $this->validate(['new_school_nama' => 'required|min:3', 'new_school_npsn' => 'nullable|numeric|digits:8']);
+        $school = SchoolOfOrigin::create(['nama' => $this->new_school_nama, 'npsn' => $this->new_school_npsn, 'school_info_id' => $this->school_info_id, 'academic_year_id' => $this->academic_year_id]);
+        $this->regForm->school_of_origin_id = $school->id; $this->regForm->searchOriginSchool = $school->nama;
+        $this->showQuickSchoolModal = false; $this->reset(['new_school_nama', 'new_school_npsn']);
     }
 
-    public function selectSchool($id, $nama)
-    {
-        $this->school_of_origin_id = $id;
-        $this->searchOriginSchool = $nama;
-    }
-
-    public function clearSchool()
-    {
-        $this->school_of_origin_id = null;
-        $this->searchOriginSchool = '';
-    }
+    public function selectSchool($id, $nama) { $this->regForm->school_of_origin_id = $id; $this->regForm->searchOriginSchool = $nama; }
+    public function clearSchool() { $this->regForm->school_of_origin_id = null; $this->regForm->searchOriginSchool = ''; }
 
     public function render()
     {
-        $activeYear = AcademicYear::where('is_aktif', true)->first();
-        $schedule = \App\Models\PpdbSchedule::where('academic_year_id', $activeYear?->id)->first();
+        $admissionPaths = AdmissionPath::where('school_info_id', $this->school_info_id)->where('academic_year_id', $this->academic_year_id)->get();
+        $selectedDasarSeleksi = $admissionPaths->firstWhere('id', $this->regForm->admission_path_id)?->dasar_seleksi;
         
         $registrationDates = [];
+        $schedule = \App\Models\PpdbSchedule::where('academic_year_id', $this->academic_year_id)->first();
         if ($schedule) {
-            if ($schedule->tgl_pendaftaran_1) $registrationDates[$schedule->tgl_pendaftaran_1->format('Y-m-d')] = $schedule->tgl_pendaftaran_1->locale('id')->isoFormat('dddd, D MMMM YYYY');
-            if ($schedule->tgl_pendaftaran_2) $registrationDates[$schedule->tgl_pendaftaran_2->format('Y-m-d')] = $schedule->tgl_pendaftaran_2->locale('id')->isoFormat('dddd, D MMMM YYYY');
-            if ($schedule->tgl_pendaftaran_3) $registrationDates[$schedule->tgl_pendaftaran_3->format('Y-m-d')] = $schedule->tgl_pendaftaran_3->locale('id')->isoFormat('dddd, D MMMM YYYY');
-            if ($schedule->tgl_pendaftaran_4) $registrationDates[$schedule->tgl_pendaftaran_4->format('Y-m-d')] = $schedule->tgl_pendaftaran_4->locale('id')->isoFormat('dddd, D MMMM YYYY');
+            foreach (['tgl_pendaftaran_1', 'tgl_pendaftaran_2', 'tgl_pendaftaran_3', 'tgl_pendaftaran_4'] as $field) {
+                if ($schedule->$field) $registrationDates[$schedule->$field->format('Y-m-d')] = $schedule->$field->locale('id')->isoFormat('dddd, D MMMM YYYY');
+            }
         }
-
-        $admissionPaths = AdmissionPath::where('school_info_id', $this->school_info_id)->where('academic_year_id', $this->academic_year_id)->get();
-        $selectedDasarSeleksi = $admissionPaths->firstWhere('id', $this->admission_path_id)?->dasar_seleksi;
-        
-        $isPanitia = auth()->check() && auth()->user()->hasAnyRole(['superadmin', 'admin_sekolah', 'panitia', 'input_peserta']);
-        $isBlocked = $isPanitia && !get_setting('enable_pendaftaran_panitia', true);
 
         return view('livewire.frontend-registration-v3', [
             'admissionPaths' => $admissionPaths,
             'selectedDasarSeleksi' => $selectedDasarSeleksi,
-            'schoolsOfOrigin' => SchoolOfOrigin::where('nama', 'like', '%' . $this->searchOriginSchool . '%')
-                                ->orWhere('npsn', 'like', '%' . $this->searchOriginSchool . '%')
-                                ->orderBy('nama')
-                                ->take(100)
-                                ->get(),
+            'schoolsOfOrigin' => SchoolOfOrigin::where('nama', 'like', '%' . $this->regForm->searchOriginSchool . '%')->orderBy('nama')->take(50)->get(),
             'registrationDates' => $registrationDates,
-            'isBlocked' => $isBlocked,
+            'isBlocked' => auth()->check() && auth()->user()->hasAnyRole(['panitia', 'input_peserta']) && !get_setting('enable_pendaftaran_panitia', true),
             'schedule' => $schedule
         ]);
     }
@@ -743,28 +283,15 @@ class FrontendRegistrationV3 extends Component
     private function storeCompressedFile($file, $folder, $student, $type = 'berkas')
     {
         $extension = strtolower($file->extension());
-        $cleanJenis = \Illuminate\Support\Str::slug($type ?: 'berkas');
-        $firstName = \Illuminate\Support\Str::slug(explode(' ', $student->nama_lengkap)[0]);
-        $baseFileName = $cleanJenis . '-' . $firstName . '-' . $student->nisn . '-' . time();
-
+        $baseFileName = \Illuminate\Support\Str::slug($type) . '-' . \Illuminate\Support\Str::slug(explode(' ', $student->nama_lengkap)[0]) . '-' . $student->nisn . '-' . time();
         if (in_array($extension, ['jpg', 'jpeg', 'png', 'webp'])) {
             try {
-                $manager = \Intervention\Image\ImageManager::gd();
-                $image = $manager->read($file->getRealPath());
-                
-                if ($image->width() > 1200) {
-                    $image->scale(width: 1200);
-                }
-                
-                $fileName = $baseFileName . '.jpg';
-                $path = $folder . '/' . $fileName;
-                
-                $encoded = $image->toJpeg(75);
-                \Illuminate\Support\Facades\Storage::disk('public')->put($path, (string)$encoded);
+                $image = \Intervention\Image\ImageManager::gd()->read($file->getRealPath());
+                if ($image->width() > 1200) $image->scale(width: 1200);
+                $path = $folder . '/' . $baseFileName . '.jpg';
+                \Illuminate\Support\Facades\Storage::disk('public')->put($path, (string)$image->toJpeg(75));
                 return $path;
-            } catch (\Exception $e) {
-                return $file->storeAs($folder, $baseFileName . '.' . $extension, 'public');
-            }
+            } catch (\Exception $e) {}
         }
         return $file->storeAs($folder, $baseFileName . '.' . $extension, 'public');
     }

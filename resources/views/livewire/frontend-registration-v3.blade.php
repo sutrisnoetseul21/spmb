@@ -50,37 +50,37 @@
             </div>
         @else
         {{-- Header / Stepper Navigation --}}
-        @include('livewire.registration.header')
+        @include('livewire.panitia-registration.partials.header')
  
         {{-- Main Form Content --}}
         <div class="p-6 sm:p-10 lg:p-12">
             
             @if($currentStep == 1)
-                @include('livewire.registration.steps.step1')
+                @include('livewire.panitia-registration.partials.step1')
             @endif
  
             @if($currentStep == 2)
-                @include('livewire.registration.steps.step2')
+                @include('livewire.panitia-registration.partials.step2')
             @endif
  
             @if($currentStep == 3)
-                @include('livewire.registration.steps.step3')
+                @include('livewire.panitia-registration.partials.step3')
             @endif
  
             @if($currentStep == 4)
-                @include('livewire.registration.steps.step4')
+                @include('livewire.panitia-registration.partials.step4')
             @endif
  
             @if($currentStep == 5)
-                @include('livewire.registration.steps.step5')
+                @include('livewire.panitia-registration.partials.step5')
             @endif
  
             @if($currentStep == 6)
-                @include('livewire.registration.steps.step6')
+                @include('livewire.panitia-registration.partials.step6')
             @endif
  
             @if($currentStep == 7)
-                @include('livewire.registration.steps.step7')
+                @include('livewire.panitia-registration.partials.step7')
             @endif
  
             {{-- Global Error Alert --}}
@@ -93,10 +93,10 @@
         </div>
  
         {{-- Wizard Actions Footer --}}
-        @include('livewire.registration.footer')
+        @include('livewire.panitia-registration.partials.footer')
  
         {{-- Modals --}}
-        @include('livewire.registration.modals')
+        @include('livewire.panitia-registration.partials.modals')
         @endif
     @endif
 </div>

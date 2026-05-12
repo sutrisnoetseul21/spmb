@@ -3,7 +3,7 @@
     <div class="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-in fade-in duration-300">
         <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl overflow-hidden animate-in zoom-in-95 duration-300">
             <div class="p-6 border-b border-slate-200 flex items-center justify-between bg-blue-50/30">
-                <h3 class="text-sm font-black text-slate-900 tracking-tight uppercase">Tambahkan Sekolah jika tidak ada di Pilihan Sekolah</h3>
+                <h3 class="text-sm font-black text-slate-900 tracking-tight uppercase">Tambahkan Sekolah</h3>
                 <button wire:click="$set('showQuickSchoolModal', false)" class="p-2 text-slate-400 hover:text-slate-600 transition-colors">
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M6 18L18 6M6 6l12 12"/></svg>
                 </button>
@@ -72,7 +72,7 @@
                 </div>
                 <div>
                     <h3 class="text-xl font-black text-slate-900 mb-2">Konfirmasi Simpan</h3>
-                    <p class="text-sm font-medium text-slate-500 leading-relaxed px-4">Apakah Anda yakin seluruh data peserta <strong class="text-slate-800">{{ $nama_lengkap }}</strong> sudah diisi dengan benar dan sesuai berkas asli?</p>
+                    <p class="text-sm font-medium text-slate-500 leading-relaxed px-4">Apakah Anda yakin seluruh data peserta <strong class="text-slate-800">{{ $personalForm->nama_lengkap }}</strong> sudah diisi dengan benar?</p>
                 </div>
             </div>
             <div class="p-6 bg-slate-50 border-t border-slate-100 flex gap-3">
@@ -108,7 +108,7 @@
                     <div>
                         <h3 class="text-3xl font-black text-white mb-2 tracking-tight">Pendaftaran Berhasil!</h3>
                         <p class="text-emerald-50 font-medium text-lg leading-relaxed max-w-md mx-auto">
-                            Data <span class="font-black underline decoration-2 underline-offset-4">{{ $nama_lengkap }}</span> telah aman tersimpan di sistem.
+                            Data <span class="font-black underline decoration-2 underline-offset-4">{{ $personalForm->nama_lengkap }}</span> telah aman tersimpan.
                         </p>
                     </div>
                 </div>
@@ -119,7 +119,6 @@
                 <p class="text-center text-slate-400 font-bold text-xs uppercase tracking-[0.2em] mb-8">Pilih Tindakan Selanjutnya</p>
                 
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                    <!-- Option 1: Registrasi Baru -->
                     <button wire:click="resetRegistration" class="group relative flex flex-col items-center justify-center gap-4 p-6 bg-gradient-to-br from-blue-600 to-indigo-700 text-white rounded-[2rem] transition-all duration-300 hover:-translate-y-2 hover:shadow-2xl hover:shadow-blue-200 border-2 border-white/20 active:scale-95 shadow-xl shadow-blue-100/50">
                         <div class="w-14 h-14 bg-white/20 backdrop-blur-md rounded-2xl flex items-center justify-center group-hover:scale-110 group-hover:bg-white/30 transition-all duration-300 shadow-inner">
                             <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
@@ -127,7 +126,6 @@
                         <span class="text-[11px] font-black uppercase tracking-widest text-center leading-tight">Input<br>Siswa Baru</span>
                     </button>
 
-                    <!-- Option 2: Data Siswa -->
                     <a href="{{ url('/daftar-peserta') }}" class="group relative flex flex-col items-center justify-center gap-4 p-6 bg-gradient-to-br from-emerald-500 to-teal-700 text-white rounded-[2rem] transition-all duration-300 hover:-translate-y-2 hover:shadow-2xl hover:shadow-emerald-200 border-2 border-white/20 active:scale-95 shadow-xl shadow-emerald-100/50">
                         <div class="w-14 h-14 bg-white/20 backdrop-blur-md rounded-2xl flex items-center justify-center group-hover:scale-110 group-hover:bg-white/30 transition-all duration-300 shadow-inner">
                             <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 6.75h12M8.25 12h12m-12 5.25h12M3.75 6.75h.007v.008H3.75V6.75zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zM3.75 12h.007v.008H3.75V12zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm-.375 5.25h.007v.008H3.75v-.008zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z"/></svg>
@@ -135,7 +133,6 @@
                         <span class="text-[11px] font-black uppercase tracking-widest text-center leading-tight">Lihat Data<br>Peserta</span>
                     </a>
 
-                    <!-- Option 3: Cetak Berkas -->
                     @if($newStudentId)
                     <a href="{{ route('admin.students.print', $newStudentId) }}" target="_blank" class="group relative flex flex-col items-center justify-center gap-4 p-6 bg-gradient-to-br from-orange-400 to-rose-600 text-white rounded-[2rem] transition-all duration-300 hover:-translate-y-2 hover:shadow-2xl hover:shadow-orange-200 border-2 border-white/20 active:scale-95 shadow-xl shadow-orange-100/50">
                         <div class="w-14 h-14 bg-white/20 backdrop-blur-md rounded-2xl flex items-center justify-center group-hover:scale-110 group-hover:bg-white/30 transition-all duration-300 shadow-inner">
@@ -147,16 +144,7 @@
                 </div>
             </div>
             
-            <!-- Footer Progress Info -->
             <div class="px-10 py-6 bg-slate-50/50 border-t border-slate-100 flex items-center justify-between">
-                <div class="flex items-center gap-3">
-                    <div class="flex -space-x-2">
-                        @for($i=0; $i<3; $i++)
-                            <div class="w-6 h-6 rounded-full border-2 border-white bg-slate-200"></div>
-                        @endfor
-                    </div>
-                    <span class="text-[10px] font-black text-slate-400 uppercase tracking-widest">Baru saja mendaftar</span>
-                </div>
                 <button wire:click="$set('showSuccessModal', false)" class="text-[10px] font-black text-blue-600 uppercase tracking-widest hover:text-blue-700">Tutup</button>
             </div>
         </div>

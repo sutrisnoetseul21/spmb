@@ -12,23 +12,23 @@
     <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
         <div class="space-y-2">
             <label class="text-sm font-extrabold text-slate-700 ml-1">No. Pendaftaran</label>
-            <input type="text" wire:model="no_pendaftaran" 
+            <input type="text" wire:model="regForm.no_pendaftaran" 
                    class="w-full px-4 py-3 bg-white border-2 border-slate-300 rounded-xl font-bold text-slate-700 focus:ring-4 focus:ring-blue-100 focus:border-blue-500 transition-all {{ $isAutoNumbering ? 'bg-slate-50 cursor-not-allowed opacity-70' : '' }}" 
                    placeholder="{{ $isAutoNumbering ? 'Otomatis (Sistem)' : 'Ketik Nomor...' }}"
                    {{ $isAutoNumbering ? 'readonly' : '' }}>
         </div>
         <div class="space-y-2">
             <label class="text-sm font-extrabold text-slate-700 ml-1">Tanggal Mendaftar</label>
-            <select wire:model="tanggal_mendaftar" class="w-full px-4 py-3 bg-white border-2 border-slate-300 rounded-xl font-bold text-slate-700 focus:ring-4 focus:ring-blue-100 focus:border-blue-500 transition-all @error('tanggal_mendaftar') border-red-500 bg-red-50 @enderror">
+            <select wire:model="regForm.tanggal_mendaftar" class="w-full px-4 py-3 bg-white border-2 border-slate-300 rounded-xl font-bold text-slate-700 focus:ring-4 focus:ring-blue-100 focus:border-blue-500 transition-all @error('regForm.tanggal_mendaftar') border-red-500 bg-red-50 @enderror">
                 @foreach($registrationDates as $val => $label)
                     <option value="{{ $val }}">{{ $label }}</option>
                 @endforeach
             </select>
-            @error('tanggal_mendaftar') <p class="text-xs font-bold text-red-500 mt-1 ml-1">{{ $message }}</p> @enderror
+            @error('regForm.tanggal_mendaftar') <p class="text-xs font-bold text-red-500 mt-1 ml-1">{{ $message }}</p> @enderror
         </div>
         <div class="space-y-2">
             <label class="text-sm font-extrabold text-slate-700 ml-1">Sekolah Asal (SD/MI)</label>
-            @if($school_of_origin_id)
+            @if($regForm->school_of_origin_id)
                 <!-- Selected State -->
                 <div class="w-full px-4 py-3 bg-blue-50 border-2 border-blue-200 rounded-xl flex items-center justify-between">
                     <div class="flex items-center gap-3 overflow-hidden">
@@ -36,7 +36,7 @@
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg>
                         </div>
                         <div class="truncate">
-                            <p class="text-sm font-black text-slate-800 truncate">{{ $searchOriginSchool }}</p>
+                            <p class="text-sm font-black text-slate-800 truncate">{{ $regForm->searchOriginSchool }}</p>
                             <p class="text-[9px] font-bold text-blue-600 uppercase tracking-widest">Sekolah Terpilih</p>
                         </div>
                     </div>
@@ -50,10 +50,10 @@
                     <div class="flex-1 relative" x-data="{ open: false }" @click.away="open = false">
                         <div class="relative">
                             <input type="text" 
-                                wire:model.live.debounce.300ms="searchOriginSchool"
+                                wire:model.live.debounce.300ms="regForm.searchOriginSchool"
                                 @focus="open = true"
                                 placeholder="Ketik Nama Sekolah..."
-                                class="w-full px-4 py-3 bg-white border-2 border-slate-300 rounded-xl font-bold text-slate-700 focus:ring-4 focus:ring-blue-100 focus:border-blue-500 transition-all @error('school_of_origin_id') border-red-500 bg-red-50 @enderror">
+                                class="w-full px-4 py-3 bg-white border-2 border-slate-300 rounded-xl font-bold text-slate-700 focus:ring-4 focus:ring-blue-100 focus:border-blue-500 transition-all @error('regForm.school_of_origin_id') border-red-500 bg-red-50 @enderror">
                         </div>
                         <div x-show="open" class="absolute z-50 w-full mt-2 bg-white border-2 border-slate-200 rounded-2xl shadow-2xl max-h-64 overflow-y-auto">
                             @forelse($schoolsOfOrigin as $school)
@@ -71,7 +71,7 @@
                     </button>
                 </div>
             @endif
-            @error('school_of_origin_id') <p class="text-xs font-bold text-red-500 mt-1 ml-1">{{ $message }}</p> @enderror
+            @error('regForm.school_of_origin_id') <p class="text-xs font-bold text-red-500 mt-1 ml-1">{{ $message }}</p> @enderror
         </div>
     </div>
 
@@ -80,13 +80,13 @@
         <div class="md:col-span-4 space-y-6">
             <div class="space-y-2">
                 <label class="text-sm font-extrabold text-slate-700 ml-1">Jalur Pendaftaran <span class="text-rose-500">*</span></label>
-                <select wire:model.live="admission_path_id" class="w-full px-4 py-3 bg-white border-2 border-slate-300 rounded-xl font-bold text-slate-700 focus:ring-4 focus:ring-blue-100 focus:border-blue-500 transition-all @error('admission_path_id') border-red-500 bg-red-50 @enderror">
+                <select wire:model.live="regForm.admission_path_id" class="w-full px-4 py-3 bg-white border-2 border-slate-300 rounded-xl font-bold text-slate-700 focus:ring-4 focus:ring-blue-100 focus:border-blue-500 transition-all @error('regForm.admission_path_id') border-red-500 bg-red-50 @enderror">
                     <option value="">Pilih Jalur</option>
                     @foreach($admissionPaths as $path)
                         <option value="{{ $path->id }}">{{ $path->nama }}</option>
                     @endforeach
                 </select>
-                @error('admission_path_id') <p class="text-xs font-bold text-red-500 mt-1 ml-1">{{ $message }}</p> @enderror
+                @error('regForm.admission_path_id') <p class="text-xs font-bold text-red-500 mt-1 ml-1">{{ $message }}</p> @enderror
             </div>
         </div>
 
@@ -208,7 +208,7 @@
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
                             <div class="space-y-2">
                                 <label class="text-sm font-extrabold text-slate-700 ml-1">Jarak ke Sekolah (meter) <span class="text-rose-500">*</span></label>
-                                <input type="number" wire:model="jarak_sekolah_meter" class="w-full px-4 py-3 bg-white border-2 border-slate-300 rounded-xl font-bold text-slate-700 focus:ring-4 focus:ring-amber-100 focus:border-amber-500 transition-all" placeholder="Contoh: 1500 (untuk 1.5 km)">
+                                <input type="number" wire:model="periodicForm.jarak_sekolah_meter" class="w-full px-4 py-3 bg-white border-2 border-slate-300 rounded-xl font-bold text-slate-700 focus:ring-4 focus:ring-amber-100 focus:border-amber-500 transition-all" placeholder="Contoh: 1500 (untuk 1.5 km)">
                             </div>
                             <div class="space-y-2">
                                 <div class="flex items-center justify-between ml-1 mb-2">
@@ -216,13 +216,13 @@
                                     <button type="button" wire:click="addBerkasJalur" class="text-[10px] font-bold text-amber-600 bg-amber-100 px-2 py-1 rounded-lg hover:bg-amber-200 transition-colors">+ Tambah File</button>
                                 </div>
                                 <div class="space-y-3">
-                                    @foreach($berkas_pendukung_jalur as $index => $file)
+                                    @foreach($docForm->berkas_pendukung_jalur as $index => $file)
                                         <div class="flex items-center gap-2">
                                             <div class="flex-1">
-                                                <input type="file" wire:model="berkas_pendukung_jalur.{{ $index }}" class="w-full px-4 py-2 bg-white border-2 border-slate-300 rounded-xl font-bold text-slate-700 file:mr-4 file:py-1 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-amber-100 file:text-amber-700">
-                                                <div wire:loading wire:target="berkas_pendukung_jalur.{{ $index }}" class="text-xs text-amber-600 font-bold mt-1">Mengupload...</div>
+                                                <input type="file" wire:model="docForm.berkas_pendukung_jalur.{{ $index }}" class="w-full px-4 py-2 bg-white border-2 border-slate-300 rounded-xl font-bold text-slate-700 file:mr-4 file:py-1 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-amber-100 file:text-amber-700">
+                                                <div wire:loading wire:target="docForm.berkas_pendukung_jalur.{{ $index }}" class="text-xs text-amber-600 font-bold mt-1">Mengupload...</div>
                                             </div>
-                                            @if(count($berkas_pendukung_jalur) > 1)
+                                            @if(count($docForm->berkas_pendukung_jalur) > 1)
                                                 <button type="button" wire:click="removeBerkasJalur({{ $index }})" class="p-2 text-slate-400 hover:text-rose-500 hover:bg-rose-50 transition-colors bg-white border-2 border-slate-300 rounded-xl" title="Hapus File">
                                                     <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M6 18L18 6M6 6l12 12"/></svg>
                                                 </button>
@@ -245,19 +245,19 @@
                     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
                         <div class="p-5 bg-white border-2 border-slate-200 rounded-2xl space-y-2">
                             <label class="text-[10px] font-extrabold text-slate-400 uppercase tracking-widest block">Rata-rata Rapor</label>
-                            <input type="number" step="0.01" wire:model.blur="grade_data.rata_rata_rapor" class="w-full text-2xl font-black text-slate-900 border-none p-0 focus:ring-0 bg-transparent">
+                            <input type="number" step="0.01" wire:model.blur="academicForm.grade_data.rata_rata_rapor" class="w-full text-2xl font-black text-slate-900 border-none p-0 focus:ring-0 bg-transparent">
                         </div>
                         <div class="p-5 bg-white border-2 border-slate-200 rounded-2xl space-y-2">
                             <label class="text-[10px] font-extrabold text-slate-400 uppercase tracking-widest block">Nilai TKA MTK</label>
-                            <input type="number" step="0.01" wire:model.blur="grade_data.nilai_tka_mtk" class="w-full text-2xl font-black text-slate-900 border-none p-0 focus:ring-0 bg-transparent">
+                            <input type="number" step="0.01" wire:model.blur="academicForm.grade_data.nilai_tka_mtk" class="w-full text-2xl font-black text-slate-900 border-none p-0 focus:ring-0 bg-transparent">
                         </div>
                         <div class="p-5 bg-white border-2 border-slate-200 rounded-2xl space-y-2">
                             <label class="text-[10px] font-extrabold text-slate-400 uppercase tracking-widest block">Nilai TKA B.Indo</label>
-                            <input type="number" step="0.01" wire:model.blur="grade_data.nilai_tka_bindo" class="w-full text-2xl font-black text-slate-900 border-none p-0 focus:ring-0 bg-transparent">
+                            <input type="number" step="0.01" wire:model.blur="academicForm.grade_data.nilai_tka_bindo" class="w-full text-2xl font-black text-slate-900 border-none p-0 focus:ring-0 bg-transparent">
                         </div>
                         <div class="p-5 bg-blue-600 border border-blue-500 rounded-2xl shadow-lg shadow-blue-100 space-y-2">
                             <label class="text-[10px] font-extrabold text-blue-100 uppercase tracking-widest block">Total Skor Akhir</label>
-                            <div class="text-3xl font-black text-white">{{ number_format($grade_data['skor_akhir'], 2) }}</div>
+                            <div class="text-3xl font-black text-white">{{ number_format($academicForm->grade_data['skor_akhir'], 2) }}</div>
                         </div>
                     </div>
                 </div>
@@ -272,7 +272,7 @@
                         </button>
                     </div>
                     <div class="space-y-4">
-                        @foreach($achievements_data as $index => $achievement)
+                        @foreach($academicForm->achievements_data as $index => $achievement)
                         <div class="bg-white p-5 rounded-2xl border border-slate-200 relative group">
                             <button type="button" wire:click="removeAchievement({{ $index }})" class="absolute top-3 right-3 p-2 text-slate-300 hover:text-rose-600 transition-colors">
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path d="M6 18L18 6M6 6l12 12"/></svg>
@@ -280,11 +280,11 @@
                             <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4 pr-8">
                                 <div class="space-y-1">
                                     <label class="text-xs font-extrabold text-slate-600 ml-1">Nama Lomba</label>
-                                    <input type="text" wire:model="achievements_data.{{ $index }}.nama_lomba" class="w-full px-3 py-2 bg-white border-2 border-slate-200 rounded-xl text-sm font-bold focus:ring-2 focus:ring-blue-100 focus:border-blue-500 transition-all">
+                                    <input type="text" wire:model="academicForm.achievements_data.{{ $index }}.nama_lomba" class="w-full px-3 py-2 bg-white border-2 border-slate-200 rounded-xl text-sm font-bold focus:ring-2 focus:ring-blue-100 focus:border-blue-500 transition-all">
                                 </div>
                                 <div class="space-y-1">
                                     <label class="text-xs font-extrabold text-slate-600 ml-1">Tingkat</label>
-                                    <select wire:model="achievements_data.{{ $index }}.tingkat" class="w-full px-3 py-2 bg-white border-2 border-slate-200 rounded-xl text-sm font-bold">
+                                    <select wire:model="academicForm.achievements_data.{{ $index }}.tingkat" class="w-full px-3 py-2 bg-white border-2 border-slate-200 rounded-xl text-sm font-bold">
                                         <option value="Sekolah">Sekolah</option><option value="Kecamatan">Kecamatan</option><option value="Kabupaten">Kabupaten/Kota</option><option value="Provinsi">Provinsi</option><option value="Nasional">Nasional</option><option value="Internasional">Internasional</option>
                                     </select>
                                 </div>
@@ -292,22 +292,22 @@
                             <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                                 <div class="space-y-1">
                                     <label class="text-xs font-extrabold text-slate-600 ml-1">Tahun</label>
-                                    <input type="number" wire:model="achievements_data.{{ $index }}.tahun" class="w-full px-3 py-2 bg-white border-2 border-slate-200 rounded-xl text-sm font-bold">
+                                    <input type="number" wire:model="academicForm.achievements_data.{{ $index }}.tahun" class="w-full px-3 py-2 bg-white border-2 border-slate-200 rounded-xl text-sm font-bold">
                                 </div>
                                 <div class="space-y-1">
                                     <label class="text-xs font-extrabold text-slate-600 ml-1">Peringkat</label>
-                                    <select wire:model="achievements_data.{{ $index }}.peringkat" class="w-full px-3 py-2 bg-white border-2 border-slate-200 rounded-xl text-sm font-bold">
+                                    <select wire:model="academicForm.achievements_data.{{ $index }}.peringkat" class="w-full px-3 py-2 bg-white border-2 border-slate-200 rounded-xl text-sm font-bold">
                                         <option value="Juara 1">Juara 1</option><option value="Juara 2">Juara 2</option><option value="Juara 3">Juara 3</option><option value="Harapan">Harapan</option>
                                     </select>
                                 </div>
                                 <div class="space-y-1">
                                     <label class="text-xs font-extrabold text-slate-600 ml-1">Skor</label>
-                                    <input type="number" wire:model.blur="achievements_data.{{ $index }}.skor" class="w-full px-3 py-2 bg-white border-2 border-slate-200 rounded-xl text-sm font-bold text-blue-600">
+                                    <input type="number" wire:model.blur="academicForm.achievements_data.{{ $index }}.skor" class="w-full px-3 py-2 bg-white border-2 border-slate-200 rounded-xl text-sm font-bold text-blue-600">
                                 </div>
                             </div>
                         </div>
                         @endforeach
-                        @if(empty($achievements_data))
+                        @if(empty($academicForm->achievements_data))
                         <div class="p-8 border-2 border-dashed border-slate-200 rounded-2xl text-center">
                             <p class="text-sm font-bold text-slate-400">Belum ada prestasi. Klik tombol Tambah di atas.</p>
                         </div>
@@ -323,13 +323,13 @@
                             <button type="button" wire:click="addBerkasJalur" class="text-[10px] font-bold text-indigo-600 bg-indigo-100 px-2 py-1 rounded-lg hover:bg-indigo-200 transition-colors">+ Tambah File</button>
                         </div>
                         <div class="space-y-3">
-                            @foreach($berkas_pendukung_jalur as $index => $file)
+                            @foreach($docForm->berkas_pendukung_jalur as $index => $file)
                                 <div class="flex items-center gap-2">
                                     <div class="flex-1">
-                                        <input type="file" wire:model="berkas_pendukung_jalur.{{ $index }}" class="w-full px-4 py-2 bg-white border-2 border-slate-300 rounded-xl font-bold text-slate-700 file:mr-4 file:py-1 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-indigo-100 file:text-indigo-700">
-                                        <div wire:loading wire:target="berkas_pendukung_jalur.{{ $index }}" class="text-xs text-indigo-600 font-bold mt-1">Mengupload...</div>
+                                        <input type="file" wire:model="docForm.berkas_pendukung_jalur.{{ $index }}" class="w-full px-4 py-2 bg-white border-2 border-slate-300 rounded-xl font-bold text-slate-700 file:mr-4 file:py-1 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-indigo-100 file:text-indigo-700">
+                                        <div wire:loading wire:target="docForm.berkas_pendukung_jalur.{{ $index }}" class="text-xs text-indigo-600 font-bold mt-1">Mengupload...</div>
                                     </div>
-                                    @if(count($berkas_pendukung_jalur) > 1)
+                                    @if(count($docForm->berkas_pendukung_jalur) > 1)
                                         <button type="button" wire:click="removeBerkasJalur({{ $index }})" class="p-2 text-slate-400 hover:text-rose-500 hover:bg-rose-50 transition-colors bg-white border-2 border-slate-300 rounded-xl" title="Hapus File">
                                             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M6 18L18 6M6 6l12 12"/></svg>
                                         </button>
