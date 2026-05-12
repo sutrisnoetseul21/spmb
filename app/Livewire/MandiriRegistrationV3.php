@@ -132,11 +132,18 @@ class MandiriRegistrationV3 extends Component
         $this->academic_year_name = $year?->nama ?? '-';
         $this->tanggal_mendaftar = now()->format('Y-m-d');
 
-        // AUTO-FILL dari Google Session jika ada
+        // AUTO-FILL dari Google Session atau Authenticated User
         if (session()->has('google_auth_data')) {
             $googleData = session('google_auth_data');
             $this->nama_lengkap = $googleData['name'] ?? $this->nama_lengkap;
             $this->email = $googleData['email'] ?? $this->email;
+        } elseif (Auth::check()) {
+            // Fallback jika user sudah login (misal admin sedang mengetes)
+            $this->email = Auth::user()->email;
+            $this->nama_lengkap = Auth::user()->name ?? Auth::user()->nama_lengkap;
+        } elseif (Auth::guard('student')->check()) {
+            $this->email = Auth::guard('student')->user()->email;
+            $this->nama_lengkap = Auth::guard('student')->user()->nama_lengkap;
         }
 
         // Load Settings (Independent/Mandiri version)
@@ -314,6 +321,7 @@ class MandiriRegistrationV3 extends Component
                         }
                     }
                 ],
+                'no_kk' => 'nullable|numeric|digits:16',
                 'email' => [
                     'required',
                     'email',
