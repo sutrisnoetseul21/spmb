@@ -193,7 +193,10 @@ class FrontendRegistrationV3 extends Component
         try {
             if ($this->isAutoNumbering) {
                 $lastStudent = Student::where('academic_year_id', $this->academic_year_id)
-                    ->where('no_pendaftaran', 'like', $this->autoNumberPrefix . '%')->orderBy('no_pendaftaran', 'desc')->first();
+                    ->where('no_pendaftaran', 'like', $this->autoNumberPrefix . '%')
+                    ->lockForUpdate()
+                    ->orderBy('no_pendaftaran', 'desc')
+                    ->first();
                 $nextNumber = 1;
                 if ($lastStudent) {
                     preg_match('/\d+/', str_replace($this->autoNumberPrefix, '', $lastStudent->no_pendaftaran), $matches);
@@ -252,6 +255,14 @@ class FrontendRegistrationV3 extends Component
                 ]
             );
             unset($studentData['searchOriginSchool']);
+
+            // Data Cleansing: Convert empty strings to null for numeric columns
+            $numericFields = ['tinggi_badan', 'berat_badan', 'lingkar_kepala', 'jarak_sekolah_meter', 'waktu_tempuh_menit', 'jumlah_saudara_kandung', 'anak_ke'];
+            foreach ($numericFields as $field) {
+                if (isset($studentData[$field]) && $studentData[$field] === '') {
+                    $studentData[$field] = null;
+                }
+            }
 
             $student = Student::create($studentData);
 
