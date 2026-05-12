@@ -12,6 +12,7 @@ use Livewire\Component;
 use Livewire\WithFileUploads;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
+use App\Models\DistanceMeasurement;
 
 class MandiriRegistrationV3 extends Component
 {
@@ -47,6 +48,12 @@ class MandiriRegistrationV3 extends Component
     // System Settings
     public $isAutoNumbering = false;
     public $autoNumberPrefix = '';
+
+    // Ukur Jarak Integration (Mandiri)
+    public $has_measured_distance = null;
+    public $search_ukur_jarak = '';
+    public $distance_measurement_id = null;
+    public $selected_measurement = null;
 
     public function mount(): void
     {
@@ -93,8 +100,12 @@ class MandiriRegistrationV3 extends Component
     }
 
     // Logic Observers
-    public function updatedAcademicFormGradeData() { $this->academicForm->calculateTotalScore(); }
-    public function updatedAcademicFormAchievementsData() { $this->academicForm->calculateTotalScore(); }
+    public function updated($property)
+    {
+        if (str_contains($property, 'academicForm')) {
+            $this->academicForm->calculateTotalScore();
+        }
+    }
 
     // Helper Methods
     public function addAchievement() { $this->academicForm->achievements_data[] = ['nama_lomba' => '', 'tingkat' => 'Kabupaten', 'tahun' => date('Y'), 'peringkat' => 'Juara 1', 'skor' => 0, 'file_piagam' => null]; }
@@ -107,6 +118,32 @@ class MandiriRegistrationV3 extends Component
     public function addWelfare() { $this->docForm->welfares_data[] = ['jenis' => '01) PKH', 'nomor_kartu' => '', 'nama_di_kartu' => '']; }
     public function removeWelfare($index) { unset($this->docForm->welfares_data[$index]); $this->docForm->welfares_data = array_values($this->docForm->welfares_data); }
     public function copyParentToWali($type) { $this->parentForm->copyToWali($type); }
+
+    // Ukur Jarak Integration Logic (Mandiri)
+    public function getUkurJarakStudentsProperty()
+    {
+        if (empty($this->search_ukur_jarak)) return [];
+        return DistanceMeasurement::where('school_info_id', $this->school_info_id)
+            ->where('academic_year_id', $this->academic_year_id)
+            ->where('is_used', false)
+            ->where('registration_code', trim(strtoupper($this->search_ukur_jarak)))
+            ->take(1)->get();
+    }
+
+    public function selectUkurJarakStudent($id)
+    {
+        $measurement = DistanceMeasurement::find($id);
+        if ($measurement) {
+            $this->distance_measurement_id = $id;
+            $this->selected_measurement = $measurement;
+            $this->personalForm->nama_lengkap = $measurement->nama_lengkap;
+            $this->personalForm->nik = $measurement->nik;
+            $this->personalForm->nisn = $measurement->nisn;
+            $this->periodicForm->jarak_sekolah_meter = $measurement->jarak_meter;
+        }
+    }
+
+    public function clearUkurJarakSelection() { $this->distance_measurement_id = null; $this->selected_measurement = null; $this->search_ukur_jarak = ''; }
 
     public function nextStep(): void
     {
@@ -178,11 +215,16 @@ class MandiriRegistrationV3 extends Component
                     'nomor_kip' => $this->docForm->nomor_kip,
                     'penerima_kip' => $this->docForm->penerima_kip,
                     'alasan_menolak_pip' => $this->docForm->alasan_menolak_pip,
+                    'distance_measurement_id' => $this->distance_measurement_id,
                 ]
             );
             unset($studentData['searchOriginSchool']);
 
             $student = Student::create($studentData);
+
+            if ($this->distance_measurement_id) {
+                DistanceMeasurement::where('id', $this->distance_measurement_id)->update(['is_used' => true]);
+            }
 
             $student->parent()->create($this->parentForm->all());
             $student->grade()->create($this->academicForm->grade_data);
@@ -201,14 +243,20 @@ class MandiriRegistrationV3 extends Component
             }
 
             // Berkas Jalur
-            $selectedPath = AdmissionPath::find($this->regForm->admission_path_id);
-            $jenisLabel = ($selectedPath?->dasar_seleksi === 'jarak') ? 'Bukti Jarak (Surat Domisili/KK)' : 'Bukti Nilai (Raport/Piagam)';
-            
-            foreach ($this->docForm->berkas_pendukung_jalur as $index => $file) {
-                if ($file) {
-                    $pathPrefix = $jenisLabel . '-' . ($index + 1);
-                    $filePath = $this->storeCompressedFile($file, $folder, $student, $pathPrefix);
-                    $student->documents()->create(['jenis_dokumen' => $jenisLabel . ' ' . ($index + 1), 'file_path' => $filePath]);
+            if ($this->has_measured_distance && $this->distance_measurement_id) {
+                if ($this->selected_measurement && $this->selected_measurement->bukti_jarak) {
+                    $student->documents()->create(['jenis_dokumen' => 'Bukti Jarak (Surat Domisili/KK)', 'file_path' => $this->selected_measurement->bukti_jarak, 'status' => 'valid']);
+                }
+            } else {
+                $selectedPath = AdmissionPath::find($this->regForm->admission_path_id);
+                $jenisLabel = ($selectedPath?->dasar_seleksi === 'jarak') ? 'Bukti Jarak (Surat Domisili/KK)' : 'Bukti Nilai (Raport/Piagam)';
+                
+                foreach ($this->docForm->berkas_pendukung_jalur as $index => $file) {
+                    if ($file) {
+                        $pathPrefix = $jenisLabel . '-' . ($index + 1);
+                        $filePath = $this->storeCompressedFile($file, $folder, $student, $pathPrefix);
+                        $student->documents()->create(['jenis_dokumen' => $jenisLabel . ' ' . ($index + 1), 'file_path' => $filePath]);
+                    }
                 }
             }
 

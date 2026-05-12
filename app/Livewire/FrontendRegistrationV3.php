@@ -8,6 +8,7 @@ use App\Models\AdmissionPath;
 use App\Models\SchoolOfOrigin;
 use App\Models\SchoolInfo;
 use App\Models\AppSetting;
+use App\Models\DistanceMeasurement;
 use Livewire\Component;
 use Livewire\WithFileUploads;
 use Illuminate\Support\Facades\DB;
@@ -38,8 +39,8 @@ class FrontendRegistrationV3 extends Component
     // Ukur Jarak Integration (Specific to Panitia)
     public $has_measured_distance = null;
     public $search_ukur_jarak = '';
-    public $ukur_jarak_student_id = null;
-    public $ukur_jarak_student = null;
+    public $distance_measurement_id = null;
+    public $selected_measurement = null;
     
     // Popup State
     public $showConfirmModal = false;
@@ -96,8 +97,12 @@ class FrontendRegistrationV3 extends Component
     }
 
     // Logic Observers
-    public function updatedAcademicFormGradeData() { $this->academicForm->calculateTotalScore(); }
-    public function updatedAcademicFormAchievementsData() { $this->academicForm->calculateTotalScore(); }
+    public function updated($property)
+    {
+        if (str_contains($property, 'academicForm')) {
+            $this->academicForm->calculateTotalScore();
+        }
+    }
 
     // Helper Methods
     public function addAchievement() { $this->academicForm->achievements_data[] = ['nama_lomba' => '', 'tingkat' => 'Kabupaten', 'tahun' => date('Y'), 'peringkat' => 'Juara 1', 'skor' => 0, 'file_piagam' => null]; }
@@ -115,32 +120,33 @@ class FrontendRegistrationV3 extends Component
     public function getUkurJarakStudentsProperty()
     {
         if (empty($this->search_ukur_jarak)) return [];
-        return Student::where('is_ukur_jarak', true)->where('is_ukur_jarak_used', false)
+        return DistanceMeasurement::where('school_info_id', $this->school_info_id)
+            ->where('academic_year_id', $this->academic_year_id)
+            ->where('is_used', false)
             ->where(function ($q) {
                 $q->where('nama_lengkap', 'like', '%' . $this->search_ukur_jarak . '%')
                   ->orWhere('nik', 'like', '%' . $this->search_ukur_jarak . '%')
-                  ->orWhere('nisn', 'like', '%' . $this->search_ukur_jarak . '%');
+                  ->orWhere('nisn', 'like', '%' . $this->search_ukur_jarak . '%')
+                  ->orWhere('registration_code', 'like', '%' . $this->search_ukur_jarak . '%');
             })->take(10)->get();
     }
 
     public function selectUkurJarakStudent($id)
     {
-        $student = Student::with(['documents', 'schoolOfOrigin'])->find($id);
-        if ($student) {
-            $this->ukur_jarak_student_id = $id;
-            $this->ukur_jarak_student = $student;
-            $this->personalForm->nama_lengkap = $student->nama_lengkap;
-            $this->personalForm->nik = $student->nik;
-            $this->personalForm->nisn = $student->nisn;
-            $this->periodicForm->jarak_sekolah_meter = $student->jarak_sekolah_meter;
-            if ($student->school_of_origin_id) {
-                $this->regForm->school_of_origin_id = $student->school_of_origin_id;
-                $this->regForm->searchOriginSchool = $student->schoolOfOrigin?->nama ?? '';
-            }
+        $measurement = DistanceMeasurement::find($id);
+        if ($measurement) {
+            $this->distance_measurement_id = $id;
+            $this->selected_measurement = $measurement;
+            
+            // Auto-fill basic data from measurement
+            $this->personalForm->nama_lengkap = $measurement->nama_lengkap;
+            $this->personalForm->nik = $measurement->nik;
+            $this->personalForm->nisn = $measurement->nisn;
+            $this->periodicForm->jarak_sekolah_meter = $measurement->jarak_meter;
         }
     }
 
-    public function clearUkurJarakSelection() { $this->ukur_jarak_student_id = null; $this->ukur_jarak_student = null; $this->search_ukur_jarak = ''; }
+    public function clearUkurJarakSelection() { $this->distance_measurement_id = null; $this->selected_measurement = null; $this->search_ukur_jarak = ''; }
 
     // Wizard Navigation
     public function nextStep(): void { $this->validateStep(); if ($this->currentStep < $this->totalSteps) $this->currentStep++; }
@@ -191,22 +197,15 @@ class FrontendRegistrationV3 extends Component
                     'created_by' => auth()->id(), 'password' => bcrypt($this->personalForm->nisn),
                     'punya_kip' => $this->docForm->punya_kip, 'nomor_kip' => $this->docForm->nomor_kip,
                     'penerima_kip' => $this->docForm->penerima_kip, 'alasan_menolak_pip' => $this->docForm->alasan_menolak_pip,
+                    'distance_measurement_id' => $this->distance_measurement_id,
                 ]
             );
             unset($studentData['searchOriginSchool']);
 
-            if ($this->ukur_jarak_student_id) {
-                $student = Student::findOrFail($this->ukur_jarak_student_id);
-                $student->update($studentData);
-                $student->update(['is_ukur_jarak_used' => true]);
-            } else {
-                $existingDraft = Student::where('is_ukur_jarak', true)->where('is_ukur_jarak_used', false)
-                    ->where(fn($q) => $q->where('nik', $this->personalForm->nik)->orWhere('nisn', $this->personalForm->nisn))->first();
-                if ($existingDraft) {
-                    $student = $existingDraft; $student->update($studentData); $student->update(['is_ukur_jarak_used' => true]);
-                } else {
-                    $student = Student::create($studentData);
-                }
+            $student = Student::create($studentData);
+
+            if ($this->distance_measurement_id) {
+                DistanceMeasurement::where('id', $this->distance_measurement_id)->update(['is_used' => true]);
             }
 
             $student->parent()->create($this->parentForm->all());
@@ -225,9 +224,10 @@ class FrontendRegistrationV3 extends Component
             }
 
             // Berkas Jalur logic
-            if ($this->has_measured_distance && $this->ukur_jarak_student_id) {
-                $doc = $this->ukur_jarak_student->documents->where('jenis_dokumen', 'bukti_jarak')->first();
-                if ($doc) { $student->documents()->create(['jenis_dokumen' => 'Bukti Jarak (Surat Domisili/KK)', 'file_path' => $doc->file_path, 'status' => 'valid']); }
+            if ($this->has_measured_distance && $this->distance_measurement_id) {
+                if ($this->selected_measurement && $this->selected_measurement->bukti_jarak) {
+                    $student->documents()->create(['jenis_dokumen' => 'Bukti Jarak (Surat Domisili/KK)', 'file_path' => $this->selected_measurement->bukti_jarak, 'status' => 'valid']);
+                }
             } else {
                 $selectedPath = AdmissionPath::find($this->regForm->admission_path_id);
                 $jenisLabel = ($selectedPath?->dasar_seleksi === 'jarak') ? 'Bukti Jarak (Surat Domisili/KK)' : 'Bukti Nilai (Raport/Piagam)';

@@ -20,13 +20,11 @@
             </div>
         </div>
         
+        {{-- Input jarak disembunyikan agar tidak diisi sembarangan (Sudah terintegrasi di Step 1) --}}
+        <input type="hidden" wire:model="periodicForm.jarak_sekolah_meter">
+        
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-            @if($selectedDasarSeleksi !== 'jarak')
-            <div class="space-y-2">
-                <label class="text-sm font-extrabold text-slate-700 ml-1">Jarak ke Sekolah (meter)</label>
-                <input type="number" wire:model="periodicForm.jarak_sekolah_meter" class="w-full px-4 py-3 bg-white border-2 border-slate-300 rounded-xl font-bold text-slate-700 focus:ring-4 focus:ring-blue-100 focus:border-blue-500 transition-all" placeholder="Contoh: 1500 (untuk 1.5 km)">
-            </div>
-            @endif
+            
             <div class="space-y-2">
                 <label class="text-sm font-extrabold text-slate-700 ml-1">Waktu Tempuh (menit)</label>
                 <input type="number" wire:model="periodicForm.waktu_tempuh_menit" class="w-full px-4 py-3 bg-white border-2 border-slate-300 rounded-xl font-bold text-slate-700 focus:ring-4 focus:ring-blue-100 focus:border-blue-500 transition-all" placeholder="Contoh: 15">

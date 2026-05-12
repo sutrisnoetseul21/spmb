@@ -21,10 +21,10 @@ class AddressContactForm extends Form
     public function rules()
     {
         return [
-            'alamat_jalan' => 'required|string',
-            'desa_kelurahan' => 'required|string',
-            'kecamatan' => 'required|string',
-            'kabupaten_kota' => 'required|string',
+            'alamat_jalan' => 'nullable|string',
+            'desa_kelurahan' => 'nullable|string',
+            'kecamatan' => 'nullable|string',
+            'kabupaten_kota' => 'nullable|string',
         ];
     }
 }

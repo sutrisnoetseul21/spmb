@@ -39,6 +39,11 @@ class Student extends Authenticatable
         return $this->belongsTo(AdmissionPath::class);
     }
 
+    public function distanceMeasurement(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+    {
+        return $this->belongsTo(DistanceMeasurement::class);
+    }
+
     public function createdBy(): \Illuminate\Database\Eloquent\Relations\BelongsTo
     {
         return $this->belongsTo(User::class, 'created_by');

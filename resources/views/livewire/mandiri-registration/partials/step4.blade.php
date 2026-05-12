@@ -23,33 +23,34 @@
                 </div>
                 <div class="space-y-2">
                     <label class="text-sm font-extrabold text-slate-700 ml-1">NIK Ayah</label>
-                    <input type="text" wire:model="parentForm.nik_ayah" class="w-full px-4 py-3 bg-white border-2 border-slate-300 rounded-xl font-bold text-slate-700 focus:ring-4 focus:ring-blue-100 focus:border-blue-500 transition-all">
+                    <input type="text" wire:model="parentForm.nik_ayah" maxlength="16" class="w-full px-4 py-3 bg-white border-2 border-slate-300 rounded-xl font-bold text-slate-700 focus:ring-4 focus:ring-blue-100 focus:border-blue-500 transition-all">
                 </div>
             </div>
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
                 <div class="space-y-2">
                     <label class="text-sm font-extrabold text-slate-700 ml-1">Thn Lahir</label>
                     <input type="number" wire:model="parentForm.tahun_lahir_ayah" class="w-full px-4 py-3 bg-white border-2 border-slate-300 rounded-xl font-bold text-slate-700 focus:ring-4 focus:ring-blue-100 focus:border-blue-500 transition-all">
                 </div>
                 <div class="space-y-2">
-                    <label class="text-sm font-extrabold text-slate-700 ml-1">Pendidikan <span class="text-rose-500">*</span></label>
+                    <label class="text-sm font-extrabold text-slate-700 ml-1">Pendidikan</label>
                     <select wire:model="parentForm.pendidikan_ayah" class="w-full px-4 py-3 bg-white border-2 border-slate-300 rounded-xl font-bold text-slate-700 focus:ring-4 focus:ring-blue-100 focus:border-blue-500 transition-all @error('parentForm.pendidikan_ayah') border-red-500 @enderror">
                         <option value="">Pilih</option>
-                        <option value="SD">SD</option>
-                        <option value="SMP">SMP</option>
-                        <option value="SMA">SMA</option>
-                        <option value="S1">S1</option>
+                        @foreach(get_pendidikan_list() as $val) <option value="{{ $val }}">{{ $val }}</option> @endforeach
                     </select>
                     @error('parentForm.pendidikan_ayah') <p class="text-xs font-bold text-red-500 mt-1 ml-1">{{ $message }}</p> @enderror
                 </div>
                 <div class="space-y-2">
-                    <label class="text-sm font-extrabold text-slate-700 ml-1">Penghasilan <span class="text-rose-500">*</span></label>
+                    <label class="text-sm font-extrabold text-slate-700 ml-1">Pekerjaan</label>
+                    <select wire:model="parentForm.pekerjaan_ayah" class="w-full px-4 py-3 bg-white border-2 border-slate-300 rounded-xl font-bold text-slate-700 focus:ring-4 focus:ring-blue-100 focus:border-blue-500 transition-all @error('parentForm.pekerjaan_ayah') border-red-500 @enderror">
+                        <option value="">Pilih</option>
+                        @foreach(get_pekerjaan_list() as $val) <option value="{{ $val }}">{{ $val }}</option> @endforeach
+                    </select>
+                </div>
+                <div class="space-y-2">
+                    <label class="text-sm font-extrabold text-slate-700 ml-1">Penghasilan</label>
                     <select wire:model="parentForm.penghasilan_ayah" class="w-full px-4 py-3 bg-white border-2 border-slate-300 rounded-xl font-bold text-slate-700 focus:ring-4 focus:ring-blue-100 focus:border-blue-500 transition-all @error('parentForm.penghasilan_ayah') border-red-500 @enderror">
                         <option value="">Pilih</option>
-                        <option value="<500k">< 500rb</option>
-                        <option value="500k-1m">500rb-1jt</option>
-                        <option value="1m-2m">1jt-2jt</option>
-                        <option value=">2m">> 2jt</option>
+                        @foreach(get_penghasilan_list() as $val) <option value="{{ $val }}">{{ $val }}</option> @endforeach
                     </select>
                     @error('parentForm.penghasilan_ayah') <p class="text-xs font-bold text-red-500 mt-1 ml-1">{{ $message }}</p> @enderror
                 </div>
@@ -73,33 +74,34 @@
                 </div>
                 <div class="space-y-2">
                     <label class="text-sm font-extrabold text-slate-700 ml-1">NIK Ibu</label>
-                    <input type="text" wire:model="parentForm.nik_ibu" class="w-full px-4 py-3 bg-white border-2 border-slate-300 rounded-xl font-bold text-slate-700 focus:ring-4 focus:ring-blue-100 focus:border-blue-500 transition-all">
+                    <input type="text" wire:model="parentForm.nik_ibu" maxlength="16" class="w-full px-4 py-3 bg-white border-2 border-slate-300 rounded-xl font-bold text-slate-700 focus:ring-4 focus:ring-blue-100 focus:border-blue-500 transition-all">
                 </div>
             </div>
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
                 <div class="space-y-2">
                     <label class="text-sm font-extrabold text-slate-700 ml-1">Thn Lahir</label>
                     <input type="number" wire:model="parentForm.tahun_lahir_ibu" class="w-full px-4 py-3 bg-white border-2 border-slate-300 rounded-xl font-bold text-slate-700 focus:ring-4 focus:ring-blue-100 focus:border-blue-500 transition-all">
                 </div>
                 <div class="space-y-2">
-                    <label class="text-sm font-extrabold text-slate-700 ml-1">Pendidikan <span class="text-rose-500">*</span></label>
+                    <label class="text-sm font-extrabold text-slate-700 ml-1">Pendidikan</label>
                     <select wire:model="parentForm.pendidikan_ibu" class="w-full px-4 py-3 bg-white border-2 border-slate-300 rounded-xl font-bold text-slate-700 focus:ring-4 focus:ring-blue-100 focus:border-blue-500 transition-all @error('parentForm.pendidikan_ibu') border-red-500 @enderror">
                         <option value="">Pilih</option>
-                        <option value="SD">SD</option>
-                        <option value="SMP">SMP</option>
-                        <option value="SMA">SMA</option>
-                        <option value="S1">S1</option>
+                        @foreach(get_pendidikan_list() as $val) <option value="{{ $val }}">{{ $val }}</option> @endforeach
                     </select>
                     @error('parentForm.pendidikan_ibu') <p class="text-xs font-bold text-red-500 mt-1 ml-1">{{ $message }}</p> @enderror
                 </div>
                 <div class="space-y-2">
-                    <label class="text-sm font-extrabold text-slate-700 ml-1">Penghasilan <span class="text-rose-500">*</span></label>
+                    <label class="text-sm font-extrabold text-slate-700 ml-1">Pekerjaan</label>
+                    <select wire:model="parentForm.pekerjaan_ibu" class="w-full px-4 py-3 bg-white border-2 border-slate-300 rounded-xl font-bold text-slate-700 focus:ring-4 focus:ring-blue-100 focus:border-blue-500 transition-all @error('parentForm.pekerjaan_ibu') border-red-500 @enderror">
+                        <option value="">Pilih</option>
+                        @foreach(get_pekerjaan_list() as $val) <option value="{{ $val }}">{{ $val }}</option> @endforeach
+                    </select>
+                </div>
+                <div class="space-y-2">
+                    <label class="text-sm font-extrabold text-slate-700 ml-1">Penghasilan</label>
                     <select wire:model="parentForm.penghasilan_ibu" class="w-full px-4 py-3 bg-white border-2 border-slate-300 rounded-xl font-bold text-slate-700 focus:ring-4 focus:ring-blue-100 focus:border-blue-500 transition-all @error('parentForm.penghasilan_ibu') border-red-500 @enderror">
                         <option value="">Pilih</option>
-                        <option value="<500k">< 500rb</option>
-                        <option value="500k-1m">500rb-1jt</option>
-                        <option value="1m-2m">1jt-2jt</option>
-                        <option value=">2m">> 2jt</option>
+                        @foreach(get_penghasilan_list() as $val) <option value="{{ $val }}">{{ $val }}</option> @endforeach
                     </select>
                     @error('parentForm.penghasilan_ibu') <p class="text-xs font-bold text-red-500 mt-1 ml-1">{{ $message }}</p> @enderror
                 </div>
@@ -126,10 +128,10 @@
                 </div>
                 <div class="space-y-2">
                     <label class="text-sm font-extrabold text-slate-700 ml-1">NIK Wali</label>
-                    <input type="text" wire:model="parentForm.nik_wali" class="w-full px-4 py-3 bg-white border-2 border-slate-300 rounded-xl font-bold text-slate-700 focus:ring-4 focus:ring-blue-100 focus:border-blue-500 transition-all">
+                    <input type="text" wire:model="parentForm.nik_wali" maxlength="16" class="w-full px-4 py-3 bg-white border-2 border-slate-300 rounded-xl font-bold text-slate-700 focus:ring-4 focus:ring-blue-100 focus:border-blue-500 transition-all">
                 </div>
             </div>
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
                 <div class="space-y-2">
                     <label class="text-sm font-extrabold text-slate-700 ml-1">Thn Lahir</label>
                     <input type="number" wire:model="parentForm.tahun_lahir_wali" class="w-full px-4 py-3 bg-white border-2 border-slate-300 rounded-xl font-bold text-slate-700 focus:ring-4 focus:ring-blue-100 focus:border-blue-500 transition-all">
@@ -138,20 +140,21 @@
                     <label class="text-sm font-extrabold text-slate-700 ml-1">Pendidikan</label>
                     <select wire:model="parentForm.pendidikan_wali" class="w-full px-4 py-3 bg-white border-2 border-slate-300 rounded-xl font-bold text-slate-700 focus:ring-4 focus:ring-blue-100 focus:border-blue-500 transition-all">
                         <option value="">Pilih</option>
-                        <option value="SD">SD</option>
-                        <option value="SMP">SMP</option>
-                        <option value="SMA">SMA</option>
-                        <option value="S1">S1</option>
+                        @foreach(get_pendidikan_list() as $val) <option value="{{ $val }}">{{ $val }}</option> @endforeach
+                    </select>
+                </div>
+                <div class="space-y-2">
+                    <label class="text-sm font-extrabold text-slate-700 ml-1">Pekerjaan</label>
+                    <select wire:model="parentForm.pekerjaan_wali" class="w-full px-4 py-3 bg-white border-2 border-slate-300 rounded-xl font-bold text-slate-700 focus:ring-4 focus:ring-blue-100 focus:border-blue-500 transition-all">
+                        <option value="">Pilih</option>
+                        @foreach(get_pekerjaan_list() as $val) <option value="{{ $val }}">{{ $val }}</option> @endforeach
                     </select>
                 </div>
                 <div class="space-y-2">
                     <label class="text-sm font-extrabold text-slate-700 ml-1">Penghasilan</label>
                     <select wire:model="parentForm.penghasilan_wali" class="w-full px-4 py-3 bg-white border-2 border-slate-300 rounded-xl font-bold text-slate-700 focus:ring-4 focus:ring-blue-100 focus:border-blue-500 transition-all">
                         <option value="">Pilih</option>
-                        <option value="<500k">< 500rb</option>
-                        <option value="500k-1m">500rb-1jt</option>
-                        <option value="1m-2m">1jt-2jt</option>
-                        <option value=">2m">> 2jt</option>
+                        @foreach(get_penghasilan_list() as $val) <option value="{{ $val }}">{{ $val }}</option> @endforeach
                     </select>
                 </div>
             </div>

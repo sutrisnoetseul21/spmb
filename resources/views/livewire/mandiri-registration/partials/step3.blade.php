@@ -33,11 +33,11 @@
                 <input type="text" wire:model="addressForm.desa_kelurahan" class="w-full px-4 py-3 bg-white border-2 border-slate-300 rounded-xl font-bold text-slate-700 focus:ring-4 focus:ring-blue-100 focus:border-blue-500 transition-all">
             </div>
             <div class="space-y-2">
-                <label class="text-sm font-extrabold text-slate-700 ml-1 text-red-100">Kecamatan</label>
+                <label class="text-sm font-extrabold text-slate-700 ml-1">Kecamatan</label>
                 <input type="text" wire:model="addressForm.kecamatan" class="w-full px-4 py-3 bg-white border-2 border-slate-300 rounded-xl font-bold text-slate-700 focus:ring-4 focus:ring-blue-100 focus:border-blue-500 transition-all">
             </div>
             <div class="space-y-2">
-                <label class="text-sm font-extrabold text-slate-700 ml-1 text-red-100">Kabupaten/Kota</label>
+                <label class="text-sm font-extrabold text-slate-700 ml-1">Kabupaten/Kota</label>
                 <input type="text" wire:model="addressForm.kabupaten_kota" class="w-full px-4 py-3 bg-white border-2 border-slate-300 rounded-xl font-bold text-slate-700 focus:ring-4 focus:ring-blue-100 focus:border-blue-500 transition-all">
             </div>
         </div>
@@ -60,10 +60,15 @@
             <div class="space-y-2">
                 <label class="text-sm font-extrabold text-slate-700 ml-1">Transportasi</label>
                 <select wire:model="addressForm.mode_transportasi" class="w-full px-4 py-3 bg-white border-2 border-slate-300 rounded-xl font-bold text-slate-700 focus:ring-4 focus:ring-blue-100 focus:border-blue-500 transition-all">
+                    <option value="Jalan kaki">Jalan kaki</option>
+                    <option value="Kendaraan pribadi">Kendaraan pribadi</option>
+                    <option value="Kendaraan umum/Angkot/Pete-pete">Kendaraan umum/Angkot/Pete-pete</option>
+                    <option value="Jemputan sekolah">Jemputan sekolah</option>
+                    <option value="Kereta api">Kereta api</option>
+                    <option value="Ojek">Ojek</option>
+                    <option value="Andong/Bendi/Sado/Dokar/Delman/Becak">Andong/Bendi/Sado/Dokar/Delman/Becak</option>
+                    <option value="Perahu penyeberangan/Rakit/Getek">Perahu penyeberangan/Rakit/Getek</option>
                     <option value="Bersepeda">Bersepeda</option>
-                    <option value="Kendaraan Bermotor">Kendaraan Bermotor</option>
-                    <option value="Mobil">Mobil</option>
-                    <option value="Transportasi Umum">Transportasi Umum</option>
                     <option value="Lainnya">Lainnya</option>
                 </select>
             </div>
