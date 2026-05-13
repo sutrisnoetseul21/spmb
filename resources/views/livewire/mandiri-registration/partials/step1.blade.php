@@ -152,7 +152,7 @@
                             </div>
                             <div class="space-y-3">
                                 <p class="text-xs font-black text-rose-800 leading-relaxed">
-                                    Mohon maaf, pendaftaran jalur <span class="underline decoration-double">{{ $this->selectedPathName }}</span> wajib menyertakan hasil pengukuran jarak resmi.
+                                    Mohon maaf, pendaftaran jalur <span class="uppercase">{{ $this->selectedPathName }}</span> wajib menyertakan hasil pengukuran jarak resmi.
                                 </p>
                                 <div class="p-4 bg-white/60 rounded-xl border border-rose-200">
                                     <p class="text-[11px] font-bold text-slate-700 leading-relaxed">
@@ -171,7 +171,7 @@
                                 <button type="button" wire:click="$set('has_measured_distance', null)" class="text-xs font-bold text-blue-600 hover:text-blue-800 underline">Ganti Pilihan</button>
                             </div>
                             <p class="text-xs font-bold text-slate-600 leading-relaxed">
-                                Anda dapat melanjutkan pendaftaran jalur <span class="text-blue-600">{{ $this->selectedPathName }}</span>. Data jarak bersifat opsional untuk jalur ini.
+                                Anda dapat melanjutkan pendaftaran jalur <span class="text-blue-600 uppercase">{{ $this->selectedPathName }}</span>. Data jarak bersifat opsional untuk jalur ini.
                             </p>
                         </div>
                     @endif
