@@ -14,7 +14,7 @@ class StudentAchievement extends Model
 
     protected $casts = [
         'tahun' => 'integer',
-        'skor' => 'integer',
+        'skor' => 'decimal:2',
     ];
 
     public function student(): \Illuminate\Database\Eloquent\Relations\BelongsTo

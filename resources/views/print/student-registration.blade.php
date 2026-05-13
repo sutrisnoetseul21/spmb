@@ -357,8 +357,8 @@
 
     <!-- NILAI -->
     <div class="section-header">DATA NILAI DAN PRESTASI</div>
-    <div style="display: flex; gap: 20px;">
-        <div style="flex: 1;">
+    <div style="display: flex; gap: 20px; align-items: flex-start;">
+        <div style="flex: 1.1;">
             <table class="data-table">
                 <thead>
                     <tr>
@@ -384,7 +384,7 @@
         </div>
         
         @if($student->achievements->count() > 0)
-        <div style="flex: 1;">
+        <div style="flex: 0.9;">
             <table class="data-table">
                 <thead>
                     <tr>
@@ -400,7 +400,7 @@
                         <td>{{ $index + 1 }}</td>
                         <td style="text-align: left;">{{ $ach->nama_lomba }}</td>
                         <td>{{ $ach->tingkat }}</td>
-                        <td>{{ $ach->skor }}</td>
+                        <td>{{ number_format($ach->skor, 2) }}</td>
                     </tr>
                     @endforeach
                 </tbody>
