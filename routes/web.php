@@ -208,15 +208,32 @@ Route::middleware('school.resolve')->group(function () {
     Route::get('/pengumuman', function (\Illuminate\Http\Request $request) {
         $isEnabled = get_setting('enable_pengumuman', true);
         $activeYear = \App\Models\AcademicYear::where('is_aktif', true)->first();
-        $schedule = $activeYear ? \App\Models\PpdbSchedule::where('academic_year_id', $activeYear->id)->whereNull('school_info_id')->first() : null;
+        $currentSchool = app()->bound('currentSchool') ? app('currentSchool') : \App\Models\SchoolInfo::first();
+        
+        $schedule = null;
+        if ($activeYear) {
+            $schedule = \App\Models\PpdbSchedule::where('academic_year_id', $activeYear->id)
+                ->where(function($q) use ($currentSchool) {
+                    if ($currentSchool) {
+                        $q->where('school_info_id', $currentSchool->id)->orWhereNull('school_info_id');
+                    } else {
+                        $q->whereNull('school_info_id');
+                    }
+                })
+                ->orderBy('school_info_id', 'desc')
+                ->first();
+        }
+        
         $tanggalPengumuman = $schedule?->tgl_pengumuman;
 
         if (!$isEnabled) {
-            return view('pengumuman', [
+            return view('pengumuman-disabled', [
                 'isEnabled' => false,
                 'activeYear' => $activeYear,
                 'tanggalPengumuman' => $tanggalPengumuman,
                 'result' => null,
+                'currentSchool' => $currentSchool,
+                'schedule' => $schedule,
             ]);
         }
 
@@ -285,11 +302,13 @@ Route::middleware('school.resolve')->group(function () {
             }
         }
 
-        return view('pengumuman', [
+        return view('pengumuman-active', [
             'isEnabled' => $isEnabled,
             'activeYear' => $activeYear,
             'tanggalPengumuman' => $tanggalPengumuman,
             'result' => $result,
+            'currentSchool' => $currentSchool,
+            'schedule' => $schedule,
         ]);
     });
 

@@ -48,8 +48,8 @@
                     </span>
                     Update Realtime
                 </div>
-                <h1 class="text-4xl md:text-5xl font-black text-slate-900 leading-tight mb-4">
-                    Hasil Seleksi <br><span class="gradient-text">SPMB {{ trim($activeYear->nama ?? date('Y'), '`') }}</span>
+                <h1 class="text-3xl md:text-4xl font-black text-slate-900 leading-tight mb-4 uppercase">
+                    PENGUMUMAN SELEKSI PENERIMAAN SISWA BARU <br><span class="gradient-text">{{ (isset($currentSchool) && $currentSchool) ? $currentSchool->nama_sekolah : get_setting('site_name', 'SPMB') }}</span>
                 </h1>
                 <p class="text-slate-500 text-sm md:text-base max-w-md leading-relaxed">
                     Selamat datang di portal pengumuman resmi. Silakan periksa status pendaftaran Anda dengan memasukkan nomor pendaftaran di bawah ini.
@@ -97,14 +97,14 @@
                             🔒
                         </div>
                     </div>
-                    <h2 class="text-2xl font-black text-slate-900 mb-2">Akses Belum Dibuka</h2>
+                    <h2 class="text-2xl font-black text-slate-900 mb-2">Pengumuman Belum Dibuka</h2>
                     <p class="text-slate-500 text-sm max-w-sm mx-auto mb-10 leading-relaxed">
-                        Mohon maaf, pengumuman hasil seleksi belum dapat diakses saat ini. Pantau jadwal resmi kami di bawah ini.
+                        Mohon maaf, pengumuman hasil seleksi belum dapat diakses saat ini.
                     </p>
                     
                     @if($tanggalPengumuman)
                     <div class="bg-white border border-slate-100 rounded-2xl p-6 shadow-sm inline-block mb-10">
-                        <div class="text-[10px] uppercase tracking-widest font-bold text-slate-400 mb-2">Estimasi Pengumuman</div>
+                        <div class="text-[10px] uppercase tracking-widest font-bold text-slate-400 mb-2">Pengumuman Pada Tanggal:</div>
                         <div class="text-xl font-black text-blue-600">
                             📆 {{ \Carbon\Carbon::parse($tanggalPengumuman)->translatedFormat('d F Y') }}
                         </div>
