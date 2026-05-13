@@ -56,13 +56,13 @@
             @forelse($data['achievements_data'] as $index => $ach)
             <div class="group relative rounded-2xl border border-slate-200 bg-white p-5 transition-all hover:border-blue-200 hover:shadow-md">
                 <div class="grid grid-cols-1 gap-4 lg:grid-cols-12">
-                    <div class="lg:col-span-6">
+                    <div class="lg:col-span-8">
                         <label class="{{ $lb }}">Nama Lomba / Prestasi</label>
                         <input type="text" wire:model="data.achievements_data.{{ $index }}.nama_lomba" @disabled($readonly) class="{{ $ic }}" placeholder="Contoh: Juara 1 Lomba Matematika">
                     </div>
-                    <div class="lg:col-span-2">
+                    <div class="lg:col-span-1">
                         <label class="{{ $lb }}">Tingkat</label>
-                        <select wire:model="data.achievements_data.{{ $index }}.tingkat" @disabled($readonly) class="{{ $ic }}">
+                        <select wire:model="data.achievements_data.{{ $index }}.tingkat" @disabled($readonly) class="{{ $ic }} px-2">
                             <option value="Sekolah">Sekolah</option>
                             <option value="Kecamatan">Kecamatan</option>
                             <option value="Kabupaten">Kabupaten</option>
@@ -71,9 +71,9 @@
                             <option value="Internasional">Internasional</option>
                         </select>
                     </div>
-                    <div class="lg:col-span-2">
+                    <div class="lg:col-span-1">
                         <label class="{{ $lb }}">Peringkat</label>
-                        <select wire:model="data.achievements_data.{{ $index }}.peringkat" @disabled($readonly) class="{{ $ic }}">
+                        <select wire:model="data.achievements_data.{{ $index }}.peringkat" @disabled($readonly) class="{{ $ic }} px-2">
                             <option value="Juara 1">Juara 1</option>
                             <option value="Juara 2">Juara 2</option>
                             <option value="Juara 3">Juara 3</option>
@@ -83,11 +83,11 @@
                     </div>
                     <div class="lg:col-span-1">
                         <label class="{{ $lb }}">Tahun</label>
-                        <input type="number" wire:model="data.achievements_data.{{ $index }}.tahun" @disabled($readonly) class="{{ $ic }}">
+                        <input type="number" wire:model="data.achievements_data.{{ $index }}.tahun" @disabled($readonly) class="{{ $ic }} px-2">
                     </div>
                     <div class="lg:col-span-1">
                         <label class="{{ $lb }}">Skor</label>
-                        <input type="number" step="0.01" wire:model.live.blur="data.achievements_data.{{ $index }}.skor" @disabled($readonly) class="{{ $ic }} border-blue-100 bg-blue-50 text-blue-600 focus:border-blue-600 focus:ring-blue-600/5">
+                        <input type="number" step="0.01" wire:model.live.blur="data.achievements_data.{{ $index }}.skor" @disabled($readonly) class="{{ $ic }} border-blue-100 bg-blue-50 text-blue-600 focus:border-blue-600 focus:ring-blue-600/5 px-2">
                     </div>
                 </div>
 
