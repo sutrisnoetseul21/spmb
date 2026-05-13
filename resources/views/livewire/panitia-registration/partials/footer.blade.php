@@ -9,7 +9,19 @@
     @endif
 
     @if($currentStep < $totalSteps)
-        <button wire:click="nextStep" class="group flex items-center gap-3 px-8 py-3.5 bg-gradient-to-br from-[#0f5bd7] to-[#14b8a6] text-white rounded-2xl font-extrabold hover:brightness-110 shadow-xl shadow-blue-200 transition-all active:scale-95">
+        <button wire:click="nextStep" 
+                @if(
+                    $currentStep == 1 && 
+                    in_array($selectedDasarSeleksi, ['jarak', 'nilai']) && 
+                    (
+                        $has_measured_distance === null || 
+                        ($has_measured_distance === true && !$distance_measurement_id) ||
+                        ($has_measured_distance === false && $selectedDasarSeleksi === 'jarak' && !$temp_jarak_meter)
+                    )
+                ) 
+                    disabled 
+                @endif
+                class="group flex items-center gap-3 px-8 py-3.5 bg-gradient-to-br from-[#0f5bd7] to-[#14b8a6] text-white rounded-2xl font-extrabold hover:brightness-110 shadow-xl shadow-blue-200 transition-all active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed">
             Selanjutnya
             <svg class="w-5 h-5 transition-transform group-hover:translate-x-1" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
         </button>
