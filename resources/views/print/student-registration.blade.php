@@ -357,8 +357,8 @@
 
     <!-- NILAI -->
     <div class="section-header">DATA NILAI DAN PRESTASI</div>
-    <div style="display: flex; gap: 20px; align-items: flex-start;">
-        <div style="flex: 1.1;">
+    <div style="display: flex; gap: 20px; align-items: flex-start; width: 100%;">
+        <div style="width: calc(55% - 10px);">
             <table class="data-table">
                 <thead>
                     <tr>
@@ -384,7 +384,7 @@
         </div>
         
         @if($student->achievements->count() > 0)
-        <div style="flex: 0.9;">
+        <div style="width: calc(45% - 10px);">
             <table class="data-table">
                 <thead>
                     <tr>
