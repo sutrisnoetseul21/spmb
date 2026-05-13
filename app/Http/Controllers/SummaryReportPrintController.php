@@ -81,11 +81,17 @@ class SummaryReportPrintController extends Controller
 
         $distanceRanges = DistanceRange::orderBy('min_distance', 'asc')->get();
         $scoreRanges = ScoreRange::orderBy('min_score', 'desc')->get();
-        $pathStats = [];
+        $outOfRangeStudents = [];
 
         foreach ($paths as $path) {
             $stats = [];
             $type = null;
+            $allStudentIdsInPath = Student::where('admission_path_id', $path->id)
+                ->whereIn('status_seleksi', ['verified', 'accepted', 'rejected', 'reserve'])
+                ->whereIn(DB::raw('DATE(tanggal_mendaftar)'), $allowedDates)
+                ->pluck('id')
+                ->toArray();
+            $studentIdsInRanges = [];
 
             if ($path->dasar_seleksi === 'jarak') {
                 $type = 'jarak';
@@ -102,6 +108,8 @@ class SummaryReportPrintController extends Controller
                     if ($range->max_distance !== null) {
                         $query->where('jarak_sekolah_meter', '<', $range->max_distance);
                     }
+
+                    $studentIdsInRanges = array_merge($studentIdsInRanges, (clone $query)->pluck('id')->toArray());
 
                     $stats[] = [
                         'name' => $range->name,
@@ -128,6 +136,8 @@ class SummaryReportPrintController extends Controller
                         $query->where('skor_akhir', '<', $range->max_score);
                     }
 
+                    $studentIdsInRanges = array_merge($studentIdsInRanges, (clone $query)->pluck('student_id')->toArray());
+
                     $stats[] = [
                         'name' => $range->name,
                         'male_count' => (clone $query)->whereHas('student', fn($q) => $q->where('jenis_kelamin', 'L'))->count(),
@@ -140,6 +150,9 @@ class SummaryReportPrintController extends Controller
                 $q = Student::where('admission_path_id', $path->id)
                     ->whereIn('status_seleksi', ['verified', 'accepted', 'rejected', 'reserve'])
                     ->whereIn(DB::raw('DATE(tanggal_mendaftar)'), $allowedDates);
+                    
+                $studentIdsInRanges = $allStudentIdsInPath; // ALL in range
+                
                 $stats[] = [
                     'name' => 'Total Pendaftar Keseluruhan',
                     'male_count' => (clone $q)->where('jenis_kelamin', 'L')->count(),
@@ -149,26 +162,28 @@ class SummaryReportPrintController extends Controller
             }
 
             // Calculate "Lainnya" if there's a mismatch
-            $totalInPath = Student::where('admission_path_id', $path->id)
-                ->whereIn('status_seleksi', ['verified', 'accepted', 'rejected', 'reserve'])
-                ->whereIn(DB::raw('DATE(tanggal_mendaftar)'), $allowedDates)
-                ->count();
-            
-            $totalInRanges = array_sum(array_column($stats, 'count'));
+            $totalInPath = count($allStudentIdsInPath);
+            $studentIdsInRanges = array_unique($studentIdsInRanges);
+            $totalInRanges = count($studentIdsInRanges);
             
             if ($totalInPath > $totalInRanges) {
                 $diff = $totalInPath - $totalInRanges;
                 
-                $totalMaleInPath = Student::where('admission_path_id', $path->id)
-                    ->whereIn('status_seleksi', ['verified', 'accepted', 'rejected', 'reserve'])
-                    ->whereIn(DB::raw('DATE(tanggal_mendaftar)'), $allowedDates)
-                    ->where('jenis_kelamin', 'L')
-                    ->count();
-                $totalFemaleInPath = Student::where('admission_path_id', $path->id)
-                    ->whereIn('status_seleksi', ['verified', 'accepted', 'rejected', 'reserve'])
-                    ->whereIn(DB::raw('DATE(tanggal_mendaftar)'), $allowedDates)
-                    ->where('jenis_kelamin', 'P')
-                    ->count();
+                $missingIds = array_diff($allStudentIdsInPath, $studentIdsInRanges);
+                $missingStudents = Student::whereIn('id', $missingIds)->get();
+                
+                foreach ($missingStudents as $ms) {
+                    $reason = $type === 'jarak' ? 'Jarak (' . ($ms->jarak_sekolah_meter ?? 'Kosong') . ' m)' : 'Nilai (' . ($ms->grade?->skor_akhir ?? 'Kosong') . ')';
+                    $outOfRangeStudents[] = [
+                        'nama' => $ms->nama_lengkap,
+                        'no_pendaftaran' => $ms->no_pendaftaran,
+                        'jalur' => $path->nama,
+                        'alasan' => $reason
+                    ];
+                }
+                
+                $totalMaleInPath = Student::whereIn('id', $allStudentIdsInPath)->where('jenis_kelamin', 'L')->count();
+                $totalFemaleInPath = Student::whereIn('id', $allStudentIdsInPath)->where('jenis_kelamin', 'P')->count();
                 
                 $maleInRanges = array_sum(array_column($stats, 'male_count'));
                 $femaleInRanges = array_sum(array_column($stats, 'female_count'));
@@ -199,6 +214,7 @@ class SummaryReportPrintController extends Controller
             'dailyStats' => $dailyStats,
             'pathStats' => $pathStats,
             'pathGrandTotals' => $pathGrandTotals,
+            'outOfRangeStudents' => collect($outOfRangeStudents),
         ]);
     }
 }
