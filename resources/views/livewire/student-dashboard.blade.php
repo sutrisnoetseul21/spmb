@@ -72,13 +72,13 @@
 
                         <!-- Current Status Quick View (Only if registered) -->
                         @if($student)
-                        <div class="mt-8 p-6 bg-slate-900 rounded-[2.5rem] text-white flex items-center justify-between shadow-2xl shadow-slate-900/20">
+                        <div class="mt-8 p-6 bg-gradient-to-r from-[#0077b6] to-[#00b4d8] rounded-[2.5rem] text-white flex items-center justify-between shadow-xl shadow-blue-500/20">
                             <div class="flex items-center gap-4">
-                                <div class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></div>
-                                <span class="text-xs font-black uppercase tracking-widest text-slate-400">Status Saat Ini:</span>
-                                <span class="text-xs font-black uppercase tracking-widest bg-white/10 px-4 py-1.5 rounded-full border border-white/10">{{ $student->status_seleksi }}</span>
+                                <div class="w-2 h-2 rounded-full bg-white animate-pulse"></div>
+                                <span class="text-xs font-black uppercase tracking-widest text-white/80">Status Saat Ini:</span>
+                                <span class="text-xs font-black uppercase tracking-widest bg-white/20 px-4 py-1.5 rounded-full border border-white/30 backdrop-blur-sm">{{ $student->status_seleksi }}</span>
                             </div>
-                            <button wire:click="setMenu('status')" class="text-[10px] font-black uppercase tracking-[0.2em] text-blue-400 hover:text-blue-300 transition-colors">Detail Status &rarr;</button>
+                            <button wire:click="setMenu('status')" class="text-[10px] font-black uppercase tracking-[0.2em] text-white hover:text-blue-50 transition-colors">Detail Status &rarr;</button>
                         </div>
                         @endif
                     </div>
