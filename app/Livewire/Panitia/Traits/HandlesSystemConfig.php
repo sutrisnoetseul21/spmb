@@ -41,6 +41,11 @@ trait HandlesSystemConfig
     {
         // Handle File SK Upload
         if ($this->file_sk_pengumuman) {
+            // Delete old file if exists
+            if ($this->current_file_sk) {
+                \Illuminate\Support\Facades\Storage::disk('public')->delete($this->current_file_sk);
+            }
+
             $pathSk = $this->file_sk_pengumuman->store('pengumuman', 'public');
             AppSetting::updateOrCreate(['key' => 'file_sk_pengumuman'], ['value' => $pathSk, 'type' => 'string']);
             $this->current_file_sk = $pathSk;
@@ -49,6 +54,11 @@ trait HandlesSystemConfig
 
         // Handle File Daftar Siswa Upload
         if ($this->file_daftar_siswa) {
+            // Delete old file if exists
+            if ($this->current_file_daftar) {
+                \Illuminate\Support\Facades\Storage::disk('public')->delete($this->current_file_daftar);
+            }
+
             $pathDaftar = $this->file_daftar_siswa->store('pengumuman', 'public');
             AppSetting::updateOrCreate(['key' => 'file_daftar_siswa'], ['value' => $pathDaftar, 'type' => 'string']);
             $this->current_file_daftar = $pathDaftar;
