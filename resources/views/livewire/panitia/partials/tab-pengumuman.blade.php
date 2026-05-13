@@ -35,6 +35,52 @@
                     Peringatan: Pastikan proses analisis data dan verifikasi akhir sudah selesai 100% sebelum mengaktifkan fitur ini untuk publik.
                 </p>
             </div>
+
+            <div class="pt-4 space-y-6">
+                <h6 class="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Upload Dokumen Pengumuman</h6>
+                
+                {{-- File SK --}}
+                <div class="p-6 bg-white rounded-2xl border border-slate-100 shadow-sm space-y-4">
+                    <div class="flex items-center justify-between">
+                        <div class="space-y-1">
+                            <span class="text-[10px] font-black text-slate-400 uppercase tracking-widest block">Surat Keputusan (SK)</span>
+                            @if($current_file_sk)
+                                <a href="{{ asset('storage/' . $current_file_sk) }}" target="_blank" class="text-xs font-black text-blue-600 hover:underline flex items-center gap-1">
+                                    <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+                                    Lihat SK Saat Ini
+                                </a>
+                            @else
+                                <span class="text-xs font-bold text-slate-400 italic">Belum ada file SK</span>
+                            @endif
+                        </div>
+                        <div wire:loading wire:target="file_sk_pengumuman">
+                            <div class="animate-spin rounded-full h-4 w-4 border-2 border-blue-600 border-t-transparent"></div>
+                        </div>
+                    </div>
+                    <input type="file" wire:model="file_sk_pengumuman" class="block w-full text-xs text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-[10px] file:font-black file:uppercase file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100">
+                </div>
+
+                {{-- File Daftar Siswa --}}
+                <div class="p-6 bg-white rounded-2xl border border-slate-100 shadow-sm space-y-4">
+                    <div class="flex items-center justify-between">
+                        <div class="space-y-1">
+                            <span class="text-[10px] font-black text-slate-400 uppercase tracking-widest block">Daftar Siswa Lolos (Lampiran)</span>
+                            @if($current_file_daftar)
+                                <a href="{{ asset('storage/' . $current_file_daftar) }}" target="_blank" class="text-xs font-black text-blue-600 hover:underline flex items-center gap-1">
+                                    <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+                                    Lihat Daftar Saat Ini
+                                </a>
+                            @else
+                                <span class="text-xs font-bold text-slate-400 italic">Belum ada file daftar siswa</span>
+                            @endif
+                        </div>
+                        <div wire:loading wire:target="file_daftar_siswa">
+                            <div class="animate-spin rounded-full h-4 w-4 border-2 border-blue-600 border-t-transparent"></div>
+                        </div>
+                    </div>
+                    <input type="file" wire:model="file_daftar_siswa" class="block w-full text-xs text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-[10px] file:font-black file:uppercase file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100">
+                </div>
+            </div>
         </div>
 
         <div class="flex justify-end mt-8">

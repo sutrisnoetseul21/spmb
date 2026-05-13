@@ -111,6 +111,8 @@ class PengaturanSpmb extends Component
         $this->enable_pendaftaran_panitia = AppSetting::where('key', 'enable_pendaftaran_panitia')->first()?->value != '0';
         $this->enable_ukur_jarak = AppSetting::where('key', 'enable_ukur_jarak')->first()?->value != '0';
         $this->enable_pengumuman = AppSetting::where('key', 'enable_pengumuman')->first()?->value != '0';
+        $this->current_file_sk = AppSetting::where('key', 'file_sk_pengumuman')->first()?->value;
+        $this->current_file_daftar = AppSetting::where('key', 'file_daftar_siswa')->first()?->value;
     }
 
     public function setTab($tab)

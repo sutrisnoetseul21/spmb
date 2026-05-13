@@ -16,6 +16,12 @@ trait HandlesSystemConfig
     public $enable_ukur_jarak = true;
     public $enable_pengumuman = true;
 
+    // Announcement Files
+    public $file_sk_pengumuman;
+    public $file_daftar_siswa;
+    public $current_file_sk;
+    public $current_file_daftar;
+
     public function saveSystemConfig()
     {
         AppSetting::updateOrCreate(['key' => 'reg_no_auto'], ['value' => $this->reg_no_auto ? '1' : '0', 'type' => 'boolean']);
@@ -33,6 +39,22 @@ trait HandlesSystemConfig
 
     public function saveFeatureConfig()
     {
+        // Handle File SK Upload
+        if ($this->file_sk_pengumuman) {
+            $pathSk = $this->file_sk_pengumuman->store('pengumuman', 'public');
+            AppSetting::updateOrCreate(['key' => 'file_sk_pengumuman'], ['value' => $pathSk, 'type' => 'string']);
+            $this->current_file_sk = $pathSk;
+            $this->file_sk_pengumuman = null;
+        }
+
+        // Handle File Daftar Siswa Upload
+        if ($this->file_daftar_siswa) {
+            $pathDaftar = $this->file_daftar_siswa->store('pengumuman', 'public');
+            AppSetting::updateOrCreate(['key' => 'file_daftar_siswa'], ['value' => $pathDaftar, 'type' => 'string']);
+            $this->current_file_daftar = $pathDaftar;
+            $this->file_daftar_siswa = null;
+        }
+
         AppSetting::updateOrCreate(['key' => 'enable_peringkat'], ['value' => $this->enable_peringkat ? '1' : '0', 'type' => 'boolean']);
         AppSetting::updateOrCreate(['key' => 'enable_pendaftaran_mandiri'], ['value' => $this->enable_pendaftaran_mandiri ? '1' : '0', 'type' => 'boolean']);
         AppSetting::updateOrCreate(['key' => 'enable_pendaftaran_panitia'], ['value' => $this->enable_pendaftaran_panitia ? '1' : '0', 'type' => 'boolean']);
@@ -44,8 +66,10 @@ trait HandlesSystemConfig
         Cache::forget('app_setting_enable_pendaftaran_panitia');
         Cache::forget('app_setting_enable_ukur_jarak');
         Cache::forget('app_setting_enable_pengumuman');
+        Cache::forget('app_setting_file_sk_pengumuman');
+        Cache::forget('app_setting_file_daftar_siswa');
         Cache::forget('settings'); 
         
-        session()->flash('success', 'Pengaturan fitur baru berhasil diperbarui!');
+        session()->flash('success', 'Pengaturan fitur & file pengumuman berhasil diperbarui!');
     }
 }
