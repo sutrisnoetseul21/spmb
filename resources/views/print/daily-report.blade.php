@@ -326,6 +326,90 @@
                 grid-template-columns: 1fr;
             }
         }
+
+        /* === MODAL === */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.6);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+        .modal {
+            background: #fff;
+            border-radius: 8px;
+            width: 700px;
+            max-width: 95%;
+            max-height: 90vh;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+        }
+        .modal-header {
+            padding: 16px 20px;
+            border-bottom: 1px solid #e2e8f0;
+            font-size: 14pt;
+            font-weight: bold;
+            color: #b91c1c;
+            font-family: Arial, sans-serif;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .modal-body {
+            padding: 20px;
+            overflow-y: auto;
+            font-family: Arial, sans-serif;
+        }
+        .modal-body p {
+            margin-bottom: 12px;
+            font-size: 11pt;
+            line-height: 1.5;
+        }
+        .modal-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 15px;
+        }
+        .modal-table th, .modal-table td {
+            border: 1px solid #cbd5e1;
+            padding: 8px 10px;
+            text-align: left;
+            font-size: 10pt;
+        }
+        .modal-table th {
+            background: #f1f5f9;
+        }
+        .modal-footer {
+            padding: 16px 20px;
+            border-top: 1px solid #e2e8f0;
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+        }
+        .btn-modal {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 11pt;
+            font-family: Arial, sans-serif;
+            text-decoration: none;
+        }
+        .btn-cancel {
+            background: #e2e8f0;
+            color: #0f172a;
+        }
+        .btn-print {
+            background: #0f766e;
+            color: #fff;
+        }
+        @media print {
+            .modal-overlay { display: none !important; }
+        }
     </style>
 </head>
 <body>
@@ -348,6 +432,49 @@
 @endphp
 
 <div class="page">
+    @if(isset($outOfRangeStudents) && $outOfRangeStudents->count() > 0)
+    <!-- WARNING MODAL -->
+    <div id="warningModal" class="modal-overlay">
+        <div class="modal">
+            <div class="modal-header">
+                <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+                Peringatan: Data Diluar Range
+            </div>
+            <div class="modal-body">
+                <p>Ditemukan <strong>{{ $outOfRangeStudents->count() }} siswa</strong> yang belum lengkap datanya atau berada di luar batas range nilai/jarak. Mereka akan masuk kategori "Data Belum Lengkap / Diluar Range".</p>
+                <p>Silakan panitia mengecek data siswa berikut:</p>
+                <table class="modal-table">
+                    <thead>
+                        <tr>
+                            <th width="5%">No</th>
+                            <th width="30%">Nama Siswa</th>
+                            <th width="20%">No. Daftar</th>
+                            <th width="20%">Jalur</th>
+                            <th width="25%">Keterangan</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach($outOfRangeStudents as $idx => $student)
+                        <tr>
+                            <td style="text-align: center;">{{ $idx + 1 }}</td>
+                            <td><strong>{{ $student['nama'] }}</strong></td>
+                            <td>{{ $student['no_pendaftaran'] }}</td>
+                            <td>{{ $student['jalur'] }}</td>
+                            <td><span style="color: #b91c1c; font-weight: bold;">{{ $student['alasan'] }}</span></td>
+                        </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+                <p style="margin-top: 15px; font-weight: bold;">Apakah Anda tetap ingin mencetak laporan ini sekarang?</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn-modal btn-cancel" onclick="window.history.back()">Batal & Cek Data</button>
+                <button type="button" class="btn-modal btn-print" onclick="proceedPrint()">Tetap Cetak</button>
+            </div>
+        </div>
+    </div>
+    @endif
+
     <!-- Toolbar -->
     <div class="toolbar">
         <a href="{{ url()->previous() }}" class="back-btn">← Kembali</a>
@@ -460,10 +587,20 @@
 </div>
 
 <script>
+    function proceedPrint() {
+        var modal = document.getElementById('warningModal');
+        if (modal) modal.style.display = 'none';
+        window.print();
+    }
+
     window.addEventListener('load', function () {
-        setTimeout(function () {
-            window.print();
-        }, 400);
+        @if(isset($outOfRangeStudents) && $outOfRangeStudents->count() > 0)
+            // Jangan cetak otomatis, tunggu aksi user di modal
+        @else
+            setTimeout(function () {
+                window.print();
+            }, 400);
+        @endif
     });
 </script>
 </body>
