@@ -49,7 +49,7 @@
                     Update Realtime
                 </div>
                 <h1 class="text-4xl md:text-5xl font-black text-slate-900 leading-tight mb-4">
-                    Hasil Seleksi <br><span class="gradient-text">PPDB {{ trim($activeYear->nama ?? date('Y'), '`') }}</span>
+                    Hasil Seleksi <br><span class="gradient-text">SPMB {{ trim($activeYear->nama ?? date('Y'), '`') }}</span>
                 </h1>
                 <p class="text-slate-500 text-sm md:text-base max-w-md leading-relaxed">
                     Selamat datang di portal pengumuman resmi. Silakan periksa status pendaftaran Anda dengan memasukkan nomor pendaftaran di bawah ini.

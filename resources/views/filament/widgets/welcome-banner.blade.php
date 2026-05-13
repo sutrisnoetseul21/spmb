@@ -10,7 +10,7 @@
                 <h2 class="text-2xl font-bold">Selamat Datang, {{ auth()->user()->name }}!</h2>
                 <p class="text-amber-100 mt-1">
                     @if($school)
-                        Sistem PPDB Online <strong>{{ $school->nama_sekolah }}</strong> ({{ $school->npsn }})
+                        Sistem SPMB Online <strong>{{ $school->nama_sekolah }}</strong> ({{ $school->npsn }})
                     @else
                         Panel Kendali Pusat (Superadmin)
                     @endif

@@ -137,7 +137,7 @@ class MandiriRegistrationV3 extends Component
 
     public function getSelectedPathNameProperty()
     {
-        return AdmissionPath::where('id', $this->regForm->admission_path_id)->first()?->nama_jalur;
+        return AdmissionPath::where('id', $this->regForm->admission_path_id)->first()?->nama;
     }
 
     public function selectUkurJarakStudent($id)

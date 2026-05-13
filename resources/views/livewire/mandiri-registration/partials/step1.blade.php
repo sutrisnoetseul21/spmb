@@ -53,7 +53,7 @@
                                     <p class="text-xs font-bold text-slate-500">Sekolah tidak ditemukan.</p>
                                     <div class="p-3 bg-amber-50 rounded-xl border border-amber-100">
                                         <p class="text-[10px] font-bold text-amber-700 leading-relaxed italic">
-                                            Sekolah Anda belum terdaftar? Silakan hubungi **Panitia PPDB** untuk menambahkan data Sekolah Asal Anda ke dalam sistem.
+                                            Sekolah Anda belum terdaftar? Silakan hubungi **Panitia SPMB** untuk menambahkan data Sekolah Asal Anda ke dalam sistem.
                                         </p>
                                     </div>
                                 </div>
@@ -61,7 +61,7 @@
                         </div>
                     </div>
                     <p class="text-[10px] font-bold text-slate-400 mt-2 ml-1 leading-relaxed italic">
-                        * Sekolah tidak ditemukan? Silakan hubungi <strong>Panitia PPDB</strong> untuk menambahkan data sekolah asal Anda.
+                        * Sekolah tidak ditemukan? Silakan hubungi <strong>Panitia SPMB</strong> untuk menambahkan data sekolah asal Anda.
                     </p>
                 @endif
                 @error('regForm.school_of_origin_id') <p class="text-xs font-bold text-red-500 mt-1 ml-1">{{ $message }}</p> @enderror
@@ -152,11 +152,11 @@
                             </div>
                             <div class="space-y-3">
                                 <p class="text-xs font-black text-rose-800 leading-relaxed">
-                                    Mohon maaf, pendaftaran jalur <span class="underline decoration-double">{{ $this->selectedPathName ?? 'Zonasi' }}</span> wajib menyertakan hasil pengukuran jarak resmi.
+                                    Mohon maaf, pendaftaran jalur <span class="underline decoration-double">{{ $this->selectedPathName }}</span> wajib menyertakan hasil pengukuran jarak resmi.
                                 </p>
                                 <div class="p-4 bg-white/60 rounded-xl border border-rose-200">
                                     <p class="text-[11px] font-bold text-slate-700 leading-relaxed">
-                                        Silakan hubungi **Panitia PPDB** di sekolah tujuan untuk melakukan pengukuran jarak dan mendapatkan **Kode Registrasi Jarak** sebelum melanjutkan pendaftaran mandiri ini.
+                                        Silakan hubungi **Panitia SPMB** di sekolah tujuan untuk melakukan pengukuran jarak dan mendapatkan **Kode Registrasi Jarak** sebelum melanjutkan pendaftaran mandiri ini.
                                     </p>
                                 </div>
                             </div>

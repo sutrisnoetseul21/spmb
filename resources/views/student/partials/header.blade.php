@@ -12,7 +12,7 @@
                 </div>
                 <div>
                     <h1 class="text-base font-extrabold tracking-tight leading-none text-white">PORTAL SISWA</h1>
-                    <p class="text-[9px] font-bold text-white/80 uppercase tracking-widest mt-1">PPDB {{ date('Y') }}</p>
+                    <p class="text-[9px] font-bold text-white/80 uppercase tracking-widest mt-1">SPMB {{ date('Y') }}</p>
                 </div>
             </a>
 
