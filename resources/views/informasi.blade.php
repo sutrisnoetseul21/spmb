@@ -356,7 +356,7 @@
         {{-- ===== CTA ===== --}}
         <div class="info-cta">
             <p>Butuh bantuan atau informasi lebih lanjut? Hubungi layanan pengaduan kami!</p>
-            <a href="#">📞 Hubungi Layanan Pengaduan SPMB</a>
+            <a href="https://wa.me/{{ get_setting('info_no_hp_pengaduan', '628123456789') }}" target="_blank">📞 Hubungi Layanan Pengaduan SPMB</a>
         </div>
 
         {{-- ===== Empty State (jika semua kosong) ===== --}}

@@ -80,6 +80,12 @@
                     <label class="block text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">📌 Catatan Penting</label>
                     <textarea wire:model="info_catatan" rows="5" class="w-full px-4 py-3 bg-white border-2 border-slate-200 focus:border-blue-500 rounded-2xl font-bold text-sm transition-all shadow-inner"></textarea>
                 </div>
+
+                <div class="space-y-2">
+                    <label class="block text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">📞 Nomor HP Pengaduan (WhatsApp)</label>
+                    <input type="text" wire:model="info_no_hp_pengaduan" placeholder="Contoh: 628123456789" class="w-full px-4 py-3 bg-white border-2 border-slate-200 focus:border-blue-500 rounded-2xl font-bold text-sm transition-all shadow-inner">
+                    <p class="text-[9px] text-slate-400 font-bold italic ml-1">* Gunakan format internasional tanpa tanda + atau spasi (Misal: 628xxx)</p>
+                </div>
             </div>
         </div>
     </div>

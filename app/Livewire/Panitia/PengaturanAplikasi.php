@@ -54,6 +54,7 @@ class PengaturanAplikasi extends Component
     public $info_jalur;
     public $info_prosedur;
     public $info_catatan;
+    public $info_no_hp_pengaduan;
 
     // Tab: Backup & Restore
     public $backups = [];
@@ -118,6 +119,7 @@ class PengaturanAplikasi extends Component
         $this->info_persyaratan = get_setting('info_persyaratan');
         $this->info_jalur = get_setting('info_jalur');
         $this->info_prosedur = get_setting('info_prosedur');
+        $this->info_no_hp_pengaduan = get_setting('info_no_hp_pengaduan', '628123456789');
         
         $jadwalJson = get_setting('info_jadwal');
         $decodedJadwal = json_decode($jadwalJson, true);
@@ -359,6 +361,7 @@ class PengaturanAplikasi extends Component
         AppSetting::updateOrCreate(['key' => 'info_persyaratan'], ['value' => $this->info_persyaratan, 'type' => 'string']);
         AppSetting::updateOrCreate(['key' => 'info_jalur'], ['value' => $this->info_jalur, 'type' => 'string']);
         AppSetting::updateOrCreate(['key' => 'info_prosedur'], ['value' => $this->info_prosedur, 'type' => 'string']);
+        AppSetting::updateOrCreate(['key' => 'info_no_hp_pengaduan'], ['value' => $this->info_no_hp_pengaduan, 'type' => 'string']);
         AppSetting::updateOrCreate(['key' => 'info_jadwal'], ['value' => json_encode($this->info_jadwal), 'type' => 'json']);
 
         Cache::flush();
