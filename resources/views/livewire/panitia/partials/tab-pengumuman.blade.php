@@ -26,10 +26,28 @@
                         </span>
                     </div>
                     <label class="relative inline-flex items-center cursor-pointer scale-125">
-                        <input type="checkbox" wire:model="enable_pengumuman" class="sr-only peer">
+                        <input type="checkbox" wire:model.live="enable_pengumuman" class="sr-only peer">
                         <div class="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
                     </label>
                 </div>
+
+                @php
+                    $pCount = \App\Models\Student::where('status_seleksi', 'verified')
+                        ->when(auth()->user()->school_info_id, fn($q) => $q->where('school_info_id', auth()->user()->school_info_id))
+                        ->count();
+                @endphp
+
+                @if($pCount > 0)
+                    <div class="p-4 bg-rose-50 border border-rose-100 rounded-2xl flex gap-3">
+                        <span class="text-xl">🛑</span>
+                        <div>
+                            <p class="text-[11px] font-black text-rose-800 uppercase tracking-tight">Seleksi Belum Selesai</p>
+                            <p class="text-[10px] font-bold text-rose-600 leading-tight">
+                                Masih ada <strong>{{ $pCount }}</strong> siswa yang belum diputuskan (Diterima/Ditolak). Fitur pengumuman akan terkunci hingga semua siswa selesai diproses.
+                            </p>
+                        </div>
+                    </div>
+                @endif
 
                 <div class="bg-amber-50 border border-amber-100 rounded-2xl p-4 flex gap-3">
                     <span class="text-xl">⚠️</span>

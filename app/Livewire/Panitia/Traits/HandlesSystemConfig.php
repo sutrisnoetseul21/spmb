@@ -15,6 +15,22 @@ trait HandlesSystemConfig
     public $enable_pendaftaran_panitia = true;
     public $enable_ukur_jarak = true;
     public $enable_pengumuman = true;
+    public $pendingCount = 0;
+
+    public function updatedEnablePengumuman($value)
+    {
+        // If trying to turn ON the announcement
+        if ($value) {
+            $count = \App\Models\Student::where('status_seleksi', 'verified')
+                ->when(auth()->user()->school_info_id, fn($q) => $q->where('school_info_id', auth()->user()->school_info_id))
+                ->count();
+
+            if ($count > 0) {
+                $this->enable_pengumuman = false; // Revert toggle
+                session()->flash('error', 'Gagal mengaktifkan pengumuman! Masih ada ' . $count . ' siswa yang berstatus VERIFIED (belum diputuskan Diterima/Ditolak). Silakan selesaikan verifikasi di menu Verifikasi Pengumuman.');
+            }
+        }
+    }
 
     // Announcement Files
     public $file_sk_pengumuman;
