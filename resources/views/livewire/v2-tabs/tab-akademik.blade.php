@@ -56,7 +56,7 @@
             @forelse($data['achievements_data'] as $index => $ach)
             <div class="group relative rounded-2xl border border-slate-200 bg-white p-5 transition-all hover:border-blue-200 hover:shadow-md">
                 <div class="grid grid-cols-1 gap-4 lg:grid-cols-12">
-                    <div class="lg:col-span-4">
+                    <div class="lg:col-span-6">
                         <label class="{{ $lb }}">Nama Lomba / Prestasi</label>
                         <input type="text" wire:model="data.achievements_data.{{ $index }}.nama_lomba" @disabled($readonly) class="{{ $ic }}" placeholder="Contoh: Juara 1 Lomba Matematika">
                     </div>
@@ -81,11 +81,11 @@
                             <option value="Peserta">Peserta</option>
                         </select>
                     </div>
-                    <div class="lg:col-span-2">
+                    <div class="lg:col-span-1">
                         <label class="{{ $lb }}">Tahun</label>
                         <input type="number" wire:model="data.achievements_data.{{ $index }}.tahun" @disabled($readonly) class="{{ $ic }}">
                     </div>
-                    <div class="lg:col-span-2">
+                    <div class="lg:col-span-1">
                         <label class="{{ $lb }}">Skor</label>
                         <input type="number" step="0.01" wire:model.live.blur="data.achievements_data.{{ $index }}.skor" @disabled($readonly) class="{{ $ic }} border-blue-100 bg-blue-50 text-blue-600 focus:border-blue-600 focus:ring-blue-600/5">
                     </div>
