@@ -88,6 +88,7 @@
                     </tr>
                 </tfoot>
             </table>
+            <p style="font-size: 9pt; font-style: italic; margin-top: 5px;">* Bobot Nilai Rapor 25% + SHTKA 75% + Nilai Kejuaraan</p>
 
             @if($student->achievements->count() > 0)
                 <div style="margin-top: 15px; font-weight: bold; font-size: 10pt; text-decoration: underline;">DAFTAR PRESTASI:</div>
@@ -106,7 +107,7 @@
                                 <td style="border: 1px solid #000; padding: 5px; text-align: center;">{{ $index + 1 }}</td>
                                 <td style="border: 1px solid #000; padding: 5px;">{{ $ach->nama_lomba }}</td>
                                 <td style="border: 1px solid #000; padding: 5px; text-align: center;">{{ $ach->tingkat }}</td>
-                                <td style="border: 1px solid #000; padding: 5px; text-align: center;">{{ $ach->skor }}</td>
+                                <td style="border: 1px solid #000; padding: 5px; text-align: center;">{{ number_format($ach->skor, 2) }}</td>
                             </tr>
                         @endforeach
                     </tbody>
