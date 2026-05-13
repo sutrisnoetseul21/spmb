@@ -340,6 +340,10 @@
         </table>
     </div>
 
+    <div style="margin: 20px 0; line-height: 1.6; text-align: justify; font-size: 11pt;">
+        Menyatakan bahwa ukur jarak yang dilakukan dengan panitia SPMB <strong>{{ $school->nama_sekolah }}</strong>, adalah <strong>BENAR dan TEPAT</strong>, apabila di kemudian hari ternyata data tersebut tidak sesuai / salah maka Saya bersedia menerima sanksi.
+    </div>
+
     <!-- AREA TANDA TANGAN -->
     <div class="ttd-area">
         <div class="ttd-row">

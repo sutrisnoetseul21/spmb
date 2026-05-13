@@ -490,7 +490,10 @@
                     <div>
                         <h3 class="text-2xl font-black text-slate-900 mb-3 uppercase tracking-tight">Konfirmasi Data</h3>
                         <p class="text-sm font-bold text-slate-500 leading-relaxed px-4 italic">
-                            Jarak <strong class="text-slate-900 font-black tracking-tight underline decoration-amber-400 decoration-4">{{ number_format($jarak_meter, 0, ',', '.') }} Meter</strong> untuk <strong class="text-slate-900 font-black">{{ $nama_siswa }}</strong> akan disimpan sebagai referensi. Lanjutkan?
+                            Jarak <strong class="text-slate-900 font-black tracking-tight underline decoration-amber-400 decoration-4">{{ number_format($jarak_meter, 0, ',', '.') }} Meter</strong> untuk <strong class="text-slate-900 font-black">{{ $nama_siswa }}</strong> akan disimpan sebagai referensi.
+                        </p>
+                        <p class="mt-4 text-[11px] font-medium text-slate-400 leading-relaxed bg-slate-50 p-4 rounded-2xl border border-slate-100 text-justify">
+                            "Menyatakan bahwa ukur jarak yang dilakukan dengan panitia SPMB <strong>{{ get_setting('site_name', 'Nama Sekolah') }}</strong>, adalah <strong>BENAR dan TEPAT</strong>, apabila di kemudian hari ternyata data tersebut tidak sesuai / salah maka Saya bersedia menerima sanksi."
                         </p>
                     </div>
                 </div>
