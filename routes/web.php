@@ -205,8 +205,92 @@ Route::middleware('school.resolve')->group(function () {
     });
 
     // --- PENGUMUMAN ---
-    Route::get('/pengumuman', function () {
-        return view('pengumuman');
+    Route::get('/pengumuman', function (\Illuminate\Http\Request $request) {
+        $isEnabled = get_setting('enable_pengumuman', true);
+        $activeYear = \App\Models\AcademicYear::where('is_aktif', true)->first();
+        $schedule = $activeYear ? \App\Models\PpdbSchedule::where('academic_year_id', $activeYear->id)->whereNull('school_info_id')->first() : null;
+        $tanggalPengumuman = $schedule?->tgl_pengumuman;
+
+        if (!$isEnabled) {
+            return view('pengumuman', [
+                'isEnabled' => false,
+                'activeYear' => $activeYear,
+                'tanggalPengumuman' => $tanggalPengumuman,
+                'result' => null,
+            ]);
+        }
+
+        $result = null;
+        if ($request->filled('no_pendaftaran')) {
+            $student = \App\Models\Student::where('no_pendaftaran', $request->no_pendaftaran)->first();
+
+            if ($student) {
+                $path = $student->admissionPath;
+                $school = $student->schoolInfo;
+                $activeYear = \App\Models\AcademicYear::where('is_aktif', true)->first();
+
+                // Calculate ranking
+                $ranking = 1;
+                $totalPendaftar = 0;
+
+                if ($path && $activeYear) {
+                    $query = \App\Models\Student::where('admission_path_id', $path->id)
+                        ->whereIn('status_seleksi', ['verified', 'accepted', 'reserve'])
+                        ->where('academic_year_id', $activeYear->id);
+
+                    if ($path->dasar_seleksi === 'nilai') {
+                        $query->leftJoin('student_grades', 'students.id', '=', 'student_grades.student_id')
+                              ->orderByRaw('student_grades.skor_akhir IS NULL ASC, student_grades.skor_akhir DESC');
+                    } else {
+                        $query->orderByRaw('jarak_sekolah_meter IS NULL ASC, jarak_sekolah_meter ASC');
+                    }
+
+                    $allStudents = $query->get();
+                    $totalPendaftar = $allStudents->count();
+
+                    $foundIndex = $allStudents->search(fn($s) => $s->id === $student->id);
+                    $ranking = $foundIndex !== false ? $foundIndex + 1 : $ranking;
+                }
+
+                // Determine result status
+                $statusDisplay = $student->status_seleksi;
+
+                if ($student->status_seleksi === 'accepted') {
+                    $status = 'diterima';
+                } elseif ($student->status_seleksi === 'reserve') {
+                    $status = 'cadangan';
+                } elseif (in_array($student->status_seleksi, ['verified', 'pending'])) {
+                    $status = ($ranking <= $path->kuota) ? 'diterima' : 'tidak';
+                } else {
+                    $status = $student->status_seleksi;
+                }
+
+                $result = [
+                    'nama_lengkap' => $student->nama_lengkap,
+                    'no_pendaftaran' => $student->no_pendaftaran,
+                    'school_name' => $school->nama_sekolah ?? '-',
+                    'path_name' => $path->nama ?? '-',
+                    'ranking' => $ranking,
+                    'total_pendaftar' => $totalPendaftar,
+                    'skor' => $path->dasar_seleksi === 'jarak'
+                        ? ($student->jarak_sekolah_meter ? number_format((float) $student->jarak_sekolah_meter) . ' m' : 'N/A')
+                        : ($student->skorAkhir ?? 'N/A'),
+                    'skor_raw' => $path->dasar_seleksi === 'jarak'
+                        ? ((float) $student->jarak_sekolah_meter ?? 0)
+                        : ($student->skorAkhir ?? 0),
+                    'dasar_seleksi' => $path->dasar_seleksi ?? 'nilai',
+                    'status' => $status,
+                    'status_display' => $statusDisplay,
+                ];
+            }
+        }
+
+        return view('pengumuman', [
+            'isEnabled' => $isEnabled,
+            'activeYear' => $activeYear,
+            'tanggalPengumuman' => $tanggalPengumuman,
+            'result' => $result,
+        ]);
     });
 
     // --- STATISTIK (Redirected to Rekapitulasi) ---
