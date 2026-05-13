@@ -62,6 +62,26 @@ class PengaturanAplikasi extends Component
     public $isProcessing = false;
     public $mysqlDumpFound = true;
 
+    // Import/Export Panitia
+    public $importFile;
+    public $importPreviewData = [];
+
+    public function updatedImportFile()
+    {
+        $this->validate([
+            'importFile' => 'required|mimes:xlsx,xls,csv|max:10240',
+        ]);
+
+        try {
+            $data = Excel::toArray(new \App\Imports\UsersImport, $this->importFile);
+            if (isset($data[0])) {
+                $this->importPreviewData = array_slice($data[0], 0, 10); // Preview first 10 rows
+            }
+        } catch (\Exception $e) {
+            $this->addError('importFile', 'Gagal membaca file: ' . $e->getMessage());
+        }
+    }
+
     public function mount()
     {
         // Only superadmin and admin_sekolah can access this
@@ -289,6 +309,30 @@ class PengaturanAplikasi extends Component
 
         User::findOrFail($id)->delete();
         session()->flash('success', 'Akun panitia berhasil dihapus.');
+    }
+
+    public function exportUsers()
+    {
+        if (!Auth::user()->hasAnyRole(['superadmin', 'admin_sekolah'])) abort(403);
+        return Excel::download(new \App\Exports\UsersExport, 'AKUN_PANITIA_' . date('Ymd_His') . '.xlsx');
+    }
+
+    public function importUsers()
+    {
+        if (!Auth::user()->hasAnyRole(['superadmin', 'admin_sekolah'])) abort(403);
+
+        $this->validate([
+            'importFile' => 'required|mimes:xlsx,xls,csv|max:10240',
+        ]);
+
+        try {
+            Excel::import(new \App\Imports\UsersImport, $this->importFile);
+            $this->importFile = null;
+            $this->importPreviewData = [];
+            session()->flash('success', 'Data panitia berhasil diimpor.');
+        } catch (\Exception $e) {
+            session()->flash('error', 'Gagal impor: ' . $e->getMessage());
+        }
     }
 
     // --- HALAMAN INFORMASI METHODS ---
