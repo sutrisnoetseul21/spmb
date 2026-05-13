@@ -100,7 +100,8 @@ class LiveRanking extends Component
         $allIds = $allSortedQuery->pluck('id')->toArray();
 
         // 2. Main Query for Display with Pagination
-        $query = Student::where('admission_path_id', $this->pathId)
+        $query = Student::with('grade')
+            ->where('admission_path_id', $this->pathId)
             ->whereIn('status_seleksi', ['verified', 'accepted', 'reserve'])
             ->when($this->search, function($q) {
                 $q->where(function($sub) {
