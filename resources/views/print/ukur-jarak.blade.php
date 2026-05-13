@@ -20,8 +20,8 @@
             font-family: "Times New Roman", Times, serif;
             color: #000;
             background: #e2e8f0;
-            font-size: 12pt;
-            line-height: 1.5;
+            font-size: 11pt;
+            line-height: 1.15;
         }
 
         .page {
@@ -117,7 +117,7 @@
             text-align: center;
             font-size: 14pt;
             font-weight: bold;
-            margin: 24px 0 20px 0;
+            margin: 15px 0 10px 0;
             text-transform: uppercase;
             letter-spacing: 1px;
         }
@@ -155,7 +155,7 @@
 
         /* === TTD AREA === */
         .ttd-area {
-            margin-top: 24px;
+            margin-top: 15px;
             break-inside: avoid;
         }
 
@@ -218,7 +218,7 @@
 
         .lampiran .foto-container {
             width: 100%;
-            height: 400px;
+            height: 320px;
             overflow: hidden;
             border: 1px solid #000;
             display: flex;
