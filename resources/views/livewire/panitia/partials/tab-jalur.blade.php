@@ -1,0 +1,86 @@
+<div class="p-8 space-y-8" wire:key="tab-jalur">
+    <!-- Quota Summary Dashboard -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="p-6 bg-blue-600 rounded-3xl text-white shadow-lg shadow-blue-200">
+            <p class="text-[10px] font-black uppercase tracking-widest opacity-80 mb-1">Total Daya Tampung</p>
+            <div class="flex items-end gap-2">
+                <span class="text-3xl font-black">{{ $daya_tampung ?? 0 }}</span>
+                <span class="text-xs font-bold mb-1.5 opacity-80 uppercase">Kursi Total</span>
+            </div>
+        </div>
+        <div class="p-6 bg-white rounded-3xl border-2 border-slate-100 shadow-xl shadow-slate-200/50">
+            <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">Total Alokasi Jalur</p>
+            <div class="flex items-end gap-2 text-slate-900">
+                <span class="text-3xl font-black">{{ $paths->sum('kuota') }}</span>
+                <span class="text-xs font-bold mb-1.5 text-slate-400 uppercase">Kursi Terbagi</span>
+            </div>
+        </div>
+        <div class="p-6 {{ $daya_tampung - $paths->sum('kuota') < 0 ? 'bg-rose-50 border-rose-200 text-rose-600' : 'bg-emerald-50 border-emerald-200 text-emerald-600' }} rounded-3xl border-2 shadow-xl shadow-slate-200/50">
+            <p class="text-[10px] font-black uppercase tracking-widest mb-1 opacity-80">Sisa Kuota Belum Terbagi</p>
+            <div class="flex items-end gap-2">
+                <span class="text-3xl font-black">{{ $daya_tampung - $paths->sum('kuota') }}</span>
+                <span class="text-xs font-bold mb-1.5 opacity-80 uppercase">Kursi Sisa</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="flex items-center justify-between mb-2">
+        <div>
+            <h3 class="text-lg font-black text-slate-900">Daftar Jalur Pendaftaran</h3>
+            <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest italic">*Data ini sinkron dengan Master Jalur Admin</p>
+        </div>
+        <button wire:click="openPathModal()" class="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-black text-[10px] uppercase tracking-widest shadow-lg shadow-blue-200 active:scale-95 transition-all">
+            + Tambah Jalur
+        </button>
+    </div>
+
+    <div class="overflow-x-auto rounded-3xl border border-slate-200 shadow-sm">
+        <table class="w-full text-left">
+            <thead>
+                <tr class="bg-slate-50 border-b border-slate-200">
+                    <th class="px-6 py-4 text-[10px] font-black text-slate-400 uppercase tracking-widest">Nama Jalur</th>
+                    <th class="px-6 py-4 text-[10px] font-black text-slate-400 uppercase tracking-widest">Kuota (Kursi)</th>
+                    <th class="px-6 py-4 text-[10px] font-black text-slate-400 uppercase tracking-widest">Target (%)</th>
+                    <th class="px-6 py-4 text-[10px] font-black text-slate-400 uppercase tracking-widest">Metode Seleksi</th>
+                    <th class="px-6 py-4 text-[10px] font-black text-slate-400 uppercase tracking-widest">Status</th>
+                    <th class="px-6 py-4 text-[10px] font-black text-slate-400 uppercase tracking-widest text-right">Aksi</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100 bg-white">
+                @foreach($paths as $path)
+                    <tr class="hover:bg-slate-50/50 transition-colors">
+                        <td class="px-6 py-4 text-sm font-black text-slate-700">{{ $path->nama }}</td>
+                        <td class="px-6 py-4">
+                            <span class="text-sm font-black text-blue-600">{{ $path->kuota }}</span>
+                            <span class="text-[10px] font-bold text-slate-400 uppercase ml-1">Siswa</span>
+                        </td>
+                        <td class="px-6 py-4">
+                            <div class="flex items-center gap-2">
+                                <div class="w-12 bg-slate-100 h-1.5 rounded-full overflow-hidden">
+                                    <div class="bg-blue-500 h-full" style="width: {{ $path->kuota_persen }}%"></div>
+                                </div>
+                                <span class="text-xs font-black text-slate-600">{{ $path->kuota_persen }}%</span>
+                            </div>
+                        </td>
+                        <td class="px-6 py-4">
+                            <span class="px-2.5 py-1 rounded-lg text-[9px] font-black uppercase border {{ $path->dasar_seleksi == 'nilai' ? 'bg-indigo-50 border-indigo-100 text-indigo-600' : 'bg-amber-50 border-amber-100 text-amber-600' }}">
+                                {{ $path->dasar_seleksi == 'nilai' ? 'Prestasi' : 'Zonasi' }}
+                            </span>
+                        </td>
+                        <td class="px-6 py-4">
+                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[9px] font-black uppercase {{ $path->status ? 'bg-emerald-50 text-emerald-600' : 'bg-red-50 text-red-600' }}">
+                                <span class="w-1.5 h-1.5 rounded-full {{ $path->status ? 'bg-emerald-500' : 'bg-red-500' }}"></span>
+                                {{ $path->status ? 'Aktif' : 'Nonaktif' }}
+                            </span>
+                        </td>
+                        <td class="px-6 py-4 text-right">
+                            <button wire:click="openPathModal({{ $path->id }})" class="p-2 text-blue-500 hover:bg-blue-50 rounded-xl transition-all active:scale-90">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0115.75 21H5.25A2.25 2.25 0 013 18.75V8.25A2.25 2.25 0 015.25 6H10"/></svg>
+                            </button>
+                        </td>
+                    </tr>
+                @endforeach
+            </tbody>
+        </table>
+    </div>
+</div>

@@ -1,0 +1,63 @@
+<?php
+namespace App\Livewire\Panitia\Traits;
+
+use App\Models\AdmissionPath;
+use App\Models\AcademicYear;
+use App\Models\SchoolInfo;
+use Illuminate\Support\Facades\Auth;
+
+trait HandlesAdmissionPaths
+{
+    public $showPathModal = false;
+    public $pathId;
+    public $path_nama, $path_kuota, $path_kuota_persen, $path_dasar_seleksi, $path_status;
+
+    public function openPathModal($id = null)
+    {
+        $this->pathId = $id;
+        if ($id) {
+            $path = AdmissionPath::find($id);
+            $this->path_nama = $path->nama;
+            $this->path_kuota = $path->kuota;
+            $this->path_kuota_persen = $path->kuota_persen;
+            $this->path_dasar_seleksi = $path->dasar_seleksi;
+            $this->path_status = $path->status;
+        } else {
+            $this->reset(['path_nama', 'path_kuota', 'path_kuota_persen', 'path_dasar_seleksi', 'path_status']);
+            $this->path_status = true;
+            $this->path_dasar_seleksi = 'jarak';
+            $this->path_kuota = 0;
+            $this->path_kuota_persen = 0;
+        }
+        $this->showPathModal = true;
+    }
+
+    public function savePath()
+    {
+        $this->validate([
+            'path_nama' => 'required',
+            'path_kuota' => 'required|numeric',
+            'path_kuota_persen' => 'nullable|numeric',
+            'path_dasar_seleksi' => 'required',
+        ]);
+
+        $activeYear = AcademicYear::where('is_aktif', true)->first();
+        $schoolId = Auth::user()->school_info_id ?? SchoolInfo::first()?->id;
+        
+        AdmissionPath::updateOrCreate(
+            ['id' => $this->pathId],
+            [
+                'school_info_id' => $schoolId,
+                'academic_year_id' => $activeYear->id,
+                'nama' => $this->path_nama,
+                'kuota' => $this->path_kuota,
+                'kuota_persen' => $this->path_kuota_persen ?? 0,
+                'dasar_seleksi' => $this->path_dasar_seleksi,
+                'status' => $this->path_status,
+            ]
+        );
+
+        $this->showPathModal = false;
+        session()->flash('success', 'Jalur pendaftaran berhasil disimpan.');
+    }
+}

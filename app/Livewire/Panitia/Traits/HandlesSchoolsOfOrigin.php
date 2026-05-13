@@ -1,0 +1,67 @@
+<?php
+namespace App\Livewire\Panitia\Traits;
+
+use App\Models\SchoolOfOrigin;
+use App\Models\AcademicYear;
+use App\Models\SchoolInfo;
+use Illuminate\Support\Facades\Auth;
+
+trait HandlesSchoolsOfOrigin
+{
+    public $searchSchool = '';
+    public $showSchoolModal = false;
+    public $schoolId;
+    public $school_nama, $school_npsn, $school_alamat, $school_kecamatan, $school_kabupaten;
+
+    public function openSchoolModal($id = null)
+    {
+        $this->schoolId = $id;
+        if ($id) {
+            $school = SchoolOfOrigin::find($id);
+            $this->school_nama = $school->nama;
+            $this->school_npsn = $school->npsn;
+            $this->school_alamat = $school->alamat;
+            $this->school_kecamatan = $school->kecamatan;
+            $this->school_kabupaten = $school->kabupaten_kota;
+        } else {
+            $this->reset(['school_nama', 'school_npsn', 'school_alamat', 'school_kecamatan', 'school_kabupaten']);
+        }
+        $this->showSchoolModal = true;
+    }
+
+    public function saveSchoolOfOrigin()
+    {
+        $this->validate([
+            'school_nama' => 'required',
+            'school_npsn' => 'nullable|numeric',
+        ]);
+
+        $activeYear = AcademicYear::where('is_aktif', true)->first();
+        $schoolId = Auth::user()->school_info_id ?? SchoolInfo::first()?->id;
+
+        $data = [
+            'nama' => $this->school_nama,
+            'npsn' => $this->school_npsn,
+            'alamat' => $this->school_alamat,
+            'kecamatan' => $this->school_kecamatan,
+            'kabupaten_kota' => $this->school_kabupaten,
+            'school_info_id' => $schoolId,
+            'academic_year_id' => $activeYear?->id
+        ];
+
+        if ($this->schoolId) {
+            SchoolOfOrigin::where('id', $this->schoolId)->update($data);
+        } else {
+            SchoolOfOrigin::create($data);
+        }
+
+        $this->showSchoolModal = false;
+        session()->flash('success', 'Sekolah asal berhasil disimpan.');
+    }
+
+    public function deleteSchool($id)
+    {
+        SchoolOfOrigin::find($id)->delete();
+        session()->flash('success', 'Sekolah asal berhasil dihapus.');
+    }
+}
