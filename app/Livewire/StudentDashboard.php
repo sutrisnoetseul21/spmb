@@ -33,6 +33,19 @@ class StudentDashboard extends Component
 
     public function render()
     {
-        return view('livewire.student-dashboard');
+        $schedule = null;
+        if ($this->student) {
+            $schedule = \App\Models\PpdbSchedule::where('academic_year_id', $this->student->academic_year_id)
+                ->where(function($q) {
+                    $q->where('school_info_id', $this->student->school_info_id)
+                      ->orWhereNull('school_info_id');
+                })
+                ->orderBy('school_info_id', 'desc') // Utamakan jadwal spesifik sekolah
+                ->first();
+        }
+
+        return view('livewire.student-dashboard', [
+            'schedule' => $schedule
+        ]);
     }
 }

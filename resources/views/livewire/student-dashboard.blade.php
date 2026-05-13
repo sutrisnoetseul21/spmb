@@ -174,10 +174,34 @@
                                     </div>
                                     <h3 class="text-2xl font-black uppercase tracking-widest mb-2">SELAMAT!</h3>
                                     <p class="text-emerald-50 font-extrabold text-sm leading-relaxed mb-4">
-                                        Anda dinyatakan <span class="bg-white text-emerald-600 px-2 py-0.5 rounded">LULUS SELEKSI</span> dan diterima sebagai siswa baru.
+                                        Anda dinyatakan <span class="bg-white text-emerald-600 px-2 py-0.5 rounded">LULUS SELEKSI</span> di <strong>{{ $student->schoolInfo->nama_sekolah }}</strong> dan diterima sebagai siswa baru.
                                     </p>
-                                    <div class="w-full h-px bg-white/20 mb-4"></div>
-                                    <p class="text-[10px] font-black uppercase tracking-[0.2em] text-emerald-100">Silakan lakukan pendaftaran ulang sesuai jadwal.</p>
+                                    <div class="w-full h-px bg-white/20 mb-6"></div>
+                                    
+                                    <div class="bg-white/10 backdrop-blur-sm p-4 rounded-2xl border border-white/20 w-full mb-6">
+                                        <p class="text-[10px] font-black uppercase tracking-[0.2em] text-emerald-100 mb-3">Jadwal Daftar Ulang:</p>
+                                        @php
+                                            $tglMulai = $schedule->tgl_daftar_ulang_mulai ?? $schedule->tgl_daftar_ulang_1;
+                                            $tglSelesai = $schedule->tgl_daftar_ulang_selesai ?? $schedule->tgl_daftar_ulang_2;
+                                        @endphp
+                                        @if($schedule && $tglMulai)
+                                            <div class="flex items-center justify-center gap-4">
+                                                <div class="text-center">
+                                                    <div class="text-[9px] font-bold text-emerald-200 uppercase">Mulai</div>
+                                                    <div class="text-base font-black">{{ $tglMulai->locale('id')->isoFormat('D MMMM Y') }}</div>
+                                                </div>
+                                                <div class="w-px h-8 bg-white/20"></div>
+                                                <div class="text-center">
+                                                    <div class="text-[9px] font-bold text-emerald-200 uppercase">Selesai</div>
+                                                    <div class="text-base font-black">{{ $tglSelesai ? $tglSelesai->locale('id')->isoFormat('D MMMM Y') : '-' }}</div>
+                                                </div>
+                                            </div>
+                                        @else
+                                            <p class="text-sm font-black text-white">Menunggu informasi jadwal resmi.</p>
+                                        @endif
+                                    </div>
+
+                                    <p class="text-[10px] font-black uppercase tracking-[0.2em] text-emerald-100">Silakan lakukan pendaftaran ulang sesuai jadwal di atas.</p>
                                 </div>
                             </div>
                         @elseif($student->status_seleksi === 'rejected')
