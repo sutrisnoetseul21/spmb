@@ -20,7 +20,7 @@
         </div>
         <div class="{{ $fs }}">
             <label class="{{ $lb }}">Jalur Pendaftaran</label>
-            <select wire:model="data.admission_path_id" @disabled($readonly) class="{{ $ic }}">
+            <select wire:model="data.admission_path_id" @disabled(true) class="{{ $ic }}">
                 <option value="">Pilih Jalur</option>
                 @foreach($admissionPaths as $path)
                     <option value="{{ $path->id }}">{{ $path->nama }}</option>
@@ -38,7 +38,7 @@
         </div>
         <div class="{{ $fs }}">
             <label class="{{ $lb }}">No Pendaftaran</label>
-            <input type="text" wire:model="data.no_pendaftaran" @disabled($readonly) class="{{ $ic }}">
+            <input type="text" wire:model="data.no_pendaftaran" @disabled(true) class="{{ $ic }}">
         </div>
         <div class="{{ $fs }}">
             <label class="{{ $lb }}">Tanggal Mendaftar</label>
@@ -46,7 +46,7 @@
         </div>
         <div class="{{ $fs }}">
             <label class="{{ $lb }}">Status Pendaftaran</label>
-            <select wire:model="data.status_seleksi" @disabled($readonly) class="{{ $ic }}">
+            <select wire:model="data.status_seleksi" @disabled(true) class="{{ $ic }}">
                 <option value="draft">Draft</option>
                 <option value="verified">Verifikasi</option>
                 <option value="accepted">Diterima</option>
