@@ -21,7 +21,7 @@ class UsersImport implements ToModel, WithHeadingRow, WithValidation
                 'name' => $row['nama_lengkap'],
                 'nip' => $row['nip'] ?? null,
                 'school_info_id' => $schoolId,
-                'password' => (!empty($row['password'])) ? Hash::make($row['password']) : Hash::make('password123'),
+                'password' => (!empty($row['password'])) ? Hash::make($row['password']) : Hash::make('haflaitsolution'),
             ]
         );
 

@@ -7,6 +7,7 @@
                 Manajemen Akun Panitia
             </h4>
             <p class="text-[10px] text-slate-400 font-bold uppercase tracking-widest mt-1">Total {{ $inputers->total() }} akun terdaftar dalam sistem.</p>
+            <p class="text-[9px] text-blue-500 font-black uppercase tracking-widest mt-1">Default Password Impor: haflaitsolution</p>
         </div>
         <div class="flex flex-wrap items-center gap-3">
             <button wire:click="exportUsers" class="px-5 py-3 bg-emerald-50 text-emerald-700 rounded-2xl font-black text-[10px] uppercase tracking-widest hover:bg-emerald-100 transition-all flex items-center gap-2">
@@ -54,12 +55,13 @@
                         <td class="px-4 py-2 font-bold text-slate-700">{{ $row['nama_lengkap'] ?? '-' }}</td>
                         <td class="px-4 py-2 font-bold text-blue-600">{{ $row['email_login'] ?? '-' }}</td>
                         <td class="px-4 py-2 text-slate-500">{{ $row['nip'] ?? '-' }}</td>
-                        <td class="px-4 py-2 text-slate-400 italic">{{ !empty($row['password']) ? 'Custom' : 'Default' }}</td>
+                        <td class="px-4 py-2 text-slate-400 italic">{{ !empty($row['password']) ? 'Custom' : 'haflaitsolution' }}</td>
                     </tr>
                     @endforeach
                 </tbody>
             </table>
         </div>
+        <p class="text-[10px] text-amber-600 font-bold italic">* Akun baru tanpa kolom password akan otomatis menggunakan password default: <span class="underline">haflaitsolution</span></p>
         <div class="flex justify-end pt-2">
             <button wire:click="importUsers" class="px-8 py-3 bg-amber-600 text-white rounded-xl font-black text-xs uppercase tracking-widest shadow-lg shadow-amber-200 hover:bg-amber-700 transition-all flex items-center gap-3">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg>
