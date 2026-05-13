@@ -42,8 +42,7 @@
                             input="persyaratan" 
                             class="trix-content bg-white border-2 border-slate-200 rounded-2xl p-4 min-h-[150px] shadow-inner focus:border-blue-500 transition-all"
                             x-data 
-                            x-on:trix-change="$dispatch('input', { value: $event.target.value })"
-                            wire:model.defer="info_persyaratan"
+                            x-on:trix-change="$wire.set('info_persyaratan', $event.target.value)"
                         ></trix-editor>
                     </div>
                     @error('info_persyaratan') <span class="text-[10px] text-rose-500 font-bold ml-1">{{ $message }}</span> @enderror
@@ -57,8 +56,7 @@
                             input="jalur" 
                             class="trix-content bg-white border-2 border-slate-200 rounded-2xl p-4 min-h-[150px] shadow-inner focus:border-blue-500 transition-all"
                             x-data 
-                            x-on:trix-change="$dispatch('input', { value: $event.target.value })"
-                            wire:model.defer="info_jalur"
+                            x-on:trix-change="$wire.set('info_jalur', $event.target.value)"
                         ></trix-editor>
                     </div>
                     @error('info_jalur') <span class="text-[10px] text-rose-500 font-bold ml-1">{{ $message }}</span> @enderror
@@ -72,8 +70,7 @@
                             input="prosedur" 
                             class="trix-content bg-white border-2 border-slate-200 rounded-2xl p-4 min-h-[150px] shadow-inner focus:border-blue-500 transition-all"
                             x-data 
-                            x-on:trix-change="$dispatch('input', { value: $event.target.value })"
-                            wire:model.defer="info_prosedur"
+                            x-on:trix-change="$wire.set('info_prosedur', $event.target.value)"
                         ></trix-editor>
                     </div>
                     @error('info_prosedur') <span class="text-[10px] text-rose-500 font-bold ml-1">{{ $message }}</span> @enderror

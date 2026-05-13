@@ -82,8 +82,8 @@
         .hero-custom {
             position: relative;
             width: 100%;
-            height: 50vh;
-            min-height: 400px;
+            height: 75vh;
+            min-height: 550px;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -103,10 +103,10 @@
             z-index: 10;
             max-width: 900px;
             padding: 2rem;
-            padding-top: 150px;
+            padding-top: 120px;
         }
         .hero-welcome { font-size: 1.5rem; font-weight: 600; margin-bottom: 0.5rem; text-shadow: 0 2px 4px rgba(0,0,0,0.5); }
-        .hero-main-title { font-size: clamp(2rem, 6vw, 3.5rem); font-weight: 800; margin-bottom: 0.5rem; text-shadow: 0 2px 8px rgba(0,0,0,0.5); line-height: 1.2; }
+        .hero-main-title { font-size: clamp(1.75rem, 5vw, 2.75rem); font-weight: 800; margin-bottom: 0.5rem; text-shadow: 0 2px 8px rgba(0,0,0,0.5); line-height: 1.2; }
         .hero-year { font-size: 1.5rem; font-weight: 700; margin-bottom: 1rem; text-shadow: 0 2px 4px rgba(0,0,0,0.5); }
         .hero-school-name { font-size: clamp(1.5rem, 5vw, 2.75rem); font-weight: 800; text-shadow: 0 2px 8px rgba(0,0,0,0.5); }
         
@@ -328,7 +328,8 @@
             $jadwalItems = [];
             if ($ppdbSchedule) {
                 if ($ppdbSchedule->tgl_pendaftaran_1) {
-                    $jadwalItems[] = ['icon' => '📝', 'color' => '#3b82f6', 'title' => 'Pendaftaran', 'date' => $ppdbSchedule->tgl_pendaftaran_1->translatedFormat('d M') . ($ppdbSchedule->tgl_pendaftaran_3 ? ' - ' . $ppdbSchedule->tgl_pendaftaran_3->translatedFormat('d M Y') : '')];
+                    $endDate = $ppdbSchedule->tgl_pendaftaran_4 ?? $ppdbSchedule->tgl_pendaftaran_3 ?? $ppdbSchedule->tgl_pendaftaran_1;
+                    $jadwalItems[] = ['icon' => '📝', 'color' => '#3b82f6', 'title' => 'Pendaftaran', 'date' => $ppdbSchedule->tgl_pendaftaran_1->translatedFormat('d M') . ' - ' . $endDate->translatedFormat('d M Y')];
                 }
                 if ($ppdbSchedule->tgl_analisis_mulai) {
                     $jadwalItems[] = ['icon' => '🔍', 'color' => '#f59e0b', 'title' => 'Verifikasi', 'date' => $ppdbSchedule->tgl_analisis_mulai->translatedFormat('d M') . ($ppdbSchedule->tgl_analisis_selesai ? ' - ' . $ppdbSchedule->tgl_analisis_selesai->translatedFormat('d M Y') : '')];

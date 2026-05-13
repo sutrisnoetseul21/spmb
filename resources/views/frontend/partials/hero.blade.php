@@ -10,7 +10,7 @@
             'image' => 'images/hero-bg.png',
             'welcome_text' => 'Selamat Datang',
             'main_title' => 'Sistem Penerimaan Murid Baru (SPMB)',
-            'subtitle' => 'Tahun ' . date('Y'),
+            'subtitle' => 'Tahun Pelajaran 2026/2027',
             'school_name' => (isset($currentSchool) && $currentSchool) ? $currentSchool->nama_sekolah : get_setting('site_name', 'SMP Negeri 3 Kedungreja')
         ]];
     }
@@ -28,8 +28,8 @@
                 <div class="hero-content-custom">
                     <p class="hero-welcome">{{ $slide['welcome_text'] ?? 'Selamat Datang' }}</p>
                     <h1 class="hero-main-title">{{ $slide['main_title'] ?? 'Sistem Penerimaan Murid Baru (SPMB)' }}</h1>
-                    <p class="hero-year">{{ $slide['subtitle'] ?? ('Tahun ' . date('Y')) }}</p>
                     <h2 class="hero-school-name">{{ $slide['school_name'] ?? 'SMP Negeri 3 Kedungreja' }}</h2>
+                    <p class="hero-year">{{ $slide['subtitle'] ?? 'Tahun Pelajaran 2026/2027' }}</p>
                     
                     <div class="hero-btns-custom">
                         <a href="{{ url(get_setting('home_hero_btn1_link', '/informasi')) }}" class="btn-custom btn-orange">
