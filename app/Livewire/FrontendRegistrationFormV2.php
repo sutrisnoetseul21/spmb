@@ -84,11 +84,17 @@ class FrontendRegistrationFormV2 extends Component
 
     public function updated($propertyName)
     {
-        if (str_starts_with($propertyName, 'data.grade_data.')) {
+        if (str_starts_with($propertyName, 'data.grade_data.') || str_starts_with($propertyName, 'data.achievements_data.')) {
             $mtk = (float)($this->data['grade_data']['nilai_tka_mtk'] ?? 0);
             $bindo = (float)($this->data['grade_data']['nilai_tka_bindo'] ?? 0);
             $rapor = (float)($this->data['grade_data']['rata_rata_rapor'] ?? 0);
-            $prestasi = (float)($this->data['grade_data']['skor_prestasi'] ?? 0);
+            
+            // Calculate Skor Prestasi from achievements list
+            $prestasi = 0;
+            foreach ($this->data['achievements_data'] as $ach) {
+                $prestasi += (float)($ach['skor'] ?? 0);
+            }
+            $this->data['grade_data']['skor_prestasi'] = $prestasi;
             
             // Calculate TKA Average
             $tka = ($mtk + $bindo) / 2;
@@ -103,6 +109,24 @@ class FrontendRegistrationFormV2 extends Component
             
             $this->data['grade_data']['skor_akhir'] = round($skorRapor + $skorTka + $prestasi, 2);
         }
+    }
+
+    public function addAchievement()
+    {
+        $this->data['achievements_data'][] = [
+            'nama_lomba' => '',
+            'tingkat' => 'Kabupaten',
+            'tahun' => date('Y'),
+            'peringkat' => 'Juara 1',
+            'skor' => 0
+        ];
+    }
+
+    public function removeAchievement($index)
+    {
+        unset($this->data['achievements_data'][$index]);
+        $this->data['achievements_data'] = array_values($this->data['achievements_data']);
+        $this->updated('data.achievements_data');
     }
 
     public function saveSection(string $section)
@@ -172,6 +196,14 @@ class FrontendRegistrationFormV2 extends Component
                     $gradeData = $this->data['grade_data'];
                     unset($gradeData['id'], $gradeData['student_id'], $gradeData['created_at'], $gradeData['updated_at']);
                     $student->grade()->updateOrCreate(['student_id' => $student->id], $gradeData);
+                }
+                
+                // Save Achievements
+                $student->achievements()->delete();
+                foreach ($this->data['achievements_data'] as $ach) {
+                    $achData = $ach;
+                    unset($achData['id'], $achData['student_id'], $achData['created_at'], $achData['updated_at']);
+                    $student->achievements()->create($achData);
                 }
             } elseif ($section === 'kip') {
                 $student->update([

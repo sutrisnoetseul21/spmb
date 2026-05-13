@@ -37,27 +37,79 @@
         </div>
     </div>
 
-    {{-- Prestasi List (View Only) --}}
-    @if(!empty($data['achievements_data']))
+    {{-- Prestasi List (Editable) --}}
     <div class="rounded-[1.5rem] border border-slate-200 bg-slate-50/60 p-5">
-        <h4 class="text-xs font-extrabold text-slate-500 uppercase tracking-widest mb-4">Data Prestasi ({{ count($data['achievements_data']) }})</h4>
-        <div class="space-y-3">
-            @foreach($data['achievements_data'] as $ach)
-            <div class="flex items-center justify-between bg-white rounded-xl border border-slate-200 p-4">
-                <div>
-                    <p class="text-sm font-black text-slate-900">{{ $ach['nama_lomba'] ?? '-' }}</p>
-                    <p class="text-[10px] font-bold text-slate-400 uppercase mt-0.5">{{ $ach['tingkat'] ?? '-' }} • {{ $ach['tahun'] ?? '-' }} • {{ $ach['peringkat'] ?? '-' }}</p>
-                </div>
-                <span class="text-sm font-black text-blue-600">+{{ $ach['skor'] ?? 0 }}</span>
+        <div class="flex items-center justify-between mb-6">
+            <div>
+                <h4 class="text-xs font-extrabold text-slate-500 uppercase tracking-widest">Daftar Prestasi</h4>
+                <p class="text-[10px] font-bold text-slate-400 uppercase mt-1">Total: {{ count($data['achievements_data']) }} data</p>
             </div>
-            @endforeach
+            @if(!$readonly)
+            <button type="button" wire:click="addAchievement" class="inline-flex items-center gap-2 rounded-xl bg-blue-50 px-4 py-2 text-[10px] font-black uppercase tracking-widest text-blue-600 transition hover:bg-blue-600 hover:text-white">
+                <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M12 4v16m8-8H4"></path></svg>
+                Tambah Prestasi
+            </button>
+            @endif
+        </div>
+
+        <div class="space-y-4">
+            @forelse($data['achievements_data'] as $index => $ach)
+            <div class="group relative rounded-2xl border border-slate-200 bg-white p-5 transition-all hover:border-blue-200 hover:shadow-md">
+                <div class="grid grid-cols-1 gap-4 lg:grid-cols-12">
+                    <div class="lg:col-span-4">
+                        <label class="{{ $lb }}">Nama Lomba / Prestasi</label>
+                        <input type="text" wire:model="data.achievements_data.{{ $index }}.nama_lomba" @disabled($readonly) class="{{ $ic }}" placeholder="Contoh: Juara 1 Lomba Matematika">
+                    </div>
+                    <div class="lg:col-span-2">
+                        <label class="{{ $lb }}">Tingkat</label>
+                        <select wire:model="data.achievements_data.{{ $index }}.tingkat" @disabled($readonly) class="{{ $ic }}">
+                            <option value="Sekolah">Sekolah</option>
+                            <option value="Kecamatan">Kecamatan</option>
+                            <option value="Kabupaten">Kabupaten</option>
+                            <option value="Provinsi">Provinsi</option>
+                            <option value="Nasional">Nasional</option>
+                            <option value="Internasional">Internasional</option>
+                        </select>
+                    </div>
+                    <div class="lg:col-span-2">
+                        <label class="{{ $lb }}">Peringkat</label>
+                        <select wire:model="data.achievements_data.{{ $index }}.peringkat" @disabled($readonly) class="{{ $ic }}">
+                            <option value="Juara 1">Juara 1</option>
+                            <option value="Juara 2">Juara 2</option>
+                            <option value="Juara 3">Juara 3</option>
+                            <option value="Harapan">Harapan</option>
+                            <option value="Peserta">Peserta</option>
+                        </select>
+                    </div>
+                    <div class="lg:col-span-2">
+                        <label class="{{ $lb }}">Tahun</label>
+                        <input type="number" wire:model="data.achievements_data.{{ $index }}.tahun" @disabled($readonly) class="{{ $ic }}">
+                    </div>
+                    <div class="lg:col-span-2">
+                        <label class="{{ $lb }}">Skor</label>
+                        <input type="number" step="0.01" wire:model.live.blur="data.achievements_data.{{ $index }}.skor" @disabled($readonly) class="{{ $ic }} border-blue-100 bg-blue-50 text-blue-600 focus:border-blue-600 focus:ring-blue-600/5">
+                    </div>
+                </div>
+
+                @if(!$readonly)
+                <button type="button" 
+                        wire:click="removeAchievement({{ $index }})" 
+                        class="absolute -right-2 -top-2 flex h-8 w-8 items-center justify-center rounded-full border border-rose-100 bg-white text-rose-500 opacity-0 shadow-lg transition-all hover:bg-rose-500 hover:text-white group-hover:opacity-100">
+                    <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+                @endif
+            </div>
+            @empty
+            <div class="rounded-2xl border-2 border-dashed border-slate-200 bg-white/50 p-12 text-center transition-all hover:bg-white">
+                <div class="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-slate-50 text-slate-300">
+                    <svg class="h-8 w-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"></path></svg>
+                </div>
+                <h5 class="text-sm font-black text-slate-800">Belum Ada Prestasi</h5>
+                <p class="mt-1 text-xs font-bold text-slate-400">Klik tombol di atas untuk menambahkan data prestasi siswa.</p>
+            </div>
+            @endforelse
         </div>
     </div>
-    @else
-    <div class="rounded-[1.5rem] border-2 border-dashed border-slate-200 p-8 text-center">
-        <p class="text-sm font-bold text-slate-400">Tidak ada data prestasi.</p>
-    </div>
-    @endif
 
     @if(!$readonly)
         <div class="flex justify-end border-t border-slate-100 pt-6">
