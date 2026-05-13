@@ -76,7 +76,16 @@
                             <div class="flex items-center gap-4">
                                 <div class="w-2 h-2 rounded-full bg-white animate-pulse"></div>
                                 <span class="text-xs font-black uppercase tracking-widest text-white/80">Status Saat Ini:</span>
-                                <span class="text-xs font-black uppercase tracking-widest bg-white/20 px-4 py-1.5 rounded-full border border-white/30 backdrop-blur-sm">{{ $student->status_seleksi }}</span>
+                                <span class="text-xs font-black uppercase tracking-widest bg-white/20 px-4 py-1.5 rounded-full border border-white/30 backdrop-blur-sm">
+                                    {{ [
+                                        'draft' => 'Draft / Belum Verifikasi',
+                                        'verified' => 'Terverifikasi',
+                                        'accepted' => 'Diterima',
+                                        'rejected' => 'Ditolak',
+                                        'reserve' => 'Cadangan',
+                                        'withdrawn' => 'Dicabut'
+                                    ][$student->status_seleksi] ?? $student->status_seleksi }}
+                                </span>
                             </div>
                             <button wire:click="setMenu('status')" class="text-[10px] font-black uppercase tracking-[0.2em] text-white hover:text-blue-50 transition-colors">Detail Status &rarr;</button>
                         </div>
@@ -153,12 +162,53 @@
                                 </div>
                                 <div class="font-bold text-emerald-900 uppercase tracking-widest text-xs">Status: Pendaftaran Sudah Terverifikasi</div>
                             </div>
-                        @elseif($student->status_seleksi === 'withdrawn')
-                            <div class="flex items-center gap-4 p-6 bg-rose-50 rounded-2xl border border-rose-200">
-                                <div class="w-12 h-12 bg-white rounded-xl flex items-center justify-center text-rose-600 border border-rose-200">
-                                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M6 18L18 6M6 6l12 12"/></svg>
+                        @elseif($student->status_seleksi === 'accepted')
+                            <div class="p-8 bg-gradient-to-br from-emerald-500 to-teal-600 rounded-[2rem] text-white shadow-xl shadow-emerald-200 relative overflow-hidden">
+                                <!-- Decoration -->
+                                <div class="absolute top-0 right-0 -mr-8 -mt-8 w-32 h-32 bg-white/20 rounded-full blur-3xl"></div>
+                                <div class="absolute bottom-0 left-0 -ml-8 -mb-8 w-24 h-24 bg-emerald-400/30 rounded-full blur-2xl"></div>
+                                
+                                <div class="relative z-10 flex flex-col items-center text-center">
+                                    <div class="w-20 h-20 bg-white/20 backdrop-blur-md rounded-3xl flex items-center justify-center mb-6 border border-white/30">
+                                        <svg class="w-10 h-10 text-white" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg>
+                                    </div>
+                                    <h3 class="text-2xl font-black uppercase tracking-widest mb-2">SELAMAT!</h3>
+                                    <p class="text-emerald-50 font-extrabold text-sm leading-relaxed mb-4">
+                                        Anda dinyatakan <span class="bg-white text-emerald-600 px-2 py-0.5 rounded">LULUS SELEKSI</span> dan diterima sebagai siswa baru.
+                                    </p>
+                                    <div class="w-full h-px bg-white/20 mb-4"></div>
+                                    <p class="text-[10px] font-black uppercase tracking-[0.2em] text-emerald-100">Silakan lakukan pendaftaran ulang sesuai jadwal.</p>
                                 </div>
-                                <div class="font-bold text-rose-900 uppercase tracking-widest text-xs">Status: Berkas Telah Dicabut</div>
+                            </div>
+                        @elseif($student->status_seleksi === 'rejected')
+                            <div class="flex items-center gap-4 p-6 bg-rose-50 rounded-2xl border border-rose-200">
+                                <div class="w-12 h-12 bg-rose-500 rounded-xl flex items-center justify-center text-white shadow-lg shadow-rose-500/30">
+                                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path d="M6 18L18 6M6 6l12 12"/></svg>
+                                </div>
+                                <div>
+                                    <div class="font-black text-rose-900 uppercase tracking-widest text-xs">Status: Tidak Diterima</div>
+                                    <p class="text-rose-700 text-[10px] font-bold mt-1">Mohon maaf, Anda dinyatakan tidak lulus seleksi kali ini.</p>
+                                </div>
+                            </div>
+                        @elseif($student->status_seleksi === 'reserve')
+                            <div class="flex items-center gap-4 p-6 bg-blue-50 rounded-2xl border border-blue-200">
+                                <div class="w-12 h-12 bg-blue-500 rounded-xl flex items-center justify-center text-white shadow-lg shadow-blue-500/30">
+                                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                                </div>
+                                <div>
+                                    <div class="font-black text-blue-900 uppercase tracking-widest text-xs">Status: Cadangan</div>
+                                    <p class="text-blue-700 text-[10px] font-bold mt-1">Anda masuk dalam daftar cadangan. Pantau terus informasi selanjutnya.</p>
+                                </div>
+                            </div>
+                        @elseif($student->status_seleksi === 'withdrawn')
+                            <div class="flex items-center gap-4 p-6 bg-slate-50 rounded-2xl border border-slate-200">
+                                <div class="w-12 h-12 bg-slate-400 rounded-xl flex items-center justify-center text-white shadow-lg shadow-slate-400/30">
+                                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path d="M6 18L18 6M6 6l12 12"/></svg>
+                                </div>
+                                <div>
+                                    <div class="font-black text-slate-900 uppercase tracking-widest text-xs">Status: Berkas Dicabut</div>
+                                    <p class="text-slate-600 text-[10px] font-bold mt-1">Anda telah mencabut berkas pendaftaran.</p>
+                                </div>
                             </div>
                         @endif
                     </div>
