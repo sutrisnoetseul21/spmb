@@ -128,26 +128,26 @@
                 'nullable', 
                 'numeric', 
                 'digits:10', 
-                \Illuminate\Validation\Rule::unique('distance_measurements', 'nisn')->ignore($this->measurement_id)
+                \Illuminate\Validation\Rule::unique('distance_measurements', 'nisn')->ignore($this->measurement_id),
             ],
             'nik' => [
                 'required', 
                 'numeric', 
                 'digits:16', 
-                \Illuminate\Validation\Rule::unique('distance_measurements', 'nik')->ignore($this->measurement_id)
+                \Illuminate\Validation\Rule::unique('distance_measurements', 'nik')->ignore($this->measurement_id),
             ],
             'jarak_meter' => 'required|numeric|min:0',
             'school_of_origin_id' => 'required',
             'bukti_jarak' => ($this->measurement_id ? 'nullable|' : 'required|') . 'file|mimes:jpg,jpeg,png,pdf|max:2048',
         ];
     }
- 
+
     protected $messages = [
         'nama_siswa.required' => 'Nama lengkap wajib diisi.',
         'nisn.digits' => 'NISN harus 10 digit angka.',
-        'nisn.unique' => 'NISN ini sudah terdaftar di data ukur jarak.',
+        'nisn.unique' => 'NISN ini sudah ada di data ukur jarak.',
         'nik.required' => 'NIK wajib diisi.',
-        'nik.unique' => 'NIK ini sudah terdaftar di data ukur jarak.',
+        'nik.unique' => 'NIK ini sudah ada di data ukur jarak.',
         'school_of_origin_id.required' => 'Sekolah Asal wajib diisi.',
         'nik.digits' => 'NIK harus 16 digit angka.',
         'jarak_meter.required' => 'Jarak ke sekolah wajib diisi.',
@@ -177,6 +177,25 @@
     public function confirmSave()
     {
         $this->validate();
+
+        // TRIPLE CHECK: Sinkronisasi dengan data pendaftar (Student)
+        $existingStudent = \App\Models\Student::where('nik', $this->nik)
+            ->orWhere('nisn', $this->nisn)
+            ->first();
+
+        if ($existingStudent) {
+            // Jika siswa sudah ada di daftar pendaftaran, NIK, NISN, Nama, dan Asal Sekolah HARUS cocok semua
+            $isMismatch = (trim($existingStudent->nik) !== trim($this->nik)) || 
+                          (trim($existingStudent->nisn) !== trim($this->nisn)) || 
+                          (strtoupper(trim($existingStudent->nama_lengkap)) !== strtoupper(trim($this->nama_siswa))) ||
+                          ((int)$existingStudent->school_of_origin_id !== (int)$this->school_of_origin_id);
+
+            if ($isMismatch) {
+                session()->flash('error', 'Data tidak sinkron dengan data Pendaftaran! NIK, NISN, Nama Lengkap, dan Asal Sekolah harus sama persis dengan data siswa yang sudah terdaftar di sistem.');
+                return;
+            }
+        }
+
         $this->showConfirmModal = true;
     }
  

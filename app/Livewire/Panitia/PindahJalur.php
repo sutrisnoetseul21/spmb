@@ -183,7 +183,15 @@ class PindahJalur extends Component
             if ($newPath->dasar_seleksi === 'jarak' && !$finalDistanceId) {
                 if ($this->inputDistanceMode === 'search') {
                     $finalDistanceId = $this->selectedDistanceId;
-                    DistanceMeasurement::where('id', $finalDistanceId)->update(['is_used' => true]);
+                    $measurement = DistanceMeasurement::find($finalDistanceId);
+                    
+                    if ($measurement) {
+                        $measurement->update(['is_used' => true]);
+                        // Sinkronisasi jarak ke data periodik siswa
+                        if ($student->periodic) {
+                            $student->periodic->update(['jarak_sekolah_meter' => $measurement->jarak_meter]);
+                        }
+                    }
                 } elseif ($this->inputDistanceMode === 'manual') {
                     do {
                         $code = strtoupper(\Illuminate\Support\Str::random(6));

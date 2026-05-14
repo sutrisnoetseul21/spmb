@@ -354,23 +354,49 @@
                             </div>
 
                             <div class="space-y-2">
-                                <label class="block text-[11px] font-black text-slate-500 uppercase tracking-widest ml-1">Unggah Bukti Jarak <span class="text-rose-500">*</span></label>
-                                <div class="relative" 
-                                    x-data="{ isUploading: false, progress: 0 }" 
-                                    x-on:livewire-upload-start="isUploading = true" 
-                                    x-on:livewire-upload-finish="isUploading = false" 
-                                    x-on:livewire-upload-error="isUploading = false" 
-                                    x-on:livewire-upload-progress="progress = $event.detail.progress">
+                                <div class="flex items-center justify-between ml-1">
+                                    <label class="block text-[11px] font-black text-slate-500 uppercase tracking-widest">Unggah Bukti Jarak <span class="text-rose-500">*</span></label>
+                                    <a href="https://www.google.com/maps" target="_blank" class="inline-flex items-center gap-1.5 px-3 py-1 bg-blue-50 text-blue-600 rounded-lg text-[9px] font-black uppercase tracking-widest border border-blue-100 hover:bg-blue-600 hover:text-white transition-all active:scale-95 shadow-sm">
+                                        <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z"/></svg>
+                                        Buka Google Maps
+                                    </a>
+                                </div>
+                                    <div class="relative" 
+                                        x-data="{ isUploading: false, progress: 0 }" 
+                                        x-on:livewire-upload-start="isUploading = true" 
+                                        x-on:livewire-upload-finish="isUploading = false" 
+                                        x-on:livewire-upload-error="isUploading = false" 
+                                        x-on:livewire-upload-progress="progress = $event.detail.progress"
+                                        x-on:paste.window="
+                                            if ($wire.viewMode !== 'form') return;
+                                            const items = $event.clipboardData.items;
+                                            for (let i = 0; i < items.length; i++) {
+                                                if (items[i].type.indexOf('image') !== -1) {
+                                                    const blob = items[i].getAsFile();
+                                                    const file = new File([blob], 'screenshot_' + new Date().getTime() + '.png', { type: blob.type });
+                                                    @this.upload('bukti_jarak', file);
+                                                }
+                                            }
+                                        ">
                                     
                                     <div class="flex items-center justify-center w-full">
                                         <label class="flex flex-col items-center justify-center w-full h-48 border-4 border-slate-100 border-dashed rounded-[2.5rem] cursor-pointer bg-slate-50/50 hover:bg-white hover:border-blue-400 transition-all group relative overflow-hidden">
                                             <div class="flex flex-col items-center justify-center pt-5 pb-6 text-center px-6">
                                                 @if ($bukti_jarak)
-                                                    <div class="w-16 h-16 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center mb-4 shadow-sm border border-emerald-50">
-                                                        <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg>
-                                                    </div>
-                                                    <p class="text-xs font-black text-slate-800 uppercase tracking-widest line-clamp-1">{{ $bukti_jarak->getClientOriginalName() }}</p>
-                                                    <p class="text-[10px] text-slate-400 font-black mt-1 uppercase tracking-widest">Siap diunggah</p>
+                                                    @if (str_starts_with($bukti_jarak->getMimeType(), 'image/'))
+                                                        <div class="relative group/preview">
+                                                            <img src="{{ $bukti_jarak->temporaryUrl() }}" class="w-32 h-32 object-cover rounded-2xl mb-3 shadow-lg border-4 border-white ring-1 ring-slate-200 transition-transform group-hover/preview:scale-105">
+                                                            <div class="absolute -top-2 -right-2 bg-emerald-500 text-white p-1 rounded-full shadow-lg">
+                                                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg>
+                                                            </div>
+                                                        </div>
+                                                    @else
+                                                        <div class="w-16 h-16 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center mb-4 shadow-sm border border-emerald-50">
+                                                            <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg>
+                                                        </div>
+                                                    @endif
+                                                    <p class="text-[10px] font-black text-slate-800 uppercase tracking-widest line-clamp-1 max-w-[150px]">{{ $bukti_jarak->getClientOriginalName() }}</p>
+                                                    <p class="text-[9px] text-emerald-600 font-black mt-0.5 uppercase tracking-widest">Siap diunggah</p>
                                                 @else
                                                     <div class="w-16 h-16 rounded-2xl bg-white flex items-center justify-center text-slate-300 mb-4 shadow-sm border border-slate-100 group-hover:text-blue-500 group-hover:scale-110 transition-all">
                                                         <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/></svg>

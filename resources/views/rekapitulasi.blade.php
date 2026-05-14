@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Statistik Pendaftaran - {{ (isset($currentSchool) && $currentSchool) ? $currentSchool->nama_sekolah : get_setting('site_name', 'SPMB') }}</title>
+    <title>JURNAL SPMB {{ (isset($currentSchool) && $currentSchool) ? $currentSchool->nama_sekolah : get_setting('site_name', 'SPMB') }} - {{ date('Y') }}</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -88,14 +88,14 @@
     @include('frontend.partials.header')
 
     <div class="page-header-rekap">
-        <h1>Statistik Pendaftaran</h1>
+        <h1>JURNAL SPMB<br>{{ (isset($currentSchool) && $currentSchool) ? $currentSchool->nama_sekolah : get_setting('site_name', 'SPMB') }}</h1>
         <p>Pantau daya tampung dan sebaran pendaftar secara real-time</p>
     </div>
 
     <div class="page-content">
         <!-- Main Statistics Card -->
         <div class="main-card">
-            <h1 class="main-card-title">📊 Statistik Pendaftaran & Persaingan {{ (isset($currentSchool) && $currentSchool) ? $currentSchool->nama_sekolah : get_setting('site_name', 'SPMB') }} {{ date('Y') }}</h1>
+            <h1 class="main-card-title">📊 JURNAL SPMB & Persaingan {{ (isset($currentSchool) && $currentSchool) ? $currentSchool->nama_sekolah : get_setting('site_name', 'SPMB') }} {{ date('Y') }}</h1>
             <div class="main-card-line"></div>
 
             <!-- Stat Cards -->

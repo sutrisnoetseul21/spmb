@@ -24,7 +24,7 @@
                 Informasi
             </a>
             <a href="{{ public_url('/rekapitulasi') }}" class="nav-item {{ request()->is('rekapitulasi*') ? 'active' : '' }}">
-                Statistik
+                Jurnal SPMB
             </a>
             @if(get_setting('enable_peringkat', true))
                 <a href="{{ public_url('/peringkat') }}" class="nav-item {{ request()->is('peringkat*') ? 'active' : '' }}">
