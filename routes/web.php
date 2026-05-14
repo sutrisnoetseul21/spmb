@@ -415,7 +415,7 @@ Route::middleware('school.resolve')->group(function () {
         })->name('backup.download')->middleware('role:superadmin|admin_sekolah');
 
         Route::get('/backup/export-excel', function () {
-            return Excel::download(new \App\Exports\ParticipantsExport, 'DATA_PESERTA_SPMB_' . date('Ymd_His') . '.xlsx');
+            return Excel::download(new \App\Exports\MasterBackupExport, 'MASTER_BACKUP_SPMB_' . date('Ymd_His') . '.xlsx');
         })->name('backup.excel')->middleware('role:superadmin|admin_sekolah');
     });
 

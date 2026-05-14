@@ -6,15 +6,29 @@ use App\Models\Student;
 use Maatwebsite\Excel\Concerns\FromCollection;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Concerns\WithMapping;
+use Maatwebsite\Excel\Concerns\WithTitle;
 
-class ParticipantsExport implements FromCollection, WithHeadings, WithMapping
+class ParticipantsExport implements FromCollection, WithHeadings, WithMapping, WithTitle
 {
+    protected $studentIds;
+
+    public function __construct(array $studentIds = null)
+    {
+        $this->studentIds = $studentIds;
+    }
+
     /**
     * @return \Illuminate\Support\Collection
     */
     public function collection()
     {
-        return Student::with(['admissionPath', 'parent', 'schoolOfOrigin'])->get();
+        $query = Student::with(['admissionPath', 'parent', 'schoolOfOrigin']);
+        
+        if ($this->studentIds !== null) {
+            $query->whereIn('id', $this->studentIds);
+        }
+        
+        return $query->get();
     }
 
     public function headings(): array
@@ -55,5 +69,10 @@ class ParticipantsExport implements FromCollection, WithHeadings, WithMapping
             $student->alamat,
             $student->status_pendaftaran,
         ];
+    }
+
+    public function title(): string
+    {
+        return 'Data Peserta';
     }
 }

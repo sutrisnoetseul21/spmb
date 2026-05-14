@@ -297,6 +297,26 @@
         $this->dispatch('notify', ['type' => 'success', 'message' => 'Sekolah baru berhasil ditambahkan!']);
     }
  
+    public function exportExcel()
+    {
+        $schoolInfoId = Auth::user()->school_info_id ?: \App\Models\SchoolInfo::first()?->id;
+        $query = DistanceMeasurement::query()
+            ->where('school_info_id', $schoolInfoId)
+            ->where(function($q) {
+                $q->where('nama_lengkap', 'like', '%' . $this->search . '%')
+                  ->orWhere('nik', 'like', '%' . $this->search . '%')
+                  ->orWhere('nisn', 'like', '%' . $this->search . '%')
+                  ->orWhere('registration_code', 'like', '%' . $this->search . '%');
+            });
+            
+        $ids = $query->pluck('id')->toArray();
+        
+        return \Maatwebsite\Excel\Facades\Excel::download(
+            new \App\Exports\DistanceMeasurementExport($ids),
+            'DATA_UKUR_JARAK_' . date('Ymd_His') . '.xlsx'
+        );
+    }
+ 
     public function render()
     {
         if ($this->viewMode === 'list') {

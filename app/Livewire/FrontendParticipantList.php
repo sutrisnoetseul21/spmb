@@ -467,6 +467,17 @@ class FrontendParticipantList extends Component
         return $rapor + $tka;
     }
 
+    public function exportExcel()
+    {
+        $query = $this->getParticipantsQuery();
+        $ids = $query->pluck('students.id')->toArray();
+        
+        return \Maatwebsite\Excel\Facades\Excel::download(
+            new \App\Exports\ParticipantsExport($ids),
+            'DATA_PESERTA_' . strtoupper($this->currentTab) . '_' . date('Ymd_His') . '.xlsx'
+        );
+    }
+
     protected function getParticipantsQuery(): Builder
     {
         $schoolId = auth()->user()->school_info_id ?: \App\Models\SchoolInfo::first()?->id;

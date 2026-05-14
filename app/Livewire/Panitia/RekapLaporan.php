@@ -60,7 +60,7 @@ class RekapLaporan extends Component
             ->all();
     }
 
-    public function render()
+    public function getReportData()
     {
         $user = auth()->user();
         $schoolId = $user->school_info_id;
@@ -236,13 +236,33 @@ class RekapLaporan extends Component
             ];
         }
 
-        return view('livewire.panitia.rekap-laporan', [
+        return [
             'summary' => $summary,
             'paths' => $paths,
             'pathRecaps' => $pathRecaps,
             'dailyStats' => $dailyStats,
             'distributionStats' => $distributionStats,
             'availableDates' => $this->getAvailableDateOptions(),
-        ]);
+        ];
+    }
+
+    public function exportExcel()
+    {
+        $data = $this->getReportData();
+        return \Maatwebsite\Excel\Facades\Excel::download(
+            new \App\Exports\RekapLaporanExport(
+                $data['summary'], 
+                $data['paths'], 
+                $data['pathRecaps'], 
+                $data['dailyStats'], 
+                $data['distributionStats']
+            ),
+            'REKAP_LAPORAN_SPMB_' . date('Ymd_His') . '.xlsx'
+        );
+    }
+
+    public function render()
+    {
+        return view('livewire.panitia.rekap-laporan', $this->getReportData());
     }
 }
