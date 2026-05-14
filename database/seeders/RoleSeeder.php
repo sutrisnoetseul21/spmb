@@ -25,14 +25,14 @@ class RoleSeeder extends Seeder
         }
 
         // Pastikan ada satu superadmin untuk testing
-        $user = User::where('email', 'admin@example.com')->first();
+        $user = User::where('email', 'admin@haflaitsolution.my.id')->first();
         if ($user) {
             $user->assignRole('superadmin');
         } else {
             $admin = User::create([
                 'name' => 'Super Admin',
-                'email' => 'admin@admin.com',
-                'password' => bcrypt('password'),
+                'email' => 'admin@haflaitsolution.my.id',
+                'password' => bcrypt('Spmb@2026'),
             ]);
             $admin->assignRole('superadmin');
         }

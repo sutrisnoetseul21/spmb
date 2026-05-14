@@ -212,6 +212,15 @@ class VerifikasiPengumuman extends Component
         }
     }
 
+    public function exportExcel()
+    {
+        $filename = 'Laporan_' . ucfirst($this->activeTab) . '_' . date('Y-m-d_His') . '.xlsx';
+        return \Maatwebsite\Excel\Facades\Excel::download(
+            new \App\Exports\VerificationExport($this->search, $this->pathFilter, $this->activeTab), 
+            $filename
+        );
+    }
+
     private function checkQuotaAvailable($pathId, $additionalCount = 1)
     {
         $path = AdmissionPath::findOrFail($pathId);

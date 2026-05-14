@@ -94,6 +94,14 @@
                     @endforeach
                 </select>
 
+                <button 
+                    wire:click="exportExcel"
+                    class="w-full md:w-auto px-5 py-3 bg-white border-2 border-slate-200 text-emerald-600 hover:border-emerald-500 hover:bg-emerald-50 rounded-2xl font-bold text-xs transition-all flex items-center justify-center gap-2 shadow-sm"
+                >
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3"/></svg>
+                    Excel
+                </button>
+
                 @if($activeTab === 'verifikasi')
                     <button 
                         wire:click="confirmAction(null, 'bulk')"
