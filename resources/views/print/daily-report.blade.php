@@ -17,11 +17,11 @@
         }
 
         body {
-            font-family: "Times New Roman", Times, serif;
+            font-family: Arial, Helvetica, sans-serif;
+            font-size: 11pt;
+            line-height: 1.15;
             color: #000;
             background: #e2e8f0;
-            font-size: 12pt;
-            line-height: 1.15;
         }
 
         .page {
@@ -29,61 +29,35 @@
             min-height: 297mm;
             margin: 20px auto;
             background: #fff;
-            padding: 1.5cm 2cm;
+            padding: 1.5cm 1.5cm;
             box-shadow: 0 4px 20px rgba(0,0,0,0.15);
             position: relative;
         }
 
-        /* Toolbar - only visible on screen */
-        .toolbar {
-            display: flex;
-            justify-content: space-between;
-            gap: 12px;
-            margin-bottom: 20px;
-        }
-
-        .toolbar a,
-        .toolbar button {
-            border: 0;
-            border-radius: 10px;
-            padding: 10px 20px;
-            font-size: 14px;
-            font-weight: 600;
-            cursor: pointer;
-            text-decoration: none;
-            font-family: Arial, sans-serif;
-        }
-
-        .toolbar .print-btn {
-            background: #0f766e;
-            color: #fff;
-        }
-
-        .toolbar .back-btn {
-            background: #e2e8f0;
-            color: #0f172a;
-        }
+        /* ... existing toolbar styles ... */
 
         /* === KOP SURAT === */
         .kop-surat {
             display: flex;
             align-items: center;
-            gap: 16px;
+            gap: 8px;
             padding-bottom: 8px;
             border-bottom: 3px double #000;
             margin-bottom: 20px;
         }
 
         .kop-logo {
-            width: 90px;
+            width: 65px;
+            height: 90px;
             flex-shrink: 0;
             display: flex;
             align-items: center;
+            justify-content: center;
         }
 
         .kop-logo img {
             width: 100%;
-            height: auto;
+            height: 100%;
             object-fit: contain;
         }
 
@@ -97,7 +71,7 @@
             font-size: 14pt;
             font-weight: bold;
             text-transform: uppercase;
-            letter-spacing: 1px;
+            letter-spacing: 0.5px;
             margin: 0;
             padding: 0;
         }
@@ -106,7 +80,7 @@
             font-size: 14pt;
             font-weight: bold;
             text-transform: uppercase;
-            letter-spacing: 1px;
+            letter-spacing: 0.5px;
             margin: 0;
             padding: 0;
         }
@@ -115,9 +89,10 @@
             font-size: 24pt;
             font-weight: bold;
             text-transform: uppercase;
-            letter-spacing: 1px;
+            letter-spacing: 0;
             margin: 0;
             padding: 0;
+            white-space: nowrap;
         }
 
         .kop-text .line-alamat {

@@ -7,10 +7,7 @@
     <style>
         @page {
             size: A4 portrait;
-            margin-top: 1.5cm;
-            margin-bottom: 1.5cm;
-            margin-left: 2cm;
-            margin-right: 2cm;
+            margin: 1.5cm 2cm;
         }
 
         body {
@@ -33,26 +30,56 @@
             box-sizing: border-box;
         }
 
-        /* Kop Surat Styles (Override or add for partial) */
+        /* === KOP SURAT === */
         .kop-surat {
             display: flex;
             align-items: center;
-            border-bottom: 3px solid #000;
-            padding-bottom: 10px;
+            gap: 8px;
+            padding-bottom: 8px;
+            border-bottom: 3px double #000;
             margin-bottom: 20px;
         }
-        .kop-logo img {
-            width: 80px;
-            height: auto;
-            margin-right: 20px;
+
+        .kop-logo {
+            width: 65px;
+            height: 90px;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
         }
+
+        .kop-logo img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
         .kop-text {
             flex: 1;
             text-align: center;
+            line-height: 1.15;
         }
-        .kop-text .line1, .kop-text .line2 { font-size: 14pt; font-weight: bold; }
-        .kop-text .line3 { font-size: 18pt; font-weight: bold; margin: 5px 0; }
-        .kop-text .line-alamat { font-size: 9pt; font-style: italic; }
+
+        .kop-text .line1, .kop-text .line2 {
+            font-size: 14pt;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .kop-text .line3 {
+            font-size: 24pt;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 0;
+            white-space: nowrap;
+        }
+
+        .kop-text .line-alamat {
+            font-size: 9pt;
+            font-family: Arial, sans-serif;
+        }
 
         .judul-halaman {
             text-align: center;

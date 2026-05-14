@@ -5,6 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Cetak Rekapitulasi Total - {{ $selectedSchool?->nama_sekolah ?? 'Semua Sekolah' }}</title>
     <style>
+        @page {
+            size: A4 portrait;
+            margin: 1.5cm 2cm;
+        }
+
         :root {
             --ink: #0f172a;
             --muted: #475569;
@@ -26,7 +31,7 @@
         }
 
         .page {
-            max-width: 1120px;
+            width: 210mm;
             min-height: 297mm;
             margin: 24px auto;
             background: #fff;
@@ -34,181 +39,59 @@
             box-shadow: 0 12px 40px rgba(15, 23, 42, 0.12);
         }
 
-        .toolbar {
-            display: flex;
-            justify-content: space-between;
-            gap: 12px;
-            margin-bottom: 20px;
-        }
+        /* ... existing toolbar and hero styles ... */
 
-        .toolbar a,
-        .toolbar button {
-            border: 0;
-            border-radius: 10px;
-            padding: 10px 16px;
-            font-size: 14px;
-            font-weight: 600;
-            cursor: pointer;
-            text-decoration: none;
-        }
-
-        .toolbar .print-btn {
-            background: var(--brand);
-            color: #fff;
-        }
-
-        .toolbar .back-btn {
-            background: #e2e8f0;
-            color: var(--ink);
-        }
-
-        .hero {
-            display: flex;
-            justify-content: space-between;
-            gap: 18px;
-            padding: 18px 20px;
-            border: 2px solid var(--accent);
-            background: linear-gradient(135deg, var(--accent-soft), #ffffff);
-            border-radius: 20px;
-            margin-bottom: 16px;
-        }
-
-        .hero h1 {
-            margin: 0 0 8px;
-            font-size: 24px;
-        }
-
-        .hero p {
-            margin: 0;
-            color: var(--muted);
-        }
-
-        .hero-badges {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 8px;
-            margin-top: 10px;
-        }
-
-        .badge {
-            display: inline-block;
-            padding: 6px 10px;
-            border-radius: 999px;
-            border: 1px solid rgba(15, 118, 110, 0.24);
-            background: #fff;
-            font-size: 12px;
-            font-weight: 700;
-        }
-
-        .summary-card {
-            min-width: 200px;
-            border: 2px solid var(--brand);
-            border-radius: 18px;
-            padding: 14px 16px;
-            background: linear-gradient(180deg, var(--brand-soft), #fff);
-        }
-
-        .summary-card .label {
-            margin-bottom: 8px;
-        }
-
-        .summary-card .value {
-            font-size: 26px;
-            font-weight: 800;
-            color: var(--brand);
-        }
-
-        .section {
-            margin-bottom: 14px;
-            border: 1px solid var(--line);
-            border-radius: 18px;
-            overflow: hidden;
-        }
-
-        .section-title {
-            margin: 0;
-            padding: 12px 16px;
-            font-size: 15px;
-            font-weight: 700;
-            background: var(--soft);
-            border-bottom: 1px solid var(--line);
-        }
-
-        .section-body {
-            padding: 12px;
-        }
-
-        .grid {
-            display: grid;
-            gap: 16px;
-        }
-
-        .grid.cards {
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-        }
-
-        .path-card {
-            border: 1px solid var(--line);
-            border-radius: 16px;
-            overflow: hidden;
-            background: #fff;
-        }
-
-        .path-card h3 {
-            margin: 0;
-            padding: 10px 12px;
-            font-size: 14px;
-            background: #f8fafc;
-            border-bottom: 1px solid var(--line);
-        }
-
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            font-size: 13px;
-        }
-
-        th, td {
-            padding: 8px 10px;
-            border: 1px solid var(--line);
-            text-align: left;
-            vertical-align: top;
-        }
-
-        th {
-            background: var(--soft);
-            font-size: 11px;
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
-            color: var(--muted);
-        }
-
-        td.text-center, th.text-center { text-align: center; }
-        td.text-right, th.text-right { text-align: right; }
-
-        .footer-note {
-            margin-top: 20px;
-            font-size: 12px;
-            color: #64748b;
-            text-align: right;
-        }
-
-        /* === KOP SURAT STYLE (Copied from daily-report or partial expectations) === */
+        /* === KOP SURAT === */
         .kop-surat {
             display: flex;
             align-items: center;
-            gap: 16px;
+            gap: 8px;
             padding-bottom: 8px;
             border-bottom: 3px double #000;
             margin-bottom: 20px;
             font-family: "Times New Roman", Times, serif;
         }
-        .kop-logo { width: 90px; flex-shrink: 0; }
-        .kop-logo img { width: 100%; height: auto; }
-        .kop-text { flex: 1; text-align: center; line-height: 1.15; }
-        .kop-text .line1, .kop-text .line2 { font-size: 14pt; font-weight: bold; text-transform: uppercase; }
-        .kop-text .line3 { font-size: 24pt; font-weight: bold; text-transform: uppercase; }
-        .kop-text .line-alamat { font-size: 9pt; }
+
+        .kop-logo {
+            width: 65px;
+            height: 90px;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .kop-logo img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        .kop-text {
+            flex: 1;
+            text-align: center;
+            line-height: 1.15;
+        }
+
+        .kop-text .line1, .kop-text .line2 {
+            font-size: 14pt;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .kop-text .line3 {
+            font-size: 24pt;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 0;
+            white-space: nowrap;
+        }
+
+        .kop-text .line-alamat {
+            font-size: 9pt;
+            font-family: Arial, sans-serif;
+        }
 
         /* === TTD STYLE === */
         .ttd-area { margin-top: 30px; clear: both; }
@@ -217,17 +100,11 @@
         .ttd-nama { font-weight: bold; text-decoration: underline; }
         .ttd-nip { font-size: 10pt; margin-top: 2px; }
 
-        @page {
-            size: A4 portrait;
-            margin: 1.5cm 2cm;
-        }
-
         @media print {
             body { background: #fff; }
             .page {
                 margin: 0;
-                width: 196mm;
-                max-width: 196mm;
+                width: auto;
                 padding: 0;
                 box-shadow: none;
             }

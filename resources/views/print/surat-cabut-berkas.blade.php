@@ -55,7 +55,7 @@
         .kop-surat {
             display: flex;
             align-items: center;
-            gap: 16px;
+            gap: 8px;
             padding-bottom: 5px;
             border-bottom: 3px double #000;
             margin-bottom: 10px;
@@ -63,8 +63,8 @@
         }
 
         .kop-logo {
-            width: 85px;
-            height: 85px;
+            width: 65px;
+            height: 90px;
             flex-shrink: 0;
             display: flex;
             align-items: center;
@@ -94,7 +94,8 @@
             font-size: 24pt;
             font-weight: bold;
             text-transform: uppercase;
-            letter-spacing: 1px;
+            letter-spacing: 0;
+            white-space: nowrap;
         }
 
         .kop-text .line-alamat {

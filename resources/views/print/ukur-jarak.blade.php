@@ -7,7 +7,7 @@
     <style>
         @page {
             size: A4;
-            margin: 1.5cm 2cm 2cm 2cm;
+            margin: 1.5cm 2cm;
         }
 
         * {
@@ -68,15 +68,15 @@
         .kop-surat {
             display: flex;
             align-items: center;
-            gap: 16px;
+            gap: 8px;
             padding-bottom: 8px;
             border-bottom: 3px double #000;
             margin-bottom: 20px;
         }
 
         .kop-logo {
-            width: 70px; /* Diperkecil dari sebelumnya */
-            height: 70px;
+            width: 65px;
+            height: 90px;
             flex-shrink: 0;
             display: flex;
             align-items: center;
@@ -96,20 +96,23 @@
         }
 
         .kop-text .line1, .kop-text .line2 {
-            font-size: 11pt;
+            font-size: 14pt;
             font-weight: bold;
             text-transform: uppercase;
+            letter-spacing: 0.5px;
         }
 
         .kop-text .line3 {
-            font-size: 18pt;
+            font-size: 24pt;
             font-weight: bold;
             text-transform: uppercase;
+            letter-spacing: 0;
+            white-space: nowrap;
         }
 
         .kop-text .line-alamat {
             font-size: 9pt;
-            font-style: normal;
+            font-family: Arial, sans-serif;
         }
 
         /* === JUDUL === */
