@@ -40,9 +40,7 @@ class PengaturanSpmb extends Component
     public function mount()
     {
         if (auth()->check() && !auth()->user()->hasAnyRole(['superadmin', 'admin_sekolah'])) {
-            if (!(auth()->user()->dashboard_permissions['pengaturan_spmb'] ?? false)) {
-                $this->hasPermission = false;
-            }
+            $this->hasPermission = false;
         }
 
         $user = Auth::user();

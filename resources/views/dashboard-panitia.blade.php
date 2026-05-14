@@ -247,7 +247,7 @@
         @endif
 
         <!-- 10. Pengaturan SPMB -->
-        @if(Auth::user()->hasAnyRole(['superadmin', 'admin_sekolah']) || (isset(Auth::user()->dashboard_permissions['pengaturan_spmb']) && Auth::user()->dashboard_permissions['pengaturan_spmb']))
+        @if(Auth::user()->hasAnyRole(['superadmin', 'admin_sekolah']))
         <a href="{{ public_url('/pengaturan-spmb') }}" class="menu-card card-teal">
             <div class="menu-icon-wrapper">
                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">

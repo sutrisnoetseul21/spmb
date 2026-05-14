@@ -400,11 +400,11 @@ Route::middleware('school.resolve')->group(function () {
 
         Route::get('/pengaturan-spmb', function () {
             return view('panitia.pengaturan-spmb');
-        })->name('pengaturan-spmb');
+        })->name('pengaturan-spmb')->middleware('role:superadmin|admin_sekolah');
 
         Route::get('/pengaturan-aplikasi', function () {
             return view('panitia.pengaturan-aplikasi');
-        })->name('pengaturan-aplikasi');
+        })->name('pengaturan-aplikasi')->middleware('role:superadmin|admin_sekolah');
 
         Route::get('/backup/download', function (\Illuminate\Http\Request $request) {
             $path = $request->query('path');
