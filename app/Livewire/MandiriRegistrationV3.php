@@ -97,6 +97,13 @@ class MandiriRegistrationV3 extends Component
                 $this->regForm->no_pendaftaran = $this->autoNumberPrefix;
             }
         }
+
+        // Inisialisasi daftar berkas wajib (Siswa Mandiri)
+        $this->docForm->documents_data = [
+            ['jenis_dokumen' => 'KK', 'file_path' => null],
+            ['jenis_dokumen' => 'Akta', 'file_path' => null],
+            ['jenis_dokumen' => 'Ijazah', 'file_path' => null],
+        ];
     }
 
     // Logic Observers
@@ -112,9 +119,26 @@ class MandiriRegistrationV3 extends Component
     public function removeAchievement($index) { unset($this->academicForm->achievements_data[$index]); $this->academicForm->achievements_data = array_values($this->academicForm->achievements_data); $this->academicForm->calculateTotalScore(); }
     public function addBerkasJalur() { $this->docForm->berkas_pendukung_jalur[] = null; }
     public function removeBerkasJalur($index) { unset($this->docForm->berkas_pendukung_jalur[$index]); $this->docForm->berkas_pendukung_jalur = array_values($this->docForm->berkas_pendukung_jalur); if (empty($this->docForm->berkas_pendukung_jalur)) $this->docForm->berkas_pendukung_jalur = [null]; }
-    public function addDocument() { $this->docForm->documents_data[] = ['jenis_dokumen' => 'KK', 'file_path' => null]; }
+    public function toggleKip($status) 
+    { 
+        $this->docForm->punya_kip = $status; 
+        if (!$status) { 
+            $this->docForm->nomor_kip = null; 
+            $this->docForm->penerima_kip = false; 
+            // Hapus baris KIP jika ada
+            $this->docForm->documents_data = array_filter($this->docForm->documents_data, fn($d) => $d['jenis_dokumen'] !== 'KIP');
+            $this->docForm->documents_data = array_values($this->docForm->documents_data);
+        } else {
+            // Tambah baris KIP jika belum ada
+            $hasKip = false;
+            foreach($this->docForm->documents_data as $d) { if($d['jenis_dokumen'] === 'KIP') $hasKip = true; }
+            if (!$hasKip) {
+                $this->docForm->documents_data[] = ['jenis_dokumen' => 'KIP', 'file_path' => null];
+            }
+        }
+    }
+    public function addLainnya() { $this->docForm->documents_data[] = ['jenis_dokumen' => 'Lainnya', 'file_path' => null]; }
     public function removeDocument($index) { unset($this->docForm->documents_data[$index]); $this->docForm->documents_data = array_values($this->docForm->documents_data); }
-    public function toggleKip($status) { $this->docForm->punya_kip = $status; if (!$status) { $this->docForm->nomor_kip = null; $this->docForm->penerima_kip = false; } }
     public function addWelfare() { $this->docForm->welfares_data[] = ['jenis' => '01) PKH', 'nomor_kartu' => '', 'nama_di_kartu' => '']; }
     public function removeWelfare($index) { unset($this->docForm->welfares_data[$index]); $this->docForm->welfares_data = array_values($this->docForm->welfares_data); }
     public function copyParentToWali($type) { $this->parentForm->copyToWali($type); }
@@ -198,6 +222,28 @@ class MandiriRegistrationV3 extends Component
             $this->addressForm->validate();
         } elseif ($this->currentStep == 4) {
             $this->parentForm->validate();
+        } elseif ($this->currentStep == 7) {
+            $errors = [];
+            $uploadedTypes = [];
+            foreach ($this->docForm->documents_data as $doc) {
+                if ($doc['file_path']) $uploadedTypes[] = $doc['jenis_dokumen'];
+            }
+
+            // KK, Akta, Ijazah WAJIB untuk Siswa
+            if (!in_array('KK', $uploadedTypes)) $errors['KK'] = 'Kartu Keluarga wajib diunggah.';
+            if (!in_array('Akta', $uploadedTypes)) $errors['Akta'] = 'Akta Kelahiran wajib diunggah.';
+            if (!in_array('Ijazah', $uploadedTypes)) $errors['Ijazah'] = 'Ijazah / SKL wajib diunggah.';
+            
+            // KIP WAJIB jika punya KIP
+            if ($this->docForm->punya_kip && !in_array('KIP', $uploadedTypes)) {
+                $errors['KIP'] = 'Kartu KIP/PIP wajib diunggah.';
+            }
+
+            if (!empty($errors)) {
+                $msg = implode(' ', $errors);
+                $this->addError('docForm.documents_data', $msg);
+                throw \Illuminate\Validation\ValidationException::withMessages(['docForm.documents_data' => $msg]);
+            }
         }
     }
 

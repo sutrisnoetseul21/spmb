@@ -13,6 +13,9 @@
         <div style="font-size: 12pt; font-weight: bold; margin-top: 5px; text-transform: uppercase;">
             {{ $school->nama_sekolah ?? 'NAMA SEKOLAH' }}
         </div>
+        <div style="font-size: 11pt; font-weight: bold; margin-top: 2px;">
+            TAHUN PELAJARAN 2026/2027
+        </div>
     </div>
 
     <!-- DATA UTAMA -->
@@ -117,7 +120,7 @@
     </div>
 
     <div style="margin-top: 30px; font-size: 10pt; font-style: italic;">
-        * Bukti pendaftaran ini harap disimpan dan dibawa saat melakukan verifikasi berkas fisik di sekolah.
+        * Bukti Pendaftaran ini harap disimpan dan dibawa saat pengumuman SPMB
     </div>
 
     <!-- TTD (Page 2) -->

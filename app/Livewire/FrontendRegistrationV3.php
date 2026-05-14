@@ -98,6 +98,13 @@ class FrontendRegistrationV3 extends Component
         $this->isAutoNumbering = AppSetting::where('key', 'reg_no_auto')->first()?->value == '1';
         $this->autoNumberPrefix = AppSetting::where('key', 'reg_no_prefix')->first()?->value ?? '';
         $this->regForm->no_pendaftaran = $this->isAutoNumbering ? 'Otomatis (Sistem)' : $this->autoNumberPrefix;
+
+        // Inisialisasi daftar berkas wajib agar langsung tampil tanpa klik tambah
+        $this->docForm->documents_data = [
+            ['jenis_dokumen' => 'KK', 'file_path' => null],
+            ['jenis_dokumen' => 'Akta', 'file_path' => null],
+            ['jenis_dokumen' => 'Ijazah', 'file_path' => null],
+        ];
     }
 
     // Logic Observers
@@ -113,9 +120,26 @@ class FrontendRegistrationV3 extends Component
     public function removeAchievement($index) { unset($this->academicForm->achievements_data[$index]); $this->academicForm->achievements_data = array_values($this->academicForm->achievements_data); $this->academicForm->calculateTotalScore(); }
     public function addBerkasJalur() { $this->docForm->berkas_pendukung_jalur[] = null; }
     public function removeBerkasJalur($index) { unset($this->docForm->berkas_pendukung_jalur[$index]); $this->docForm->berkas_pendukung_jalur = array_values($this->docForm->berkas_pendukung_jalur); if (empty($this->docForm->berkas_pendukung_jalur)) $this->docForm->berkas_pendukung_jalur = [null]; }
-    public function addDocument() { $this->docForm->documents_data[] = ['jenis_dokumen' => 'KK', 'file_path' => null]; }
+    public function toggleKip($status) 
+    { 
+        $this->docForm->punya_kip = $status; 
+        if (!$status) { 
+            $this->docForm->nomor_kip = null; 
+            $this->docForm->penerima_kip = false; 
+            // Hapus baris KIP dari documents_data jika ada
+            $this->docForm->documents_data = array_filter($this->docForm->documents_data, fn($d) => $d['jenis_dokumen'] !== 'KIP');
+            $this->docForm->documents_data = array_values($this->docForm->documents_data);
+        } else {
+            // Tambahkan baris KIP jika belum ada
+            $hasKip = false;
+            foreach($this->docForm->documents_data as $d) { if($d['jenis_dokumen'] === 'KIP') $hasKip = true; }
+            if (!$hasKip) {
+                $this->docForm->documents_data[] = ['jenis_dokumen' => 'KIP', 'file_path' => null];
+            }
+        }
+    }
+    public function addLainnya() { $this->docForm->documents_data[] = ['jenis_dokumen' => 'Lainnya', 'file_path' => null]; }
     public function removeDocument($index) { unset($this->docForm->documents_data[$index]); $this->docForm->documents_data = array_values($this->docForm->documents_data); }
-    public function toggleKip($status) { $this->docForm->punya_kip = $status; if (!$status) { $this->docForm->nomor_kip = null; $this->docForm->penerima_kip = false; } }
     public function addWelfare() { $this->docForm->welfares_data[] = ['jenis' => '01) PKH', 'nomor_kartu' => '', 'nama_di_kartu' => '']; }
     public function removeWelfare($index) { unset($this->docForm->welfares_data[$index]); $this->docForm->welfares_data = array_values($this->docForm->welfares_data); }
     public function copyParentToWali($type) { $this->parentForm->copyToWali($type); }
@@ -176,6 +200,19 @@ class FrontendRegistrationV3 extends Component
         elseif ($this->currentStep == 2) $this->personalForm->validate();
         elseif ($this->currentStep == 3) $this->addressForm->validate();
         elseif ($this->currentStep == 4) $this->parentForm->validate();
+        elseif ($this->currentStep == 7) {
+            // Validasi Panitia: Jika punya KIP, wajib upload kartu KIP
+            if ($this->docForm->punya_kip) {
+                $kipUploaded = false;
+                foreach ($this->docForm->documents_data as $doc) {
+                    if ($doc['jenis_dokumen'] === 'KIP' && $doc['file_path']) $kipUploaded = true;
+                }
+                if (!$kipUploaded) {
+                    $this->addError('docForm.documents_data', 'Kartu KIP wajib diunggah karena status bantuan aktif.');
+                    throw \Illuminate\Validation\ValidationException::withMessages(['docForm.documents_data' => 'Kartu KIP wajib diunggah karena status bantuan aktif.']);
+                }
+            }
+        }
     }
 
     public function confirmSave() { $this->validateStep(); $this->showConfirmModal = true; }

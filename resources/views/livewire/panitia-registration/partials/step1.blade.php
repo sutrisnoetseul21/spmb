@@ -242,8 +242,8 @@
             @endif
         </div>
     </div>
-    {{-- Form Input Nilai (Khusus Jalur Prestasi) - Muncul setelah status jarak ditentukan --}}
-    @if($selectedDasarSeleksi === 'nilai' && ($has_measured_distance === false || ($has_measured_distance === true && $distance_measurement_id)))
+    {{-- Form Input Nilai (Muncul untuk Jalur Prestasi/Nilai DAN Jalur Zonasi/Jarak) - Muncul setelah status jarak ditentukan --}}
+    @if(($selectedDasarSeleksi === 'nilai' || $selectedDasarSeleksi === 'jarak') && ($has_measured_distance === false || ($has_measured_distance === true && $distance_measurement_id)))
     <div class="mt-8 animate-in slide-in-from-top-4 duration-500">
         <div class="p-8 bg-blue-50/50 border-2 border-blue-200 rounded-3xl relative overflow-hidden">
             <h4 class="text-[11px] font-black text-blue-600 uppercase tracking-[0.2em] mb-6 flex items-center gap-2">
@@ -272,18 +272,136 @@
             <p class="mt-4 text-xs font-bold text-blue-500 italic">* Gunakan tanda <strong>titik (.)</strong> sebagai pemisah desimal (Contoh: 85.50)</p>
 
             {{-- Tambahan Data Prestasi (Panitia) --}}
-            <div class="mt-10 pt-8 border-t border-blue-200">
+            <div class="mt-10 pt-8 border-t border-blue-200" x-data="{ showAchievementGuide: false }">
                 <div class="flex items-center justify-between mb-8">
                     <h5 class="text-sm font-black text-slate-600 uppercase tracking-widest flex items-center gap-3">
                         <div class="w-10 h-10 bg-blue-100 text-blue-600 rounded-xl flex items-center justify-center">
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-7.714 2.143L11 21l-2.286-6.857L1 12l7.714-2.143L11 3z"/></svg>
                         </div>
                         DATA PRESTASI (OPSIONAL)
+                        <button type="button" @click="showAchievementGuide = true" class="inline-flex items-center gap-1.5 px-2.5 py-1 bg-slate-100 text-slate-500 rounded-lg hover:bg-blue-50 hover:text-blue-600 transition-all border border-slate-200 group">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.879 7.519c1.171-1.025 3.071-1.025 4.242 0 1.172 1.025 1.172 2.687 0 3.712-.203.179-.43.326-.67.442-.745.361-1.45.999-1.45 1.827v.75M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9 5.25h.008v.008H12v-.008z"/></svg>
+                            <span class="text-[9px] font-black uppercase tracking-wider">Lihat Panduan Skor</span>
+                        </button>
                     </h5>
                     <button type="button" wire:click="addAchievement" class="inline-flex items-center gap-2 px-5 py-2.5 bg-blue-600 text-white rounded-xl text-xs font-black hover:bg-blue-700 transition-all shadow-xl shadow-blue-100 active:scale-95">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path d="M12 4v16m8-8H4"/></svg>
                         TAMBAH PRESTASI
                     </button>
+                </div>
+
+                {{-- Achievement Guide Modal (Panitia Step 1) --}}
+                <div x-show="showAchievementGuide" 
+                    x-transition:enter="transition ease-out duration-300"
+                    x-transition:enter-start="opacity-0 scale-95"
+                    x-transition:enter-end="opacity-100 scale-100"
+                    x-transition:leave="transition ease-in duration-200"
+                    x-transition:leave-start="opacity-100 scale-100"
+                    x-transition:leave-end="opacity-0 scale-95"
+                    class="fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-6" x-cloak>
+                    
+                    <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm" @click="showAchievementGuide = false"></div>
+                    
+                    <div class="relative bg-white rounded-3xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-hidden flex flex-col text-left">
+                        <div class="p-6 border-b border-slate-100 flex items-center justify-between bg-blue-600 text-white">
+                            <h3 class="font-black uppercase tracking-widest text-sm flex items-center gap-2">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18c-2.305 0-4.408.867-6 2.292m0-14.25v14.25"/></svg>
+                                Panduan Penskoran Prestasi
+                            </h3>
+                            <button @click="showAchievementGuide = false" class="p-2 hover:bg-white/20 rounded-lg transition-colors">
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path d="M6 18L18 6M6 6l12 12"/></svg>
+                            </button>
+                        </div>
+                        
+                        <div class="p-6 sm:p-8 overflow-y-auto custom-scrollbar space-y-8">
+                            <div class="p-5 bg-amber-50 border-2 border-amber-200 rounded-2xl flex items-start gap-4">
+                                <div class="w-12 h-12 bg-amber-200 text-amber-700 rounded-xl flex items-center justify-center flex-shrink-0">
+                                    <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M16.5 18.75h-9m9 0a3 3 0 013 3h-15a3 3 0 013-3m9 0v-3.375c0-.621-.503-1.125-1.125-1.125h-.871M7.5 18.75v-3.375c0-.621.504-1.125 1.125-1.125h.872m5.007 0V9.457c0-.644.179-1.276.51-1.821A4.493 4.493 0 0012 3.375a4.493 4.493 0 00-3.012 4.261 4.493 4.493 0 00.51 1.821V14.25h5.007z"/></svg>
+                                </div>
+                                <div>
+                                    <h4 class="text-xs font-black text-amber-800 uppercase tracking-widest mb-1">Langsung Diterima (Golden Ticket)</h4>
+                                    <p class="text-sm font-bold text-amber-700 leading-relaxed normal-case">Juara Internasional 1, 2, 3 dan Juara Nasional 1, 2, 3 otomatis dinyatakan LOLOS seleksi pendaftaran.</p>
+                                </div>
+                            </div>
+
+                            <div class="overflow-hidden border-2 border-slate-100 rounded-2xl">
+                                <table class="w-full text-left border-collapse">
+                                    <thead>
+                                        <tr class="bg-slate-50 border-b-2 border-slate-100 text-center">
+                                            <th class="px-4 py-3 text-[10px] font-black text-slate-500 uppercase tracking-widest text-left">Event / Jenjang</th>
+                                            <th class="px-4 py-3 text-[10px] font-black text-slate-500 uppercase tracking-widest">Juara</th>
+                                            <th class="px-4 py-3 text-[10px] font-black text-slate-500 uppercase tracking-widest">Perorangan</th>
+                                            <th class="px-4 py-3 text-[10px] font-black text-slate-500 uppercase tracking-widest">Beregu</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="text-sm font-bold text-slate-600 text-center">
+                                        <tr class="border-b border-slate-50">
+                                            <td class="px-4 py-3 bg-blue-50/30 font-black text-blue-700 text-left" rowspan="3">PROVINSI</td>
+                                            <td class="px-4 py-3">I</td>
+                                            <td class="px-4 py-3 bg-blue-50/50">4.0</td>
+                                            <td class="px-4 py-3">3.0</td>
+                                        </tr>
+                                        <tr class="border-b border-slate-50">
+                                            <td class="px-4 py-3">II</td>
+                                            <td class="px-4 py-3 bg-blue-50/50">3.5</td>
+                                            <td class="px-4 py-3">2.5</td>
+                                        </tr>
+                                        <tr class="border-b-2 border-slate-100">
+                                            <td class="px-4 py-3">III</td>
+                                            <td class="px-4 py-3 bg-blue-50/50">3.0</td>
+                                            <td class="px-4 py-3">2.0</td>
+                                        </tr>
+                                        <tr class="border-b border-slate-50">
+                                            <td class="px-4 py-3 bg-emerald-50/30 font-black text-emerald-700 text-left" rowspan="3">KABUPATEN</td>
+                                            <td class="px-4 py-3">I</td>
+                                            <td class="px-4 py-3 bg-emerald-50/50">2.5</td>
+                                            <td class="px-4 py-3">1.75</td>
+                                        </tr>
+                                        <tr class="border-b border-slate-50">
+                                            <td class="px-4 py-3">II</td>
+                                            <td class="px-4 py-3 bg-emerald-50/50">2.0</td>
+                                            <td class="px-4 py-3">1.5</td>
+                                        </tr>
+                                        <tr class="border-b-2 border-slate-100">
+                                            <td class="px-4 py-3">III</td>
+                                            <td class="px-4 py-3 bg-emerald-50/50">1.5</td>
+                                            <td class="px-4 py-3">1.25</td>
+                                        </tr>
+                                        <tr class="border-b border-slate-50">
+                                            <td class="px-4 py-3 bg-slate-50 font-black text-slate-700 text-left" rowspan="3">KECAMATAN</td>
+                                            <td class="px-4 py-3">I</td>
+                                            <td class="px-4 py-3 bg-slate-100/50">1.0</td>
+                                            <td class="px-4 py-3">0.75</td>
+                                        </tr>
+                                        <tr class="border-b border-slate-50">
+                                            <td class="px-4 py-3">II</td>
+                                            <td class="px-4 py-3 bg-slate-100/50">0.75</td>
+                                            <td class="px-4 py-3">0.5</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="px-4 py-3">III</td>
+                                            <td class="px-4 py-3 bg-slate-100/50">0.5</td>
+                                            <td class="px-4 py-3">0.25</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <div class="bg-slate-50 p-5 rounded-2xl">
+                                <h4 class="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-3 italic">Catatan Penting:</h4>
+                                <ul class="space-y-2">
+                                    <li class="text-[11px] font-bold text-slate-500 flex gap-2 normal-case">
+                                        <span class="text-blue-500">•</span>
+                                        Hanya prestasi tertinggi yang akan diambil nilainya.
+                                    </li>
+                                    <li class="text-[11px] font-bold text-slate-500 flex gap-2 normal-case">
+                                        <span class="text-blue-500">•</span>
+                                        Prestasi yang diakui maksimal 3 tahun terakhir.
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
                 </div>
 
                 @if(count($academicForm->achievements_data) > 0)

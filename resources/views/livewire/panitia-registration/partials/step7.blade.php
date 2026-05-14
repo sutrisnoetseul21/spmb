@@ -9,36 +9,50 @@
         <div class="lg:col-span-2 space-y-6">
             <div class="bg-white rounded-2xl border border-2 border-slate-300 p-6">
                 <div class="flex items-center justify-between mb-6">
-                    <h4 class="text-sm font-extrabold text-slate-900 uppercase tracking-widest">Berkas Dokumen</h4>
-                    <button type="button" wire:click="addDocument" class="p-2 bg-blue-50 text-blue-600 rounded-lg hover:bg-blue-600 hover:text-white transition-all">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path d="M12 4v16m8-8H4"/></svg>
+                    <h4 class="text-sm font-extrabold text-slate-900 uppercase tracking-widest">Berkas Dokumen Pendukung</h4>
+                    <button type="button" wire:click="addLainnya" class="inline-flex items-center gap-2 px-3 py-1.5 bg-blue-50 text-blue-600 rounded-lg text-[10px] font-black hover:bg-blue-600 hover:text-white transition-all uppercase tracking-wider">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path d="M12 4v16m8-8H4"/></svg>
+                        Tambah Berkas Lain
                     </button>
                 </div>
 
-                <div class="space-y-3">
+                <div class="space-y-4">
                     @foreach($docForm->documents_data as $index => $doc)
-                        <div class="p-4 bg-slate-50 rounded-xl border border-slate-100 flex flex-col sm:flex-row items-start sm:items-center gap-4 relative animate-in slide-in-from-right-4 duration-300">
-                            <div class="flex-1">
-                                <select wire:model="docForm.documents_data.{{ $index }}.jenis_dokumen" class="w-full border-none bg-transparent font-extrabold text-slate-800 text-sm focus:ring-0 p-0">
-                                    <option value="KK">Kartu Keluarga</option>
-                                    <option value="Akta">Akta Kelahiran</option>
-                                    <option value="Ijazah">Ijazah / SKL</option>
-                                    <option value="Rapor">Rapor</option>
-                                    <option value="KIP">Kartu PIP/KIP</option>
-                                    <option value="Lainnya">Lainnya</option>
-                                </select>
+                        <div class="p-5 bg-slate-50 rounded-2xl border-2 border-slate-100 flex flex-col sm:flex-row items-start sm:items-center gap-6 relative animate-in slide-in-from-right-4 duration-300">
+                            <div class="w-full sm:w-1/3">
+                                <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">Jenis Dokumen</p>
+                                <div class="text-sm font-black text-slate-700">
+                                    @php
+                                        $label = match($doc['jenis_dokumen']) {
+                                            'KK' => 'Kartu Keluarga (KK)',
+                                            'Akta' => 'Akta Kelahiran',
+                                            'Ijazah' => 'Ijazah / SKL',
+                                            'KIP' => 'Kartu PIP/KIP',
+                                            'Rapor' => 'Rapor',
+                                            default => $doc['jenis_dokumen']
+                                        };
+                                    @endphp
+                                    {{ $label }}
+                                    @if(in_array($doc['jenis_dokumen'], ['KK', 'Akta', 'Ijazah']))
+                                        <span class="text-rose-500 ml-0.5">*</span>
+                                    @endif
+                                </div>
                             </div>
-                            <div class="flex-[2] w-full">
-                                <input type="file" wire:model="docForm.documents_data.{{ $index }}.file_path" class="w-full text-xs text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-xs file:font-extrabold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100">
+                            <div class="flex-1 w-full">
+                                <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2 sm:hidden">Pilih File</p>
+                                <input type="file" wire:model="docForm.documents_data.{{ $index }}.file_path" class="w-full text-xs text-slate-500 file:mr-4 file:py-2.5 file:px-6 file:rounded-xl file:border-0 file:text-[10px] file:font-black file:bg-blue-100 file:text-blue-700 hover:file:bg-blue-600 hover:file:text-white transition-all cursor-pointer">
                             </div>
-                            <button type="button" wire:click="removeDocument({{ $index }})" class="sm:static absolute top-2 right-2 text-rose-500 hover:bg-rose-50 p-1.5 rounded-lg transition-colors">
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path d="M6 18L18 6M6 6l12 12"/></svg>
-                            </button>
+                            
+                            @if(!in_array($doc['jenis_dokumen'], ['KK', 'Akta', 'Ijazah', 'KIP']))
+                                <button type="button" wire:click="removeDocument({{ $index }})" class="sm:static absolute top-4 right-4 text-rose-400 hover:text-rose-600 p-2 rounded-xl transition-colors">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path d="M6 18L18 6M6 6l12 12"/></svg>
+                                </button>
+                            @endif
                         </div>
                     @endforeach
 
                     @if(empty($docForm->documents_data))
-                        <div class="py-10 text-center border-2 border-dashed border-slate-100 rounded-xl text-slate-400 text-sm font-bold">Belum ada berkas</div>
+                        <div class="py-12 text-center border-2 border-dashed border-slate-200 rounded-2xl text-slate-400 text-sm font-bold">Belum ada berkas yang wajib diunggah</div>
                     @endif
                 </div>
             </div>
