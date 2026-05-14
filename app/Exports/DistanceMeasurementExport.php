@@ -51,8 +51,8 @@ class DistanceMeasurementExport implements FromCollection, WithHeadings, WithMap
         return [
             $measurement->registration_code,
             $measurement->nama_lengkap,
-            $measurement->nisn,
-            $measurement->nik,
+            $measurement->nisn ? "'" . $measurement->nisn : '',
+            $measurement->nik ? "'" . $measurement->nik : '',
             $measurement->schoolOfOrigin?->nama ?? '-',
             $measurement->jarak_meter,
             $measurement->is_used ? 'Ya' : 'Belum',
