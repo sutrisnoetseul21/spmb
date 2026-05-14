@@ -228,15 +228,29 @@
             $finalJadwal = [];
             
             if ($ppdbSchedule) {
-                // Tambahkan dari Master Schedule
-                if ($ppdbSchedule->tgl_pendaftaran_1) {
-                    $tglMulai = $ppdbSchedule->tgl_pendaftaran_1->translatedFormat('d F Y');
-                    $tglSelesai = $ppdbSchedule->tgl_pendaftaran_3 ? $ppdbSchedule->tgl_pendaftaran_3->translatedFormat('d F Y') : '';
+                // 1. Sosialisasi dan Pengukuran Jarak (Bagi Pendaftar Zonasi)
+                if ($ppdbSchedule->tgl_ukur_jarak_1) {
+                    $tglMulai = $ppdbSchedule->tgl_ukur_jarak_1->translatedFormat('d F Y');
+                    $tglSelesai = $ppdbSchedule->tgl_ukur_jarak_2 ? $ppdbSchedule->tgl_ukur_jarak_2->translatedFormat('d F Y') : '';
                     $finalJadwal[] = [
-                        'kegiatan' => 'Pendaftaran dan Unggah Berkas Online',
+                        'kegiatan' => 'Pengukuran Jarak ',
                         'tanggal' => $tglSelesai ? "$tglMulai s.d. $tglSelesai" : $tglMulai
                     ];
                 }
+
+                // 2. Pendaftaran (Updated name and using tgl_pendaftaran_4 if available for range)
+                if ($ppdbSchedule->tgl_pendaftaran_1) {
+                    $tglMulai = $ppdbSchedule->tgl_pendaftaran_1->translatedFormat('d F Y');
+                    // Check if tgl_pendaftaran_4 exists, otherwise use tgl_pendaftaran_3
+                    $endField = $ppdbSchedule->tgl_pendaftaran_4 ? 'tgl_pendaftaran_4' : 'tgl_pendaftaran_3';
+                    $tglSelesai = $ppdbSchedule->$endField ? $ppdbSchedule->$endField->translatedFormat('d F Y') : '';
+                    
+                    $finalJadwal[] = [
+                        'kegiatan' => 'Pendaftaran',
+                        'tanggal' => $tglSelesai ? "$tglMulai s.d. $tglSelesai" : $tglMulai
+                    ];
+                }
+
                 if ($ppdbSchedule->tgl_analisis_mulai) {
                     $tglMulai = $ppdbSchedule->tgl_analisis_mulai->translatedFormat('d F Y');
                     $tglSelesai = $ppdbSchedule->tgl_analisis_selesai ? $ppdbSchedule->tgl_analisis_selesai->translatedFormat('d F Y') : '';
