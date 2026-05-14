@@ -61,7 +61,7 @@
                         'daftar_peserta' => ['label' => 'Daftar Peserta (Data Siswa)', 'icon' => '👥'],
                         'pindah_jalur' => ['label' => 'Pindah Jalur', 'icon' => '🔄'],
                         'cabut_berkas' => ['label' => 'Cabut Berkas', 'icon' => '❌'],
-                        'berkas_siswa' => ['label' => 'Verifikasi Berkas Siswa', 'icon' => '📁'],
+                        'berkas_siswa' => ['label' => 'Verifikator(Edit, Verif,Hps Siswa)', 'icon' => '📁'],
                         'verifikasi' => ['label' => 'Verifikasi & Pengumuman', 'icon' => '✅'],
                         'ukur_jarak' => ['label' => 'Ukur Jarak', 'icon' => '📏'],
                         'rekap_laporan' => ['label' => 'Rekap & Laporan', 'icon' => '📊'],

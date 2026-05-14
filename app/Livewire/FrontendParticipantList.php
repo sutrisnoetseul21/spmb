@@ -53,7 +53,10 @@ class FrontendParticipantList extends Component
 
         // Permission check for panitia
         if (auth()->check() && !auth()->user()->hasAnyRole(['superadmin', 'admin_sekolah'])) {
-            if (!(auth()->user()->dashboard_permissions['daftar_peserta'] ?? false)) {
+            $hasDaftarPeserta = auth()->user()->dashboard_permissions['daftar_peserta'] ?? false;
+            $hasBerkasSiswa = auth()->user()->dashboard_permissions['berkas_siswa'] ?? false;
+            
+            if (!$hasDaftarPeserta && !$hasBerkasSiswa) {
                 $this->hasPermission = false;
                 return;
             }
@@ -172,6 +175,9 @@ class FrontendParticipantList extends Component
         // Admin sekolah can edit
         if ($user->hasRole('admin_sekolah')) return true;
         
+        // Verifikator (berkas_siswa) can edit
+        if ($user->dashboard_permissions['berkas_siswa'] ?? false) return true;
+        
         // Inputer can edit if they created it
         if ($user->hasRole('input_peserta') && $student->created_by === $user->id) return true;
         
@@ -199,6 +205,9 @@ class FrontendParticipantList extends Component
         
         // Superadmin and Admin Sekolah can delete
         if ($user->hasAnyRole(['superadmin', 'admin_sekolah'])) return true;
+        
+        // Verifikator (berkas_siswa) can delete
+        if ($user->dashboard_permissions['berkas_siswa'] ?? false) return true;
         
         // Inputer can delete if they created it
         if ($user->hasRole('input_peserta') && $student->created_by === $user->id) return true;

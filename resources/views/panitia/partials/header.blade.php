@@ -30,7 +30,7 @@
                 Registrasi
             </a>
             @endif
-            @if(Auth::user()->hasAnyRole(['superadmin', 'admin_sekolah']) || (isset(Auth::user()->dashboard_permissions['daftar_peserta']) && Auth::user()->dashboard_permissions['daftar_peserta']))
+            @if(Auth::user()->hasAnyRole(['superadmin', 'admin_sekolah']) || (isset(Auth::user()->dashboard_permissions['daftar_peserta']) && Auth::user()->dashboard_permissions['daftar_peserta']) || (isset(Auth::user()->dashboard_permissions['berkas_siswa']) && Auth::user()->dashboard_permissions['berkas_siswa']))
             <a href="{{ public_url('/daftar-peserta') }}" class="nav-item {{ request()->is('daftar-peserta') ? 'active' : '' }}">
                 Data Siswa
             </a>
@@ -114,7 +114,7 @@
                 @if(Auth::user()->hasAnyRole(['superadmin', 'admin_sekolah']) || (isset(Auth::user()->dashboard_permissions['registrasi']) && Auth::user()->dashboard_permissions['registrasi']))
                 <a href="{{ public_url('/pendaftaran') }}" class="mobile-nav-item {{ request()->is('pendaftaran') ? 'active' : '' }}">Registrasi</a>
                 @endif
-                @if(Auth::user()->hasAnyRole(['superadmin', 'admin_sekolah']) || (isset(Auth::user()->dashboard_permissions['daftar_peserta']) && Auth::user()->dashboard_permissions['daftar_peserta']))
+                @if(Auth::user()->hasAnyRole(['superadmin', 'admin_sekolah']) || (isset(Auth::user()->dashboard_permissions['daftar_peserta']) && Auth::user()->dashboard_permissions['daftar_peserta']) || (isset(Auth::user()->dashboard_permissions['berkas_siswa']) && Auth::user()->dashboard_permissions['berkas_siswa']))
                 <a href="{{ public_url('/daftar-peserta') }}" class="mobile-nav-item {{ request()->is('daftar-peserta') ? 'active' : '' }}">Data Siswa</a>
                 @endif
                 @if(Auth::user()->hasAnyRole(['superadmin', 'admin_sekolah']) || (isset(Auth::user()->dashboard_permissions['cetak_berkas']) && Auth::user()->dashboard_permissions['cetak_berkas']))

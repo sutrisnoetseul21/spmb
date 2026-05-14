@@ -127,7 +127,7 @@
         @endif
 
         <!-- 2. Daftar Peserta -->
-        @if(Auth::user()->hasAnyRole(['superadmin', 'admin_sekolah']) || (isset(Auth::user()->dashboard_permissions['daftar_peserta']) && Auth::user()->dashboard_permissions['daftar_peserta']))
+        @if(Auth::user()->hasAnyRole(['superadmin', 'admin_sekolah']) || (isset(Auth::user()->dashboard_permissions['daftar_peserta']) && Auth::user()->dashboard_permissions['daftar_peserta']) || (isset(Auth::user()->dashboard_permissions['berkas_siswa']) && Auth::user()->dashboard_permissions['berkas_siswa']))
         <a href="{{ public_url('/daftar-peserta') }}" class="menu-card card-success">
             <div class="menu-icon-wrapper">
                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
