@@ -354,7 +354,7 @@
                                             </a>
                                         @endif
                                     @else
-                                        @if(auth()->user()->hasAnyRole(['superadmin', 'admin_sekolah']))
+                                        @if(auth()->user()->hasAnyRole(['superadmin', 'admin_sekolah']) || (isset(auth()->user()->dashboard_permissions['berkas_siswa']) && auth()->user()->dashboard_permissions['berkas_siswa']))
                                         <button 
                                             type="button" 
                                             wire:click="openStatusModal({{ $participant->id }})" 
@@ -515,34 +515,36 @@
                     @endif
                 @endif
 
-                @if($currentTab === 'draft')
-                <button 
-                    wire:click="bulkVerify"
-                    class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-[10px] font-black uppercase tracking-widest rounded-xl transition-all shadow-lg shadow-emerald-500/30 flex items-center gap-2 shrink-0"
-                    title="Verifikasi Masal"
-                >
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg>
-                    Verif
-                </button>
-                @endif
+                @if(auth()->user()->hasAnyRole(['superadmin', 'admin_sekolah']))
+                    @if($currentTab === 'draft')
+                    <button 
+                        wire:click="bulkVerify"
+                        class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-[10px] font-black uppercase tracking-widest rounded-xl transition-all shadow-lg shadow-emerald-500/30 flex items-center gap-2 shrink-0"
+                        title="Verifikasi Masal"
+                    >
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg>
+                        Verif
+                    </button>
+                    @endif
 
-                <button 
-                    onclick="window.open('/adminspmb/students/print-bulk?ids={{ implode(',', $selectedParticipants) }}', '_blank')"
-                    class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-[10px] font-black uppercase tracking-widest rounded-xl transition-all shadow-lg shadow-blue-500/30 flex items-center gap-2 shrink-0"
-                    title="Cetak Masal"
-                >
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
-                    Cetak
-                </button>
-                
-                <button 
-                    wire:click="bulkDelete"
-                    class="px-4 py-2 bg-rose-600 hover:bg-rose-700 text-[10px] font-black uppercase tracking-widest rounded-xl transition-all shadow-lg shadow-rose-500/30 flex items-center gap-2 shrink-0"
-                    title="Hapus Masal"
-                >
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
-                    Hapus
-                </button>
+                    <button 
+                        onclick="window.open('/adminspmb/students/print-bulk?ids={{ implode(',', $selectedParticipants) }}', '_blank')"
+                        class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-[10px] font-black uppercase tracking-widest rounded-xl transition-all shadow-lg shadow-blue-500/30 flex items-center gap-2 shrink-0"
+                        title="Cetak Masal"
+                    >
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+                        Cetak
+                    </button>
+                    
+                    <button 
+                        wire:click="bulkDelete"
+                        class="px-4 py-2 bg-rose-600 hover:bg-rose-700 text-[10px] font-black uppercase tracking-widest rounded-xl transition-all shadow-lg shadow-rose-500/30 flex items-center gap-2 shrink-0"
+                        title="Hapus Masal"
+                    >
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                        Hapus
+                    </button>
+                @endif
                 
                 <div class="h-6 w-px bg-slate-700 shrink-0 mx-1"></div>
 

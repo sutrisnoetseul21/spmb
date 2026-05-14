@@ -247,6 +247,12 @@ class FrontendParticipantList extends Component
 
     public function bulkDelete(): void
     {
+        // Enforce permissions: Only Superadmin and Admin Sekolah
+        if (!auth()->user()->hasAnyRole(['superadmin', 'admin_sekolah'])) {
+            $this->dispatch('notify', ['type' => 'error', 'message' => 'Hanya Admin yang dapat melakukan hapus massal.']);
+            return;
+        }
+
         if (empty($this->selectedParticipants)) return;
         
         $this->selectedStudentId = $this->selectedParticipants;
@@ -283,6 +289,13 @@ class FrontendParticipantList extends Component
 
     public function updateStatus(): void
     {
+        // Enforce permissions: Superadmin, Admin Sekolah, or Panitia with 'berkas_siswa' permission
+        $user = auth()->user();
+        if (!$user->hasAnyRole(['superadmin', 'admin_sekolah']) && !($user->dashboard_permissions['berkas_siswa'] ?? false)) {
+            $this->dispatch('notify', ['type' => 'error', 'message' => 'Anda tidak memiliki izin untuk mengubah status peserta.']);
+            return;
+        }
+
         $student = Student::find($this->selectedStudentId);
         if (!$student) return;
 
@@ -339,6 +352,12 @@ class FrontendParticipantList extends Component
 
     public function bulkVerify(): void
     {
+        // Enforce permissions: Only Superadmin and Admin Sekolah
+        if (!auth()->user()->hasAnyRole(['superadmin', 'admin_sekolah'])) {
+            $this->dispatch('notify', ['type' => 'error', 'message' => 'Hanya Admin yang dapat melakukan verifikasi massal.']);
+            return;
+        }
+
         if (empty($this->selectedParticipants)) return;
 
         $count = 0;
