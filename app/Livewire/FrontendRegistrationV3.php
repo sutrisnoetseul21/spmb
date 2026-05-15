@@ -224,19 +224,31 @@ class FrontendRegistrationV3 extends Component
         elseif ($this->currentStep == 3) $this->addressForm->validate();
         elseif ($this->currentStep == 4) $this->parentForm->validate();
         elseif ($this->currentStep == 7) {
+            $errors = [];
+
+            // KK, Akta, Ijazah, Rapor, Hasil TKA WAJIB untuk Panitia
+            $uploadedTypes = [];
+            foreach ($this->uploadedFiles as $index => $file) {
+                if ($file && isset($this->docForm->documents_data[$index])) {
+                    $uploadedTypes[] = $this->docForm->documents_data[$index]['jenis_dokumen'];
+                }
+            }
+
+            if (!in_array('KK', $uploadedTypes)) $errors['KK'] = 'Kartu Keluarga wajib diunggah.';
+            if (!in_array('Akta', $uploadedTypes)) $errors['Akta'] = 'Akta Kelahiran wajib diunggah.';
+            if (!in_array('Ijazah', $uploadedTypes)) $errors['Ijazah'] = 'Ijazah / SKL wajib diunggah.';
+            if (!in_array('Rapor', $uploadedTypes)) $errors['Rapor'] = 'Scan Rapor wajib diunggah.';
+            if (!in_array('Hasil TKA', $uploadedTypes)) $errors['TKA'] = 'Hasil TKA wajib diunggah.';
+
             // Validasi Panitia: Jika punya KIP, wajib upload kartu KIP
-            if ($this->docForm->punya_kip) {
-                $kipUploaded = false;
-                foreach ($this->uploadedFiles as $index => $file) {
-                    if ($file && isset($this->docForm->documents_data[$index]) 
-                        && $this->docForm->documents_data[$index]['jenis_dokumen'] === 'KIP') {
-                        $kipUploaded = true;
-                    }
-                }
-                if (!$kipUploaded) {
-                    $this->addError('docForm.documents_data', 'Kartu KIP wajib diunggah karena status bantuan aktif.');
-                    throw \Illuminate\Validation\ValidationException::withMessages(['docForm.documents_data' => 'Kartu KIP wajib diunggah karena status bantuan aktif.']);
-                }
+            if ($this->docForm->punya_kip && !in_array('KIP', $uploadedTypes)) {
+                $errors['KIP'] = 'Kartu KIP/PIP wajib diunggah karena status bantuan aktif.';
+            }
+
+            if (!empty($errors)) {
+                $msg = implode(' ', $errors);
+                $this->addError('docForm.documents_data', $msg);
+                throw \Illuminate\Validation\ValidationException::withMessages(['docForm.documents_data' => $msg]);
             }
         }
     }
