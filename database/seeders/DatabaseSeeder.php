@@ -18,7 +18,7 @@ class DatabaseSeeder extends Seeder
         $this->call([
             AdminSeeder::class,
             RoleSeeder::class,
-            InitialSystemSeeder::class,
+            // InitialSystemSeeder::class, // Dijalankan manual jika diperlukan
         ]);
     }
 }
