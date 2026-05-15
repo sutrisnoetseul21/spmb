@@ -138,7 +138,7 @@
             ],
             'jarak_meter' => 'required|numeric|min:0',
             'school_of_origin_id' => 'required',
-            'bukti_jarak' => ($this->measurement_id ? 'nullable|' : 'required|') . 'file|mimes:jpg,jpeg,png,pdf|max:2048',
+            'bukti_jarak' => ($this->measurement_id ? 'nullable|' : 'required|') . 'file|mimes:jpg,jpeg,png,pdf|max:5120',
         ];
     }
 
@@ -154,7 +154,7 @@
         'jarak_meter.numeric' => 'Jarak harus berupa angka.',
         'bukti_jarak.required' => 'Bukti ukur jarak wajib diunggah.',
         'bukti_jarak.mimes' => 'Format file harus JPG, PNG, atau PDF.',
-        'bukti_jarak.max' => 'Ukuran file maksimal 2MB.',
+        'bukti_jarak.max' => 'Ukuran file maksimal 5MB.',
     ];
  
     public function canEdit(DistanceMeasurement $measurement): bool
@@ -250,12 +250,9 @@
             $measurement = DistanceMeasurement::updateOrCreate(['id' => $this->measurement_id], $data);
  
             if ($this->bukti_jarak) {
-                // Define subfolder: [nama_lengkap]_[nisn]
                 $subfolder = Str::slug($measurement->nama_lengkap . ' ' . ($measurement->nisn ?? $measurement->registration_code));
                 $folder = 'distance-docs/' . $subfolder;
-                $fileName = 'bukti-jarak-' . time() . '.' . $this->bukti_jarak->getClientOriginalExtension();
-
-                $path = $this->bukti_jarak->storeAs($folder, $fileName, 'public');
+                $path = $this->storeCompressedFile($this->bukti_jarak, $folder, $measurement);
                 $measurement->update(['bukti_jarak' => $path]);
             }
  
@@ -368,5 +365,22 @@
             'schoolsOfOrigin' => $schoolsOfOrigin,
             'isBlocked' => !get_setting('enable_ukur_jarak', true)
         ]);
+    private function storeCompressedFile($file, $folder, $measurement)
+    {
+        $extension = strtolower($file->extension());
+        $baseFileName = 'bukti-jarak-' . time();
+        
+        if (in_array($extension, ['jpg', 'jpeg', 'png', 'webp'])) {
+            try {
+                $image = \Intervention\Image\ImageManager::gd()->read($file->getRealPath());
+                if ($image->width() > 1200) $image->scale(width: 1200);
+                
+                $path = $folder . '/' . $baseFileName . '.jpg';
+                \Illuminate\Support\Facades\Storage::disk('public')->put($path, (string)$image->toJpeg(75));
+                return $path;
+            } catch (\Exception $e) {}
+        }
+        
+        return $file->storeAs($folder, $baseFileName . '.' . $extension, 'public');
     }
  }

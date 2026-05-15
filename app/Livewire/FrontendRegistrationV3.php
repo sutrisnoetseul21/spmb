@@ -214,7 +214,7 @@ class FrontendRegistrationV3 extends Component
             if ($admissionPath?->dasar_seleksi === 'jarak' && $this->has_measured_distance === false) {
                 $this->validate([
                     'temp_jarak_meter' => 'required|numeric|min:1',
-                    'temp_bukti_jarak' => 'required|file|mimes:jpg,jpeg,png,pdf|max:2048'
+                    'temp_bukti_jarak' => 'required|file|mimes:jpg,jpeg,png,pdf|max:5120'
                 ], [
                     'temp_jarak_meter.required' => 'Jarak wajib diisi untuk pendaftaran jalur Zonasi.',
                     'temp_bukti_jarak.required' => 'Bukti pengukuran jarak wajib diunggah.'
@@ -225,6 +225,13 @@ class FrontendRegistrationV3 extends Component
         elseif ($this->currentStep == 3) $this->addressForm->validate();
         elseif ($this->currentStep == 4) $this->parentForm->validate();
         elseif ($this->currentStep == 7) {
+            $this->validate([
+                'uploadedFiles.*' => 'nullable|file|mimes:jpg,jpeg,png,pdf|max:5120',
+            ], [
+                'uploadedFiles.*.max' => 'Ukuran berkas maksimal 5MB.',
+                'uploadedFiles.*.mimes' => 'Format berkas harus JPG, PNG, atau PDF.',
+            ]);
+
             $errors = [];
 
             // Panitia: Berkas bersifat opsional (kecuali KIP jika status bantuan aktif)

@@ -70,10 +70,8 @@ class ManageStudentFiles extends Component
         }
     }
 
-    public function uploadFile()
-    {
         $this->validate([
-            'newFile' => 'required|file|max:2048', // 2MB
+            'newFile' => 'required|file|max:5120', // 5MB
             'jenisDokumen' => 'required|string|max:255',
         ]);
 
@@ -95,7 +93,7 @@ class ManageStudentFiles extends Component
         if (!$this->replacingId || !$this->replacementFile) return;
 
         $this->validate([
-            'replacementFile' => 'required|file|max:2048',
+            'replacementFile' => 'required|file|max:5120',
         ]);
 
         $doc = StudentDocument::find($this->replacingId);
