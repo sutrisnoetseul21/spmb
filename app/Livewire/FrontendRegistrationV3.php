@@ -173,7 +173,6 @@ class FrontendRegistrationV3 extends Component
     {
         if (strlen($this->search_ukur_jarak) < 3) return [];
         return DistanceMeasurement::where('school_info_id', $this->school_info_id)
-            ->where('academic_year_id', $this->academic_year_id)
             ->where('is_used', false)
             ->where(function ($q) {
                 $q->where('nama_lengkap', 'like', '%' . $this->search_ukur_jarak . '%')
@@ -190,11 +189,15 @@ class FrontendRegistrationV3 extends Component
             $this->distance_measurement_id = $id;
             $this->selected_measurement = $measurement;
             
-            // Auto-fill basic data from measurement
+            // Auto-fill data dari measurement
             $this->personalForm->nama_lengkap = $measurement->nama_lengkap;
             $this->personalForm->nik = $measurement->nik;
             $this->personalForm->nisn = $measurement->nisn;
             $this->periodicForm->jarak_sekolah_meter = $measurement->jarak_meter;
+            
+            // Auto-fill Sekolah Asal
+            $this->regForm->school_of_origin_id = $measurement->school_of_origin_id;
+            $this->regForm->searchOriginSchool = $measurement->schoolOfOrigin?->nama ?? '';
         }
     }
 
@@ -408,7 +411,7 @@ class FrontendRegistrationV3 extends Component
 
     public function render()
     {
-        $admissionPaths = AdmissionPath::where('school_info_id', $this->school_info_id)->where('academic_year_id', $this->academic_year_id)->get();
+        $admissionPaths = AdmissionPath::where('school_info_id', $this->school_info_id)->get();
         $this->selectedDasarSeleksi = $admissionPaths->firstWhere('id', $this->regForm->admission_path_id)?->dasar_seleksi;
         
         $registrationDates = [];

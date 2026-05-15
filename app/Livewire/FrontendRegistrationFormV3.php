@@ -68,18 +68,15 @@ class FrontendRegistrationFormV3 extends Component implements HasForms
                                         ->label('Jalur Pendaftaran')
                                         ->relationship('admissionPath', 'nama', function (Builder $query, Forms\Get $get) {
                                             $schoolId = $get('school_info_id') ?? auth()->user()->school_info_id;
-                                            $activeYear = \App\Models\AcademicYear::where('is_aktif', true)->first();
                                             if ($schoolId) $query->where('school_info_id', $schoolId);
-                                            if ($activeYear) $query->where('academic_year_id', $activeYear->id);
                                         })
                                         ->preload()
                                         ->searchable()
                                         ->required(),
                                     Forms\Components\Select::make('school_of_origin_id')
                                         ->label('Sekolah Asal (SD/MI)')
-                                        ->relationship('schoolOfOrigin', 'nama', function (Builder $query, Forms\Get $get) {
-                                            $schoolId = $get('school_info_id') ?? auth()->user()->school_info_id;
-                                            if ($schoolId) $query->where('school_info_id', $schoolId);
+                                        ->relationship('schoolOfOrigin', 'nama', function (Builder $query) {
+                                            // No filters for maximum flexibility as requested
                                         })
                                         ->searchable()
                                         ->preload()

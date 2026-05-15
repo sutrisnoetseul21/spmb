@@ -180,7 +180,6 @@ class MandiriRegistrationV3 extends Component
     {
         if (strlen($this->search_ukur_jarak) < 6) return [];
         return DistanceMeasurement::where('school_info_id', $this->school_info_id)
-            ->where('academic_year_id', $this->academic_year_id)
             ->where('is_used', false)
             ->where('registration_code', trim(strtoupper($this->search_ukur_jarak)))
             ->take(1)->get();
@@ -206,6 +205,10 @@ class MandiriRegistrationV3 extends Component
             $this->personalForm->nik = $measurement->nik;
             $this->personalForm->nisn = $measurement->nisn;
             $this->periodicForm->jarak_sekolah_meter = $measurement->jarak_meter;
+            
+            // Auto-fill Sekolah Asal
+            $this->regForm->school_of_origin_id = $measurement->school_of_origin_id;
+            $this->regForm->searchOriginSchool = $measurement->schoolOfOrigin?->nama ?? '';
         }
     }
 
@@ -416,7 +419,7 @@ class MandiriRegistrationV3 extends Component
 
     public function render()
     {
-        $admissionPaths = AdmissionPath::where('school_info_id', $this->school_info_id)->where('academic_year_id', $this->academic_year_id)->get();
+        $admissionPaths = AdmissionPath::where('school_info_id', $this->school_info_id)->get();
         $selectedDasarSeleksi = $admissionPaths->firstWhere('id', $this->regForm->admission_path_id)?->dasar_seleksi;
         
         return view('livewire.mandiri-registration-v3', [
