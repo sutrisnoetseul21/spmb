@@ -30,6 +30,12 @@ class FrontendParticipantList extends Component
     public $selectedStudentId; // Can be single ID or array of IDs for bulk
     public string $selectedStatus = '';
     public string $deleteReason = '';
+    public bool $releaseDistance = true; // Option to unlink distance measurement on delete
+
+    // Link Distance Properties
+    public bool $showLinkModal = false;
+    public string $linkSearch = '';
+    public $selectedMeasurementId = null;
     
     public array $selectedParticipants = [];
     public bool $selectAll = false;
@@ -239,6 +245,18 @@ class FrontendParticipantList extends Component
         foreach ($ids as $id) {
             $student = Student::find($id);
             if ($student && $this->canDelete($student)) {
+                // Logika Lepas Link Jarak jika opsi dipilih
+                if ($this->releaseDistance && $student->distance_measurement_id) {
+                    $dm = \App\Models\DistanceMeasurement::find($student->distance_measurement_id);
+                    if ($dm) {
+                        $dm->update(['is_used' => false]);
+                    }
+                    $student->update([
+                        'distance_measurement_id' => null,
+                        'jarak_sekolah_meter' => 0
+                    ]);
+                }
+
                 $student->update([
                     'deleted_by' => auth()->id(),
                     'alasan_hapus' => $this->deleteReason,
@@ -250,6 +268,7 @@ class FrontendParticipantList extends Component
         $this->showDeleteModal = false;
         $this->selectedStudentId = null;
         $this->deleteReason = '';
+        $this->releaseDistance = true;
         $this->selectedParticipants = [];
         $this->selectAll = false;
 
@@ -416,6 +435,14 @@ class FrontendParticipantList extends Component
 
         $student = Student::withTrashed()->find($id);
         if ($student) {
+            // Otomatis lepaskan link jarak jika ada agar statusnya kembali 'tidak digunakan'
+            if ($student->distance_measurement_id) {
+                $dm = \App\Models\DistanceMeasurement::find($student->distance_measurement_id);
+                if ($dm) {
+                    $dm->update(['is_used' => false]);
+                }
+            }
+
             // Hapus file dokumen dari storage
             foreach ($student->documents as $doc) {
                 if ($doc->file_path) {
@@ -435,6 +462,89 @@ class FrontendParticipantList extends Component
             $student->forceDelete();
             $this->dispatch('notify', ['type' => 'success', 'message' => 'Data peserta berhasil dihapus permanen beserta seluruh berkasnya.']);
         }
+    }
+
+    public function unlinkDistance(int $id): void
+    {
+        if (!auth()->user()->hasAnyRole(['superadmin', 'admin_sekolah'])) {
+            $this->dispatch('notify', ['type' => 'error', 'message' => 'Hanya Admin/Superadmin yang dapat melepas link jarak.']);
+            return;
+        }
+
+        $student = Student::find($id);
+        if ($student && $student->distance_measurement_id) {
+            $dm = \App\Models\DistanceMeasurement::find($student->distance_measurement_id);
+            if ($dm) {
+                $dm->update(['is_used' => false]);
+            }
+            
+            $student->update([
+                'distance_measurement_id' => null,
+                'jarak_sekolah_meter' => 0
+            ]);
+
+            $this->dispatch('notify', ['type' => 'success', 'message' => 'Link ukur jarak berhasil dilepaskan.']);
+        }
+    }
+
+    public function openLinkModal(int $studentId): void
+    {
+        $this->selectedStudentId = $studentId;
+        $student = Student::find($studentId);
+        if ($student) {
+            $this->linkSearch = $student->nama_lengkap;
+            $this->selectedMeasurementId = null;
+            $this->showLinkModal = true;
+        }
+    }
+
+    public function linkDistance(int $measurementId): void
+    {
+        if (!auth()->user()->hasAnyRole(['superadmin', 'admin_sekolah'])) {
+            $this->dispatch('notify', ['type' => 'error', 'message' => 'Hanya Admin yang dapat memasang link jarak.']);
+            return;
+        }
+
+        $student = Student::find($this->selectedStudentId);
+        $dm = \App\Models\DistanceMeasurement::find($measurementId);
+
+        if ($student && $dm) {
+            if ($dm->is_used) {
+                $this->dispatch('notify', ['type' => 'error', 'message' => 'Data ukur jarak ini sudah digunakan oleh siswa lain.']);
+                return;
+            }
+
+            // Jika sebelumnya sudah ada link, lepaskan dulu
+            if ($student->distance_measurement_id) {
+                $oldDm = \App\Models\DistanceMeasurement::find($student->distance_measurement_id);
+                if ($oldDm) $oldDm->update(['is_used' => false]);
+            }
+
+            $student->update([
+                'distance_measurement_id' => $dm->id,
+                'jarak_sekolah_meter' => $dm->jarak_meter
+            ]);
+
+            $dm->update(['is_used' => true]);
+
+            $this->showLinkModal = false;
+            $this->dispatch('notify', ['type' => 'success', 'message' => 'Link ukur jarak berhasil dipasang.']);
+        }
+    }
+
+    public function getAvailableMeasurementsProperty()
+    {
+        if (!$this->showLinkModal) return collect();
+
+        return \App\Models\DistanceMeasurement::where('is_used', false)
+            ->where(function($query) {
+                $query->where('nama_lengkap', 'like', '%' . $this->linkSearch . '%')
+                    ->orWhere('nik', 'like', '%' . $this->linkSearch . '%')
+                    ->orWhere('nisn', 'like', '%' . $this->linkSearch . '%');
+            })
+            ->latest()
+            ->limit(10)
+            ->get();
     }
 
     public function openQuickEdit(int $id, string $section): void

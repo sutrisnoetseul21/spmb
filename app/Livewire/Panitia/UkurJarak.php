@@ -161,16 +161,27 @@
     {
         $user = auth()->user();
         if ($user->hasAnyRole(['superadmin', 'admin_sekolah'])) return true;
-        if ($user->hasAnyRole(['panitia', 'input_peserta']) && $measurement->created_by === $user->id) return true;
+        
+        // Pembuat data bisa mengedit jika belum digunakan
+        if ($measurement->created_by === $user->id && !$measurement->is_used) return true;
+        
         return false;
     }
  
     public function canDelete(DistanceMeasurement $measurement): bool
     {
-        if ($measurement->is_used) return false; // Cannot delete used data
         $user = auth()->user();
-        if ($user->hasAnyRole(['superadmin', 'admin_sekolah'])) return true;
-        if ($user->hasAnyRole(['panitia', 'input_peserta']) && $measurement->created_by === $user->id) return true;
+        
+        // Superadmin & Admin Sekolah selalu bisa menghapus (selama tidak digunakan)
+        if ($user->hasAnyRole(['superadmin', 'admin_sekolah'])) {
+            return !$measurement->is_used;
+        }
+
+        // Pembuat data bisa menghapus jika belum digunakan
+        if ($measurement->created_by === $user->id) {
+            return !$measurement->is_used;
+        }
+
         return false;
     }
  

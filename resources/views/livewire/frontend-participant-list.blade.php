@@ -363,6 +363,29 @@
                                             </a>
                                         @endif
                                     @else
+                                        @if(auth()->user()->hasAnyRole(['superadmin', 'admin_sekolah']))
+                                            @if($participant->distance_measurement_id)
+                                            <button 
+                                                type="button" 
+                                                wire:click="unlinkDistance({{ $participant->id }})" 
+                                                wire:confirm="Yakin ingin MELEPAS link ukur jarak? Jarak di data siswa akan menjadi 0 dan data ukur jarak dapat digunakan kembali."
+                                                class="p-2 bg-rose-50 hover:bg-rose-100 text-rose-600 rounded-lg shadow-sm transform hover:-translate-y-0.5 transition-all" 
+                                                title="Lepas Link Jarak"
+                                            >
+                                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.19 8.688a4.5 4.5 0 011.242 7.244l-4.5 4.5a4.5 4.5 0 01-6.364-6.364l1.757-1.757m13.35-.622l1.757-1.757a4.5 4.5 0 00-6.364-6.364l-4.5 4.5a4.5 4.5 0 001.242 7.244" /></svg>
+                                            </button>
+                                            @else
+                                            <button 
+                                                type="button" 
+                                                wire:click="openLinkModal({{ $participant->id }})" 
+                                                class="p-2 bg-blue-50 hover:bg-blue-100 text-blue-600 rounded-lg shadow-sm transform hover:-translate-y-0.5 transition-all" 
+                                                title="Pasang Link Jarak"
+                                            >
+                                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.19 8.688a4.5 4.5 0 011.242 7.244l-4.5 4.5a4.5 4.5 0 01-6.364-6.364l1.757-1.757m13.35-.622l1.757-1.757a4.5 4.5 0 00-6.364-6.364l-4.5 4.5a4.5 4.5 0 001.242 7.244" /><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v6m3-3H9" /></svg>
+                                            </button>
+                                            @endif
+                                        @endif
+
                                         @if(auth()->user()->hasAnyRole(['superadmin', 'admin_sekolah']) || (isset(auth()->user()->dashboard_permissions['berkas_siswa']) && auth()->user()->dashboard_permissions['berkas_siswa']))
                                         <button 
                                             type="button" 
@@ -618,6 +641,18 @@
                         @error('deleteReason') <span class="text-[10px] font-bold text-rose-600 mt-1 ml-1 block">{{ $message }}</span> @enderror
                     </div>
 
+                    <div class="mt-4 p-4 bg-slate-50 rounded-2xl border border-slate-200 flex items-start gap-3">
+                        <input 
+                            type="checkbox" 
+                            wire:model.live="releaseDistance" 
+                            id="releaseDistance"
+                            class="mt-0.5 rounded border-slate-300 text-blue-600 focus:ring-blue-500 w-5 h-5 cursor-pointer"
+                        >
+                        <label for="releaseDistance" class="text-xs font-bold text-slate-700 leading-tight cursor-pointer">
+                            Lepas Link Ukur Jarak (Kembalikan status data ukur jarak menjadi 'Belum Digunakan')
+                        </label>
+                    </div>
+
                     <div class="mt-6 p-4 bg-rose-50 rounded-2xl border border-rose-100 flex items-start gap-3">
                         <input 
                             type="checkbox" 
@@ -647,6 +682,82 @@
         </div>
     </div>
     @endif
+    <!-- Link Distance Modal -->
+    @if($showLinkModal)
+    <div class="fixed inset-0 z-[60] overflow-y-auto" aria-labelledby="modal-title" role="dialog" aria-modal="true">
+        <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
+            <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm transition-opacity" aria-hidden="true" wire:click="$set('showLinkModal', false)"></div>
+
+            <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
+
+            <div class="inline-block align-bottom bg-white rounded-3xl text-left overflow-hidden shadow-2xl transform transition-all sm:my-8 sm:align-middle sm:max-w-xl sm:w-full animate-in zoom-in-95 duration-300 border border-slate-200">
+                <div class="bg-white px-8 pt-8 pb-6">
+                    <div class="flex items-center justify-between mb-6">
+                        <div class="flex items-center gap-4">
+                            <div class="w-12 h-12 rounded-2xl bg-blue-50 flex items-center justify-center text-blue-600 shadow-sm border border-blue-100">
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.19 8.688a4.5 4.5 0 011.242 7.244l-4.5 4.5a4.5 4.5 0 01-6.364-6.364l1.757-1.757m13.35-.622l1.757-1.757a4.5 4.5 0 00-6.364-6.364l-4.5 4.5a4.5 4.5 0 001.242 7.244" /></svg>
+                            </div>
+                            <div>
+                                <h3 class="text-xl font-black text-slate-900 leading-tight">Pasang Link Ukur Jarak</h3>
+                                <p class="text-slate-500 text-sm font-medium mt-1">Cari data ukur jarak yang belum digunakan.</p>
+                            </div>
+                        </div>
+                        <button wire:click="$set('showLinkModal', false)" class="p-2 bg-slate-100 text-slate-400 hover:text-slate-600 rounded-xl transition-colors">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M6 18L18 6M6 6l12 12"/></svg>
+                        </button>
+                    </div>
+
+                    <div class="space-y-4">
+                        <div class="relative group">
+                            <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-slate-400 group-focus-within:text-blue-500">
+                                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
+                            </div>
+                            <input 
+                                type="search" 
+                                wire:model.live.debounce.300ms="linkSearch"
+                                class="w-full pl-11 pr-4 py-3.5 bg-slate-50 border-2 border-slate-200 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 rounded-2xl font-bold text-sm transition-all"
+                                placeholder="Cari Nama / NIK / NISN..."
+                            >
+                        </div>
+
+                        <div class="max-h-80 overflow-y-auto space-y-2 pr-2 custom-scrollbar">
+                            @forelse($this->availableMeasurements as $m)
+                                <div class="p-4 bg-slate-50 rounded-2xl border border-slate-200 hover:border-blue-400 hover:bg-blue-50 transition-all group flex items-center justify-between">
+                                    <div class="space-y-1">
+                                        <div class="text-sm font-black text-slate-900">{{ $m->nama_lengkap }}</div>
+                                        <div class="flex items-center gap-3">
+                                            <span class="text-[10px] font-bold text-slate-400 uppercase tracking-tighter">NIK: <span class="text-slate-700">{{ $m->nik ?? '-' }}</span></span>
+                                            <span class="text-[10px] font-bold text-slate-400 uppercase tracking-tighter">Jarak: <span class="text-blue-600 font-black">{{ number_format($m->jarak_meter, 0, ',', '.') }} m</span></span>
+                                        </div>
+                                    </div>
+                                    <button 
+                                        wire:click="linkDistance({{ $m->id }})"
+                                        class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-[10px] font-black uppercase tracking-widest rounded-xl transition-all shadow-lg shadow-blue-500/20 active:scale-95"
+                                    >
+                                        Pilih & Pasang
+                                    </button>
+                                </div>
+                            @empty
+                                <div class="py-12 text-center">
+                                    <div class="w-16 h-16 bg-slate-50 rounded-2xl flex items-center justify-center text-slate-300 mx-auto mb-3">
+                                        <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
+                                    </div>
+                                    <p class="text-sm text-slate-500 font-bold italic">Tidak menemukan data ukur jarak yang tersedia.</p>
+                                </div>
+                            @endforelse
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-slate-50 px-8 py-6 flex justify-end">
+                    <button type="button" wire:click="$set('showLinkModal', false)" class="px-6 py-3 bg-white border-2 border-slate-200 text-xs font-black text-slate-600 uppercase tracking-widest rounded-2xl hover:bg-slate-50 transition-all">
+                        TUTUP
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    @endif
+
     <!-- Status Update Modal -->
     @if($showStatusModal)
     <div class="fixed inset-0 z-[60] overflow-y-auto" aria-labelledby="modal-title" role="dialog" aria-modal="true">
