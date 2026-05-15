@@ -444,8 +444,7 @@
                                         @if(auth()->user()->hasRole('superadmin'))
                                         <button 
                                             type="button" 
-                                            wire:click="forceDeleteParticipant({{ $participant->id }})" 
-                                            wire:confirm="PERINGATAN: Data peserta beserta SELURUH berkas dan dokumen terkait akan dihapus PERMANEN dan tidak dapat dikembalikan! Lanjutkan?"
+                                            wire:click="confirmForceDelete({{ $participant->id }})" 
                                             class="px-3 py-2 bg-rose-500 hover:bg-rose-600 text-white text-xs font-black rounded-lg shadow-sm transition-all flex items-center gap-1" 
                                             title="Hapus Permanen"
                                         >
@@ -1012,58 +1011,192 @@
     <!-- Link Distance Modal -->
     @if($showLinkModal)
     <div class="fixed inset-0 z-[999] flex items-center justify-center p-4">
-        <div class="fixed inset-0 bg-slate-900/80 backdrop-blur-sm" wire:click="$set('showLinkModal', false)"></div>
+        <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm" wire:click="$set('showLinkModal', false)"></div>
 
-        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-xl relative z-[1000] overflow-hidden border border-slate-200">
-            <div class="p-6 border-b border-slate-100 flex items-center justify-between bg-white">
+        <div class="bg-white rounded-3xl shadow-2xl w-full max-w-2xl relative z-[1000] overflow-hidden border border-slate-200 animate-in zoom-in-95 duration-300">
+            <!-- Modal Header -->
+            <div class="p-5 border-b border-slate-100 flex items-center justify-between bg-white shrink-0">
                 <div class="flex items-center gap-3">
-                    <div class="p-2 bg-blue-50 text-blue-600 rounded-lg">
+                    <div class="w-10 h-10 bg-blue-50 text-blue-600 rounded-xl flex items-center justify-center border border-blue-100">
                         <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.19 8.688a4.5 4.5 0 011.242 7.244l-4.5 4.5a4.5 4.5 0 01-6.364-6.364l1.757-1.757m13.35-.622l1.757-1.757a4.5 4.5 0 00-6.364-6.364l-4.5 4.5a4.5 4.5 0 001.242 7.244" /></svg>
                     </div>
-                    <h3 class="text-lg font-black text-slate-900">Pasang Link Jarak</h3>
+                    <div>
+                        <h3 class="text-sm font-black text-slate-900 uppercase tracking-tight">Pasang Link Jarak</h3>
+                        <p class="text-xs font-black text-blue-600 truncate max-w-[250px] uppercase">{{ $this->selectedStudent->nama_lengkap ?? '-' }}</p>
+                    </div>
                 </div>
-                <button wire:click="$set('showLinkModal', false)" class="text-slate-400 hover:text-slate-600 p-2">
-                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M6 18L18 6M6 6l12 12"/></svg>
+                <button wire:click="$set('showLinkModal', false)" class="text-slate-400 hover:text-rose-500 p-2 bg-slate-50 hover:bg-rose-50 rounded-xl transition-all">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path d="M6 18L18 6M6 6l12 12"/></svg>
                 </button>
             </div>
 
-            <div class="p-6 space-y-4">
-                <div class="relative">
-                    <input 
-                        type="search" 
-                        wire:model.live.debounce.300ms="linkSearch"
-                        class="w-full pl-10 pr-4 py-3 bg-slate-50 border-2 border-slate-200 focus:border-blue-500 rounded-xl font-bold text-sm"
-                        placeholder="Cari Nama / NIK / NISN..."
-                    >
-                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
-                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
+            <!-- Modal Body -->
+            <div class="flex flex-col max-h-[75vh]">
+                <!-- Search Bar -->
+                <div class="p-4 bg-slate-50/50 border-b border-slate-100">
+                    <div class="relative group">
+                        <input 
+                            type="search" 
+                            wire:model.live.debounce.300ms="linkSearch"
+                            class="w-full pl-10 pr-4 py-2.5 bg-white border-2 border-slate-200 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 rounded-xl font-bold text-sm transition-all shadow-sm"
+                            placeholder="Cari Nama, NIK, atau NISN..."
+                        >
+                        <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400 group-focus-within:text-blue-500 transition-colors">
+                            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
+                        </div>
                     </div>
                 </div>
 
-                <div class="max-h-80 overflow-y-auto space-y-2 pr-1">
+                <!-- Results List -->
+                <div class="flex-1 overflow-y-auto p-4 space-y-3 custom-scrollbar">
                     @forelse($this->availableMeasurements as $m)
-                        <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 hover:border-blue-400 flex items-center justify-between">
-                            <div>
-                                <div class="text-sm font-black text-slate-900">{{ $m->nama_lengkap }}</div>
-                                <div class="text-[10px] font-bold text-slate-500 uppercase">Jarak: <span class="text-blue-600">{{ number_format($m->jarak_meter, 0, ',', '.') }} m</span></div>
+                        @php
+                            $student = $this->selectedStudent;
+                            $nameMatch = $student && strtoupper(trim($student->nama_lengkap)) === strtoupper(trim($m->nama_lengkap));
+                            $nikMatch = $student && trim($student->nik) === trim($m->nik);
+                            $nisnMatch = $student && trim($student->nisn) === trim($m->nisn);
+                            $schoolMatch = $student && (int)$student->school_of_origin_id === (int)$m->school_of_origin_id;
+                            $isFullMatch = $nameMatch && $nikMatch && $nisnMatch && $schoolMatch;
+                        @endphp
+                        
+                        <div class="p-4 rounded-2xl border transition-all {{ $isFullMatch ? 'border-emerald-100 bg-emerald-50/50 hover:border-emerald-400' : 'border-slate-100 bg-white hover:border-rose-200' }}">
+                            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                                <div class="flex-1 min-w-0 space-y-3">
+                                    <div class="flex items-center gap-2">
+                                        <span class="px-2 py-0.5 {{ $isFullMatch ? 'bg-emerald-500' : 'bg-rose-500' }} text-white text-[10px] font-black uppercase tracking-widest rounded">
+                                            {{ $isFullMatch ? '✓ MATCH' : '✗ MISMATCH' }}
+                                        </span>
+                                        <span class="text-[11px] font-black text-slate-400 uppercase tracking-tighter">ID: {{ $m->registration_code }}</span>
+                                    </div>
+
+                                    <div class="grid grid-cols-2 gap-x-6 gap-y-2">
+                                        <div class="flex items-center gap-2 overflow-hidden">
+                                            <div class="w-2 h-2 rounded-full {{ $nameMatch ? 'bg-emerald-500' : 'bg-rose-500' }} shrink-0"></div>
+                                            <span class="text-xs font-black truncate {{ $nameMatch ? 'text-slate-800' : 'text-rose-600' }}">{{ $m->nama_lengkap }}</span>
+                                        </div>
+                                        <div class="flex items-center gap-2 overflow-hidden">
+                                            <div class="w-2 h-2 rounded-full {{ $schoolMatch ? 'bg-emerald-500' : 'bg-rose-500' }} shrink-0"></div>
+                                            <span class="text-xs font-black truncate {{ $schoolMatch ? 'text-slate-800' : 'text-rose-600' }}">{{ $m->schoolOfOrigin?->nama ?? '-' }}</span>
+                                        </div>
+                                        <div class="flex items-center gap-2 overflow-hidden">
+                                            <div class="w-2 h-2 rounded-full {{ $nikMatch ? 'bg-emerald-500' : 'bg-rose-500' }} shrink-0"></div>
+                                            <span class="text-xs font-black truncate {{ $nikMatch ? 'text-slate-800' : 'text-rose-600' }}">{{ $m->nik }}</span>
+                                        </div>
+                                        <div class="flex items-center gap-2 overflow-hidden">
+                                            <div class="w-2 h-2 rounded-full {{ $nisnMatch ? 'bg-emerald-500' : 'bg-rose-500' }} shrink-0"></div>
+                                            <span class="text-xs font-black truncate {{ $nisnMatch ? 'text-slate-800' : 'text-rose-600' }}">{{ $m->nisn }}</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="flex sm:flex-col items-center justify-between sm:justify-center gap-2 w-full sm:w-32 shrink-0">
+                                    <span class="text-sm font-black text-blue-600">{{ number_format($m->jarak_meter, 0, ',', '.') }}m</span>
+                                    @if($isFullMatch)
+                                        <button 
+                                            type="button"
+                                            wire:click="linkDistance({{ $m->id }})"
+                                            class="w-full py-2.5 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all bg-emerald-600 text-white shadow-lg shadow-emerald-200 active:scale-95"
+                                        >
+                                            ✓ PILIH
+                                        </button>
+                                    @else
+                                        <button 
+                                            type="button"
+                                            onclick="alert('Mohon maaf data tidak sesuai')"
+                                            class="w-full py-2.5 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all bg-slate-200 text-slate-400"
+                                        >
+                                            ✗ TIDAK COCOK
+                                        </button>
+                                    @endif
+                                </div>
                             </div>
-                            <button 
-                                wire:click="linkDistance({{ $m->id }})"
-                                class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-[10px] font-black uppercase rounded-lg shadow-lg active:scale-95 transition-all"
-                            >
-                                Pilih
-                            </button>
                         </div>
                     @empty
-                        <div class="py-8 text-center text-slate-500 font-bold italic text-sm">Tidak ada data tersedia.</div>
+                        <div class="py-10 text-center text-slate-400 text-[11px] font-bold italic">Data tidak ditemukan.</div>
                     @endforelse
                 </div>
-            </div>
 
-            <div class="p-4 bg-slate-50 border-t border-slate-100 flex justify-end">
-                <button type="button" wire:click="$set('showLinkModal', false)" class="px-6 py-2 text-xs font-black text-slate-600 uppercase tracking-widest hover:text-slate-900">
-                    Batal
-                </button>
+                <!-- Modal Footer -->
+                <div class="p-4 bg-slate-50 border-t border-slate-100 flex items-center justify-between shrink-0">
+                    <span class="text-[9px] font-bold text-slate-400 uppercase tracking-tighter max-w-[150px]">Pastikan data identik untuk integritas sistem.</span>
+                    <button type="button" wire:click="$set('showLinkModal', false)" class="px-5 py-2 bg-white border border-slate-200 rounded-xl text-[10px] font-black text-slate-500 uppercase tracking-widest hover:bg-slate-100">
+                        Batal
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    @endif
+
+    <!-- Force Delete Confirmation Modal -->
+    @if($showForceDeleteModal)
+    <div class="fixed inset-0 z-[70] overflow-y-auto" aria-labelledby="modal-title" role="dialog" aria-modal="true">
+        <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
+            <div class="fixed inset-0 bg-slate-900/80 backdrop-blur-md transition-opacity" aria-hidden="true" wire:click="$set('showForceDeleteModal', false)"></div>
+
+            <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
+
+            <div class="inline-block align-bottom bg-white rounded-3xl text-left overflow-hidden shadow-2xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full animate-in zoom-in-95 duration-300 border-4 border-rose-500/20">
+                <div class="bg-white px-8 pt-8 pb-6">
+                    <div class="sm:flex sm:items-start">
+                        <div class="mx-auto flex-shrink-0 flex items-center justify-center h-16 w-16 rounded-2xl bg-rose-100 sm:mx-0 sm:h-14 sm:w-14 shadow-inner">
+                            <svg class="h-8 w-8 text-rose-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                            </svg>
+                        </div>
+                        <div class="mt-4 text-center sm:mt-0 sm:ml-6 sm:text-left">
+                            <h3 class="text-2xl font-black text-rose-600 tracking-tight leading-none mb-2 uppercase" id="modal-title">Hapus Permanen?</h3>
+                            <div class="mt-2">
+                                <p class="text-sm text-slate-500 font-bold leading-relaxed">
+                                    <span class="text-rose-600">PERINGATAN KERAS!</span> Data peserta ini beserta seluruh berkas dan riwayatnya akan dihapus selamanya dari database. Tindakan ini <span class="underline decoration-rose-500 decoration-2">TIDAK DAPAT DIBATALKAN</span>.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    @if($this->selectedStudent && $this->selectedStudent->distance_measurement_id)
+                    <div class="mt-8 space-y-4">
+                        <div class="p-4 bg-rose-50 rounded-2xl border-2 border-rose-100 shadow-sm">
+                            <div class="flex items-start gap-4">
+                                <div class="flex-shrink-0 mt-1">
+                                    <input 
+                                        type="checkbox" 
+                                        wire:model.live="forceDeleteDistanceRecord" 
+                                        id="forceDeleteDistanceRecord"
+                                        class="w-6 h-6 rounded-lg border-rose-300 text-rose-600 focus:ring-rose-500 cursor-pointer shadow-sm"
+                                    >
+                                </div>
+                                <label for="forceDeleteDistanceRecord" class="cursor-pointer group">
+                                    <span class="block text-[11px] font-black text-rose-700 uppercase tracking-widest mb-1">Opsi Tambahan</span>
+                                    <span class="text-xs font-bold text-slate-700 leading-snug block group-hover:text-rose-600 transition-colors">
+                                        Hapus juga data ukur jarak dari database secara permanen.
+                                    </span>
+                                    <span class="text-[10px] text-slate-400 mt-1 block italic leading-tight">
+                                        *Jika tidak dicentang, data ukur jarak hanya akan dilepas (status menjadi Belum Digunakan) dan tetap tersimpan di database.
+                                    </span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                    @endif
+                </div>
+                
+                <div class="bg-slate-50 px-8 py-6 sm:flex sm:flex-row-reverse gap-4">
+                    <button 
+                        type="button" 
+                        wire:click="forceDeleteParticipant" 
+                        class="w-full inline-flex justify-center rounded-2xl border border-transparent shadow-xl shadow-rose-200 bg-rose-600 px-8 py-4 text-xs font-black text-white uppercase tracking-widest hover:bg-rose-700 transition-all active:scale-95 sm:w-auto"
+                    >
+                        YA, HAPUS PERMANEN
+                    </button>
+                    <button 
+                        type="button" 
+                        wire:click="$set('showForceDeleteModal', false)" 
+                        class="mt-3 w-full inline-flex justify-center rounded-2xl border-2 border-slate-200 px-8 py-4 bg-white text-xs font-black text-slate-500 uppercase tracking-widest hover:bg-slate-50 transition-all sm:mt-0 sm:w-auto"
+                    >
+                        BATAL
+                    </button>
+                </div>
             </div>
         </div>
     </div>
