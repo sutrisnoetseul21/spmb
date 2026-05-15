@@ -70,6 +70,8 @@ class ManageStudentFiles extends Component
         }
     }
 
+    public function uploadFile()
+    {
         $this->validate([
             'newFile' => 'required|file|max:5120', // 5MB
             'jenisDokumen' => 'required|string|max:255',
