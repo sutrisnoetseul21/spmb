@@ -108,12 +108,14 @@
                                     'verified' => 'bg-amber-50 text-amber-700 border-amber-200',
                                     'accepted' => 'bg-emerald-50 text-emerald-700 border-emerald-200',
                                     'reserve' => 'bg-blue-50 text-blue-700 border-blue-200',
+                                    'withdrawn' => 'bg-rose-50 text-rose-700 border-rose-200',
                                     default => 'bg-slate-50 text-slate-500 border-slate-200',
                                 };
                                 $statusLabel = match($student->status_seleksi) {
                                     'verified' => 'Terverifikasi',
                                     'accepted' => 'Diterima',
                                     'reserve' => 'Cadangan',
+                                    'withdrawn' => 'Cabut Berkas',
                                     default => $student->status_seleksi,
                                 };
                             @endphp
@@ -389,8 +391,15 @@
                                 <div class="text-[10px] font-bold text-blue-500 uppercase tracking-tighter">{{ $history->user?->name ?? 'System' }}</div>
                             </td>
                             <td class="px-6 py-4 whitespace-nowrap">
-                                <div class="text-xs font-bold text-slate-900">{{ $history->student?->nama_lengkap }}</div>
-                                <div class="text-[10px] font-bold text-slate-400">{{ $history->student?->no_pendaftaran }}</div>
+                                <div class="flex items-center gap-2">
+                                    <div>
+                                        <div class="text-xs font-bold text-slate-900">{{ $history->student?->nama_lengkap }}</div>
+                                        <div class="text-[10px] font-bold text-slate-400">{{ $history->student?->no_pendaftaran }}</div>
+                                    </div>
+                                    @if($history->student?->status_seleksi === 'withdrawn')
+                                        <span class="px-2 py-0.5 bg-rose-100 text-rose-600 rounded text-[9px] font-black border border-rose-200 uppercase">Cabut Berkas</span>
+                                    @endif
+                                </div>
                             </td>
                             <td class="px-6 py-4 whitespace-nowrap">
                                 <div class="flex items-center gap-2">
