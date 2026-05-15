@@ -188,7 +188,8 @@ class PindahJalur extends Component
                     
                     if ($measurement) {
                         $measurement->update(['is_used' => true]);
-                        // Sinkronisasi jarak ke data periodik siswa
+                        // Sync distance to student table and periodic data
+                        $student->jarak_sekolah_meter = $measurement->jarak_meter;
                         if ($student->periodic) {
                             $student->periodic->update(['jarak_sekolah_meter' => $measurement->jarak_meter]);
                         }
@@ -227,7 +228,8 @@ class PindahJalur extends Component
                     
                     $finalDistanceId = $newMeasurement->id;
                     
-                    // Update jarak di periodic data
+                    // Update distance in student table and periodic data
+                    $student->jarak_sekolah_meter = $this->temp_jarak_meter;
                     if ($student->periodic) {
                         $student->periodic->update(['jarak_sekolah_meter' => $this->temp_jarak_meter]);
                     }
@@ -240,6 +242,7 @@ class PindahJalur extends Component
             $student->update([
                 'admission_path_id' => $this->targetPathId,
                 'distance_measurement_id' => $finalDistanceId,
+                'jarak_sekolah_meter' => $student->jarak_sekolah_meter,
                 'catatan_verifikasi' => $updatedVerificationNote,
             ]);
 
