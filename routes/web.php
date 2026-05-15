@@ -398,6 +398,10 @@ Route::middleware('school.resolve')->group(function () {
             return view('panitia.cetak-berkas');
         })->name('cetak-berkas');
 
+        Route::get('/profil-panitia', function () {
+            return view('panitia.profile');
+        })->name('panitia.profile');
+
         Route::get('/pengaturan-spmb', function () {
             return view('panitia.pengaturan-spmb');
         })->name('pengaturan-spmb')->middleware('role:superadmin|admin_sekolah');
