@@ -408,15 +408,29 @@
                                         </a>
                                     @endif
                                 @else
-                                    <button 
-                                        type="button" 
-                                        wire:click="restoreParticipant({{ $participant->id }})" 
-                                        class="px-3 py-2 bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-black rounded-lg shadow-sm transition-all flex items-center gap-1" 
-                                        title="Pulihkan Data"
-                                    >
-                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
-                                        PULIHKAN
-                                    </button>
+                                    <div class="flex items-center justify-center gap-2">
+                                        <button 
+                                            type="button" 
+                                            wire:click="restoreParticipant({{ $participant->id }})" 
+                                            class="px-3 py-2 bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-black rounded-lg shadow-sm transition-all flex items-center gap-1" 
+                                            title="Pulihkan Data"
+                                        >
+                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                                            PULIHKAN
+                                        </button>
+                                        @if(auth()->user()->hasRole('superadmin'))
+                                        <button 
+                                            type="button" 
+                                            wire:click="forceDeleteParticipant({{ $participant->id }})" 
+                                            wire:confirm="PERINGATAN: Data peserta beserta SELURUH berkas dan dokumen terkait akan dihapus PERMANEN dan tidak dapat dikembalikan! Lanjutkan?"
+                                            class="px-3 py-2 bg-rose-500 hover:bg-rose-600 text-white text-xs font-black rounded-lg shadow-sm transition-all flex items-center gap-1" 
+                                            title="Hapus Permanen"
+                                        >
+                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+                                            HAPUS PERMANEN
+                                        </button>
+                                        @endif
+                                    </div>
                                 @endif
                             </div>
                         </td>

@@ -283,10 +283,37 @@
             }
             if ($this->canDelete($measurement)) {
                 $measurement->delete();
-                $this->dispatch('notify', ['type' => 'success', 'message' => 'Data ukur jarak berhasil dihapus.']);
+                $this->dispatch('notify', ['type' => 'success', 'message' => 'Data ukur jarak berhasil dipindahkan ke Sampah.']);
             } else {
                 $this->dispatch('notify', ['type' => 'error', 'message' => 'Anda tidak memiliki izin untuk menghapus data ini.']);
             }
+        }
+    }
+
+    public function restoreMeasurement($id)
+    {
+        $measurement = DistanceMeasurement::onlyTrashed()->find($id);
+        if ($measurement) {
+            $measurement->restore();
+            $this->dispatch('notify', ['type' => 'success', 'message' => 'Data ukur jarak berhasil dipulihkan.']);
+        }
+    }
+
+    public function forceDeleteMeasurement($id)
+    {
+        if (!auth()->user()->hasRole('superadmin')) {
+            $this->dispatch('notify', ['type' => 'error', 'message' => 'Hanya Superadmin yang dapat menghapus permanen.']);
+            return;
+        }
+
+        $measurement = DistanceMeasurement::onlyTrashed()->find($id);
+        if ($measurement) {
+            // Hapus file bukti jarak jika ada
+            if ($measurement->bukti_jarak) {
+                Storage::disk('public')->delete($measurement->bukti_jarak);
+            }
+            $measurement->forceDelete();
+            $this->dispatch('notify', ['type' => 'success', 'message' => 'Data ukur jarak berhasil dihapus permanen.']);
         }
     }
  
@@ -349,8 +376,21 @@
                 ->latest()
                 ->paginate($this->perPage);
  
+            $deletedMeasurements = DistanceMeasurement::onlyTrashed()
+                ->where('school_info_id', $schoolInfoId)
+                ->where(function($q) {
+                    $q->where('nama_lengkap', 'like', '%' . $this->search . '%')
+                      ->orWhere('nik', 'like', '%' . $this->search . '%')
+                      ->orWhere('nisn', 'like', '%' . $this->search . '%')
+                      ->orWhere('registration_code', 'like', '%' . $this->search . '%');
+                })
+                ->with(['schoolOfOrigin', 'creator'])
+                ->latest()
+                ->get();
+
             return view('livewire.panitia.ukur-jarak', [
                 'measurements' => $measurements,
+                'deletedMeasurements' => $deletedMeasurements,
                 'isBlocked' => !get_setting('enable_ukur_jarak', true)
             ]);
         }

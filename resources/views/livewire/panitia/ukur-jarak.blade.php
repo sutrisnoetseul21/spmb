@@ -214,6 +214,72 @@
                 <div>{{ $measurements->links() }}</div>
             </div>
             @endif
+
+            <!-- Trash Table Section -->
+            @if(count($deletedMeasurements) > 0)
+                <div class="mt-12 mb-6 px-6">
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="w-8 h-8 bg-rose-50 text-rose-500 rounded-lg flex items-center justify-center shadow-sm border border-rose-100">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                        </div>
+                        <h3 class="text-sm font-black text-slate-900 uppercase tracking-widest">Data Ukur Jarak Dihapus (Sampah)</h3>
+                    </div>
+                    
+                    <div class="bg-white rounded-3xl border border-slate-200 shadow-lg overflow-hidden opacity-75 hover:opacity-100 transition-opacity">
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="bg-slate-50 border-b border-slate-200 uppercase tracking-widest">
+                                        <th class="px-6 py-4 text-[10px] font-black text-slate-400">Siswa</th>
+                                        <th class="px-6 py-4 text-[10px] font-black text-slate-400">NISN / NIK</th>
+                                        <th class="px-6 py-4 text-[10px] font-black text-slate-400">Jarak (m)</th>
+                                        <th class="px-6 py-4 text-[10px] font-black text-slate-400">Dihapus Pada</th>
+                                        <th class="px-6 py-4 text-[10px] font-black text-slate-400 text-center">Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-100">
+                                    @foreach ($deletedMeasurements as $dm)
+                                        <tr class="bg-slate-50/30">
+                                            <td class="px-6 py-4 whitespace-nowrap">
+                                                <span class="text-xs font-bold text-slate-600 line-through">{{ $dm->nama_lengkap }}</span>
+                                            </td>
+                                            <td class="px-6 py-4 whitespace-nowrap">
+                                                <span class="text-[10px] font-medium text-slate-400">{{ $dm->nisn ?? $dm->nik }}</span>
+                                            </td>
+                                            <td class="px-6 py-4 whitespace-nowrap">
+                                                <span class="text-xs font-bold text-slate-400">{{ number_format($dm->jarak_meter, 0, ',', '.') }} m</span>
+                                            </td>
+                                            <td class="px-6 py-4 whitespace-nowrap">
+                                                <span class="text-[10px] font-medium text-slate-400 italic">{{ $dm->deleted_at->format('d/m/Y H:i') }}</span>
+                                            </td>
+                                            <td class="px-6 py-4 whitespace-nowrap text-center">
+                                                <div class="flex items-center justify-center gap-2">
+                                                    <button type="button" 
+                                                        wire:click="restoreMeasurement({{ $dm->id }})" 
+                                                        wire:confirm="Kembalikan data ukur jarak ini?"
+                                                        class="inline-flex items-center gap-1.5 px-4 py-2 bg-indigo-50 text-indigo-600 rounded-xl hover:bg-indigo-600 hover:text-white transition-all text-[10px] font-black uppercase tracking-widest shadow-sm">
+                                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path d="M9 15L3 9m0 0l6-6M3 9h12a6 6 0 010 12h-3"/></svg>
+                                                        Pulihkan
+                                                    </button>
+                                                    @if(auth()->user()->hasRole('superadmin'))
+                                                    <button type="button" 
+                                                        wire:click="forceDeleteMeasurement({{ $dm->id }})" 
+                                                        wire:confirm="PERINGATAN: Data akan dihapus PERMANEN dan tidak dapat dikembalikan! Lanjutkan?"
+                                                        class="inline-flex items-center gap-1.5 px-4 py-2 bg-rose-50 text-rose-600 rounded-xl hover:bg-rose-600 hover:text-white transition-all text-[10px] font-black uppercase tracking-widest shadow-sm">
+                                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+                                                        Hapus Permanen
+                                                    </button>
+                                                    @endif
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    @endforeach
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            @endif
         @else
             <!-- Form Content -->
             @if($isBlocked)

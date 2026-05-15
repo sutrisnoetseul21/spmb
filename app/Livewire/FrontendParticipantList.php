@@ -405,6 +405,36 @@ class FrontendParticipantList extends Component
         }
     }
 
+    public function forceDeleteParticipant(int $id): void
+    {
+        if (!auth()->user()->hasRole('superadmin')) {
+            $this->dispatch('notify', ['type' => 'error', 'message' => 'Hanya Superadmin yang dapat menghapus permanen.']);
+            return;
+        }
+
+        $student = Student::withTrashed()->find($id);
+        if ($student) {
+            // Hapus file dokumen dari storage
+            foreach ($student->documents as $doc) {
+                if ($doc->file_path) {
+                    \Illuminate\Support\Facades\Storage::disk('public')->delete($doc->file_path);
+                }
+            }
+
+            // Hapus relasi terkait
+            $student->documents()->delete();
+            $student->parent()->delete();
+            $student->grade()->delete();
+            $student->achievements()->delete();
+            $student->welfares()->delete();
+            $student->statusChangeHistories()->delete();
+
+            // Hapus permanen
+            $student->forceDelete();
+            $this->dispatch('notify', ['type' => 'success', 'message' => 'Data peserta berhasil dihapus permanen beserta seluruh berkasnya.']);
+        }
+    }
+
     public function openQuickEdit(int $id, string $section): void
     {
         $student = Student::with(['grade'])->find($id);
