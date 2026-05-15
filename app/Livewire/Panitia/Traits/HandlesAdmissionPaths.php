@@ -63,7 +63,19 @@ trait HandlesAdmissionPaths
 
     public function deletePath($id)
     {
-        AdmissionPath::destroy($id);
+        $path = AdmissionPath::find($id);
+        
+        if (!$path) return;
+
+        // Cek apakah ada siswa di jalur ini
+        $studentCount = \App\Models\Student::where('admission_path_id', $id)->count();
+
+        if ($studentCount > 0) {
+            session()->flash('error', "Jalur '{$path->nama}' tidak bisa dihapus karena sudah memiliki {$studentCount} siswa terdaftar.");
+            return;
+        }
+
+        $path->delete();
         session()->flash('success', 'Jalur pendaftaran berhasil dihapus.');
     }
 }

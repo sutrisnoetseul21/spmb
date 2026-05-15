@@ -52,7 +52,7 @@ class RekapLaporan extends Component
             ->whereIn(DB::raw('DATE(tanggal_mendaftar)'), $scheduledDates)
             ->selectRaw('DATE(tanggal_mendaftar) as report_date')
             ->distinct()
-            ->orderByDesc('report_date')
+            ->orderBy('report_date', 'asc')
             ->pluck('report_date')
             ->mapWithKeys(fn ($date) => [
                 $date => Carbon::parse($date)->format('d M Y'),
