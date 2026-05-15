@@ -171,7 +171,7 @@ class FrontendRegistrationV3 extends Component
     // Ukur Jarak Integration Logic
     public function getUkurJarakStudentsProperty()
     {
-        if (strlen($this->search_ukur_jarak) < 6) return [];
+        if (strlen($this->search_ukur_jarak) < 3) return [];
         return DistanceMeasurement::where('school_info_id', $this->school_info_id)
             ->where('academic_year_id', $this->academic_year_id)
             ->where('is_used', false)
@@ -414,7 +414,9 @@ class FrontendRegistrationV3 extends Component
 
         return view('livewire.frontend-registration-v3', [
             'admissionPaths' => $admissionPaths,
-            'schoolsOfOrigin' => SchoolOfOrigin::where('nama', 'like', '%' . $this->regForm->searchOriginSchool . '%')->orderBy('nama')->take(50)->get(),
+            'schoolsOfOrigin' => (strlen($this->regForm->searchOriginSchool) >= 3) 
+                ? SchoolOfOrigin::where('nama', 'like', '%' . $this->regForm->searchOriginSchool . '%')->orderBy('nama')->take(50)->get()
+                : [],
             'registrationDates' => $registrationDates,
             'isBlocked' => auth()->check() && auth()->user()->hasAnyRole(['panitia', 'input_peserta']) && !get_setting('enable_pendaftaran_panitia', true),
             'schedule' => $schedule

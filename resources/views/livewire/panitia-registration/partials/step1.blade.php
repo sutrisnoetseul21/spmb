@@ -62,7 +62,13 @@
                                     <div class="text-[9px] font-bold text-slate-400 mt-0.5">NPSN: {{ $school->npsn ?? '-' }}</div>
                                 </button>
                             @empty
-                                <div class="p-8 text-center text-xs font-bold text-slate-400">Sekolah tidak ditemukan</div>
+                                <div class="p-8 text-center text-xs font-bold text-slate-400">
+                                    @if(strlen($regForm->searchOriginSchool) < 3)
+                                        <span class="text-blue-500">Ketik minimal 3 karakter untuk mencari...</span>
+                                    @else
+                                        Sekolah tidak ditemukan
+                                    @endif
+                                </div>
                             @endforelse
                         </div>
                     </div>
@@ -187,7 +193,13 @@
                                         </button>
                                     @empty
                                         @if(strlen($search_ukur_jarak) > 0)
-                                            <div class="p-4 text-center text-xs font-bold text-slate-400">Data Ukur Jarak tidak ditemukan.</div>
+                                            <div class="p-4 text-center text-xs font-bold text-slate-400">
+                                                @if(strlen($search_ukur_jarak) < 3)
+                                                    <span class="text-blue-500">Ketik minimal 3 karakter untuk mencari...</span>
+                                                @else
+                                                    Data Ukur Jarak tidak ditemukan.
+                                                @endif
+                                            </div>
                                         @endif
                                     @endforelse
                                 </div>
@@ -242,8 +254,8 @@
             @endif
         </div>
     </div>
-    {{-- Form Input Nilai (Hanya muncul untuk Jalur Prestasi/Nilai setelah pilihan ukur jarak selesai) --}}
-    @if($selectedDasarSeleksi === 'nilai' && $has_measured_distance !== null)
+    {{-- Form Input Nilai (Hanya muncul untuk Jalur Prestasi/Nilai setelah status jarak ditentukan) --}}
+    @if($selectedDasarSeleksi === 'nilai' && ($has_measured_distance === false || ($has_measured_distance === true && $distance_measurement_id)))
     <div class="mt-8 animate-in slide-in-from-top-4 duration-500">
         <div class="p-8 bg-blue-50/50 border-2 border-blue-200 rounded-3xl relative overflow-hidden">
             <h4 class="text-[11px] font-black text-blue-600 uppercase tracking-[0.2em] mb-6 flex items-center gap-2">
