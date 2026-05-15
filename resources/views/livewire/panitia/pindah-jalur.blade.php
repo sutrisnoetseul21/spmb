@@ -231,8 +231,8 @@
 
                             <!-- Distance Measurement Logic -->
                             @php
-                                $newPath = \App\Models\AdmissionPath::find($targetPathId);
-                                $needsDistance = $newPath && $newPath->dasar_seleksi === 'jarak' && !$this->selectedStudent->distance_measurement_id;
+                                $newPath = $targetPathId ? \App\Models\AdmissionPath::find($targetPathId) : null;
+                                $needsDistance = $newPath && $newPath->dasar_seleksi === 'jarak' && $this->selectedStudent && !$this->selectedStudent->distance_measurement_id;
                             @endphp
 
                             @if($needsDistance)
