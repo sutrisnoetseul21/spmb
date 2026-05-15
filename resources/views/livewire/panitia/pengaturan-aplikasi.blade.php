@@ -10,6 +10,8 @@
             
             if (auth()->user()->hasAnyRole(['superadmin', 'admin_sekolah'])) {
                 $tabs[] = ['id' => 'akun', 'label' => 'Akun Panitia', 'icon' => '👤'];
+            }
+            if (auth()->user()->hasRole('superadmin')) {
                 $tabs[] = ['id' => 'backup', 'label' => 'Backup & Restore', 'icon' => '💾'];
             }
         @endphp
@@ -49,7 +51,7 @@
             @include('livewire.panitia.tabs-pengaturan.tab-informasi')
         @elseif($activeTab === 'akun' && auth()->user()->hasAnyRole(['superadmin', 'admin_sekolah']))
             @include('livewire.panitia.tabs-pengaturan.tab-akun')
-        @elseif($activeTab === 'backup' && auth()->user()->hasAnyRole(['superadmin', 'admin_sekolah']))
+        @elseif($activeTab === 'backup' && auth()->user()->hasRole('superadmin'))
             @include('livewire.panitia.tabs-pengaturan.tab-backup')
         @endif
     </div>

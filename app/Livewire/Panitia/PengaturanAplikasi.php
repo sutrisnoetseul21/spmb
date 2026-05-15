@@ -154,6 +154,9 @@ class PengaturanAplikasi extends Component
         if ($tab === 'akun' && !Auth::user()->hasAnyRole(['superadmin', 'admin_sekolah'])) {
             return;
         }
+        if ($tab === 'backup' && !Auth::user()->hasRole('superadmin')) {
+            return;
+        }
         $this->activeTab = $tab;
         if ($tab === 'akun') {
             $this->resetPage();
@@ -377,6 +380,11 @@ class PengaturanAplikasi extends Component
 
     public function runBackup(string $option = 'all')
     {
+        if (!auth()->user()->hasRole('superadmin')) {
+            session()->flash('error', 'Hanya Superadmin yang dapat melakukan backup.');
+            return;
+        }
+
         $this->isProcessing = true;
         try {
             app(BackupService::class)->runBackup($option);
@@ -390,6 +398,11 @@ class PengaturanAplikasi extends Component
 
     public function downloadBackup(string $path)
     {
+        if (!auth()->user()->hasRole('superadmin')) {
+            session()->flash('error', 'Hanya Superadmin yang dapat mengunduh backup.');
+            return;
+        }
+
         if (!Storage::disk('backups')->exists($path)) {
             session()->flash('error', 'File backup tidak ditemukan di server.');
             return;
@@ -400,6 +413,11 @@ class PengaturanAplikasi extends Component
 
     public function deleteBackup(string $path)
     {
+        if (!auth()->user()->hasRole('superadmin')) {
+            session()->flash('error', 'Hanya Superadmin yang dapat menghapus backup.');
+            return;
+        }
+
         app(BackupService::class)->deleteBackup($path);
         $this->loadBackups();
         session()->flash('success', 'File backup berhasil dihapus.');
@@ -412,6 +430,11 @@ class PengaturanAplikasi extends Component
 
     public function runRestore()
     {
+        if (!auth()->user()->hasRole('superadmin')) {
+            session()->flash('error', 'Hanya Superadmin yang dapat melakukan restore.');
+            return;
+        }
+
         $this->validate([
             'restoreFile' => 'required|file|max:51200', // max 50MB
             'confirmPassword' => 'required'
