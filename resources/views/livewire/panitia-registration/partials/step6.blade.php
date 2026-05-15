@@ -37,7 +37,6 @@
     </div>
     @endif
 
-    <div class="bg-slate-50 rounded-2xl border-2 border-slate-300 p-6 sm:p-8">
     <div class="bg-slate-50 rounded-2xl border-2 border-slate-300 p-6 sm:p-8" x-data="{ showAchievementGuide: false }">
         <div class="flex items-center justify-between mb-8">
             <div class="flex items-center gap-2">

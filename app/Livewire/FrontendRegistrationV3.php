@@ -59,6 +59,7 @@ class FrontendRegistrationV3 extends Component
     public $school_name;
     public $academic_year_id;
     public $academic_year_name;
+    public $selectedDasarSeleksi;
     
     // Quick Add School
     public $showQuickSchoolModal = false;
@@ -226,19 +227,13 @@ class FrontendRegistrationV3 extends Component
         elseif ($this->currentStep == 7) {
             $errors = [];
 
-            // KK, Akta, Ijazah, Rapor, Hasil TKA WAJIB untuk Panitia
+            // Panitia: Berkas bersifat opsional (kecuali KIP jika status bantuan aktif)
             $uploadedTypes = [];
             foreach ($this->uploadedFiles as $index => $file) {
                 if ($file && isset($this->docForm->documents_data[$index])) {
                     $uploadedTypes[] = $this->docForm->documents_data[$index]['jenis_dokumen'];
                 }
             }
-
-            if (!in_array('KK', $uploadedTypes)) $errors['KK'] = 'Kartu Keluarga wajib diunggah.';
-            if (!in_array('Akta', $uploadedTypes)) $errors['Akta'] = 'Akta Kelahiran wajib diunggah.';
-            if (!in_array('Ijazah', $uploadedTypes)) $errors['Ijazah'] = 'Ijazah / SKL wajib diunggah.';
-            if (!in_array('Rapor', $uploadedTypes)) $errors['Rapor'] = 'Scan Rapor wajib diunggah.';
-            if (!in_array('Hasil TKA', $uploadedTypes)) $errors['TKA'] = 'Hasil TKA wajib diunggah.';
 
             // Validasi Panitia: Jika punya KIP, wajib upload kartu KIP
             if ($this->docForm->punya_kip && !in_array('KIP', $uploadedTypes)) {
@@ -407,7 +402,7 @@ class FrontendRegistrationV3 extends Component
     public function render()
     {
         $admissionPaths = AdmissionPath::where('school_info_id', $this->school_info_id)->where('academic_year_id', $this->academic_year_id)->get();
-        $selectedDasarSeleksi = $admissionPaths->firstWhere('id', $this->regForm->admission_path_id)?->dasar_seleksi;
+        $this->selectedDasarSeleksi = $admissionPaths->firstWhere('id', $this->regForm->admission_path_id)?->dasar_seleksi;
         
         $registrationDates = [];
         $schedule = \App\Models\PpdbSchedule::where('academic_year_id', $this->academic_year_id)->first();
@@ -419,7 +414,6 @@ class FrontendRegistrationV3 extends Component
 
         return view('livewire.frontend-registration-v3', [
             'admissionPaths' => $admissionPaths,
-            'selectedDasarSeleksi' => $selectedDasarSeleksi,
             'schoolsOfOrigin' => SchoolOfOrigin::where('nama', 'like', '%' . $this->regForm->searchOriginSchool . '%')->orderBy('nama')->take(50)->get(),
             'registrationDates' => $registrationDates,
             'isBlocked' => auth()->check() && auth()->user()->hasAnyRole(['panitia', 'input_peserta']) && !get_setting('enable_pendaftaran_panitia', true),

@@ -91,7 +91,8 @@
                 </div>
             @endif
         </div>
- 
+
+
         {{-- Wizard Actions Footer --}}
         @include('livewire.panitia-registration.partials.footer')
  

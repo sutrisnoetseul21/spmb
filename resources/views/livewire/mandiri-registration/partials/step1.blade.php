@@ -69,7 +69,7 @@
         </div>
 
         <div class="md:col-span-8">
-            @if($selectedDasarSeleksi === 'jarak')
+            @if($selectedDasarSeleksi === 'jarak' || $selectedDasarSeleksi === 'nilai')
             <div class="p-6 bg-amber-50/50 rounded-2xl border border-amber-200 animate-in fade-in duration-300 h-full">
                 <h4 class="text-sm font-extrabold text-amber-700 uppercase tracking-widest mb-6 flex items-center gap-2">
                     <span class="w-2 h-2 bg-amber-500 rounded-full"></span>
@@ -186,7 +186,7 @@
     </div>
 
     {{-- Form Input Nilai (Khusus Jalur Prestasi) - Muncul setelah status jarak ditentukan --}}
-    @if($this->selectedDasarSeleksi === 'nilai' && ($has_measured_distance === false || ($has_measured_distance === true && $distance_measurement_id)))
+    @if($this->selectedDasarSeleksi === 'nilai' && $has_measured_distance !== null)
     <div class="mt-8 block w-full clear-both animate-in slide-in-from-top-4 duration-500">
         <div class="p-6 bg-blue-50/50 border-2 border-blue-200 rounded-3xl relative overflow-hidden w-full">
             <h4 class="text-xs font-black text-blue-600 uppercase tracking-[0.2em] mb-6 flex items-center gap-2">

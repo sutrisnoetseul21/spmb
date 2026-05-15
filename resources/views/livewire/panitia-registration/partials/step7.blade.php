@@ -32,11 +32,10 @@
                                             'Hasil TKA' => 'Hasil TKA (Tes Kemampuan Akademik)',
                                             default => $doc['jenis_dokumen']
                                         };
-                                        $isWajib = in_array($doc['jenis_dokumen'], ['KK', 'Akta', 'Ijazah', 'Rapor', 'Hasil TKA']);
                                     @endphp
                                     {{ $label }}
-                                    @if($isWajib)
-                                        <span class="text-rose-500 ml-0.5">*</span>
+                                    @if(in_array($doc['jenis_dokumen'], ['KK', 'Akta', 'Ijazah', 'Rapor', 'Hasil TKA']))
+                                        <span class="ml-1.5 px-1.5 py-0.5 bg-slate-100 text-slate-400 text-[9px] font-black rounded uppercase tracking-wider">Opsional</span>
                                     @endif
                                 </div>
                             </div>
@@ -62,13 +61,13 @@
                     @endforeach
 
                     @if(empty($docForm->documents_data))
-                        <div class="py-12 text-center border-2 border-dashed border-slate-200 rounded-2xl text-slate-400 text-sm font-bold">Belum ada berkas yang wajib diunggah</div>
+                        <div class="py-12 text-center border-2 border-dashed border-slate-200 rounded-2xl text-slate-400 text-sm font-bold">Belum ada berkas dokumen.</div>
                     @endif
 
                     {{-- Keterangan & Error --}}
                     <div class="mt-4 pt-4 border-t border-slate-100 flex items-center gap-2">
-                        <span class="text-rose-500 font-black text-sm">*</span>
-                        <p class="text-[10px] font-bold text-slate-400">Berkas bertanda <strong class="text-rose-500">*</strong> wajib diunggah. Format: JPG, PNG, atau PDF, maksimal 2MB per file.</p>
+                        <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        <p class="text-[10px] font-bold text-slate-400">Pengunggahan berkas oleh Panitia bersifat <strong class="text-slate-600">Opsional</strong>. Format: JPG, PNG, atau PDF, maksimal 2MB per file.</p>
                     </div>
                     @error('docForm.documents_data')
                         <div class="mt-3 p-4 bg-rose-50 border-2 border-rose-200 rounded-xl flex items-center gap-3">

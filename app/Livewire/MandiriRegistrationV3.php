@@ -57,6 +57,7 @@ class MandiriRegistrationV3 extends Component
 
     // File Uploads untuk Berkas Dokumen (indexed by document row index)
     public $uploadedFiles = [];
+    public $selectedDasarSeleksi = null;
 
     public function mount(): void
     {
@@ -112,6 +113,7 @@ class MandiriRegistrationV3 extends Component
 
         // Inisialisasi array file upload sejumlah dokumen awal
         $this->uploadedFiles = array_fill(0, count($this->docForm->documents_data), null);
+        $this->selectedDasarSeleksi = null;
     }
 
     // Logic Observers
@@ -119,6 +121,13 @@ class MandiriRegistrationV3 extends Component
     {
         if (str_contains($property, 'academicForm')) {
             $this->academicForm->calculateTotalScore();
+        }
+
+        if ($property === 'regForm.admission_path_id') {
+            $path = AdmissionPath::find($this->regForm->admission_path_id);
+            $this->selectedDasarSeleksi = $path?->dasar_seleksi;
+            $this->has_measured_distance = null;
+            $this->clearUkurJarakSelection();
         }
     }
 
@@ -412,7 +421,6 @@ class MandiriRegistrationV3 extends Component
         
         return view('livewire.mandiri-registration-v3', [
             'admissionPaths' => $admissionPaths,
-            'selectedDasarSeleksi' => $selectedDasarSeleksi,
             'schoolsOfOrigin' => SchoolOfOrigin::where('nama', 'like', '%' . $this->regForm->searchOriginSchool . '%')->orderBy('nama')->take(50)->get(),
             'registrationDates' => [now()->format('Y-m-d') => now()->locale('id')->isoFormat('dddd, D MMMM YYYY')],
             'schedule' => \App\Models\PpdbSchedule::where('academic_year_id', $this->academic_year_id)->first()
