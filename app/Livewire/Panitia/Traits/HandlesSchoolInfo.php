@@ -14,6 +14,9 @@ trait HandlesSchoolInfo
     public $logo, $currentLogo;
     public $logo_kanan, $currentLogoKanan;
 
+    // Academic Year Fields
+    public $ay_id, $ay_nama, $ay_tahun_mulai, $ay_tahun_selesai;
+
     public function saveSchoolInfo()
     {
         $this->validate();
@@ -85,6 +88,20 @@ trait HandlesSchoolInfo
         }
 
         $school->update($updateData);
-        session()->flash('success', 'Profil sekolah berhasil diperbarui.');
+
+        // Update Academic Year
+        if ($this->ay_id) {
+            $ay = \App\Models\AcademicYear::find($this->ay_id);
+            if ($ay) {
+                $ay->update([
+                    'nama' => $this->ay_nama,
+                    'tahun_mulai' => $this->ay_tahun_mulai,
+                    'tahun_selesai' => $this->ay_tahun_selesai,
+                ]);
+                $this->activeAcademicYearName = $this->ay_nama; // Update display name
+            }
+        }
+
+        session()->flash('success', 'Profil sekolah dan tahun pelajaran berhasil diperbarui.');
     }
 }

@@ -45,10 +45,39 @@
             <div class="w-16 h-16 bg-orange-600 rounded-2xl flex items-center justify-center shadow-lg shadow-orange-200">
                 <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
             </div>
-            <h4 class="text-sm font-black text-orange-900 uppercase tracking-widest">Download Excel</h4>
-            <p class="text-[10px] text-orange-600 font-bold">Ekspor data peserta ke format Excel (.xlsx).</p>
+            <h4 class="text-sm font-black text-orange-900 uppercase tracking-widest">Download Excel Siswa</h4>
+            <p class="text-[10px] text-orange-600 font-bold">Ekspor data seluruh peserta ke format Excel (.xlsx).</p>
             <!-- Direct link for Excel to avoid Livewire issues -->
-            <a href="{{ route('backup.excel') }}" class="w-full py-3 bg-orange-600 text-white rounded-xl font-black text-[10px] uppercase tracking-widest shadow-lg active:scale-95 transition-all inline-block">Download Excel</a>
+            <a href="{{ route('backup.excel') }}" class="w-full py-3 bg-orange-600 text-white rounded-xl font-black text-[10px] uppercase tracking-widest shadow-lg active:scale-95 transition-all inline-block">Download Data Peserta</a>
+        </div>
+    </div>
+
+    <!-- Excel Configuration Backup & Restore -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+        <div class="bg-indigo-50 p-8 rounded-[2.5rem] border border-indigo-100 flex flex-col items-center text-center space-y-4">
+            <div class="w-16 h-16 bg-indigo-600 rounded-2xl flex items-center justify-center shadow-lg shadow-indigo-200">
+                <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m.75 12l3 3m0 0l3-3m-3 3v-6m-1.5-9H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z"/></svg>
+            </div>
+            <h4 class="text-sm font-black text-indigo-900 uppercase tracking-widest">Export Pengaturan (Excel)</h4>
+            <p class="text-[10px] text-indigo-600 font-bold">Download seluruh konfigurasi sistem, profil sekolah, jalur, dan kriteria seleksi ke satu file Excel.</p>
+            <button wire:click="exportFullSettings" class="w-full py-3 bg-indigo-600 text-white rounded-xl font-black text-[10px] uppercase tracking-widest shadow-lg active:scale-95 transition-all">
+                Download Backup Pengaturan
+            </button>
+        </div>
+
+        <div class="bg-violet-50 p-8 rounded-[2.5rem] border border-violet-100 flex flex-col items-center text-center space-y-4">
+            <div class="w-16 h-16 bg-violet-600 rounded-2xl flex items-center justify-center shadow-lg shadow-violet-200">
+                <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m0 12.75a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0zm0 0l3-3m0 0l3 3m-3-3v-6m1.5-9H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z"/></svg>
+            </div>
+            <h4 class="text-sm font-black text-violet-900 uppercase tracking-widest">Import Pengaturan (Excel)</h4>
+            <p class="text-[10px] text-violet-600 font-bold">Upload file Excel pengaturan untuk memulihkan konfigurasi sistem secara cepat.</p>
+            <div class="w-full space-y-3">
+                <input type="file" wire:model="importFile" class="w-full text-[9px] font-bold text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-[9px] file:font-black file:bg-violet-100 file:text-violet-700 cursor-pointer">
+                <button wire:click="importFullSettings" wire:loading.attr="disabled" class="w-full py-3 bg-violet-600 text-white rounded-xl font-black text-[10px] uppercase tracking-widest shadow-lg active:scale-95 transition-all">
+                    <span wire:loading.remove wire:target="importFullSettings">Upload & Restore Pengaturan</span>
+                    <span wire:loading wire:target="importFullSettings">Memproses Excel...</span>
+                </button>
+            </div>
         </div>
     </div>
 

@@ -1,12 +1,29 @@
 <div class="p-8 space-y-8" wire:key="tab-informasi">
     <!-- Row 1: Basic Identity -->
     <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <div class="md:col-span-3">
-            <h4 class="text-xs font-black text-blue-600 uppercase tracking-widest border-b border-slate-100 pb-2 flex items-center gap-2">
+        <div class="md:col-span-3 flex items-center justify-between border-b border-slate-100 pb-2">
+            <h4 class="text-xs font-black text-blue-600 uppercase tracking-widest flex items-center gap-2">
                 <span class="w-2 h-2 bg-blue-600 rounded-full"></span>
-                Identitas Sekolah
+                Identitas Sekolah & Tahun Pelajaran
             </h4>
         </div>
+        
+        <!-- Academic Year Section -->
+        <div class="md:col-span-3 p-6 bg-amber-50/50 border-2 border-amber-100 rounded-3xl grid grid-cols-1 md:grid-cols-3 gap-6 mb-4">
+            <div>
+                <label class="block text-[10px] font-black text-amber-600 uppercase tracking-widest mb-1.5 ml-1">Nama Tahun Pelajaran</label>
+                <input type="text" wire:model="ay_nama" placeholder="Contoh: 2026/2027" class="w-full px-4 py-3 bg-white border-2 border-amber-200 focus:border-amber-500 focus:ring-4 focus:ring-amber-500/10 rounded-2xl font-bold text-sm transition-all text-amber-900">
+            </div>
+            <div>
+                <label class="block text-[10px] font-black text-amber-600 uppercase tracking-widest mb-1.5 ml-1">Tahun Mulai</label>
+                <input type="number" wire:model="ay_tahun_mulai" placeholder="2026" class="w-full px-4 py-3 bg-white border-2 border-amber-200 focus:border-amber-500 focus:ring-4 focus:ring-amber-500/10 rounded-2xl font-bold text-sm transition-all text-amber-900">
+            </div>
+            <div>
+                <label class="block text-[10px] font-black text-amber-600 uppercase tracking-widest mb-1.5 ml-1">Tahun Selesai</label>
+                <input type="number" wire:model="ay_tahun_selesai" placeholder="2027" class="w-full px-4 py-3 bg-white border-2 border-amber-200 focus:border-amber-500 focus:ring-4 focus:ring-amber-500/10 rounded-2xl font-bold text-sm transition-all text-amber-900">
+            </div>
+        </div>
+
         <div class="md:col-span-2">
             <label class="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1.5 ml-1">Nama Sekolah Resmi</label>
             <input type="text" wire:model="nama_sekolah" {{ !auth()->user()->hasRole('superadmin') ? 'disabled' : '' }} class="w-full px-4 py-3 bg-slate-50 border-2 border-slate-300 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 rounded-2xl font-bold text-sm transition-all {{ !auth()->user()->hasRole('superadmin') ? 'opacity-60 cursor-not-allowed bg-slate-100' : '' }}">

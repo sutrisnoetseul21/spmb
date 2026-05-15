@@ -60,4 +60,10 @@ trait HandlesAdmissionPaths
         $this->showPathModal = false;
         session()->flash('success', 'Jalur pendaftaran berhasil disimpan.');
     }
+
+    public function deletePath($id)
+    {
+        AdmissionPath::destroy($id);
+        session()->flash('success', 'Jalur pendaftaran berhasil dihapus.');
+    }
 }

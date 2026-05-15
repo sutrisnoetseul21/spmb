@@ -461,6 +461,30 @@ class PengaturanAplikasi extends Component
         $this->isProcessing = false;
     }
 
+    public function exportFullSettings()
+    {
+        if (!Auth::user()->hasAnyRole(['superadmin', 'admin_sekolah'])) abort(403);
+        return Excel::download(new \App\Exports\FullSettingsExport, 'BACKUP_PENGATURAN_' . date('Ymd_His') . '.xlsx');
+    }
+
+    public function importFullSettings()
+    {
+        if (!Auth::user()->hasAnyRole(['superadmin', 'admin_sekolah'])) abort(403);
+
+        $this->validate([
+            'importFile' => 'required|mimes:xlsx,xls,csv|max:10240',
+        ]);
+
+        try {
+            Excel::import(new \App\Imports\FullSettingsImport, $this->importFile);
+            $this->importFile = null;
+            Cache::flush();
+            session()->flash('success', 'Seluruh pengaturan berhasil dipulihkan dari Excel.');
+        } catch (\Exception $e) {
+            session()->flash('error', 'Gagal impor pengaturan: ' . $e->getMessage());
+        }
+    }
+
     public function render()
     {
         $schoolId = Auth::user()->school_info_id ?? SchoolInfo::first()?->id ?? 1;

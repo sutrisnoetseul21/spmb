@@ -29,6 +29,7 @@ class PengaturanSpmb extends Component
 
     public $activeTab = 'informasi';
     public bool $hasPermission = true;
+    public $activeAcademicYearName;
 
     protected $rules = [
         'nama_sekolah' => 'required|min:5',
@@ -45,6 +46,14 @@ class PengaturanSpmb extends Component
 
         $user = Auth::user();
         $activeYear = AcademicYear::where('is_aktif', true)->first();
+        $this->activeAcademicYearName = $activeYear?->nama ?? 'Belum Ada';
+        
+        if ($activeYear) {
+            $this->ay_id = $activeYear->id;
+            $this->ay_nama = $activeYear->nama;
+            $this->ay_tahun_mulai = $activeYear->tahun_mulai;
+            $this->ay_tahun_selesai = $activeYear->tahun_selesai;
+        }
         
         // Load School Info
         $school = SchoolInfo::where('id', $user->school_info_id)->first() ?? SchoolInfo::first();
