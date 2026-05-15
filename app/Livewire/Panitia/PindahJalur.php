@@ -39,7 +39,7 @@ class PindahJalur extends Component
     public $showSuccessModal = false;
     public $savedHistoryId;
 
-    protected $updatesQueryString = ['search'];
+    protected $queryString = ['search'];
 
     public function mount()
     {
@@ -80,6 +80,7 @@ class PindahJalur extends Component
 
     public function getSelectedStudentProperty()
     {
+        if (!$this->selectedStudentId) return null;
         return Student::find($this->selectedStudentId);
     }
 
@@ -91,8 +92,8 @@ class PindahJalur extends Component
         $activeYear = AcademicYear::where('is_aktif', true)->first();
         
         return AdmissionPath::where('status', true)
-            ->where('school_info_id', $student->school_info_id)
-            ->where('id', '!=', $student->admission_path_id)
+            ->when(!empty($student->school_info_id), fn($q) => $q->where('school_info_id', $student->school_info_id))
+            ->when(!empty($student->admission_path_id), fn($q) => $q->where('id', '!=', $student->admission_path_id))
             ->when($activeYear, fn($q) => $q->where('academic_year_id', $activeYear->id))
             ->get();
     }
@@ -273,7 +274,7 @@ class PindahJalur extends Component
         
         $students = Student::query()
             ->whereIn('status_seleksi', ['verified', 'accepted', 'reserve'])
-            ->when($user->school_info_id, fn($q) => $q->where('school_info_id', $user->school_info_id))
+            ->when(!empty($user->school_info_id), fn($q) => $q->where('school_info_id', $user->school_info_id))
             ->when($this->search, function($q) {
                 $q->where(function($sub) {
                     $sub->where('nama_lengkap', 'like', '%' . $this->search . '%')
@@ -287,7 +288,7 @@ class PindahJalur extends Component
 
         $histories = PathChangeHistory::query()
             ->whereHas('student', function($q) use ($user) {
-                if ($user->school_info_id) {
+                if (!empty($user->school_info_id)) {
                     $q->where('school_info_id', $user->school_info_id);
                 }
             })
