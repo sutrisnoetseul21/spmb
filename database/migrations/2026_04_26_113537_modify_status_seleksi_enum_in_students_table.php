@@ -10,7 +10,9 @@ return new class extends Migration
      */
     public function up(): void
     {
-        DB::statement("ALTER TABLE students MODIFY COLUMN status_seleksi ENUM('draft', 'verified', 'accepted', 'rejected', 'reserve', 'withdrawn') DEFAULT 'draft'");
+        Schema::table('students', function ($table) {
+            $table->string('status_seleksi')->default('draft')->change();
+        });
     }
 
     /**
@@ -18,6 +20,8 @@ return new class extends Migration
      */
     public function down(): void
     {
-        DB::statement("ALTER TABLE students MODIFY COLUMN status_seleksi ENUM('draft', 'verified', 'accepted', 'rejected', 'reserve') DEFAULT 'draft'");
+        Schema::table('students', function ($table) {
+            $table->string('status_seleksi')->default('draft')->change();
+        });
     }
 };
