@@ -266,6 +266,49 @@ class PindahJalur extends Component
         }
     }
 
+    public function revertPath($historyId)
+    {
+        // Permission check: Only Superadmin and Admin Sekolah
+        if (!auth()->user()->hasAnyRole(['superadmin', 'admin_sekolah'])) {
+            session()->flash('error', 'Hanya Admin yang dapat membatalkan perpindahan jalur.');
+            return;
+        }
+
+        $history = PathChangeHistory::find($historyId);
+        if (!$history) return;
+
+        $student = Student::find($history->student_id);
+        if (!$student) return;
+
+        try {
+            DB::beginTransaction();
+
+            $oldPathName = $student->admissionPath?->nama ?? '-';
+            $newPath = AdmissionPath::find($history->old_path_id);
+            $newPathName = $newPath?->nama ?? '-';
+
+            $note = "Pembatalan perpindahan: Kembali ke {$newPathName} dari {$oldPathName} pada " . now()->format('d/m/Y H:i') . " oleh " . auth()->user()->name;
+            $updatedVerificationNote = $student->catatan_verifikasi ? $student->catatan_verifikasi . "\n\n" . $note : $note;
+
+            // Jika kembali ke jalur yang bukan Zonasi, kita tidak perlu menghapus ID Jarak, 
+            // tapi biasanya ID Jarak dibiarkan saja agar data ukur jarak tidak hilang.
+            $student->update([
+                'admission_path_id' => $history->old_path_id,
+                'catatan_verifikasi' => $updatedVerificationNote,
+            ]);
+
+            // Hapus riwayat perpindahan ini karena sudah dibatalkan
+            $history->delete();
+
+            DB::commit();
+            $this->dispatch('notify', ['type' => 'success', 'message' => 'Berhasil mengembalikan siswa ke jalur sebelumnya.']);
+
+        } catch (\Exception $e) {
+            DB::rollBack();
+            $this->dispatch('notify', ['type' => 'error', 'message' => 'Gagal mengembalikan jalur: ' . $e->getMessage()]);
+        }
+    }
+
     public function resetPindahJalur()
     {
         $this->showSuccessModal = false;

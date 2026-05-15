@@ -402,7 +402,7 @@
                             <td class="px-6 py-4">
                                 <p class="text-[11px] font-medium text-slate-600 max-w-xs italic">{{ $history->alasan }}</p>
                             </td>
-                            <td class="px-6 py-4 text-center whitespace-nowrap">
+                            <td class="px-6 py-4 text-center whitespace-nowrap space-x-2">
                                 <a 
                                     href="{{ route('admin.path-change.print', $history->id) }}"
                                     target="_blank"
@@ -411,6 +411,17 @@
                                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6.72 13.829c-.24.03-.48.062-.72.096m.72-.096a42.415 42.415 0 0110.56 0m-10.56 0L6.75 19.77m10.56-5.941l-.72 5.882M10.5 18.796h3M11.25 16.5h1.5M9.75 21h4.5M3 16.5h18M6.375 4.5h11.25a2.25 2.25 0 012.25 2.25v8.25a2.25 2.25 0 01-2.25 2.25H6.375A2.25 2.25 0 014.125 15V6.75a2.25 2.25 0 012.25-2.25z"/></svg>
                                     Cetak Surat
                                 </a>
+
+                                @if(auth()->user()->hasAnyRole(['superadmin', 'admin_sekolah']))
+                                    <button 
+                                        wire:click="revertPath({{ $history->id }})"
+                                        wire:confirm="Yakin ingin membatalkan perpindahan jalur ini dan mengembalikan siswa ke jalur sebelumnya?"
+                                        class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-rose-600 hover:bg-rose-700 text-white rounded-lg text-[10px] font-black uppercase tracking-wider shadow-sm transition-all"
+                                    >
+                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 15L3 9m0 0l6-6M3 9h12a6 6 0 010 12h-3"/></svg>
+                                        Batalkan
+                                    </button>
+                                @endif
                             </td>
                         </tr>
                     @empty
