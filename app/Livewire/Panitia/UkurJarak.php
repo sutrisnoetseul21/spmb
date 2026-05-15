@@ -365,6 +365,8 @@
             'schoolsOfOrigin' => $schoolsOfOrigin,
             'isBlocked' => !get_setting('enable_ukur_jarak', true)
         ]);
+    }
+
     private function storeCompressedFile($file, $folder, $measurement)
     {
         $extension = strtolower($file->extension());
