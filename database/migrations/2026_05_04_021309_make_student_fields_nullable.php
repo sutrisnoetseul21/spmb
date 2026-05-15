@@ -18,7 +18,7 @@ return new class extends Migration
             $table->string('nik', 16)->nullable()->change();
             $table->string('no_kk', 16)->nullable()->change();
             $table->string('no_reg_akta')->nullable()->change();
-            $table->enum('jenis_kelamin', ['L', 'P'])->nullable()->change();
+            $table->string('jenis_kelamin')->nullable()->change();
             $table->string('tempat_lahir')->nullable()->change();
             $table->date('tanggal_lahir')->nullable()->change();
             $table->string('alamat_jalan')->nullable()->change();

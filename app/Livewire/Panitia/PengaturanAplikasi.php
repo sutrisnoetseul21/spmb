@@ -265,7 +265,7 @@ class PengaturanAplikasi extends Component
         $this->validate([
             'user_name' => 'required|string|max:255', 
             'user_nip' => 'nullable|string|max:25',
-            'user_email' => 'required|email|unique:users,email,' . $this->userId, 
+            'user_email' => 'required|email|unique:users,email,' . ($this->userId ?: 'NULL'), 
             'user_password' => $this->userId ? 'nullable|min:8|confirmed' : 'required|min:8|confirmed'
         ]);
         $schoolId = Auth::user()->school_info_id ?? SchoolInfo::first()?->id ?? 1;

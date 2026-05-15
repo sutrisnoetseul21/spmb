@@ -118,7 +118,7 @@ class FrontendRegistrationFormV3 extends Component implements HasForms
                                     Forms\Components\TextInput::make('nisn')
                                         ->label('NISN')
                                         ->maxLength(10)
-                                        ->unique('students', 'nisn', ignoreRecord: true, modifyRuleUsing: fn ($rule, $get) => $rule->ignore($get('student_id'))),
+                                        ->unique('students', 'nisn', ignoreRecord: true, modifyRuleUsing: fn ($rule, $get) => $rule->ignore($get('student_id') ?: 'NULL')),
                                     Forms\Components\TextInput::make('nik')
                                         ->label('NIK')
                                         ->maxLength(16)
