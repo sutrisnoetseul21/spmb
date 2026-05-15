@@ -149,6 +149,7 @@ class FrontendParticipantList extends Component
             'accepted' => 'Diterima',
             'rejected' => 'Ditolak',
             'reserve' => 'Cadangan',
+            'withdrawn' => 'Cabut Berkas',
             default => ucfirst(str_replace('_', ' ', $state)),
         };
     }
@@ -161,6 +162,7 @@ class FrontendParticipantList extends Component
             'accepted' => 'participant-badge--accepted',
             'rejected' => 'participant-badge--rejected',
             'reserve' => 'participant-badge--reserve',
+            'withdrawn' => 'participant-badge--withdrawn',
             default => 'participant-badge--draft',
         };
     }
@@ -539,7 +541,7 @@ class FrontendParticipantList extends Component
             $query->onlyTrashed();
         } else {
             if ($this->currentTab === 'verified') {
-                $query->whereIn('status_seleksi', ['verified', 'accepted', 'rejected', 'reserve']);
+                $query->whereIn('status_seleksi', ['verified', 'accepted', 'rejected', 'reserve', 'withdrawn']);
             } elseif ($this->currentTab === 'draft') {
                 $query->where('status_seleksi', 'draft')
                       ->whereNotNull('admission_path_id');
