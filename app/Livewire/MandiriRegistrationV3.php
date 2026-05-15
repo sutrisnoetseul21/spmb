@@ -109,6 +109,9 @@ class MandiriRegistrationV3 extends Component
             ['jenis_dokumen' => 'Rapor', 'file_path' => null],
             ['jenis_dokumen' => 'Hasil TKA', 'file_path' => null],
         ];
+
+        // Inisialisasi array file upload sejumlah dokumen awal
+        $this->uploadedFiles = array_fill(0, count($this->docForm->documents_data), null);
     }
 
     // Logic Observers
@@ -131,19 +134,34 @@ class MandiriRegistrationV3 extends Component
             $this->docForm->nomor_kip = null; 
             $this->docForm->penerima_kip = false; 
             // Hapus baris KIP jika ada
-            $this->docForm->documents_data = array_filter($this->docForm->documents_data, fn($d) => $d['jenis_dokumen'] !== 'KIP');
+            foreach($this->docForm->documents_data as $i => $d) {
+                if($d['jenis_dokumen'] === 'KIP') {
+                    unset($this->docForm->documents_data[$i]);
+                    unset($this->uploadedFiles[$i]);
+                }
+            }
             $this->docForm->documents_data = array_values($this->docForm->documents_data);
+            $this->uploadedFiles = array_values($this->uploadedFiles);
         } else {
             // Tambah baris KIP jika belum ada
             $hasKip = false;
             foreach($this->docForm->documents_data as $d) { if($d['jenis_dokumen'] === 'KIP') $hasKip = true; }
             if (!$hasKip) {
                 $this->docForm->documents_data[] = ['jenis_dokumen' => 'KIP', 'file_path' => null];
+                $this->uploadedFiles[] = null;
             }
         }
     }
-    public function addLainnya() { $this->docForm->documents_data[] = ['jenis_dokumen' => 'Lainnya', 'file_path' => null]; }
-    public function removeDocument($index) { unset($this->docForm->documents_data[$index]); $this->docForm->documents_data = array_values($this->docForm->documents_data); }
+    public function addLainnya() { 
+        $this->docForm->documents_data[] = ['jenis_dokumen' => 'Lainnya', 'file_path' => null]; 
+        $this->uploadedFiles[] = null;
+    }
+    public function removeDocument($index) { 
+        unset($this->docForm->documents_data[$index]); 
+        $this->docForm->documents_data = array_values($this->docForm->documents_data); 
+        unset($this->uploadedFiles[$index]);
+        $this->uploadedFiles = array_values($this->uploadedFiles);
+    }
     public function addWelfare() { $this->docForm->welfares_data[] = ['jenis' => '01) PKH', 'nomor_kartu' => '', 'nama_di_kartu' => '']; }
     public function removeWelfare($index) { unset($this->docForm->welfares_data[$index]); $this->docForm->welfares_data = array_values($this->docForm->welfares_data); }
     public function copyParentToWali($type) { $this->parentForm->copyToWali($type); }
