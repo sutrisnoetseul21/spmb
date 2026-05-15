@@ -242,8 +242,8 @@
             @endif
         </div>
     </div>
-    {{-- Form Input Nilai (Muncul untuk Jalur Prestasi/Nilai DAN Jalur Zonasi/Jarak) - Muncul setelah status jarak ditentukan --}}
-    @if(($selectedDasarSeleksi === 'nilai' || $selectedDasarSeleksi === 'jarak') && ($has_measured_distance === false || ($has_measured_distance === true && $distance_measurement_id)))
+    {{-- Form Input Nilai (Hanya muncul untuk Jalur Prestasi/Nilai) - Tidak muncul untuk jalur Domisili/Zonasi (jarak) --}}
+    @if($selectedDasarSeleksi === 'nilai')
     <div class="mt-8 animate-in slide-in-from-top-4 duration-500">
         <div class="p-8 bg-blue-50/50 border-2 border-blue-200 rounded-3xl relative overflow-hidden">
             <h4 class="text-[11px] font-black text-blue-600 uppercase tracking-[0.2em] mb-6 flex items-center gap-2">

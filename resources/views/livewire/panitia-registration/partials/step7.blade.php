@@ -28,19 +28,30 @@
                                             'Akta' => 'Akta Kelahiran',
                                             'Ijazah' => 'Ijazah / SKL',
                                             'KIP' => 'Kartu PIP/KIP',
-                                            'Rapor' => 'Rapor',
+                                            'Rapor' => 'Scan Rapor / Nilai',
+                                            'Hasil TKA' => 'Hasil TKA (Tes Kemampuan Akademik)',
                                             default => $doc['jenis_dokumen']
                                         };
                                     @endphp
                                     {{ $label }}
                                     @if(in_array($doc['jenis_dokumen'], ['KK', 'Akta', 'Ijazah']))
                                         <span class="text-rose-500 ml-0.5">*</span>
+                                    @elseif(in_array($doc['jenis_dokumen'], ['Rapor', 'Hasil TKA']))
+                                        <span class="ml-1.5 px-1.5 py-0.5 bg-slate-100 text-slate-400 text-[9px] font-black rounded uppercase tracking-wider">Opsional</span>
                                     @endif
                                 </div>
                             </div>
                             <div class="flex-1 w-full">
                                 <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2 sm:hidden">Pilih File</p>
-                                <input type="file" wire:model="docForm.documents_data.{{ $index }}.file_path" class="w-full text-xs text-slate-500 file:mr-4 file:py-2.5 file:px-6 file:rounded-xl file:border-0 file:text-[10px] file:font-black file:bg-blue-100 file:text-blue-700 hover:file:bg-blue-600 hover:file:text-white transition-all cursor-pointer">
+                                <input type="file" 
+                                    wire:model="uploadedFiles.{{ $index }}" 
+                                    id="upload_doc_{{ $index }}"
+                                    accept=".jpg,.jpeg,.png,.pdf"
+                                    class="w-full text-xs text-slate-500 file:mr-4 file:py-2.5 file:px-6 file:rounded-xl file:border-0 file:text-[10px] file:font-black file:bg-blue-100 file:text-blue-700 hover:file:bg-blue-600 hover:file:text-white transition-all cursor-pointer">
+                                <div wire:loading wire:target="uploadedFiles.{{ $index }}" class="mt-1 text-[10px] font-bold text-blue-500 flex items-center gap-1">
+                                    <svg class="animate-spin w-3 h-3" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path></svg>
+                                    Mengunggah...
+                                </div>
                             </div>
                             
                             @if(!in_array($doc['jenis_dokumen'], ['KK', 'Akta', 'Ijazah', 'KIP']))

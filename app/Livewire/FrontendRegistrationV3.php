@@ -45,6 +45,9 @@ class FrontendRegistrationV3 extends Component
     // Panitia Input Jarak Manual (when has_measured_distance is false)
     public $temp_jarak_meter;
     public $temp_bukti_jarak;
+
+    // File Uploads untuk Berkas Dokumen (indexed by document row index)
+    public $uploadedFiles = [];
     
     // Popup State
     public $showConfirmModal = false;
@@ -104,6 +107,8 @@ class FrontendRegistrationV3 extends Component
             ['jenis_dokumen' => 'KK', 'file_path' => null],
             ['jenis_dokumen' => 'Akta', 'file_path' => null],
             ['jenis_dokumen' => 'Ijazah', 'file_path' => null],
+            ['jenis_dokumen' => 'Rapor', 'file_path' => null],
+            ['jenis_dokumen' => 'Hasil TKA', 'file_path' => null],
         ];
     }
 
@@ -204,8 +209,11 @@ class FrontendRegistrationV3 extends Component
             // Validasi Panitia: Jika punya KIP, wajib upload kartu KIP
             if ($this->docForm->punya_kip) {
                 $kipUploaded = false;
-                foreach ($this->docForm->documents_data as $doc) {
-                    if ($doc['jenis_dokumen'] === 'KIP' && $doc['file_path']) $kipUploaded = true;
+                foreach ($this->uploadedFiles as $index => $file) {
+                    if ($file && isset($this->docForm->documents_data[$index]) 
+                        && $this->docForm->documents_data[$index]['jenis_dokumen'] === 'KIP') {
+                        $kipUploaded = true;
+                    }
                 }
                 if (!$kipUploaded) {
                     $this->addError('docForm.documents_data', 'Kartu KIP wajib diunggah karena status bantuan aktif.');
@@ -324,9 +332,10 @@ class FrontendRegistrationV3 extends Component
             $subfolder = \Illuminate\Support\Str::slug($student->nama_lengkap . ' ' . $student->nisn);
             $folder = 'student-docs/' . $subfolder;
 
-            foreach ($this->docForm->documents_data as $doc) {
-                if ($doc['file_path']) {
-                    $path = $this->storeCompressedFile($doc['file_path'], $folder, $student, $doc['jenis_dokumen']);
+            foreach ($this->docForm->documents_data as $index => $doc) {
+                $file = $this->uploadedFiles[$index] ?? null;
+                if ($file) {
+                    $path = $this->storeCompressedFile($file, $folder, $student, $doc['jenis_dokumen']);
                     $student->documents()->create(['jenis_dokumen' => $doc['jenis_dokumen'], 'file_path' => $path]);
                 }
             }

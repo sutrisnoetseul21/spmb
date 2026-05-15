@@ -29,22 +29,32 @@
                                             'Akta' => 'Akta Kelahiran',
                                             'Ijazah' => 'Ijazah / SKL',
                                             'KIP' => 'Kartu PIP/KIP',
-                                            'Rapor' => 'Rapor',
+                                            'Rapor' => 'Scan Rapor / Nilai',
+                                            'Hasil TKA' => 'Hasil TKA (Tes Kemampuan Akademik)',
                                             default => $doc['jenis_dokumen']
                                         };
+                                        $isWajib = in_array($doc['jenis_dokumen'], ['KK', 'Akta', 'Ijazah', 'Rapor', 'Hasil TKA']);
                                     @endphp
                                     {{ $label }}
-                                    @if(in_array($doc['jenis_dokumen'], ['KK', 'Akta', 'Ijazah']))
+                                    @if($isWajib)
                                         <span class="text-rose-500 ml-0.5">*</span>
                                     @endif
                                 </div>
                             </div>
                             <div class="flex-1 w-full">
                                 <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2 sm:hidden">Pilih File</p>
-                                <input type="file" wire:model="docForm.documents_data.{{ $index }}.file_path" class="w-full text-xs text-slate-500 file:mr-4 file:py-2.5 file:px-6 file:rounded-xl file:border-0 file:text-[10px] file:font-black file:bg-blue-100 file:text-blue-700 hover:file:bg-blue-600 hover:file:text-white transition-all cursor-pointer">
+                                <input type="file" 
+                                    wire:model="uploadedFiles.{{ $index }}" 
+                                    id="upload_doc_{{ $index }}"
+                                    accept=".jpg,.jpeg,.png,.pdf"
+                                    class="w-full text-xs text-slate-500 file:mr-4 file:py-2.5 file:px-6 file:rounded-xl file:border-0 file:text-[10px] file:font-black file:bg-blue-100 file:text-blue-700 hover:file:bg-blue-600 hover:file:text-white transition-all cursor-pointer">
+                                <div wire:loading wire:target="uploadedFiles.{{ $index }}" class="mt-1 text-[10px] font-bold text-blue-500 flex items-center gap-1">
+                                    <svg class="animate-spin w-3 h-3" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path></svg>
+                                    Mengunggah...
+                                </div>
                             </div>
                             
-                            @if(!in_array($doc['jenis_dokumen'], ['KK', 'Akta', 'Ijazah', 'KIP']))
+                            @if(!in_array($doc['jenis_dokumen'], ['KK', 'Akta', 'Ijazah', 'KIP', 'Rapor', 'Hasil TKA']))
                                 <button type="button" wire:click="removeDocument({{ $index }})" class="sm:static absolute top-4 right-4 text-rose-400 hover:text-rose-600 p-2 rounded-xl transition-colors">
                                     <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path d="M6 18L18 6M6 6l12 12"/></svg>
                                 </button>
@@ -55,6 +65,18 @@
                     @if(empty($docForm->documents_data))
                         <div class="py-12 text-center border-2 border-dashed border-slate-200 rounded-2xl text-slate-400 text-sm font-bold">Belum ada berkas yang wajib diunggah</div>
                     @endif
+
+                    {{-- Keterangan & Error --}}
+                    <div class="mt-4 pt-4 border-t border-slate-100 flex items-center gap-2">
+                        <span class="text-rose-500 font-black text-sm">*</span>
+                        <p class="text-[10px] font-bold text-slate-400">Berkas bertanda <strong class="text-rose-500">*</strong> wajib diunggah. Format: JPG, PNG, atau PDF, maksimal 2MB per file.</p>
+                    </div>
+                    @error('docForm.documents_data')
+                        <div class="mt-3 p-4 bg-rose-50 border-2 border-rose-200 rounded-xl flex items-center gap-3">
+                            <svg class="w-5 h-5 text-rose-500 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+                            <p class="text-xs font-bold text-rose-600">{{ $message }}</p>
+                        </div>
+                    @enderror
                 </div>
             </div>
         </div>

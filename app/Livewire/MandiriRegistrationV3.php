@@ -55,6 +55,9 @@ class MandiriRegistrationV3 extends Component
     public $distance_measurement_id = null;
     public $selected_measurement = null;
 
+    // File Uploads untuk Berkas Dokumen (indexed by document row index)
+    public $uploadedFiles = [];
+
     public function mount(): void
     {
         // Cek apakah pendaftaran mandiri diaktifkan
@@ -103,6 +106,8 @@ class MandiriRegistrationV3 extends Component
             ['jenis_dokumen' => 'KK', 'file_path' => null],
             ['jenis_dokumen' => 'Akta', 'file_path' => null],
             ['jenis_dokumen' => 'Ijazah', 'file_path' => null],
+            ['jenis_dokumen' => 'Rapor', 'file_path' => null],
+            ['jenis_dokumen' => 'Hasil TKA', 'file_path' => null],
         ];
     }
 
@@ -224,15 +229,20 @@ class MandiriRegistrationV3 extends Component
             $this->parentForm->validate();
         } elseif ($this->currentStep == 7) {
             $errors = [];
+
+            // KK, Akta, Ijazah, Rapor, Hasil TKA WAJIB untuk Siswa
             $uploadedTypes = [];
-            foreach ($this->docForm->documents_data as $doc) {
-                if ($doc['file_path']) $uploadedTypes[] = $doc['jenis_dokumen'];
+            foreach ($this->uploadedFiles as $index => $file) {
+                if ($file && isset($this->docForm->documents_data[$index])) {
+                    $uploadedTypes[] = $this->docForm->documents_data[$index]['jenis_dokumen'];
+                }
             }
 
-            // KK, Akta, Ijazah WAJIB untuk Siswa
             if (!in_array('KK', $uploadedTypes)) $errors['KK'] = 'Kartu Keluarga wajib diunggah.';
             if (!in_array('Akta', $uploadedTypes)) $errors['Akta'] = 'Akta Kelahiran wajib diunggah.';
             if (!in_array('Ijazah', $uploadedTypes)) $errors['Ijazah'] = 'Ijazah / SKL wajib diunggah.';
+            if (!in_array('Rapor', $uploadedTypes)) $errors['Rapor'] = 'Scan Rapor wajib diunggah.';
+            if (!in_array('Hasil TKA', $uploadedTypes)) $errors['TKA'] = 'Hasil TKA wajib diunggah.';
             
             // KIP WAJIB jika punya KIP
             if ($this->docForm->punya_kip && !in_array('KIP', $uploadedTypes)) {
@@ -327,9 +337,10 @@ class MandiriRegistrationV3 extends Component
             $subfolder = \Illuminate\Support\Str::slug($student->nama_lengkap . ' ' . $student->nisn);
             $folder = 'student-docs/' . $subfolder;
 
-            foreach ($this->docForm->documents_data as $doc) {
-                if ($doc['file_path']) {
-                    $path = $this->storeCompressedFile($doc['file_path'], $folder, $student, $doc['jenis_dokumen']);
+            foreach ($this->docForm->documents_data as $index => $doc) {
+                $file = $this->uploadedFiles[$index] ?? null;
+                if ($file) {
+                    $path = $this->storeCompressedFile($file, $folder, $student, $doc['jenis_dokumen']);
                     $student->documents()->create(['jenis_dokumen' => $doc['jenis_dokumen'], 'file_path' => $path]);
                 }
             }
