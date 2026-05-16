@@ -35,6 +35,7 @@
     </main>
 
     @livewireScripts
+    @livewireScripts
     @stack('scripts')
 </body>
 </html>

@@ -61,7 +61,7 @@ class PengaturanAplikasi extends Component
     public $restoreFile;
     public $confirmPassword;
     public $isProcessing = false;
-    public $mysqlDumpFound = true;
+    public $dbDumpToolFound = true;
 
     // Import/Export Panitia
     public $importFile;
@@ -127,13 +127,16 @@ class PengaturanAplikasi extends Component
 
         if ($this->activeTab === 'backup') {
             $this->loadBackups();
-            $this->checkMysqlDump();
+            $this->checkDbDumpTool();
         }
     }
 
-    public function checkMysqlDump()
+    public function checkDbDumpTool()
     {
-        $process = proc_open('which mysqldump || which mariadb-dump', [
+        $connection = config('database.default');
+        $cmd = ($connection === 'pgsql') ? 'which pg_dump' : 'which mysqldump || which mariadb-dump';
+
+        $process = proc_open($cmd, [
             1 => ['pipe', 'w'],
             2 => ['pipe', 'w'],
         ], $pipes);
@@ -146,7 +149,7 @@ class PengaturanAplikasi extends Component
         
         $returnCode = proc_close($process);
         
-        $this->mysqlDumpFound = ($returnCode === 0);
+        $this->dbDumpToolFound = ($returnCode === 0);
     }
 
     public function setTab($tab)
@@ -163,7 +166,7 @@ class PengaturanAplikasi extends Component
         }
         if ($tab === 'backup') {
             $this->loadBackups();
-            $this->checkMysqlDump();
+            $this->checkDbDumpTool();
         }
     }
 
@@ -373,6 +376,7 @@ class PengaturanAplikasi extends Component
 
     // --- BACKUP & RESTORE METHODS ---
 
+
     public function loadBackups()
     {
         $this->backups = app(BackupService::class)->getBackupList();
@@ -385,13 +389,47 @@ class PengaturanAplikasi extends Component
             return;
         }
 
+        // Batasi jam (16:00 - 05:00 WIB) - Kecuali untuk backup DB saja
+        if ($option !== 'db') {
+            $now = now()->timezone('Asia/Jakarta');
+            $hour = $now->hour;
+            if ($hour >= 5 && $hour < 16) {
+                session()->flash('error', 'Proses backup storage/full hanya diperbolehkan mulai jam 16:00 sore sampai 05:00 pagi WIB.');
+                return;
+            }
+        }
+
+        // Batasi 5 menit sekali untuk semua aksi backup/export
+        $lastActionKey = 'last_backup_export_action_' . auth()->id();
+        $lastAction = Cache::get($lastActionKey);
+        if ($lastAction && now()->diffInMinutes($lastAction) < 5) {
+            $wait = 5 - now()->diffInMinutes($lastAction);
+            session()->flash('error', "Mohon tunggu {$wait} menit lagi untuk menjalankan aksi backup/export berikutnya.");
+            return;
+        }
+        Cache::put($lastActionKey, now(), now()->addMinutes(10));
+
         $this->isProcessing = true;
         try {
-            app(BackupService::class)->runBackup($option);
+            $backupService = app(BackupService::class);
+            $backupService->runBackup($option);
+            
+            // Ambil daftar backup terbaru untuk mendapatkan file yang baru saja dibuat
+            $newBackups = $backupService->getBackupList();
+            $latestBackup = $newBackups[0] ?? null;
+
+            // Otomatis hapus jika lebih dari 10 file
+            $backupService->cleanupOldBackups(10);
+            
             $this->loadBackups();
-            session()->flash('success', 'Backup berhasil dibuat.');
+            session()->flash('success', 'Backup berhasil dibuat dan otomatis diunduh.');
+
+            // Jika ada file baru, otomatis trigger download
+            if ($latestBackup) {
+                return redirect()->route('backup.download', ['path' => $latestBackup['path']]);
+            }
         } catch (\Exception $e) {
-            session()->flash('error', 'Gagal membuat backup: ' . $e->getMessage());
+            session()->flash('error', 'Gagal backup: ' . $e->getMessage());
         }
         $this->isProcessing = false;
     }
@@ -425,6 +463,24 @@ class PengaturanAplikasi extends Component
 
     public function exportExcel()
     {
+        // Batasi jam (12:00 - 17:00 WIB)
+        $now = now()->timezone('Asia/Jakarta');
+        $hour = $now->hour;
+        if ($hour < 12 || $hour >= 17) {
+            session()->flash('error', 'Download Excel Peserta hanya diperbolehkan mulai jam 12:00 siang sampai 17:00 sore WIB.');
+            return;
+        }
+
+        // Batasi 5 menit sekali
+        $lastActionKey = 'last_backup_export_action_' . auth()->id();
+        $lastAction = Cache::get($lastActionKey);
+        if ($lastAction && now()->diffInMinutes($lastAction) < 5) {
+            $wait = 5 - now()->diffInMinutes($lastAction);
+            session()->flash('error', "Mohon tunggu {$wait} menit lagi untuk menjalankan aksi backup/export berikutnya.");
+            return;
+        }
+        Cache::put($lastActionKey, now(), now()->addMinutes(10));
+
         return Excel::download(new ParticipantsExport, 'DATA_PESERTA_SPMB_' . date('Ymd_His') . '.xlsx');
     }
 
@@ -432,6 +488,14 @@ class PengaturanAplikasi extends Component
     {
         if (!auth()->user()->hasRole('superadmin')) {
             session()->flash('error', 'Hanya Superadmin yang dapat melakukan restore.');
+            return;
+        }
+
+        // Batasi jam (16:00 - 05:00 WIB)
+        $now = now()->timezone('Asia/Jakarta');
+        $hour = $now->hour;
+        if ($hour >= 5 && $hour < 16) {
+            session()->flash('error', 'Proses Restore Database hanya diperbolehkan mulai jam 16:00 sore sampai 05:00 pagi WIB.');
             return;
         }
 
@@ -459,26 +523,16 @@ class PengaturanAplikasi extends Component
             // Backup current state first
             $backupService->runBackup('db');
 
-            // Determine if it's DB or Storage (very basic check)
-            $fileName = $this->restoreFile->getClientOriginalName();
-            if (Str::contains(Str::lower($fileName), 'db') || Str::endsWith($fileName, '.sql')) {
-                $backupService->restoreDatabase($path);
-                session()->flash('success', 'Database berhasil direstore.');
-            } else if (Str::contains(Str::lower($fileName), 'storage')) {
-                $backupService->restoreStorage($path);
-                session()->flash('success', 'Storage berhasil direstore.');
-            } else {
-                // Try as DB if not specified
-                $backupService->restoreDatabase($path);
-                session()->flash('success', 'Data berhasil direstore.');
-            }
+            // Restore Database Only
+            $backupService->restoreDatabase($path);
 
             Artisan::call('up');
             $this->reset(['restoreFile', 'confirmPassword']);
             $this->loadBackups();
+            session()->flash('success', 'Data sistem telah berhasil dipulihkan.');
         } catch (\Exception $e) {
             Artisan::call('up');
-            session()->flash('error', 'Gagal restore: ' . $e->getMessage());
+            session()->flash('error', 'Restore gagal: ' . $e->getMessage());
         }
 
         $this->isProcessing = false;
@@ -487,12 +541,31 @@ class PengaturanAplikasi extends Component
     public function exportFullSettings()
     {
         if (!Auth::user()->hasAnyRole(['superadmin', 'admin_sekolah'])) abort(403);
+
+        // Batasi 5 menit sekali
+        $lastActionKey = 'last_backup_export_action_' . auth()->id();
+        $lastAction = Cache::get($lastActionKey);
+        if ($lastAction && now()->diffInMinutes($lastAction) < 5) {
+            $wait = 5 - now()->diffInMinutes($lastAction);
+            session()->flash('error', "Mohon tunggu {$wait} menit lagi untuk menjalankan aksi backup/export berikutnya.");
+            return;
+        }
+        Cache::put($lastActionKey, now(), now()->addMinutes(10));
+
         return Excel::download(new \App\Exports\FullSettingsExport, 'BACKUP_PENGATURAN_' . date('Ymd_His') . '.xlsx');
     }
 
     public function importFullSettings()
     {
         if (!Auth::user()->hasAnyRole(['superadmin', 'admin_sekolah'])) abort(403);
+
+        // Batasi jam (16:00 - 23:00 WIB)
+        $now = now()->timezone('Asia/Jakarta');
+        $hour = $now->hour;
+        if ($hour < 16 || $hour >= 23) {
+            session()->flash('error', 'Import Pengaturan hanya diperbolehkan mulai jam 16:00 sore sampai 23:00 malam WIB.');
+            return;
+        }
 
         $this->validate([
             'importFile' => 'required|mimes:xlsx,xls,csv|max:10240',

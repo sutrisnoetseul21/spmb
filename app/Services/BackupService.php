@@ -39,14 +39,19 @@ class BackupService
     {
         $files = Storage::disk($this->disk)->allFiles();
         $backups = [];
+        $appName = config('backup.backup.name', 'PPDB App');
 
         foreach ($files as $file) {
-            $backups[] = [
-                'name' => basename($file),
-                'path' => $file,
-                'size' => Storage::disk($this->disk)->size($file),
-                'date' => date('Y-m-d H:i:s', Storage::disk($this->disk)->lastModified($file)),
-            ];
+            // Hanya ambil file yang berada di dalam folder nama aplikasi (backup resmi)
+            // Dan abaikan folder 'restores' (file yang diupload user)
+            if (Str::startsWith($file, $appName) && !Str::startsWith($file, 'restores')) {
+                $backups[] = [
+                    'name' => basename($file),
+                    'path' => $file,
+                    'size' => Storage::disk($this->disk)->size($file),
+                    'date' => date('Y-m-d H:i:s', Storage::disk($this->disk)->lastModified($file)),
+                ];
+            }
         }
 
         // Sort by date descending
@@ -63,6 +68,21 @@ class BackupService
     public function deleteBackup(string $fileName)
     {
         return Storage::disk($this->disk)->delete($fileName);
+    }
+
+    /**
+     * Keep only the latest X backups.
+     */
+    public function cleanupOldBackups(int $maxFiles = 10)
+    {
+        $backups = $this->getBackupList();
+        
+        if (count($backups) > $maxFiles) {
+            $toDelete = array_slice($backups, $maxFiles);
+            foreach ($toDelete as $backup) {
+                $this->deleteBackup($backup['path']);
+            }
+        }
     }
 
     /**
