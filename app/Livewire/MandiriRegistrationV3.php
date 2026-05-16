@@ -36,6 +36,11 @@ class MandiriRegistrationV3 extends Component
     public $school_name;
     public $academic_year_id;
     public $academic_year_name;
+
+    // Static data (loaded once in mount)
+    public $admissionPaths = [];
+    public $schedule = null;
+    public $allSchoolsOfOrigin = [];
     
     // Quick Add School
     public $showQuickSchoolModal = false;
@@ -48,6 +53,10 @@ class MandiriRegistrationV3 extends Component
     // System Settings
     public $isAutoNumbering = false;
     public $autoNumberPrefix = '';
+
+    // Cached Bobot (loaded once in mount, not per-request)
+    public float $bobotRapot = 25;
+    public float $bobotTka = 75;
 
     // Ukur Jarak Integration (Mandiri)
     public $has_measured_distance = null;
@@ -102,6 +111,20 @@ class MandiriRegistrationV3 extends Component
             }
         }
 
+        // Cache bobot kalkulasi agar tidak query DB setiap interaksi
+        $this->bobotRapot = (float)(AppSetting::where('key', 'bobot_rapot')->first()?->value ?? 25);
+        $this->bobotTka = (float)(AppSetting::where('key', 'bobot_tka')->first()?->value ?? 75);
+
+        // Load data statis satu kali (tidak berubah selama sesi form)
+        $this->admissionPaths = AdmissionPath::where('school_info_id', $this->school_info_id)->get();
+        $this->schedule = \App\Models\PpdbSchedule::where('academic_year_id', $this->academic_year_id)->first();
+
+        // Load semua data sekolah asal satu kali untuk pencarian Alpine.js client-side
+        $this->allSchoolsOfOrigin = SchoolOfOrigin::orderBy('nama')
+            ->select('id', 'nama', 'npsn')
+            ->get()
+            ->toArray();
+
         // Inisialisasi daftar berkas wajib (Siswa Mandiri)
         $this->docForm->documents_data = [
             ['jenis_dokumen' => 'KK', 'file_path' => null],
@@ -120,7 +143,7 @@ class MandiriRegistrationV3 extends Component
     public function updated($property)
     {
         if (str_contains($property, 'academicForm')) {
-            $this->academicForm->calculateTotalScore();
+            $this->academicForm->calculateTotalScore($this->bobotRapot, $this->bobotTka);
         }
 
         if ($property === 'regForm.admission_path_id') {
@@ -181,7 +204,7 @@ class MandiriRegistrationV3 extends Component
         if (strlen($this->search_ukur_jarak) < 6) return [];
         return DistanceMeasurement::where('school_info_id', $this->school_info_id)
             ->where('is_used', false)
-            ->where('registration_code', trim(strtoupper($this->search_ukur_jarak)))
+            ->whereRaw('LOWER(registration_code) = ?', [strtolower(trim($this->search_ukur_jarak))])
             ->take(1)->get();
     }
 
@@ -412,6 +435,9 @@ class MandiriRegistrationV3 extends Component
         $this->regForm->searchOriginSchool = $school->nama;
         $this->showQuickSchoolModal = false;
         $this->reset(['new_school_nama', 'new_school_npsn']);
+
+        // Refresh daftar sekolah agar sekolah baru muncul di pencarian
+        $this->allSchoolsOfOrigin = SchoolOfOrigin::orderBy('nama')->select('id', 'nama', 'npsn')->get()->toArray();
     }
 
     public function selectSchool($id, $nama) { $this->regForm->school_of_origin_id = $id; $this->regForm->searchOriginSchool = $nama; }
@@ -419,14 +445,13 @@ class MandiriRegistrationV3 extends Component
 
     public function render()
     {
-        $admissionPaths = AdmissionPath::where('school_info_id', $this->school_info_id)->get();
-        $selectedDasarSeleksi = $admissionPaths->firstWhere('id', $this->regForm->admission_path_id)?->dasar_seleksi;
-        
+        // Update dasar seleksi berdasarkan jalur yang dipilih
+        $this->selectedDasarSeleksi = collect($this->admissionPaths)->firstWhere('id', $this->regForm->admission_path_id)['dasar_seleksi'] ?? null;
+
         return view('livewire.mandiri-registration-v3', [
-            'admissionPaths' => $admissionPaths,
-            'schoolsOfOrigin' => SchoolOfOrigin::where('nama', 'like', '%' . $this->regForm->searchOriginSchool . '%')->orderBy('nama')->take(50)->get(),
+            'admissionPaths' => $this->admissionPaths,
             'registrationDates' => [now()->format('Y-m-d') => now()->locale('id')->isoFormat('dddd, D MMMM YYYY')],
-            'schedule' => \App\Models\PpdbSchedule::where('academic_year_id', $this->academic_year_id)->first()
+            'schedule' => $this->schedule
         ]);
     }
 

@@ -19,7 +19,18 @@
 
             <div class="space-y-2">
                 <label class="text-sm font-extrabold text-slate-700 ml-1">Sekolah Asal (SD/MI)</label>
-                @if($regForm->school_of_origin_id)
+                @if($distance_measurement_id && $regForm->school_of_origin_id)
+                {{-- Mode Readonly: Data terisi otomatis dari Ukur Jarak --}}
+                <div class="w-full px-4 py-3 bg-emerald-50 border-2 border-emerald-200 rounded-xl flex items-center gap-3">
+                    <div class="w-8 h-8 rounded-full bg-emerald-100 flex items-center justify-center text-emerald-600 flex-shrink-0">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg>
+                    </div>
+                    <div class="truncate">
+                        <p class="text-sm font-black text-slate-800 truncate">{{ $regForm->searchOriginSchool }}</p>
+                        <p class="text-[9px] font-bold text-emerald-600 uppercase tracking-widest">Terisi otomatis dari Data Ukur Jarak</p>
+                    </div>
+                </div>
+            @elseif($regForm->school_of_origin_id)
                     <div class="w-full px-4 py-3 bg-blue-50 border-2 border-blue-200 rounded-xl flex items-center justify-between">
                         <div class="flex items-center gap-3 overflow-hidden">
                             <div class="w-8 h-8 rounded-full bg-blue-100 flex items-center justify-center text-blue-600 flex-shrink-0">
@@ -32,32 +43,46 @@
                         </button>
                     </div>
                 @else
-                    <div class="relative" x-data="{ open: false }" @click.away="open = false">
+                    <!-- Search State: Alpine.js Client-Side Filter (Zero HTTP Requests) -->
+                    <div class="relative" x-data="{
+                        open: false,
+                        search: '',
+                        schools: @js($allSchoolsOfOrigin),
+                        get filtered() {
+                            if (this.search.length < 2) return [];
+                            const q = this.search.toLowerCase();
+                            return this.schools.filter(s => s.nama.toLowerCase().includes(q)).slice(0, 30);
+                        }
+                    }" @click.away="open = false">
                         <input type="text" 
-                            wire:model.live.debounce.300ms="regForm.searchOriginSchool"
+                            x-model="search"
                             @focus="open = true"
                             placeholder="Ketik Nama Sekolah..."
                             class="w-full px-4 py-3 bg-white border-2 border-slate-300 rounded-xl font-bold text-slate-700 focus:ring-4 focus:ring-blue-100 focus:border-blue-500 transition-all">
                         
-                        <div x-show="open" class="absolute z-50 w-full mt-2 bg-white border-2 border-slate-200 rounded-2xl shadow-xl max-h-64 overflow-y-auto">
-                            @forelse($schoolsOfOrigin as $school)
-                                <button type="button" wire:click="selectSchool({{ $school->id }}, '{{ addslashes($school->nama) }}')" @click="open = false" class="w-full text-left px-5 py-4 hover:bg-blue-50 transition-colors border-b border-slate-50 last:border-0 group">
-                                    <div class="font-black text-slate-700 text-xs group-hover:text-blue-700">{{ $school->nama }}</div>
-                                    <div class="text-[9px] font-bold text-slate-400 mt-0.5">NPSN: {{ $school->npsn ?? '-' }}</div>
+                        <div x-show="open && search.length >= 2" x-cloak class="absolute z-50 w-full mt-2 bg-white border-2 border-slate-200 rounded-2xl shadow-xl max-h-64 overflow-y-auto">
+                            <template x-for="school in filtered" :key="school.id">
+                                <button type="button" @click="$wire.selectSchool(school.id, school.nama); open = false; search = ''" class="w-full text-left px-5 py-4 hover:bg-blue-50 transition-colors border-b border-slate-50 last:border-0 group">
+                                    <div class="font-black text-slate-700 text-xs group-hover:text-blue-700" x-text="school.nama"></div>
+                                    <div class="text-[9px] font-bold text-slate-400 mt-0.5" x-text="'NPSN: ' + (school.npsn || '-')"></div>
                                 </button>
-                            @empty
-                                <div class="p-8 text-center space-y-3">
-                                    <div class="w-12 h-12 bg-slate-50 rounded-full flex items-center justify-center mx-auto text-slate-300">
-                                        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
-                                    </div>
-                                    <p class="text-xs font-bold text-slate-500">Sekolah tidak ditemukan.</p>
-                                    <div class="p-3 bg-amber-50 rounded-xl border border-amber-100">
-                                        <p class="text-[10px] font-bold text-amber-700 leading-relaxed italic">
-                                            Sekolah Anda belum terdaftar? Silakan hubungi **Panitia SPMB** untuk menambahkan data Sekolah Asal Anda ke dalam sistem.
-                                        </p>
-                                    </div>
+                            </template>
+                            <div x-show="filtered.length === 0 && search.length >= 2" class="p-8 text-center space-y-3">
+                                <div class="w-12 h-12 bg-slate-50 rounded-full flex items-center justify-center mx-auto text-slate-300">
+                                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
                                 </div>
-                            @endforelse
+                                <p class="text-xs font-bold text-slate-500">Sekolah tidak ditemukan.</p>
+                                <div class="p-3 bg-amber-50 rounded-xl border border-amber-100">
+                                    <p class="text-[10px] font-bold text-amber-700 leading-relaxed italic">
+                                        Sekolah Anda belum terdaftar? Silakan hubungi **Panitia SPMB** untuk menambahkan data Sekolah Asal Anda ke dalam sistem.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                        <div x-show="open && search.length < 2 && search.length > 0" x-cloak class="absolute z-50 w-full mt-2 bg-white border-2 border-slate-200 rounded-2xl shadow-xl">
+                            <div class="p-8 text-center text-xs font-bold text-blue-500">
+                                Ketik minimal 2 karakter untuk mencari...
+                            </div>
                         </div>
                     </div>
                     <p class="text-[10px] font-bold text-slate-400 mt-2 ml-1 leading-relaxed italic">
@@ -116,7 +141,7 @@
                         @else
                             <div class="relative" x-data="{ open: false }" @click.away="open = false">
                                 <input type="text" 
-                                    wire:model.live="search_ukur_jarak"
+                                    wire:model.live.debounce.500ms="search_ukur_jarak"
                                     @focus="open = true"
                                     placeholder="Masukkan 6 Digit Kode Registrasi (Contoh: AF23XB)..."
                                     maxlength="6"

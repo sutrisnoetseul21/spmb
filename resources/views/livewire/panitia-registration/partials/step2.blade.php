@@ -7,19 +7,25 @@
     <div class="space-y-6">
         <div class="space-y-2">
             <label class="text-sm font-extrabold text-slate-700 ml-1">Nama Lengkap (Sesuai Ijazah)</label>
-            <input type="text" wire:model="personalForm.nama_lengkap" class="w-full px-4 py-4 bg-white border-2 border-slate-300 rounded-xl font-extrabold text-lg text-slate-900 focus:ring-4 focus:ring-blue-100 focus:border-blue-500 transition-all @error('personalForm.nama_lengkap') border-red-500 bg-red-50 @enderror" placeholder="Contoh: AHMAD SUBAGJO">
+            <input type="text" wire:model="personalForm.nama_lengkap" 
+                {{ $distance_measurement_id ? 'readonly' : '' }}
+                class="w-full px-4 py-4 border-2 rounded-xl font-extrabold text-lg text-slate-900 focus:ring-4 focus:ring-blue-100 focus:border-blue-500 transition-all {{ $distance_measurement_id ? 'bg-slate-100 border-slate-200 cursor-not-allowed' : 'bg-white border-slate-300' }} @error('personalForm.nama_lengkap') border-red-500 bg-red-50 @enderror" placeholder="Contoh: AHMAD SUBAGJO">
             @error('personalForm.nama_lengkap') <p class="text-xs font-bold text-red-500 mt-1 ml-1">{{ $message }}</p> @enderror
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
             <div class="space-y-2">
                 <label class="text-sm font-extrabold text-slate-700 ml-1">NISN <span class="text-rose-500">*</span></label>
-                <input type="text" wire:model="personalForm.nisn" maxlength="10" class="w-full px-4 py-3 bg-white border-2 border-slate-300 rounded-xl font-bold text-slate-700 focus:ring-4 focus:ring-blue-100 focus:border-blue-500 transition-all @error('personalForm.nisn') border-red-500 bg-red-50 @enderror" placeholder="10 Digit NISN">
+                <input type="text" wire:model="personalForm.nisn" maxlength="10" 
+                    {{ $distance_measurement_id ? 'readonly' : '' }}
+                    class="w-full px-4 py-3 border-2 rounded-xl font-bold text-slate-700 focus:ring-4 focus:ring-blue-100 focus:border-blue-500 transition-all {{ $distance_measurement_id ? 'bg-slate-100 border-slate-200 cursor-not-allowed' : 'bg-white border-slate-300' }} @error('personalForm.nisn') border-red-500 bg-red-50 @enderror" placeholder="10 Digit NISN">
                 @error('personalForm.nisn') <p class="text-xs font-bold text-red-500 mt-1 ml-1">{{ $message }}</p> @enderror
             </div>
             <div class="space-y-2">
                 <label class="text-sm font-extrabold text-slate-700 ml-1">NIK <span class="text-rose-500">*</span></label>
-                <input type="text" wire:model="personalForm.nik" maxlength="16" class="w-full px-4 py-3 bg-white border-2 border-slate-300 rounded-xl font-bold text-slate-700 focus:ring-4 focus:ring-blue-100 focus:border-blue-500 transition-all @error('personalForm.nik') border-red-500 bg-red-50 @enderror" placeholder="16 Digit NIK">
+                <input type="text" wire:model="personalForm.nik" maxlength="16" 
+                    {{ $distance_measurement_id ? 'readonly' : '' }}
+                    class="w-full px-4 py-3 border-2 rounded-xl font-bold text-slate-700 focus:ring-4 focus:ring-blue-100 focus:border-blue-500 transition-all {{ $distance_measurement_id ? 'bg-slate-100 border-slate-200 cursor-not-allowed' : 'bg-white border-slate-300' }} @error('personalForm.nik') border-red-500 bg-red-50 @enderror" placeholder="16 Digit NIK">
                 @error('personalForm.nik') <p class="text-xs font-bold text-red-500 mt-1 ml-1">{{ $message }}</p> @enderror
             </div>
             <div class="space-y-2">

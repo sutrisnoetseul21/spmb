@@ -2,7 +2,6 @@
 
 namespace App\Livewire\Forms;
 
-use App\Models\AppSetting;
 use Livewire\Form;
 
 class AcademicDataForm extends Form
@@ -23,11 +22,12 @@ class AcademicDataForm extends Form
         return [];
     }
 
-    public function calculateTotalScore()
+    /**
+     * Kalkulasi skor akhir tanpa query DB.
+     * Nilai bobot dikirim dari komponen induk (di-cache saat mount).
+     */
+    public function calculateTotalScore(float $bobotRapot = 25, float $bobotTka = 75)
     {
-        $bobotRapot = (float)(AppSetting::where('key', 'bobot_rapot')->first()?->value ?? 25);
-        $bobotTka = (float)(AppSetting::where('key', 'bobot_tka')->first()?->value ?? 75);
-
         // Sum achievements
         $skorPrestasi = array_reduce($this->achievements_data, fn ($carry, $item) => $carry + (float)($item['skor'] ?? 0), 0);
         $this->grade_data['skor_prestasi'] = $skorPrestasi;

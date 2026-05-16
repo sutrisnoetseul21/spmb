@@ -60,6 +60,13 @@ class FrontendRegistrationV3 extends Component
     public $academic_year_id;
     public $academic_year_name;
     public $selectedDasarSeleksi;
+
+    // Static data (loaded once in mount)
+    public $admissionPaths = [];
+    public $registrationDatesFormatted = [];
+    public $schedule = null;
+    public $allSchoolsOfOrigin = [];
+    public $allMeasurements = [];
     
     // Quick Add School
     public $showQuickSchoolModal = false;
@@ -69,6 +76,10 @@ class FrontendRegistrationV3 extends Component
     public $isAutoNumbering = false;
     public $autoNumberPrefix = '';
     public bool $hasPermission = true;
+
+    // Cached Bobot (loaded once in mount, not per-request)
+    public float $bobotRapot = 25;
+    public float $bobotTka = 75;
 
     public function mount(): void
     {
@@ -103,6 +114,37 @@ class FrontendRegistrationV3 extends Component
         $this->autoNumberPrefix = AppSetting::where('key', 'reg_no_prefix')->first()?->value ?? '';
         $this->regForm->no_pendaftaran = $this->isAutoNumbering ? 'Otomatis (Sistem)' : $this->autoNumberPrefix;
 
+        // Cache bobot kalkulasi agar tidak query DB setiap interaksi
+        $this->bobotRapot = (float)(AppSetting::where('key', 'bobot_rapot')->first()?->value ?? 25);
+        $this->bobotTka = (float)(AppSetting::where('key', 'bobot_tka')->first()?->value ?? 75);
+
+        // Load data statis satu kali (tidak berubah selama sesi form)
+        $this->admissionPaths = AdmissionPath::where('school_info_id', $this->school_info_id)->get();
+
+        $schedule = \App\Models\PpdbSchedule::where('academic_year_id', $this->academic_year_id)->first();
+        $this->schedule = $schedule;
+        if ($schedule) {
+            foreach (['tgl_pendaftaran_1', 'tgl_pendaftaran_2', 'tgl_pendaftaran_3', 'tgl_pendaftaran_4'] as $field) {
+                if ($schedule->$field) {
+                    $this->registrationDatesFormatted[$schedule->$field->format('Y-m-d')] = $schedule->$field->locale('id')->isoFormat('dddd, D MMMM YYYY');
+                }
+            }
+        }
+
+        // Load semua data sekolah asal satu kali untuk pencarian Alpine.js client-side
+        $this->allSchoolsOfOrigin = SchoolOfOrigin::orderBy('nama')
+            ->select('id', 'nama', 'npsn')
+            ->get()
+            ->toArray();
+
+        // Load data ukur jarak yang belum terpakai untuk pencarian Alpine.js client-side
+        $this->allMeasurements = DistanceMeasurement::where('school_info_id', $this->school_info_id)
+            ->where('is_used', false)
+            ->select('id', 'nama_lengkap', 'nik', 'nisn', 'registration_code', 'jarak_meter')
+            ->orderBy('nama_lengkap')
+            ->get()
+            ->toArray();
+
         // Inisialisasi daftar berkas wajib agar langsung tampil tanpa klik tambah
         $this->docForm->documents_data = [
             ['jenis_dokumen' => 'KK', 'file_path' => null],
@@ -120,7 +162,7 @@ class FrontendRegistrationV3 extends Component
     public function updated($property)
     {
         if (str_contains($property, 'academicForm')) {
-            $this->academicForm->calculateTotalScore();
+            $this->academicForm->calculateTotalScore($this->bobotRapot, $this->bobotTka);
         }
     }
 
@@ -404,6 +446,9 @@ class FrontendRegistrationV3 extends Component
         $school = SchoolOfOrigin::create(['nama' => $this->new_school_nama, 'npsn' => $this->new_school_npsn, 'school_info_id' => $this->school_info_id, 'academic_year_id' => $this->academic_year_id]);
         $this->regForm->school_of_origin_id = $school->id; $this->regForm->searchOriginSchool = $school->nama;
         $this->showQuickSchoolModal = false; $this->reset(['new_school_nama', 'new_school_npsn']);
+
+        // Refresh daftar sekolah agar sekolah baru muncul di pencarian
+        $this->allSchoolsOfOrigin = SchoolOfOrigin::orderBy('nama')->select('id', 'nama', 'npsn')->get()->toArray();
     }
 
     public function selectSchool($id, $nama) { $this->regForm->school_of_origin_id = $id; $this->regForm->searchOriginSchool = $nama; }
@@ -411,25 +456,14 @@ class FrontendRegistrationV3 extends Component
 
     public function render()
     {
-        $admissionPaths = AdmissionPath::where('school_info_id', $this->school_info_id)->get();
-        $this->selectedDasarSeleksi = $admissionPaths->firstWhere('id', $this->regForm->admission_path_id)?->dasar_seleksi;
-        
-        $registrationDates = [];
-        $schedule = \App\Models\PpdbSchedule::where('academic_year_id', $this->academic_year_id)->first();
-        if ($schedule) {
-            foreach (['tgl_pendaftaran_1', 'tgl_pendaftaran_2', 'tgl_pendaftaran_3', 'tgl_pendaftaran_4'] as $field) {
-                if ($schedule->$field) $registrationDates[$schedule->$field->format('Y-m-d')] = $schedule->$field->locale('id')->isoFormat('dddd, D MMMM YYYY');
-            }
-        }
+        // Update dasar seleksi berdasarkan jalur yang dipilih
+        $this->selectedDasarSeleksi = collect($this->admissionPaths)->firstWhere('id', $this->regForm->admission_path_id)['dasar_seleksi'] ?? null;
 
         return view('livewire.frontend-registration-v3', [
-            'admissionPaths' => $admissionPaths,
-            'schoolsOfOrigin' => (strlen($this->regForm->searchOriginSchool) >= 3) 
-                ? SchoolOfOrigin::where('nama', 'like', '%' . $this->regForm->searchOriginSchool . '%')->orderBy('nama')->take(50)->get()
-                : [],
-            'registrationDates' => $registrationDates,
+            'admissionPaths' => $this->admissionPaths,
+            'registrationDates' => $this->registrationDatesFormatted,
             'isBlocked' => auth()->check() && auth()->user()->hasAnyRole(['panitia', 'input_peserta']) && !get_setting('enable_pendaftaran_panitia', true),
-            'schedule' => $schedule
+            'schedule' => $this->schedule
         ]);
     }
 
