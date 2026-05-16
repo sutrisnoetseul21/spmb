@@ -141,10 +141,38 @@ trait StudentTableActions
             $note = "[" . now()->format('d/m/Y H:i') . "] Status diubah dari " . $this->statusLabel($oldStatus) . " ke " . $this->statusLabel($newStatus) . ".\nAlasan: " . $this->statusReason;
             $updatedVerificationNote = $student->catatan_verifikasi ? $student->catatan_verifikasi . "\n\n" . $note : $note;
 
-            $student->update([
+            $updateData = [
                 'status_seleksi' => $newStatus,
                 'catatan_verifikasi' => $updatedVerificationNote
-            ]);
+            ];
+
+            // Jika dari draft ke verified, berikan nomor pendaftaran panitia
+            if ($oldStatus === 'draft' && $newStatus === 'verified') {
+                $prefix = \App\Models\AppSetting::where('key', 'reg_no_prefix')->first()?->value ?? 'REG-';
+                
+                $lastStudent = \App\Models\Student::where('academic_year_id', $student->academic_year_id)
+                    ->where('no_pendaftaran', 'like', $prefix . '%')
+                    ->orderBy('no_pendaftaran', 'desc')
+                    ->first();
+
+                $nextNumber = 1;
+                if ($lastStudent) {
+                    $lastNo = str_replace($prefix, '', $lastStudent->no_pendaftaran);
+                    preg_match('/\d+/', $lastNo, $matches);
+                    $nextNumber = isset($matches[0]) ? (int)$matches[0] + 1 : 1;
+                }
+
+                while (true) {
+                    $candidateNo = $prefix . str_pad($nextNumber, 3, '0', STR_PAD_LEFT);
+                    if (!\App\Models\Student::where('no_pendaftaran', $candidateNo)->where('academic_year_id', $student->academic_year_id)->exists()) {
+                        $updateData['no_pendaftaran'] = $candidateNo;
+                        break;
+                    }
+                    $nextNumber++;
+                }
+            }
+
+            $student->update($updateData);
 
             StatusChangeHistory::create([
                 'student_id' => $student->id,
@@ -168,7 +196,32 @@ trait StudentTableActions
     {
         $student = Student::find($id);
         if ($student && $student->status_seleksi === 'draft') {
-            $student->update(['status_seleksi' => 'verified']);
+            $updateData = ['status_seleksi' => 'verified'];
+            
+            // Berikan nomor pendaftaran panitia
+            $prefix = \App\Models\AppSetting::where('key', 'reg_no_prefix')->first()?->value ?? 'REG-';
+            $lastStudent = \App\Models\Student::where('academic_year_id', $student->academic_year_id)
+                ->where('no_pendaftaran', 'like', $prefix . '%')
+                ->orderBy('no_pendaftaran', 'desc')
+                ->first();
+
+            $nextNumber = 1;
+            if ($lastStudent) {
+                $lastNo = str_replace($prefix, '', $lastStudent->no_pendaftaran);
+                preg_match('/\d+/', $lastNo, $matches);
+                $nextNumber = isset($matches[0]) ? (int)$matches[0] + 1 : 1;
+            }
+
+            while (true) {
+                $candidateNo = $prefix . str_pad($nextNumber, 3, '0', STR_PAD_LEFT);
+                if (!\App\Models\Student::where('no_pendaftaran', $candidateNo)->where('academic_year_id', $student->academic_year_id)->exists()) {
+                    $updateData['no_pendaftaran'] = $candidateNo;
+                    break;
+                }
+                $nextNumber++;
+            }
+
+            $student->update($updateData);
             $this->dispatch('notify', ['type' => 'success', 'message' => 'Peserta berhasil diverifikasi.']);
         }
     }
