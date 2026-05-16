@@ -4,7 +4,10 @@ namespace App\Livewire\Panitia\Traits;
 use App\Models\SchoolOfOrigin;
 use App\Models\AcademicYear;
 use App\Models\SchoolInfo;
+use App\Exports\SchoolOfOriginExport;
+use App\Imports\SchoolOfOriginImport;
 use Illuminate\Support\Facades\Auth;
+use Maatwebsite\Excel\Facades\Excel;
 
 trait HandlesSchoolsOfOrigin
 {
@@ -12,6 +15,7 @@ trait HandlesSchoolsOfOrigin
     public $showSchoolModal = false;
     public $schoolId;
     public $school_nama, $school_npsn, $school_alamat, $school_kecamatan, $school_kabupaten;
+    public $schoolImportFile;
 
     public function openSchoolModal($id = null)
     {
@@ -63,5 +67,36 @@ trait HandlesSchoolsOfOrigin
     {
         SchoolOfOrigin::find($id)->delete();
         session()->flash('success', 'Sekolah asal berhasil dihapus.');
+    }
+
+    public function updatedSchoolImportFile()
+    {
+        $this->importSchoolsOfOrigin();
+    }
+
+    public function exportSchoolsOfOrigin()
+    {
+        $schoolId = Auth::user()->school_info_id ?? SchoolInfo::first()?->id;
+        return Excel::download(new SchoolOfOriginExport($schoolId), 'DATA_SEKOLAH_ASAL_' . date('Ymd_His') . '.xlsx');
+    }
+
+    public function importSchoolsOfOrigin()
+    {
+        $this->validate([
+            'schoolImportFile' => 'required|mimes:xlsx,xls|max:5120',
+        ]);
+
+        try {
+            Excel::import(new SchoolOfOriginImport, $this->schoolImportFile);
+            $this->reset('schoolImportFile');
+            session()->flash('success', 'Data sekolah asal berhasil diimport.');
+        } catch (\Exception $e) {
+            session()->flash('error', 'Gagal mengimport data: ' . $e->getMessage());
+        }
+    }
+
+    public function downloadImportFormat()
+    {
+        return Excel::download(new SchoolOfOriginExport(-1), 'FORMAT_IMPORT_SEKOLAH_ASAL.xlsx');
     }
 }

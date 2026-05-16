@@ -9,6 +9,25 @@
                 <input type="text" wire:model.live.debounce.300ms="searchSchool" class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border-2 border-slate-300 rounded-xl font-bold text-xs focus:border-blue-500 transition-all" placeholder="Cari nama/NPSN...">
                 <svg class="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
             </div>
+            
+            <!-- Export & Import Actions -->
+            <div class="flex items-center gap-2 bg-slate-100 p-1 rounded-2xl border border-slate-200">
+                <button wire:click="exportSchoolsOfOrigin" class="p-2 text-emerald-600 hover:bg-emerald-50 rounded-xl transition-all" title="Export Excel">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M7.5 12l4.5 4.5m0 0l4.5-4.5m-4.5 4.5V3"/></svg>
+                </button>
+                
+                <div class="relative">
+                    <input type="file" wire:model="schoolImportFile" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10" id="import-school-input" onchange="confirm('Impor data sekolah dari Excel?') || (this.value = '')" wire:loading.attr="disabled">
+                    <button class="p-2 text-amber-600 hover:bg-amber-50 rounded-xl transition-all" title="Import Excel" wire:loading.class="animate-pulse">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5"/></svg>
+                    </button>
+                </div>
+
+                <button wire:click="downloadImportFormat" class="p-2 text-slate-400 hover:bg-white rounded-xl transition-all" title="Download Format Excel">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m.75 12l3 3m0 0l3-3m-3 3v-6m-1.5-9H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z"/></svg>
+                </button>
+            </div>
+
             <button wire:click="openSchoolModal()" class="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-black text-[10px] uppercase tracking-widest shadow-lg shadow-blue-100 active:scale-95 transition-all whitespace-nowrap">
                 + Tambah Sekolah
             </button>
