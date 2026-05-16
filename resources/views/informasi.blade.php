@@ -216,78 +216,8 @@
 
         {{-- ===== 1. Alur dan Jadwal Pendaftaran ===== --}}
         @php 
-            $activeYear = \App\Models\AcademicYear::where('is_aktif', true)->first();
-            $ppdbSchedule = null;
-            if ($activeYear) {
-                $ppdbSchedule = \App\Models\PpdbSchedule::where('academic_year_id', $activeYear->id)
-                    ->whereNull('school_info_id')
-                    ->first();
-            }
-
-            // Gabungkan jadwal dari master dan manual settings
-            $finalJadwal = [];
-            
-            if ($ppdbSchedule) {
-                // 1. Sosialisasi dan Pengukuran Jarak (Bagi Pendaftar Zonasi)
-                if ($ppdbSchedule->tgl_ukur_jarak_1) {
-                    $tglMulai = $ppdbSchedule->tgl_ukur_jarak_1->translatedFormat('d F Y');
-                    $tglSelesai = $ppdbSchedule->tgl_ukur_jarak_2 ? $ppdbSchedule->tgl_ukur_jarak_2->translatedFormat('d F Y') : '';
-                    $finalJadwal[] = [
-                        'kegiatan' => 'Pengukuran Jarak ',
-                        'tanggal' => $tglSelesai ? "$tglMulai s.d. $tglSelesai" : $tglMulai
-                    ];
-                }
-
-                // 2. Pendaftaran (Updated name and using tgl_pendaftaran_4 if available for range)
-                if ($ppdbSchedule->tgl_pendaftaran_1) {
-                    $tglMulai = $ppdbSchedule->tgl_pendaftaran_1->translatedFormat('d F Y');
-                    // Check if tgl_pendaftaran_4 exists, otherwise use tgl_pendaftaran_3
-                    $endField = $ppdbSchedule->tgl_pendaftaran_4 ? 'tgl_pendaftaran_4' : 'tgl_pendaftaran_3';
-                    $tglSelesai = $ppdbSchedule->$endField ? $ppdbSchedule->$endField->translatedFormat('d F Y') : '';
-                    
-                    $finalJadwal[] = [
-                        'kegiatan' => 'Pendaftaran',
-                        'tanggal' => $tglSelesai ? "$tglMulai s.d. $tglSelesai" : $tglMulai
-                    ];
-                }
-
-                if ($ppdbSchedule->tgl_analisis_mulai) {
-                    $tglMulai = $ppdbSchedule->tgl_analisis_mulai->translatedFormat('d F Y');
-                    $tglSelesai = $ppdbSchedule->tgl_analisis_selesai ? $ppdbSchedule->tgl_analisis_selesai->translatedFormat('d F Y') : '';
-                    $finalJadwal[] = [
-                        'kegiatan' => 'Verifikasi dan Analisis Data Pendaftar',
-                        'tanggal' => $tglSelesai ? "$tglMulai s.d. $tglSelesai" : $tglMulai
-                    ];
-                }
-                if ($ppdbSchedule->tgl_pengumuman) {
-                    $finalJadwal[] = [
-                        'kegiatan' => 'Pengumuman Hasil Seleksi',
-                        'tanggal' => $ppdbSchedule->tgl_pengumuman->translatedFormat('d F Y')
-                    ];
-                }
-                if ($ppdbSchedule->tgl_daftar_ulang_1) {
-                    $tglMulai = $ppdbSchedule->tgl_daftar_ulang_1->translatedFormat('d F Y');
-                    $tglSelesai = $ppdbSchedule->tgl_daftar_ulang_2 ? $ppdbSchedule->tgl_daftar_ulang_2->translatedFormat('d F Y') : '';
-                    $finalJadwal[] = [
-                        'kegiatan' => 'Pendaftaran Ulang Siswa yang Diterima',
-                        'tanggal' => $tglSelesai ? "$tglMulai s.d. $tglSelesai" : $tglMulai
-                    ];
-                }
-                if ($ppdbSchedule->tgl_awal_tahun) {
-                    $finalJadwal[] = [
-                        'kegiatan' => 'Awal Tahun Pelajaran Baru',
-                        'tanggal' => $ppdbSchedule->tgl_awal_tahun->translatedFormat('d F Y')
-                    ];
-                }
-            }
-
-            // Jika masih kosong atau ingin ditambah dari manual settings
-            $manualJadwal = get_setting_array('info_jadwal');
-            if (count($manualJadwal) > 0) {
-                foreach($manualJadwal as $row) {
-                    $finalJadwal[] = $row;
-                }
-            }
+            // Ambil hanya dari manual settings
+            $finalJadwal = get_setting_array('info_jadwal');
         @endphp
 
         @if(count($finalJadwal) > 0)
