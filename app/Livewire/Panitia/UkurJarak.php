@@ -126,14 +126,14 @@
             'nama_siswa' => 'required|string|max:255',
             'nisn' => [
                 'nullable', 
-                'numeric', 
-                'digits:10', 
+                $this->nisn ? 'numeric' : '', 
+                $this->nisn ? 'digits:10' : '', 
                 \Illuminate\Validation\Rule::unique('distance_measurements', 'nisn')->ignore($this->measurement_id ?: 'NULL'),
             ],
             'nik' => [
-                'required', 
-                'numeric', 
-                'digits:16', 
+                'nullable', 
+                $this->nik ? 'numeric' : '', 
+                $this->nik ? 'digits:16' : '', 
                 \Illuminate\Validation\Rule::unique('distance_measurements', 'nik')->ignore($this->measurement_id ?: 'NULL'),
             ],
             'jarak_meter' => 'required|numeric|min:0',
@@ -190,14 +190,18 @@
         $this->validate();
 
         // TRIPLE CHECK: Sinkronisasi dengan data pendaftar (Student)
-        $existingStudent = \App\Models\Student::where('nik', $this->nik)
-            ->orWhere('nisn', $this->nisn)
-            ->first();
+        $existingStudent = null;
+        if (!empty($this->nik) || !empty($this->nisn)) {
+            $existingStudent = \App\Models\Student::where(function($q) {
+                if (!empty($this->nik)) $q->where('nik', $this->nik);
+                if (!empty($this->nisn)) $q->orWhere('nisn', $this->nisn);
+            })->first();
+        }
 
         if ($existingStudent) {
             // Jika siswa sudah ada di daftar pendaftaran, NIK, NISN, Nama, dan Asal Sekolah HARUS cocok semua
-            $isMismatch = (trim($existingStudent->nik) !== trim($this->nik)) || 
-                          (trim($existingStudent->nisn) !== trim($this->nisn)) || 
+            $isMismatch = (!empty($this->nik) && trim($existingStudent->nik) !== trim($this->nik)) || 
+                          (!empty($this->nisn) && trim($existingStudent->nisn) !== trim($this->nisn)) || 
                           (strtoupper(trim($existingStudent->nama_lengkap)) !== strtoupper(trim($this->nama_siswa))) ||
                           ((int)$existingStudent->school_of_origin_id !== (int)$this->school_of_origin_id);
 
