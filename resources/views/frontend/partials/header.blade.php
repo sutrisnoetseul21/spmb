@@ -106,7 +106,7 @@
             <nav class="mobile-drawer-nav">
                 <a href="{{ public_url('/') }}" class="mobile-nav-item {{ request()->is('/') ? 'active' : '' }}">Beranda</a>
                 <a href="{{ public_url('/informasi') }}" class="mobile-nav-item {{ request()->is('informasi*') ? 'active' : '' }}">Informasi</a>
-                <a href="{{ public_url('/rekapitulasi') }}" class="mobile-nav-item {{ request()->is('rekapitulasi*') ? 'active' : '' }}">Statistik</a>
+                <a href="{{ public_url('/rekapitulasi') }}" class="mobile-nav-item {{ request()->is('rekapitulasi*') ? 'active' : '' }}">Jurnal SPMB</a>
                 @if(get_setting('enable_peringkat', true))
                     <a href="{{ public_url('/peringkat') }}" class="mobile-nav-item {{ request()->is('peringkat*') ? 'active' : '' }}">Peringkat</a>
                 @endif

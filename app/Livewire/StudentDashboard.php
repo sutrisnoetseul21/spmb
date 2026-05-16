@@ -34,7 +34,13 @@ class StudentDashboard extends Component
     public function render()
     {
         $schedule = null;
+        $currentSchool = app()->bound('currentSchool') ? app('currentSchool') : \App\Models\SchoolInfo::first();
+        $activeYear = \App\Models\AcademicYear::where('is_aktif', true)->first();
+
         if ($this->student) {
+            $currentSchool = $this->student->schoolInfo;
+            $activeYear = $this->student->academicYear;
+
             $schedule = \App\Models\PpdbSchedule::where('academic_year_id', $this->student->academic_year_id)
                 ->where(function($q) {
                     $q->where('school_info_id', $this->student->school_info_id)
@@ -45,7 +51,10 @@ class StudentDashboard extends Component
         }
 
         return view('livewire.student-dashboard', [
-            'schedule' => $schedule
+            'schedule' => $schedule,
+            'currentSchool' => $currentSchool,
+            'activeYear' => $activeYear,
+            'isPengumumanEnabled' => get_setting('enable_pengumuman', false),
         ]);
     }
 }

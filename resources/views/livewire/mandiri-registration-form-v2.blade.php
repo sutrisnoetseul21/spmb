@@ -1,4 +1,4 @@
-<div x-data="{ activeTab: 'pendaftaran', showPreview: false, previewUrl: '', previewType: '' }" class="max-w-6xl mx-auto py-8 px-4">
+<div x-data="{ activeTab: 'pendaftaran', showPreview: false, previewUrl: '', previewType: '' }" class="max-w-6xl mx-auto pt-0 pb-8 px-4">
     <!-- Quick Summary Header (Unified Single Box - Clean Version) -->
     @if($readonly && isset($student))
     <div class="mb-10 bg-gradient-to-r from-[#0f5bd7] via-[#1497de] to-[#14b8a6] rounded-[2.5rem] p-8 shadow-2xl shadow-blue-200 animate-in fade-in slide-in-from-top-4 duration-700 relative overflow-hidden">
@@ -28,11 +28,6 @@
                     </div>
                     <div class="px-5 py-3 bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl flex items-center justify-center">
                         <span class="text-xs font-black text-white uppercase tracking-wider">{{ $student->admissionPath?->nama ?? '-' }}</span>
-                    </div>
-                    <div class="px-6 py-3 bg-white text-indigo-600 rounded-2xl shadow-lg shadow-black/10 flex items-center justify-center">
-                        <span class="text-[10px] font-black uppercase tracking-[0.2em]">
-                            {{ $student->status_seleksi == 'verified' ? 'TERVERIFIKASI' : strtoupper($student->status_seleksi ?? 'DRAFT') }}
-                        </span>
                     </div>
                 </div>
             </div>
