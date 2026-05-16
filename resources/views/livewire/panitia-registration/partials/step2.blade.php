@@ -4,6 +4,16 @@
         <p class="text-slate-500 font-medium mt-1">Data harus sesuai dengan akta kelahiran atau ijazah asli.</p>
     </div>
 
+    @if($distance_measurement_id && (empty($personalForm->nik) || empty($personalForm->nisn)))
+        <div class="mb-6 p-4 bg-amber-50 border-2 border-amber-200 rounded-xl flex items-start gap-3">
+            <svg class="w-5 h-5 text-amber-500 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+            <div>
+                <p class="text-xs font-black text-amber-800">Data Ukur Jarak belum lengkap</p>
+                <p class="text-[11px] font-bold text-amber-700 mt-1">Silakan lengkapi field yang bertanda <span class="text-amber-600">kuning</span> di bawah. Data akan otomatis disinkronkan ke database Ukur Jarak saat disimpan.</p>
+            </div>
+        </div>
+    @endif
+
     <div class="space-y-6">
         <div class="space-y-2">
             <label class="text-sm font-extrabold text-slate-700 ml-1">Nama Lengkap (Sesuai Ijazah)</label>
@@ -16,16 +26,18 @@
         <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
             <div class="space-y-2">
                 <label class="text-sm font-extrabold text-slate-700 ml-1">NISN <span class="text-rose-500">*</span></label>
+                @php $nisnLocked = $distance_measurement_id && !empty($personalForm->nisn); @endphp
                 <input type="text" wire:model="personalForm.nisn" maxlength="10" 
-                    {{ $distance_measurement_id ? 'readonly' : '' }}
-                    class="w-full px-4 py-3 border-2 rounded-xl font-bold text-slate-700 focus:ring-4 focus:ring-blue-100 focus:border-blue-500 transition-all {{ $distance_measurement_id ? 'bg-slate-100 border-slate-200 cursor-not-allowed' : 'bg-white border-slate-300' }} @error('personalForm.nisn') border-red-500 bg-red-50 @enderror" placeholder="10 Digit NISN">
+                    {{ $nisnLocked ? 'readonly' : '' }}
+                    class="w-full px-4 py-3 border-2 rounded-xl font-bold text-slate-700 focus:ring-4 focus:ring-blue-100 focus:border-blue-500 transition-all {{ $nisnLocked ? 'bg-slate-100 border-slate-200 cursor-not-allowed' : ($distance_measurement_id && empty($personalForm->nisn) ? 'bg-amber-50 border-amber-300' : 'bg-white border-slate-300') }} @error('personalForm.nisn') border-red-500 bg-red-50 @enderror" placeholder="10 Digit NISN">
                 @error('personalForm.nisn') <p class="text-xs font-bold text-red-500 mt-1 ml-1">{{ $message }}</p> @enderror
             </div>
             <div class="space-y-2">
                 <label class="text-sm font-extrabold text-slate-700 ml-1">NIK <span class="text-rose-500">*</span></label>
+                @php $nikLocked = $distance_measurement_id && !empty($personalForm->nik); @endphp
                 <input type="text" wire:model="personalForm.nik" maxlength="16" 
-                    {{ $distance_measurement_id ? 'readonly' : '' }}
-                    class="w-full px-4 py-3 border-2 rounded-xl font-bold text-slate-700 focus:ring-4 focus:ring-blue-100 focus:border-blue-500 transition-all {{ $distance_measurement_id ? 'bg-slate-100 border-slate-200 cursor-not-allowed' : 'bg-white border-slate-300' }} @error('personalForm.nik') border-red-500 bg-red-50 @enderror" placeholder="16 Digit NIK">
+                    {{ $nikLocked ? 'readonly' : '' }}
+                    class="w-full px-4 py-3 border-2 rounded-xl font-bold text-slate-700 focus:ring-4 focus:ring-blue-100 focus:border-blue-500 transition-all {{ $nikLocked ? 'bg-slate-100 border-slate-200 cursor-not-allowed' : ($distance_measurement_id && empty($personalForm->nik) ? 'bg-amber-50 border-amber-300' : 'bg-white border-slate-300') }} @error('personalForm.nik') border-red-500 bg-red-50 @enderror" placeholder="16 Digit NIK">
                 @error('personalForm.nik') <p class="text-xs font-bold text-red-500 mt-1 ml-1">{{ $message }}</p> @enderror
             </div>
             <div class="space-y-2">

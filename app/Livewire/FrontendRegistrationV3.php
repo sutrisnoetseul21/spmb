@@ -389,7 +389,18 @@ class FrontendRegistrationV3 extends Component
             $student = Student::create($studentData);
 
             if ($this->distance_measurement_id) {
-                DistanceMeasurement::where('id', $this->distance_measurement_id)->update(['is_used' => true]);
+                $syncData = ['is_used' => true];
+                // Auto-Sync: lengkapi data ukur jarak yang kosong dengan data dari form pendaftaran
+                $measurement = DistanceMeasurement::find($this->distance_measurement_id);
+                if ($measurement) {
+                    if (empty($measurement->nik) && !empty($this->personalForm->nik)) {
+                        $syncData['nik'] = $this->personalForm->nik;
+                    }
+                    if (empty($measurement->nisn) && !empty($this->personalForm->nisn)) {
+                        $syncData['nisn'] = $this->personalForm->nisn;
+                    }
+                }
+                DistanceMeasurement::where('id', $this->distance_measurement_id)->update($syncData);
             }
 
             // Data Cleansing untuk form Orang Tua
