@@ -64,9 +64,8 @@ Route::middleware('school.resolve')->group(function () {
             $pendaftarQuery = \App\Models\Student::where('academic_year_id', $activeYear->id)
                 ->whereIn('status_seleksi', ['verified', 'accepted', 'rejected', 'reserve']);
 
-            // Pendaftar Cabut Berkas (Withdrawn) - Termasuk yang di-soft-delete (trash) agar tetap terdata rekapnya
-            $withdrawnQuery = \App\Models\Student::withTrashed()
-                ->where('academic_year_id', $activeYear->id)
+            // Pendaftar Cabut Berkas (Withdrawn)
+            $withdrawnQuery = \App\Models\Student::where('academic_year_id', $activeYear->id)
                 ->where('status_seleksi', 'withdrawn');
 
             if ($currentSchool) {
