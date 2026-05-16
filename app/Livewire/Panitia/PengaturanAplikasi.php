@@ -389,7 +389,7 @@ class PengaturanAplikasi extends Component
             return;
         }
 
-        // Batasi jam (16:00 - 05:00 WIB) - Kecuali untuk backup DB saja
+        /* Batasi jam (16:00 - 05:00 WIB) - Kecuali untuk backup DB saja
         if ($option !== 'db') {
             $now = now()->timezone('Asia/Jakarta');
             $hour = $now->hour;
@@ -397,7 +397,7 @@ class PengaturanAplikasi extends Component
                 session()->flash('error', 'Proses backup storage/full hanya diperbolehkan mulai jam 16:00 sore sampai 05:00 pagi WIB.');
                 return;
             }
-        }
+        } */
 
         // Batasi 5 menit sekali untuk semua aksi backup/export
         $lastActionKey = 'last_backup_export_action_' . auth()->id();
@@ -491,13 +491,13 @@ class PengaturanAplikasi extends Component
             return;
         }
 
-        // Batasi jam (16:00 - 05:00 WIB)
+        /* Batasi jam (16:00 - 05:00 WIB)
         $now = now()->timezone('Asia/Jakarta');
         $hour = $now->hour;
         if ($hour >= 5 && $hour < 16) {
             session()->flash('error', 'Proses Restore Database hanya diperbolehkan mulai jam 16:00 sore sampai 05:00 pagi WIB.');
             return;
-        }
+        } */
 
         $this->validate([
             'restoreFile' => 'required|file|max:51200', // max 50MB
@@ -559,13 +559,13 @@ class PengaturanAplikasi extends Component
     {
         if (!Auth::user()->hasAnyRole(['superadmin', 'admin_sekolah'])) abort(403);
 
-        // Batasi jam (16:00 - 23:00 WIB)
+        /* Batasi jam (16:00 - 23:00 WIB)
         $now = now()->timezone('Asia/Jakarta');
         $hour = $now->hour;
         if ($hour < 16 || $hour >= 23) {
             session()->flash('error', 'Import Pengaturan hanya diperbolehkan mulai jam 16:00 sore sampai 23:00 malam WIB.');
             return;
-        }
+        } */
 
         $this->validate([
             'importFile' => 'required|mimes:xlsx,xls,csv|max:10240',
