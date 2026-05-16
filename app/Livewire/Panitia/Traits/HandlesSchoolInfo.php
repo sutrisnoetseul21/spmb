@@ -98,6 +98,10 @@ trait HandlesSchoolInfo
                     'tahun_mulai' => $this->ay_tahun_mulai,
                     'tahun_selesai' => $this->ay_tahun_selesai,
                 ]);
+                
+                // Link school to this academic year
+                $school->academicYears()->syncWithoutDetaching([$ay->id]);
+                
                 $this->activeAcademicYearName = $this->ay_nama; // Update display name
             }
         }

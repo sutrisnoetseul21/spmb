@@ -25,7 +25,7 @@ class InitialSystemSeeder extends Seeder
         );
 
         // 2. Seed School Info
-        SchoolInfo::updateOrCreate(
+        $school = SchoolInfo::updateOrCreate(
             ['id' => 1],
             [
                 'nama_sekolah' => 'HAFLAITSOLUTION',
@@ -35,5 +35,8 @@ class InitialSystemSeeder extends Seeder
                 'daya_tampung' => 100,
             ]
         );
+
+        // 3. Link School to Academic Year
+        $school->academicYears()->sync([1]);
     }
 }
