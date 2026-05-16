@@ -47,6 +47,7 @@ Route::middleware('school.resolve')->group(function () {
 
         $totalDT = 0;
         $totalPendaftar = 0;
+        $totalWithdrawn = 0;
         $distribusiJalur = collect();
 
         if ($activeYear) {
@@ -59,15 +60,22 @@ Route::middleware('school.resolve')->group(function () {
             $schools = $schoolQuery->get();
             $totalDT = $schools->sum('daya_tampung');
 
-            // Pendaftar
+            // Pendaftar Aktif (Terverifikasi, Diterima, Ditolak, Cadangan)
             $pendaftarQuery = \App\Models\Student::where('academic_year_id', $activeYear->id)
-                ->whereIn('status_seleksi', ['verified', 'accepted', 'reserve']);
+                ->whereIn('status_seleksi', ['verified', 'accepted', 'rejected', 'reserve']);
+
+            // Pendaftar Cabut Berkas (Withdrawn) - Termasuk yang di-soft-delete (trash) agar tetap terdata rekapnya
+            $withdrawnQuery = \App\Models\Student::withTrashed()
+                ->where('academic_year_id', $activeYear->id)
+                ->where('status_seleksi', 'withdrawn');
 
             if ($currentSchool) {
                 $pendaftarQuery->where('school_info_id', $currentSchool->id);
+                $withdrawnQuery->where('school_info_id', $currentSchool->id);
             }
 
             $totalPendaftar = $pendaftarQuery->count();
+            $totalWithdrawn = $withdrawnQuery->count();
 
             // Distribusi per jalur
             $pathQuery = \App\Models\AdmissionPath::where('academic_year_id', $activeYear->id)->where('status', true);
@@ -82,7 +90,7 @@ Route::middleware('school.resolve')->group(function () {
                 $avgPersen = round($group->avg('kuota_persen'));
                 $pathIds = $group->pluck('id');
                 $count = \App\Models\Student::whereIn('admission_path_id', $pathIds)
-                    ->whereIn('status_seleksi', ['verified', 'accepted', 'reserve'])
+                    ->whereIn('status_seleksi', ['verified', 'accepted', 'rejected', 'reserve'])
                     ->count();
 
                 $distribusiJalur->push([
@@ -94,9 +102,7 @@ Route::middleware('school.resolve')->group(function () {
             }
         }
 
-        $rasioGlobal = $totalDT > 0 ? round($totalPendaftar / $totalDT, 2) : 0;
-
-        return view('rekapitulasi', compact('totalDT', 'totalPendaftar', 'rasioGlobal', 'distribusiJalur', 'activeYear'));
+        return view('rekapitulasi', compact('totalDT', 'totalPendaftar', 'totalWithdrawn', 'distribusiJalur', 'activeYear'));
     });
 
     // --- KUOTA PENDAFTARAN ---

@@ -54,7 +54,8 @@ class RekapitulasiPendaftaran extends Component
 
         foreach ($paths as $path) {
             $query = Student::where('admission_path_id', $path->id)
-                ->where('academic_year_id', $activeYear->id);
+                ->where('academic_year_id', $activeYear->id)
+                ->whereIn('status_seleksi', ['verified', 'accepted', 'rejected', 'reserve']);
 
             if ($this->type === 'daily') {
                 $query->whereDate('created_at', $this->selectedDate);
@@ -76,7 +77,8 @@ class RekapitulasiPendaftaran extends Component
                 $type = 'nilai';
                 foreach ($scoreRanges as $range) {
                     $rQuery = StudentGrade::whereHas('student', function ($q) use ($path) {
-                        $q->where('admission_path_id', $path->id);
+                        $q->where('admission_path_id', $path->id)
+                          ->whereIn('status_seleksi', ['verified', 'accepted', 'rejected', 'reserve']);
                         if ($this->type === 'daily') $q->whereDate('created_at', $this->selectedDate);
                     });
                     if ($range->min_score !== null) $rQuery->where('skor_akhir', '>=', $range->min_score);

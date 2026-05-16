@@ -110,10 +110,10 @@
                     <div class="stat-value">{{ number_format($totalPendaftar) }}</div>
                     <div class="stat-sub">Peserta Terverifikasi</div>
                 </div>
-                <div class="stat-card rasio">
-                    <div class="stat-label">Rasio Persaingan</div>
-                    <div class="stat-value">{{ $rasioGlobal }} : 1</div>
-                    <div class="stat-sub">Pendaftar per Kursi</div>
+                <div class="stat-card rasio" style="background: linear-gradient(135deg, #ef4444, #dc2626);">
+                    <div class="stat-label">Pendaftar Cabut Berkas</div>
+                    <div class="stat-value">{{ number_format($totalWithdrawn) }}</div>
+                    <div class="stat-sub">Siswa mengundurkan diri</div>
                 </div>
             </div>
         </div>
