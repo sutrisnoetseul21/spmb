@@ -109,7 +109,10 @@ trait StudentTableActions
     public function updateStatus(): void
     {
         $user = auth()->user();
-        if (!$user->hasAnyRole(['superadmin', 'admin_sekolah']) && !($user->dashboard_permissions['berkas_siswa'] ?? false)) {
+        $isOfficialAdmin = $user->hasAnyRole(['superadmin', 'admin_sekolah']);
+        $hasBerkasPermission = $user->dashboard_permissions['berkas_siswa'] ?? false;
+
+        if (!$isOfficialAdmin && !$hasBerkasPermission) {
             $this->dispatch('notify', ['type' => 'error', 'message' => 'Anda tidak memiliki izin untuk mengubah status peserta.']);
             return;
         }
@@ -119,6 +122,14 @@ trait StudentTableActions
 
         $oldStatus = $student->status_seleksi;
         $newStatus = $this->selectedStatus;
+
+        // Restriction: Only Admin/Superadmin can move back to Draft if currently in verified states
+        if ($newStatus === 'draft' && in_array($oldStatus, ['verified', 'accepted', 'rejected', 'reserve', 'withdrawn'])) {
+            if (!$isOfficialAdmin) {
+                $this->dispatch('notify', ['type' => 'error', 'message' => 'Hanya Admin atau Superadmin yang dapat mengembalikan status ke Draft.']);
+                return;
+            }
+        }
 
         if ($oldStatus === $newStatus) {
             $this->showStatusModal = false;
