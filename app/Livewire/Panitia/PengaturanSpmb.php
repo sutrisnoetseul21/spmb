@@ -146,9 +146,11 @@ class PengaturanSpmb extends Component
                 $q->where('school_info_id', $schoolId)->orWhereNull('school_info_id');
             })->orderBy('min_score')->get();
 
-        $schoolsOfOrigin = SchoolOfOrigin::where(function($q) {
-                $q->where('nama', 'like', '%' . $this->searchSchool . '%')
-                  ->orWhere('npsn', 'like', '%' . $this->searchSchool . '%');
+        $likeOperator = \Illuminate\Support\Facades\DB::connection()->getDriverName() === 'pgsql' ? 'ilike' : 'like';
+
+        $schoolsOfOrigin = SchoolOfOrigin::where(function($q) use ($likeOperator) {
+                $q->where('nama', $likeOperator, '%' . $this->searchSchool . '%')
+                  ->orWhere('npsn', $likeOperator, '%' . $this->searchSchool . '%');
             })
             ->latest()
             ->paginate(10);

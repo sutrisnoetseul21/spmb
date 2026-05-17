@@ -155,13 +155,15 @@ class CabutBerkas extends Component
     {
         $user = auth()->user();
         
+        $likeOperator = DB::connection()->getDriverName() === 'pgsql' ? 'ilike' : 'like';
+
         $query = Student::query()
             ->when($user->school_info_id, fn($q) => $q->where('school_info_id', $user->school_info_id))
-            ->when($this->search, function($q) {
-                $q->where(function($sub) {
-                    $sub->where('nama_lengkap', 'like', '%' . $this->search . '%')
-                       ->orWhere('no_pendaftaran', 'like', '%' . $this->search . '%')
-                       ->orWhere('nisn', 'like', '%' . $this->search . '%');
+            ->when($this->search, function($q) use ($likeOperator) {
+                $q->where(function($sub) use ($likeOperator) {
+                    $sub->where('nama_lengkap', $likeOperator, '%' . $this->search . '%')
+                       ->orWhere('no_pendaftaran', $likeOperator, '%' . $this->search . '%')
+                       ->orWhere('nisn', $likeOperator, '%' . $this->search . '%');
                 });
             })
             ->with(['admissionPath']);

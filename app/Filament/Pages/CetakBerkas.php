@@ -56,9 +56,10 @@ class CetakBerkas extends Page
                         $query = Student::query()
                             ->where('status_seleksi', '!=', 'withdrawn')
                             ->where(function($q) use ($search) {
-                                $q->where('nisn', 'like', "%{$search}%")
-                                  ->orWhere('no_pendaftaran', 'like', "%{$search}%")
-                                  ->orWhere('nama_lengkap', 'like', "%{$search}%");
+                                $likeOperator = \Illuminate\Support\Facades\DB::connection()->getDriverName() === 'pgsql' ? 'ilike' : 'like';
+                                $q->where('nisn', $likeOperator, "%{$search}%")
+                                  ->orWhere('no_pendaftaran', $likeOperator, "%{$search}%")
+                                  ->orWhere('nama_lengkap', $likeOperator, "%{$search}%");
                             });
 
                         if ($user->school_info_id !== null) {

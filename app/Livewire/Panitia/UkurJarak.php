@@ -358,13 +358,14 @@
     public function exportExcel()
     {
         $schoolInfoId = Auth::user()->school_info_id ?: \App\Models\SchoolInfo::first()?->id;
+        $likeOperator = DB::connection()->getDriverName() === 'pgsql' ? 'ilike' : 'like';
         $query = DistanceMeasurement::query()
             ->where('school_info_id', $schoolInfoId)
-            ->where(function($q) {
-                $q->where('nama_lengkap', 'like', '%' . $this->search . '%')
-                  ->orWhere('nik', 'like', '%' . $this->search . '%')
-                  ->orWhere('nisn', 'like', '%' . $this->search . '%')
-                  ->orWhere('registration_code', 'like', '%' . $this->search . '%');
+            ->where(function($q) use ($likeOperator) {
+                $q->where('nama_lengkap', $likeOperator, '%' . $this->search . '%')
+                  ->orWhere('nik', $likeOperator, '%' . $this->search . '%')
+                  ->orWhere('nisn', $likeOperator, '%' . $this->search . '%')
+                  ->orWhere('registration_code', $likeOperator, '%' . $this->search . '%');
             });
             
         $ids = $query->pluck('id')->toArray();
@@ -377,15 +378,17 @@
  
     public function render()
     {
+        $likeOperator = DB::connection()->getDriverName() === 'pgsql' ? 'ilike' : 'like';
+
         if ($this->viewMode === 'list') {
             $schoolInfoId = Auth::user()->school_info_id ?: \App\Models\SchoolInfo::first()?->id;
             $measurements = DistanceMeasurement::query()
                 ->where('school_info_id', $schoolInfoId)
-                ->where(function($q) {
-                    $q->where('nama_lengkap', 'like', '%' . $this->search . '%')
-                      ->orWhere('nik', 'like', '%' . $this->search . '%')
-                      ->orWhere('nisn', 'like', '%' . $this->search . '%')
-                      ->orWhere('registration_code', 'like', '%' . $this->search . '%');
+                ->where(function($q) use ($likeOperator) {
+                    $q->where('nama_lengkap', $likeOperator, '%' . $this->search . '%')
+                      ->orWhere('nik', $likeOperator, '%' . $this->search . '%')
+                      ->orWhere('nisn', $likeOperator, '%' . $this->search . '%')
+                      ->orWhere('registration_code', $likeOperator, '%' . $this->search . '%');
                 })
                 ->with(['schoolOfOrigin', 'creator'])
                 ->latest()
@@ -393,11 +396,11 @@
  
             $deletedMeasurements = DistanceMeasurement::onlyTrashed()
                 ->where('school_info_id', $schoolInfoId)
-                ->where(function($q) {
-                    $q->where('nama_lengkap', 'like', '%' . $this->search . '%')
-                      ->orWhere('nik', 'like', '%' . $this->search . '%')
-                      ->orWhere('nisn', 'like', '%' . $this->search . '%')
-                      ->orWhere('registration_code', 'like', '%' . $this->search . '%');
+                ->where(function($q) use ($likeOperator) {
+                    $q->where('nama_lengkap', $likeOperator, '%' . $this->search . '%')
+                      ->orWhere('nik', $likeOperator, '%' . $this->search . '%')
+                      ->orWhere('nisn', $likeOperator, '%' . $this->search . '%')
+                      ->orWhere('registration_code', $likeOperator, '%' . $this->search . '%');
                 })
                 ->with(['schoolOfOrigin', 'creator'])
                 ->latest()
@@ -410,8 +413,8 @@
             ]);
         }
  
-        $schoolsOfOrigin = SchoolOfOrigin::where('nama', 'like', '%' . $this->searchOriginSchool . '%')
-                                ->orWhere('npsn', 'like', '%' . $this->searchOriginSchool . '%')
+        $schoolsOfOrigin = SchoolOfOrigin::where('nama', $likeOperator, '%' . $this->searchOriginSchool . '%')
+                                ->orWhere('npsn', $likeOperator, '%' . $this->searchOriginSchool . '%')
                                 ->orderBy('nama')
                                 ->take(100)
                                 ->get();

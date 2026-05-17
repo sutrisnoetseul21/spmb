@@ -56,12 +56,13 @@ class BerkasIndex extends Component
             ->whereHas('academicYear', fn(Builder $q) => $q->where('is_aktif', true))
             ->when($this->pathFilter !== '', fn(Builder $q) => $q->where('admission_path_id', $this->pathFilter))
             ->when($search !== '', function (Builder $q) use ($search) {
+                $likeOperator = \Illuminate\Support\Facades\DB::connection()->getDriverName() === 'pgsql' ? 'ilike' : 'like';
                 $like = "%{$search}%";
-                $q->where(function (Builder $sub) use ($like) {
-                    $sub->where('nama_lengkap', 'like', $like)
-                        ->orWhere('no_pendaftaran', 'like', $like)
-                        ->orWhere('nisn', 'like', $like)
-                        ->orWhere('nik', 'like', $like);
+                $q->where(function (Builder $sub) use ($like, $likeOperator) {
+                    $sub->where('nama_lengkap', $likeOperator, $like)
+                        ->orWhere('no_pendaftaran', $likeOperator, $like)
+                        ->orWhere('nisn', $likeOperator, $like)
+                        ->orWhere('nik', $likeOperator, $like);
                 });
             })
             ->orderBy('nama_lengkap')

@@ -127,14 +127,15 @@ class FrontendParticipantList extends Component
             ->when($this->pathFilter !== '', fn (Builder $query) => $query->where('admission_path_id', $this->pathFilter))
             ->when($this->statusFilter !== '', fn (Builder $query) => $query->where('status_seleksi', $this->statusFilter))
             ->when($search !== '', function (Builder $query) use ($search): void {
-                $query->where(function (Builder $subQuery) use ($search): void {
+                $likeOperator = \Illuminate\Support\Facades\DB::connection()->getDriverName() === 'pgsql' ? 'ilike' : 'like';
+                $query->where(function (Builder $subQuery) use ($search, $likeOperator): void {
                     $like = "%{$search}%";
                     $subQuery
-                        ->where('no_pendaftaran', 'like', $like)
-                        ->orWhere('nama_lengkap', 'like', $like)
-                        ->orWhere('status_seleksi', 'like', $like)
-                        ->orWhereHas('schoolOfOrigin', fn (Builder $relationQuery) => $relationQuery->where('nama', 'like', $like))
-                        ->orWhereHas('admissionPath', fn (Builder $relationQuery) => $relationQuery->where('nama', 'like', $like));
+                        ->where('no_pendaftaran', $likeOperator, $like)
+                        ->orWhere('nama_lengkap', $likeOperator, $like)
+                        ->orWhere('status_seleksi', $likeOperator, $like)
+                        ->orWhereHas('schoolOfOrigin', fn (Builder $relationQuery) => $relationQuery->where('nama', $likeOperator, $like))
+                        ->orWhereHas('admissionPath', fn (Builder $relationQuery) => $relationQuery->where('nama', $likeOperator, $like));
                 });
             });
     }

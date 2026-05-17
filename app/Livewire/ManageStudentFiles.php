@@ -128,10 +128,11 @@ class ManageStudentFiles extends Component
     {
         $searchResults = collect();
         if (strlen($this->search) >= 2) {
-            $searchResults = Student::where(function($q) {
-                $q->where('nama_lengkap', 'like', '%' . $this->search . '%')
-                  ->orWhere('no_pendaftaran', 'like', '%' . $this->search . '%')
-                  ->orWhere('nisn', 'like', '%' . $this->search . '%');
+            $likeOperator = \Illuminate\Support\Facades\DB::connection()->getDriverName() === 'pgsql' ? 'ilike' : 'like';
+            $searchResults = Student::where(function($q) use ($likeOperator) {
+                $q->where('nama_lengkap', $likeOperator, '%' . $this->search . '%')
+                  ->orWhere('no_pendaftaran', $likeOperator, '%' . $this->search . '%')
+                  ->orWhere('nisn', $likeOperator, '%' . $this->search . '%');
             })
             ->where('school_info_id', $this->student->school_info_id)
             ->take(5)
