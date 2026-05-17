@@ -101,7 +101,17 @@
             </div>
         </div>
 
-        @if($viewMode === 'list')
+    <!-- Flash Messages (Simple) -->
+    @if (session()->has('success'))
+        <div class="mb-6 p-4 bg-emerald-50 border-2 border-emerald-100 rounded-2xl flex items-center gap-3 animate-in zoom-in-95 duration-300 shadow-lg shadow-emerald-500/10">
+            <div class="w-8 h-8 rounded-full bg-emerald-500 flex items-center justify-center text-white shrink-0 shadow-lg shadow-emerald-200">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg>
+            </div>
+            <p class="text-sm font-bold text-emerald-800">{{ session('success') }}</p>
+        </div>
+    @endif
+
+    @if($viewMode === 'list')
             <!-- Table Section -->
             <div class="overflow-x-auto">
                 <table class="w-full text-left border-collapse">
@@ -209,15 +219,70 @@
                 </table>
             </div>
 
-            <!-- Pagination Footer -->
-            @if($measurements->hasPages())
-            <div class="px-6 py-6 bg-slate-50 border-t border-slate-200 flex flex-col md:flex-row items-center justify-between gap-6">
-                <div class="text-sm font-bold text-slate-600 text-center md:text-left uppercase tracking-wider">
-                    Total: <span class="text-blue-600 font-black">{{ $measurements->total() }}</span> Data Pengukuran
+            <!-- Table Footer (Consistent with Student List) -->
+            <div class="px-6 py-6 bg-slate-50 border-t border-slate-200 flex flex-col lg:flex-row items-center justify-between gap-6">
+                <div class="text-sm font-bold text-slate-600 text-center lg:text-left">
+                        @if ($measurements->total() > 0)
+                            Menampilkan <span class="text-blue-600 font-black">{{ $measurements->count() }}</span> dari <span class="text-blue-600 font-black">{{ $measurements->total() }}</span> Data
+                        @else
+                            Tidak ada data
+                        @endif
                 </div>
-                <div>{{ $measurements->links() }}</div>
+
+                <div class="flex flex-col md:flex-row items-center gap-6">
+                    <div class="flex items-center gap-3 bg-white px-4 py-2 rounded-xl border border-slate-200 shadow-sm">
+                        <label for="per-page" class="text-xs font-extrabold text-slate-500 uppercase tracking-wider">Per Halaman</label>
+                        <select id="per-page" wire:model.live="perPage" class="border-none bg-transparent text-sm font-bold text-slate-900 focus:ring-0 cursor-pointer">
+                            <option value="10">10</option>
+                            <option value="25">25</option>
+                            <option value="50">50</option>
+                            <option value="100">100</option>
+                        </select>
+                    </div>
+
+                    <div class="flex items-center gap-2">
+                        @if ($measurements->lastPage() > 1)
+                            <button
+                                type="button"
+                                class="px-4 py-2 bg-white border border-slate-200 rounded-xl text-sm font-bold text-slate-700 hover:border-blue-400 hover:text-blue-600 disabled:opacity-50 disabled:cursor-not-allowed shadow-sm transition-all"
+                                wire:click="previousPage"
+                                @disabled($measurements->onFirstPage())
+                            >
+                                Prev
+                            </button>
+
+                            @php
+                                $startPage = max(1, $measurements->currentPage() - 2);
+                                $endPage = min($measurements->lastPage(), $startPage + 4);
+                                if ($endPage - $startPage < 4) {
+                                    $startPage = max(1, $endPage - 4);
+                                }
+                            @endphp
+
+                            @for ($page = $startPage; $page <= $endPage; $page++)
+                                <button
+                                    type="button"
+                                    class="w-10 h-10 flex items-center justify-center rounded-xl text-sm font-bold transition-all shadow-sm {{ $measurements->currentPage() === $page ? 'bg-gradient-to-br from-[#0f5bd7] to-[#14b8a6] text-white shadow-blue-200' : 'bg-white border border-slate-200 text-slate-700 hover:border-blue-400' }}"
+                                    wire:click="gotoPage({{ $page }})"
+                                >
+                                    {{ $page }}
+                                </button>
+                            @endfor
+
+                            <button
+                                type="button"
+                                class="px-4 py-2 bg-white border border-slate-200 rounded-xl text-sm font-bold text-slate-700 hover:border-blue-400 hover:text-blue-600 disabled:opacity-50 disabled:cursor-not-allowed shadow-sm transition-all"
+                                wire:click="nextPage"
+                                @disabled(! $measurements->hasMorePages())
+                            >
+                                Next
+                            </button>
+                        @else
+                            <span class="px-4 py-2 bg-slate-100 rounded-xl text-xs font-bold text-slate-500 uppercase tracking-widest">Halaman 1 dari 1</span>
+                        @endif
+                    </div>
+                </div>
             </div>
-            @endif
 
             <!-- Trash Table Section -->
             @if(count($deletedMeasurements) > 0)
@@ -280,6 +345,72 @@
                                     @endforeach
                                 </tbody>
                             </table>
+                        </div>
+                    </div>
+                    
+                    <!-- Trash Footer (Perfectly Identical with Main) -->
+                    <div class="px-6 py-6 bg-slate-50 border-t border-slate-200 flex flex-col lg:flex-row items-center justify-between gap-6">
+                        <div class="text-sm font-bold text-slate-600 text-center lg:text-left">
+                            @if ($deletedMeasurements->total() > 0)
+                                Menampilkan <span class="text-rose-600 font-black">{{ $deletedMeasurements->count() }}</span> dari <span class="text-rose-600 font-black">{{ $deletedMeasurements->total() }}</span> Data
+                            @else
+                                <span class="text-slate-400 italic font-bold">Keranjang sampah kosong</span>
+                            @endif
+                        </div>
+
+                        <div class="flex flex-col md:flex-row items-center gap-6">
+                            <div class="flex items-center gap-3 bg-white px-4 py-2 rounded-xl border border-slate-200 shadow-sm">
+                                <label for="per-page-trash" class="text-xs font-extrabold text-slate-500 uppercase tracking-wider">Per Halaman</label>
+                                <select id="per-page-trash" wire:model.live="perPageTrash" class="border-none bg-transparent text-sm font-bold text-slate-900 focus:ring-0 cursor-pointer">
+                                    <option value="5">5</option>
+                                    <option value="10">10</option>
+                                    <option value="25">25</option>
+                                </select>
+                            </div>
+
+                            <div class="flex items-center gap-2">
+                                @if ($deletedMeasurements->lastPage() > 1)
+                                    <button
+                                        type="button"
+                                        class="px-4 py-2 bg-white border border-slate-200 rounded-xl text-sm font-bold text-slate-700 hover:border-rose-400 hover:text-rose-600 disabled:opacity-50 disabled:cursor-not-allowed shadow-sm transition-all"
+                                        wire:click="previousPage('trashPage')"
+                                        @disabled($deletedMeasurements->onFirstPage())
+                                    >
+                                        Prev
+                                    </button>
+
+                                    @php
+                                        $startPageTrash = max(1, $deletedMeasurements->currentPage() - 2);
+                                        $endPageTrash = min($deletedMeasurements->lastPage(), $startPageTrash + 4);
+                                        if ($endPageTrash - $startPageTrash < 4) {
+                                            $startPageTrash = max(1, $endPageTrash - 4);
+                                        }
+                                    @endphp
+
+                                    @for ($page = $startPageTrash; $page <= $endPageTrash; $page++)
+                                        <button
+                                            type="button"
+                                            class="w-10 h-10 flex items-center justify-center rounded-xl text-sm font-bold transition-all shadow-sm {{ $deletedMeasurements->currentPage() === $page ? 'bg-gradient-to-br from-rose-500 to-rose-600 text-white shadow-rose-200' : 'bg-white border border-slate-200 text-slate-700 hover:border-rose-400' }}"
+                                            wire:click="gotoPage({{ $page }}, 'trashPage')"
+                                        >
+                                            {{ $page }}
+                                        </button>
+                                    @endfor
+
+                                    <button
+                                        type="button"
+                                        class="px-4 py-2 bg-white border border-slate-200 rounded-xl text-sm font-bold text-slate-700 hover:border-rose-400 hover:text-rose-600 disabled:opacity-50 disabled:cursor-not-allowed shadow-sm transition-all"
+                                        wire:click="nextPage('trashPage')"
+                                        @disabled(! $deletedMeasurements->hasMorePages())
+                                    >
+                                        Next
+                                    </button>
+                                @else
+                                    @if($deletedMeasurements->total() > 0)
+                                        <span class="px-4 py-2 bg-slate-100 rounded-xl text-xs font-bold text-slate-500 uppercase tracking-widest">Halaman 1 dari 1</span>
+                                    @endif
+                                @endif
+                            </div>
                         </div>
                     </div>
                 </div>

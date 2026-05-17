@@ -20,6 +20,7 @@
     public string $viewMode = 'list'; // list or form
     public string $search = '';
     public int $perPage = 10;
+    public int $perPageTrash = 5;
     public bool $hasPermission = true;
  
     // Form state
@@ -206,7 +207,7 @@
                           ((int)$existingStudent->school_of_origin_id !== (int)$this->school_of_origin_id);
 
             if ($isMismatch) {
-                session()->flash('error', 'Data tidak sinkron dengan data Pendaftaran! NIK, NISN, Nama Lengkap, dan Asal Sekolah harus sama persis dengan data siswa yang sudah terdaftar di sistem.');
+                $this->addError('nama_siswa', 'DATA TIDAK SINKRON DENGAN DATA PENDAFTARAN (CEK NAMA/NIK/NISN/SEKOLAH).');
                 return;
             }
         }
@@ -404,7 +405,7 @@
                 })
                 ->with(['schoolOfOrigin', 'creator'])
                 ->latest()
-                ->get();
+                ->paginate($this->perPageTrash, ['*'], 'trashPage');
 
             return view('livewire.panitia.ukur-jarak', [
                 'measurements' => $measurements,

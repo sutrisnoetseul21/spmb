@@ -13,6 +13,11 @@ trait HandlesSchoolsOfOrigin
 {
     public $searchSchool = '';
     public $showSchoolModal = false;
+
+    public function updatingSearchSchool()
+    {
+        $this->resetPage();
+    }
     public $schoolId;
     public $school_nama, $school_npsn, $school_alamat, $school_kecamatan, $school_kabupaten;
     public $schoolImportFile;

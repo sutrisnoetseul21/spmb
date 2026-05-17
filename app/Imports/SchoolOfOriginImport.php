@@ -27,7 +27,7 @@ class SchoolOfOriginImport implements ToModel, WithHeadingRow, WithValidation
                 'npsn' => $row['npsn'] ?? null,
                 'alamat' => $row['alamat'] ?? null,
                 'kecamatan' => $row['kecamatan'] ?? null,
-                'kabupaten_kota' => $row['kabupaten_kota'] ?? null,
+                'kabupaten_kota' => $row['kabupatenkota'] ?? $row['kabupaten_kota'] ?? null,
                 'academic_year_id' => $activeYear?->id
             ]
         );
