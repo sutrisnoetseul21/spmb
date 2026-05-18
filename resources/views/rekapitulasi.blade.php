@@ -21,13 +21,35 @@
         }
 
         
-        .page-header-rekap {
-            text-align: center; padding: 8rem 1.5rem 3rem; background: white; border-bottom: 1px solid #e2e8f0; margin-bottom: 3rem;
+        .page-content { padding: 5rem 1.5rem 5rem; max-width: 64rem; margin: 0 auto; }
+        .search-banner {
+            background: linear-gradient(135deg, #0077b6, #00b4d8);
+            border-radius: 1rem;
+            padding: 2.5rem 2rem;
+            text-align: center;
+            margin-bottom: 2.5rem;
+            color: white;
+            box-shadow: 0 4px 15px rgba(0,119,182,0.15);
         }
-        .page-header-rekap h1 { font-size: 2.5rem; font-weight: 800; color: #0f172a; letter-spacing: -0.02em; margin-bottom: 0.5rem; }
-        .page-header-rekap p { font-size: 1.125rem; color: #64748b; font-weight: 500; }
-
-        .page-content { padding: 0 1.5rem 5rem; max-width: 64rem; margin: 0 auto; }
+        .search-banner h1 {
+            font-size: 1.875rem;
+            font-weight: 800;
+            margin-bottom: 0.375rem;
+            letter-spacing: -0.02em;
+        }
+        .search-banner h2 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            opacity: 0.95;
+            margin-bottom: 0.375rem;
+        }
+        .search-banner p {
+            font-size: 0.9375rem;
+            font-weight: 700;
+            opacity: 0.85;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
         .footer { text-align: center; padding: 3rem 1.5rem; color: #94a3b8; font-size: 0.875rem; border-top: 1px solid #e2e8f0; margin-top: 4rem; }
 
         /* ===== Statistics Styles ===== */
@@ -87,12 +109,12 @@
 <body class="theme-{{ get_setting('app_theme', 'ocean-blue') }}">
     @include('frontend.partials.header')
 
-    <div class="page-header-rekap">
-        <h1>JURNAL SPMB<br>{{ (isset($currentSchool) && $currentSchool) ? $currentSchool->nama_sekolah : get_setting('site_name', 'SPMB') }}</h1>
-        <p>Pantau daya tampung dan sebaran pendaftar secara real-time</p>
-    </div>
-
     <div class="page-content">
+        <div class="search-banner">
+            <h1>JURNAL SPMB</h1>
+            <h2>{{ (isset($currentSchool) && $currentSchool) ? $currentSchool->nama_sekolah : 'SMP NEGERI 3 KEDUNGREJA' }}</h2>
+            <p>PANTAU DAYA TAMPUNG DAN SEBARAN PENDAFTAR SECARA REAL-TIME</p>
+        </div>
         <!-- Main Statistics Card -->
         <div class="main-card">
             <h1 class="main-card-title">📊 JURNAL SPMB & Persaingan {{ (isset($currentSchool) && $currentSchool) ? $currentSchool->nama_sekolah : get_setting('site_name', 'SPMB') }} {{ date('Y') }}</h1>

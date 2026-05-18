@@ -26,16 +26,35 @@
         .page-container {
             max-width: 56rem;
             margin: 0 auto;
-            padding: 6rem 1rem 4rem; /* Increased top padding for sticky header */
+            padding: 5rem 1rem 4rem; /* Increased top padding for sticky header */
         }
-
-        /* Page Title */
-        .page-title {
+        .search-banner {
+            background: linear-gradient(135deg, #0077b6, #00b4d8);
+            border-radius: 1rem;
+            padding: 2.5rem 2rem;
             text-align: center;
-            font-size: clamp(1.25rem, 3vw, 1.75rem);
+            margin-bottom: 2.5rem;
+            color: white;
+            box-shadow: 0 4px 15px rgba(0,119,182,0.15);
+        }
+        .search-banner h1 {
+            font-size: 1.875rem;
             font-weight: 800;
-            color: #0f172a;
-            margin-bottom: 2rem;
+            margin-bottom: 0.375rem;
+            letter-spacing: -0.02em;
+        }
+        .search-banner h2 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            opacity: 0.95;
+            margin-bottom: 0.375rem;
+        }
+        .search-banner p {
+            font-size: 0.9375rem;
+            font-weight: 700;
+            opacity: 0.85;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
         }
 
         /* ===== Section Card ===== */
@@ -212,7 +231,11 @@
 
     <!-- Content -->
     <div class="page-container">
-        <h1 class="page-title">⭐ {{ get_setting('informasi_judul', 'Informasi Penting SPMB') }} ⭐</h1>
+        <div class="search-banner">
+            <h1>INFORMASI PENDAFTARAN SPMB</h1>
+            <h2>{{ (isset($currentSchool) && $currentSchool) ? $currentSchool->nama_sekolah : 'SMP NEGERI 3 KEDUNGREJA' }}</h2>
+            <p>{{ get_setting('informasi_judul', 'INFORMASI PENTING SEPUTAR PENERIMAAN SISWA BARU') }}</p>
+        </div>
 
         {{-- ===== 1. Alur dan Jadwal Pendaftaran ===== --}}
         @php 

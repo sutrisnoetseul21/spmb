@@ -50,7 +50,8 @@ class DailyReportPrintController extends Controller
         $totalPendaftar = $baseQuery->count();
 
         $pathsQuery = AdmissionPath::where('status', true)
-            ->when($schoolId, fn ($query) => $query->where('school_info_id', $schoolId));
+            ->when($schoolId, fn ($query) => $query->where('school_info_id', $schoolId))
+            ->orderBy('urutan', 'asc');
 
         $paths = $pathsQuery->get();
 

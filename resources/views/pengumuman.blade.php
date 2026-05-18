@@ -32,37 +32,44 @@
             background-clip: text;
             color: transparent;
         }
+        .search-banner {
+            background: linear-gradient(135deg, #0077b6, #00b4d8);
+            border-radius: 1rem;
+            padding: 2.5rem 2rem;
+            text-align: center;
+            margin-bottom: 2.5rem;
+            color: white;
+            box-shadow: 0 4px 15px rgba(0,119,182,0.15);
+        }
+        .search-banner h1 {
+            font-size: 1.875rem;
+            font-weight: 800;
+            margin-bottom: 0.375rem;
+            letter-spacing: -0.02em;
+        }
+        .search-banner h2 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            opacity: 0.95;
+            margin-bottom: 0.375rem;
+        }
+        .search-banner p {
+            font-size: 0.9375rem;
+            font-weight: 700;
+            opacity: 0.85;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
     </style>
 </head>
 <body class="mesh-gradient text-slate-900 min-h-screen selection:bg-blue-500/30 theme-{{ get_setting('app_theme', 'ocean-blue') }}">
     @include('frontend.partials.header')
 
     <main class="max-w-4xl mx-auto px-6 py-24 md:py-32">
-        {{-- Hero Branding --}}
-        <div class="flex flex-col md:flex-row items-center justify-between gap-8 mb-16">
-            <div class="flex-1 text-center md:text-left">
-                <div class="inline-flex items-center gap-2 px-3 py-1 bg-white/50 border border-white rounded-full text-[10px] font-bold uppercase tracking-widest text-blue-600 mb-4 shadow-sm">
-                    <span class="relative flex h-2 w-2">
-                        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-blue-400 opacity-75"></span>
-                        <span class="relative inline-flex rounded-full h-2 w-2 bg-blue-500"></span>
-                    </span>
-                    Update Realtime
-                </div>
-                <h1 class="text-3xl md:text-4xl font-black text-slate-900 leading-tight mb-4 uppercase">
-                    PENGUMUMAN SELEKSI PENERIMAAN SISWA BARU <br><span class="gradient-text">{{ (isset($currentSchool) && $currentSchool) ? $currentSchool->nama_sekolah : get_setting('site_name', 'SPMB') }}</span>
-                </h1>
-                <p class="text-slate-500 text-sm md:text-base max-w-md leading-relaxed">
-                    Selamat datang di portal pengumuman resmi. Silakan periksa status pendaftaran Anda dengan memasukkan nomor pendaftaran di bawah ini.
-                </p>
-            </div>
-            
-            <div class="hidden md:flex flex-col items-end text-right">
-                @if($currentSchool && $currentSchool->logo)
-                    <img src="{{ asset('storage/' . $currentSchool->logo) }}" class="h-24 w-auto mb-4 drop-shadow-xl" alt="Logo">
-                @endif
-                <div class="text-sm font-bold text-slate-900">{{ $currentSchool->nama_sekolah ?? 'Portal SPMB' }}</div>
-                <div class="text-[10px] text-slate-400 max-w-[200px] mt-1 uppercase tracking-tighter">{{ $currentSchool->alamat ?? '' }}</div>
-            </div>
+        <div class="search-banner">
+            <h1>PENGUMUMAN HASIL SELEKSI</h1>
+            <h2>{{ (isset($currentSchool) && $currentSchool) ? $currentSchool->nama_sekolah : 'SMP NEGERI 3 KEDUNGREJA' }}</h2>
+            <p>PORTAL RESMI PENGUMUMAN SELEKSI PENERIMAAN SISWA BARU</p>
         </div>
 
         {{-- Search Section --}}

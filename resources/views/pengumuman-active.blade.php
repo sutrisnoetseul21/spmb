@@ -32,12 +32,46 @@
             background-clip: text;
             color: transparent;
         }
+        .search-banner {
+            background: linear-gradient(135deg, #0077b6, #00b4d8);
+            border-radius: 1rem;
+            padding: 2.5rem 2rem;
+            text-align: center;
+            margin-bottom: 2.5rem;
+            color: white;
+            box-shadow: 0 4px 15px rgba(0,119,182,0.15);
+        }
+        .search-banner h1 {
+            font-size: 1.875rem;
+            font-weight: 800;
+            margin-bottom: 0.375rem;
+            letter-spacing: -0.02em;
+        }
+        .search-banner h2 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            opacity: 0.95;
+            margin-bottom: 0.375rem;
+        }
+        .search-banner p {
+            font-size: 0.9375rem;
+            font-weight: 700;
+            opacity: 0.85;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
     </style>
 </head>
 <body class="mesh-gradient text-slate-900 min-h-screen selection:bg-blue-500/30 theme-{{ get_setting('app_theme', 'ocean-blue') }}">
     @include('frontend.partials.header')
 
-    <main class="max-w-4xl mx-auto px-6 py-24 md:py-32">
+    <main class="max-w-4xl mx-auto px-6 pt-[5rem] pb-24">
+        <div class="search-banner">
+            <h1>PENGUMUMAN HASIL SELEKSI</h1>
+            <h2>{{ (isset($currentSchool) && $currentSchool) ? $currentSchool->nama_sekolah : 'SMP NEGERI 3 KEDUNGREJA' }}</h2>
+            <p>PORTAL RESMI PENGUMUMAN SELEKSI PENERIMAAN SISWA BARU</p>
+        </div>
+
         {{-- Combined Card Section --}}
         <div class="glass rounded-[2rem] p-8 md:p-16 mb-12 shadow-2xl shadow-blue-500/10 text-center border border-white/50 relative overflow-hidden">
             <!-- Decorative background blurs -->
@@ -45,19 +79,6 @@
             <div class="absolute bottom-0 left-0 w-64 h-64 bg-indigo-100/50 rounded-full blur-3xl -ml-20 -mb-20"></div>
             
             <div class="relative z-10">
-                <div class="inline-flex items-center gap-2 px-3 py-1 bg-white/80 backdrop-blur-sm border border-blue-100 rounded-full text-[10px] font-bold uppercase tracking-widest text-blue-600 shadow-sm mb-8">
-                    <span class="relative flex h-2 w-2">
-                        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-blue-400 opacity-75"></span>
-                        <span class="relative inline-flex rounded-full h-2 w-2 bg-blue-500"></span>
-                    </span>
-                    Update Realtime
-                </div>
-                
-                <h1 class="text-3xl md:text-5xl font-black text-slate-900 leading-tight uppercase max-w-4xl mx-auto mb-4">
-                    PENGUMUMAN HASIL SELEKSI PENERIMAAN SISWA BARU <br>
-                    <span class="gradient-text">{{ (isset($currentSchool) && $currentSchool) ? $currentSchool->nama_sekolah : get_setting('site_name', 'SPMB') }}</span>
-                </h1>
-                
                 <p class="text-slate-600 text-sm md:text-base max-w-2xl mx-auto leading-relaxed mb-12">
                     Selamat! Kami ucapkan kepada seluruh siswa-siswi yang telah dinyatakan <strong class="text-emerald-600">DITERIMA</strong>. Silakan unduh dokumen Surat Keputusan Kepala Sekolah beserta lampiran Daftar Siswa di bawah ini untuk mengecek nama-nama yang lolos seleksi.
                 </p>

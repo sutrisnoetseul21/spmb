@@ -46,6 +46,7 @@ class SummaryReportPrintController extends Controller
         $paths = AdmissionPath::query()
             ->where('status', true)
             ->when($schoolId, fn ($query) => $query->where('school_info_id', $schoolId))
+            ->orderBy('urutan', 'asc')
             ->get();
 
         $dailyRaw = Student::query()

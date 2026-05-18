@@ -92,6 +92,7 @@ class RekapLaporan extends Component
         // Available Paths for current school
         $paths = AdmissionPath::where('status', true)
             ->when($schoolId, fn($q) => $q->where('school_info_id', $schoolId))
+            ->orderBy('urutan', 'asc')
             ->get();
 
         // Summary Counts

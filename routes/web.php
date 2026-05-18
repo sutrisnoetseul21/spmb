@@ -77,7 +77,9 @@ Route::middleware('school.resolve')->group(function () {
             $totalWithdrawn = $withdrawnQuery->count();
 
             // Distribusi per jalur
-            $pathQuery = \App\Models\AdmissionPath::where('academic_year_id', $activeYear->id)->where('status', true);
+            $pathQuery = \App\Models\AdmissionPath::where('academic_year_id', $activeYear->id)
+                ->where('status', true)
+                ->orderBy('urutan', 'asc');
             if ($currentSchool) {
                 $pathQuery->where('school_info_id', $currentSchool->id);
             }
@@ -207,6 +209,90 @@ Route::middleware('school.resolve')->group(function () {
         }
 
         return view('peringkat', compact('schools', 'paths', 'selectedSchool', 'rankingPerJalur', 'searchResult', 'activeYear'));
+    });
+
+    // --- DATA PENDAFTAR ---
+    Route::get('/data-pendaftar', function (\Illuminate\Http\Request $request) {
+        $activeYear = \App\Models\AcademicYear::where('is_aktif', true)->first();
+        $currentSchool = app()->bound('currentSchool') ? app('currentSchool') : null;
+
+        $schools = collect();
+        $paths = collect();
+        $selectedSchool = null;
+        $rankingPerJalur = collect();
+
+        if ($activeYear) {
+            $schoolQuery = \App\Models\SchoolInfo::whereHas('academicYears', fn ($q) => $q->where('academic_years.id', $activeYear->id))
+                ->orderBy('nama_sekolah');
+
+            if ($currentSchool) {
+                $schoolQuery->where('id', $currentSchool->id);
+            }
+
+            $schools = $schoolQuery->get();
+        }
+
+        // Auto-select school jika mode per-sekolah atau fallback ke sekolah pertama (1 sekolah saja)
+        $sekolahId = $request->input('sekolah');
+        if (!$sekolahId) {
+            $sekolahId = $currentSchool->id ?? (\App\Models\SchoolInfo::first()?->id);
+        }
+
+        $totalKuota = 0;
+        $totalPendaftar = 0;
+        $totalAktif = 0;
+        $totalCabut = 0;
+
+        if ($sekolahId && $activeYear) {
+            $selectedSchool = \App\Models\SchoolInfo::find($sekolahId);
+            $paths = \App\Models\AdmissionPath::where('status', true)
+                ->where('academic_year_id', $activeYear->id)
+                ->where('school_info_id', $sekolahId)
+                ->orderBy('urutan', 'asc')
+                ->get();
+
+            // Total Kuota
+            $totalKuota = $paths->sum('kuota');
+
+            // Total Pendaftar, Aktif, Cabut
+            $baseQuery = \App\Models\Student::where('school_info_id', $sekolahId)
+                ->where('academic_year_id', $activeYear->id);
+
+            $totalPendaftar = (clone $baseQuery)->whereIn('status_seleksi', ['verified', 'accepted', 'reserve', 'withdrawn'])->count();
+            $totalAktif = (clone $baseQuery)->whereIn('status_seleksi', ['verified', 'accepted', 'reserve'])->count();
+            $totalCabut = (clone $baseQuery)->where('status_seleksi', 'withdrawn')->count();
+
+            $pathsToRank = $paths;
+            if ($request->filled('jalur')) {
+                $pathsToRank = $paths->where('id', $request->jalur);
+            }
+
+            foreach ($pathsToRank as $path) {
+                $query = \App\Models\Student::where('admission_path_id', $path->id)
+                    ->whereIn('status_seleksi', ['verified', 'accepted', 'reserve', 'withdrawn']);
+
+                if ($path->dasar_seleksi === 'nilai') {
+                    $query->leftJoin('student_grades', 'students.id', '=', 'student_grades.student_id')
+                          ->orderByRaw('students.status_seleksi = \'withdrawn\' ASC')
+                          ->orderByRaw('student_grades.skor_akhir IS NULL ASC, student_grades.skor_akhir DESC')
+                          ->orderBy('students.created_at', 'ASC')
+                          ->select('students.*', 'student_grades.skor_akhir');
+                } else {
+                    $query->orderByRaw('students.status_seleksi = \'withdrawn\' ASC')
+                          ->orderByRaw('jarak_sekolah_meter IS NULL ASC, jarak_sekolah_meter ASC')
+                          ->orderBy('students.created_at', 'ASC');
+                }
+
+                $students = $query->get();
+
+                $rankingPerJalur->push(['path' => $path, 'students' => $students]);
+            }
+        }
+
+        return view('data-pendaftar', compact(
+            'schools', 'paths', 'selectedSchool', 'rankingPerJalur', 'activeYear',
+            'totalKuota', 'totalPendaftar', 'totalAktif', 'totalCabut'
+        ));
     });
 
     // --- PENGUMUMAN ---

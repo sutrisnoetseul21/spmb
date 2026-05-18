@@ -283,10 +283,15 @@
                 display: none !important;
             }
 
-            .section,
             .path-card {
                 break-inside: avoid;
                 page-break-inside: avoid;
+            }
+
+            .grid.cards {
+                display: grid;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 15px;
             }
         }
 
