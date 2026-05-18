@@ -97,7 +97,7 @@
                                     <div class="text-[9px] font-bold text-slate-400 uppercase">Poin Prestasi</div>
                                 @else
                                     <div class="text-sm font-black text-amber-600">{{ number_format($student->jarak_sekolah_meter) }} m</div>
-                                    <div class="text-[9px] font-bold text-slate-400 uppercase">Radius Zonasi</div>
+                                    <div class="text-[9px] font-bold text-slate-400 uppercase">Jarak Siswa</div>
                                 @endif
                             </td>
                             <td class="px-8 py-6 whitespace-nowrap text-center">

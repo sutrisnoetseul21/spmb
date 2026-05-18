@@ -244,7 +244,7 @@
                                             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
                                             Siswa Belum Memiliki Data Jarak
                                         </h4>
-                                        <p class="text-[11px] font-bold text-slate-500">Jalur Zonasi mewajibkan data jarak. Silakan lengkapi data di bawah ini:</p>
+                                        <p class="text-[11px] font-bold text-slate-500">Jalur {{ $newPath?->nama }} mewajibkan data jarak. Silakan lengkapi data di bawah ini:</p>
                                     </div>
                                     
                                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">

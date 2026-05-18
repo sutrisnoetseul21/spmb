@@ -261,7 +261,7 @@ class FrontendRegistrationV3 extends Component
                     'temp_jarak_meter' => 'required|numeric|min:1',
                     'temp_bukti_jarak' => 'required|file|mimes:jpg,jpeg,png,pdf|max:5120'
                 ], [
-                    'temp_jarak_meter.required' => 'Jarak wajib diisi untuk pendaftaran jalur Zonasi.',
+                    'temp_jarak_meter.required' => 'Jarak wajib diisi untuk pendaftaran ' . ($admissionPath?->nama ?? 'Jalur Jarak') . '.',
                     'temp_bukti_jarak.required' => 'Bukti pengukuran jarak wajib diunggah.'
                 ]);
             }

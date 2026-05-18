@@ -47,7 +47,7 @@
         @foreach($paths as $path)
             <div class="path-card {{ $path->status ? 'status-active' : 'status-inactive' }}">
                 <div class="path-badge {{ $path->dasar_seleksi === 'nilai' ? 'badge-blue' : 'badge-amber' }}">
-                    {{ $path->dasar_seleksi === 'nilai' ? 'Prestasi' : 'Zonasi' }}
+                    {{ $path->dasar_seleksi === 'nilai' ? 'Prestasi' : 'Jarak' }}
                 </div>
                 
                 <h3 class="path-name">{{ $path->nama }}</h3>
@@ -107,7 +107,7 @@
 
                 <div class="form-group">
                     <label>Nama Jalur</label>
-                    <input type="text" wire:model="nama" placeholder="Contoh: Jalur Zonasi" class="form-input @error('nama') is-invalid @enderror">
+                    <input type="text" wire:model="nama" placeholder="Contoh: Jalur Domisili" class="form-input @error('nama') is-invalid @enderror">
                     @error('nama') <span class="input-error">{{ $message }}</span> @enderror
                 </div>
 
@@ -116,7 +116,7 @@
                         <label>Dasar Seleksi</label>
                         <select wire:model="dasar_seleksi" class="form-input">
                             <option value="nilai">Total Nilai (Prestasi)</option>
-                            <option value="jarak">Jarak ke Sekolah (Zonasi)</option>
+                            <option value="jarak">Jarak ke Sekolah</option>
                         </select>
                     </div>
                     <div class="form-group">

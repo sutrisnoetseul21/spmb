@@ -257,7 +257,7 @@ class MandiriRegistrationV3 extends Component
         if ($this->currentStep == 1) {
             $this->regForm->validate();
 
-            // Logic: Block if Zonasi and not measured
+            // Logic: Block if Jarak and not measured
             if ($this->selectedDasarSeleksi === 'jarak') {
                 if ($this->has_measured_distance === null) {
                     $this->addError('has_measured_distance', 'Mohon tentukan status pengukuran jarak Anda.');
@@ -265,8 +265,10 @@ class MandiriRegistrationV3 extends Component
                 }
                 
                 if ($this->has_measured_distance === false) {
-                    $this->addError('has_measured_distance', 'Mohon maaf, Anda wajib melakukan pengukuran jarak melalui Panitia terlebih dahulu sebelum mendaftar di jalur Zonasi/Jarak.');
-                    throw \Illuminate\Validation\ValidationException::withMessages(['has_measured_distance' => 'Mohon maaf, Anda wajib melakukan pengukuran jarak melalui Panitia terlebih dahulu sebelum mendaftar di jalur Zonasi/Jarak.']);
+                    $pathName = $this->selectedPathName ?? 'Jalur Jarak';
+                    $errMsg = 'Mohon maaf, Anda wajib melakukan pengukuran jarak melalui Panitia terlebih dahulu sebelum mendaftar di ' . $pathName . '.';
+                    $this->addError('has_measured_distance', $errMsg);
+                    throw \Illuminate\Validation\ValidationException::withMessages(['has_measured_distance' => $errMsg]);
                 }
 
                 if ($this->has_measured_distance === true && !$this->distance_measurement_id) {

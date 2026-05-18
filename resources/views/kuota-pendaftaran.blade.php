@@ -250,7 +250,7 @@
                     $icon = '📌';
                     $nameLower = strtolower($path->nama);
                     
-                    if (str_contains($nameLower, 'zonasi')) { $colorClass = 'color-zonasi'; $icon = '📍'; }
+                    if (str_contains($nameLower, 'zonasi') || str_contains($nameLower, 'domisili') || str_contains($nameLower, 'jarak')) { $colorClass = 'color-zonasi'; $icon = '📍'; }
                     elseif (str_contains($nameLower, 'afirmasi')) { $colorClass = 'color-afirmasi'; $icon = '🤝'; }
                     elseif (str_contains($nameLower, 'prestasi')) { $colorClass = 'color-prestasi'; $icon = '🏆'; }
                     elseif (str_contains($nameLower, 'pindah') || str_contains($nameLower, 'perpindahan')) { $colorClass = 'color-perpindahan'; $icon = '🚚'; }
@@ -280,7 +280,7 @@
             <h3><span>ℹ️</span> Catatan Penting Mengenai Daya Tampung:</h3>
             <ul>
                 <li>Jumlah kuota Prestasi, Afirmasi, dan Pindah Tugas dihitung berdasarkan pembulatan ke bawah.</li>
-                <li>Sisa kuota dari Jalur Prestasi, Afirmasi, dan Pindah Tugas (jika tidak terpenuhi) akan dialihkan ke kuota <strong>"Jalur Zonasi"</strong>.</li>
+                <li>Sisa kuota dari Jalur Prestasi, Afirmasi, dan Pindah Tugas (jika tidak terpenuhi) akan dialihkan ke kuota <strong>"Jalur Domisili / Jarak"</strong>.</li>
                 <li>Daya Tampung per kelas (Rombongan Belajar) ditetapkan maksimal <strong>32 siswa</strong> per kelas.</li>
                 <li>Data di atas adalah kuota awal pendaftaran sebelum proses analisis dan perpindahan sisa kuota.</li>
             </ul>
