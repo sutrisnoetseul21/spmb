@@ -148,7 +148,7 @@ class PindahJalur extends Component
         $newPath = AdmissionPath::find($this->targetPathId);
         if (!$newPath) return;
 
-        // Validasi Jarak jika jalur tujuan adalah Zonasi dan siswa belum punya ID Jarak
+        // Validasi Jarak jika jalur tujuan berbasis Jarak dan siswa belum punya ID Jarak
         if ($newPath->dasar_seleksi === 'jarak' && !$student->distance_measurement_id) {
             if (!$this->inputDistanceMode) {
                 $this->addError('inputDistanceMode', 'Pilih metode input jarak.');
@@ -290,7 +290,7 @@ class PindahJalur extends Component
             $note = "Pembatalan perpindahan: Kembali ke {$newPathName} dari {$oldPathName} pada " . now()->format('d/m/Y H:i') . " oleh " . auth()->user()->name;
             $updatedVerificationNote = $student->catatan_verifikasi ? $student->catatan_verifikasi . "\n\n" . $note : $note;
 
-            // Jika kembali ke jalur yang bukan Zonasi, kita tidak perlu menghapus ID Jarak, 
+            // Jika kembali ke jalur yang bukan berbasis Jarak, kita tidak perlu menghapus ID Jarak, 
             // tapi biasanya ID Jarak dibiarkan saja agar data ukur jarak tidak hilang.
             $student->update([
                 'admission_path_id' => $history->old_path_id,

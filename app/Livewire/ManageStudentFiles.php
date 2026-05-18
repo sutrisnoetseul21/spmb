@@ -45,7 +45,7 @@ class ManageStudentFiles extends Component
             'Pas Foto' => 'Pas Foto',
         ];
 
-        // Tambah Bukti Jarak jika zonasi/ukur jarak digunakan
+        // Tambah Bukti Jarak jika ukur jarak digunakan
         if ($this->student->admissionPath?->dasar_seleksi === 'jarak' || $this->student->is_ukur_jarak) {
             $types['bukti_jarak'] = 'Bukti Jarak (Surat Domisili/KK)';
         }

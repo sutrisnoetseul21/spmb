@@ -118,7 +118,7 @@
 
         <!-- Right Column: Dynamic Content -->
         <div class="md:col-span-8">
-            {{-- === KONTEN DINAMIS BERDASARKAN JALUR (Zonasi & Prestasi) === --}}
+            {{-- === KONTEN DINAMIS BERDASARKAN JALUR (Jarak & Nilai) === --}}
             @if($selectedDasarSeleksi === 'jarak' || $selectedDasarSeleksi === 'nilai')
             <div class="p-6 bg-amber-50/50 rounded-2xl border border-amber-200 animate-in fade-in duration-300 h-full">
                 <h4 class="text-sm font-extrabold text-amber-700 uppercase tracking-widest mb-6 flex items-center gap-2">
