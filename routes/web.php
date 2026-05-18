@@ -220,6 +220,7 @@ Route::middleware('school.resolve')->group(function () {
         $paths = collect();
         $selectedSchool = null;
         $rankingPerJalur = collect();
+        $withdrawnStudents = collect();
 
         if ($activeYear) {
             $schoolQuery = \App\Models\SchoolInfo::whereHas('academicYears', fn ($q) => $q->where('academic_years.id', $activeYear->id))
@@ -268,18 +269,17 @@ Route::middleware('school.resolve')->group(function () {
             }
 
             foreach ($pathsToRank as $path) {
-                $query = \App\Models\Student::where('admission_path_id', $path->id)
-                    ->whereIn('status_seleksi', ['verified', 'accepted', 'reserve', 'withdrawn']);
+                $query = \App\Models\Student::with('schoolOfOrigin')
+                    ->where('admission_path_id', $path->id)
+                    ->whereIn('status_seleksi', ['verified', 'accepted', 'reserve']);
 
                 if ($path->dasar_seleksi === 'nilai') {
                     $query->leftJoin('student_grades', 'students.id', '=', 'student_grades.student_id')
-                          ->orderByRaw('students.status_seleksi = \'withdrawn\' ASC')
                           ->orderByRaw('student_grades.skor_akhir IS NULL ASC, student_grades.skor_akhir DESC')
                           ->orderBy('students.created_at', 'ASC')
                           ->select('students.*', 'student_grades.skor_akhir');
                 } else {
-                    $query->orderByRaw('students.status_seleksi = \'withdrawn\' ASC')
-                          ->orderByRaw('jarak_sekolah_meter IS NULL ASC, jarak_sekolah_meter ASC')
+                    $query->orderByRaw('jarak_sekolah_meter IS NULL ASC, jarak_sekolah_meter ASC')
                           ->orderBy('students.created_at', 'ASC');
                 }
 
@@ -287,11 +287,23 @@ Route::middleware('school.resolve')->group(function () {
 
                 $rankingPerJalur->push(['path' => $path, 'students' => $students]);
             }
+
+            // Ambil data Cabut Berkas (withdrawn) secara terpisah
+            $withdrawnQuery = \App\Models\Student::with(['schoolOfOrigin', 'admissionPath'])
+                ->where('school_info_id', $sekolahId)
+                ->where('academic_year_id', $activeYear->id)
+                ->where('status_seleksi', 'withdrawn');
+
+            if ($request->filled('jalur')) {
+                $withdrawnQuery->where('admission_path_id', $request->jalur);
+            }
+
+            $withdrawnStudents = $withdrawnQuery->orderBy('created_at', 'ASC')->get();
         }
 
         return view('data-pendaftar', compact(
             'schools', 'paths', 'selectedSchool', 'rankingPerJalur', 'activeYear',
-            'totalKuota', 'totalPendaftar', 'totalAktif', 'totalCabut'
+            'totalKuota', 'totalPendaftar', 'totalAktif', 'totalCabut', 'withdrawnStudents'
         ));
     });
 
