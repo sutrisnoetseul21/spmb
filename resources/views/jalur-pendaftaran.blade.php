@@ -81,7 +81,7 @@
         @include('partials.registration-styles')
     </style>
 </head>
-<body class="antialiased">
+<body class="antialiased theme-{{ get_setting('app_theme', 'ocean-blue') }}">
     @include('panitia.partials.header')
 
     <div class="hero-shell">

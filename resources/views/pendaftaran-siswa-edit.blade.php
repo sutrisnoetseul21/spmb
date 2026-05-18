@@ -21,7 +21,7 @@
         ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
     </style>
 </head>
-<body class="antialiased bg-slate-50 font-['Plus_Jakarta_Sans'] text-slate-900">
+<body class="antialiased bg-slate-50 font-['Plus_Jakarta_Sans'] text-slate-900 theme-{{ get_setting('app_theme', 'ocean-blue') }}">
     @include('student.partials.header')
 
     <!-- Hero Shell Modern (Same as /pendaftaran) -->

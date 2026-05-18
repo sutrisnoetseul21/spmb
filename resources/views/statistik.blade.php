@@ -255,7 +255,7 @@
         .footer { text-align: center; padding: 1.5rem; font-size: 0.75rem; color: #cbd5e1; }
     </style>
 </head>
-<body>
+<body class="theme-{{ get_setting('app_theme', 'ocean-blue') }}">
     <!-- Header -->
     @include('frontend.partials.header')
 

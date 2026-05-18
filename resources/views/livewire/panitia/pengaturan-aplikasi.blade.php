@@ -6,6 +6,7 @@
                 ['id' => 'umum', 'label' => 'Umum', 'icon' => '⚙️'],
                 ['id' => 'home', 'label' => 'Tampilan Home', 'icon' => '🏠'],
                 ['id' => 'informasi', 'label' => 'Hal. Informasi', 'icon' => '📄'],
+                ['id' => 'tema', 'label' => 'Tema', 'icon' => '🎨'],
             ];
             
             if (auth()->user()->hasAnyRole(['superadmin', 'admin_sekolah'])) {
@@ -49,6 +50,8 @@
             @include('livewire.panitia.tabs-pengaturan.tab-home')
         @elseif($activeTab === 'informasi')
             @include('livewire.panitia.tabs-pengaturan.tab-informasi')
+        @elseif($activeTab === 'tema')
+            @include('livewire.panitia.tabs-pengaturan.tab-tema')
         @elseif($activeTab === 'akun' && auth()->user()->hasAnyRole(['superadmin', 'admin_sekolah']))
             @include('livewire.panitia.tabs-pengaturan.tab-akun')
         @elseif($activeTab === 'backup' && auth()->user()->hasRole('superadmin'))

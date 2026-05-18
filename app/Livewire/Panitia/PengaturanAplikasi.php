@@ -184,6 +184,19 @@ class PengaturanAplikasi extends Component
         session()->flash('success', 'Pengaturan umum berhasil diperbarui.');
     }
 
+    public function saveTheme(string $theme)
+    {
+        $allowedThemes = ['ocean-blue', 'forest-green', 'royal-purple', 'crimson-red', 'midnight-dark'];
+        if (!in_array($theme, $allowedThemes)) {
+            session()->flash('error', 'Tema tidak valid.');
+            return;
+        }
+        AppSetting::updateOrCreate(['key' => 'app_theme'], ['value' => $theme, 'type' => 'string']);
+        Cache::flush();
+        session()->flash('success', 'Tema berhasil diubah ke ' . ucwords(str_replace('-', ' ', $theme)) . '. Refresh halaman untuk melihat perubahan.');
+        $this->activeTab = 'tema';
+    }
+
     public function addSlide()
     {
         $this->home_hero_slides[] = ['image' => '', 'welcome_text' => 'Selamat Datang', 'main_title' => 'Judul Baru', 'subtitle' => 'Sub Judul', 'school_name' => $this->site_name];

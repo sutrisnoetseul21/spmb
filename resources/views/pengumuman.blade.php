@@ -34,7 +34,7 @@
         }
     </style>
 </head>
-<body class="mesh-gradient text-slate-900 min-h-screen selection:bg-blue-500/30">
+<body class="mesh-gradient text-slate-900 min-h-screen selection:bg-blue-500/30 theme-{{ get_setting('app_theme', 'ocean-blue') }}">
     @include('frontend.partials.header')
 
     <main class="max-w-4xl mx-auto px-6 py-24 md:py-32">

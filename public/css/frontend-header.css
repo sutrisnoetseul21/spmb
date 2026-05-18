@@ -1,11 +1,8 @@
 /* ============================================
    FRONTEND HEADER — Vanilla CSS (No Tailwind)
+   Variabel warna dikontrol oleh sistem tema
+   di resources/css/app.css (class .theme-*)
    ============================================ */
-
-:root {
-    --header-from: #0077b6;
-    --header-to: #00b4d8;
-}
 
 /* ── Header Shell ── */
 .hdr {

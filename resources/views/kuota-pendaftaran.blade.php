@@ -203,7 +203,7 @@
         .footer { text-align: center; padding: 2rem; font-size: 0.875rem; color: #94a3b8; }
     </style>
 </head>
-<body>
+<body class="theme-{{ get_setting('app_theme', 'ocean-blue') }}">
     @include('frontend.partials.header')
 
     <div class="page-container">

@@ -15,7 +15,7 @@
         ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
     </style>
 </head>
-<body class="antialiased bg-slate-50 font-['Plus_Jakarta_Sans'] text-slate-900 flex flex-col min-h-screen">
+<body class="antialiased bg-slate-50 font-['Plus_Jakarta_Sans'] text-slate-900 flex flex-col min-h-screen theme-{{ get_setting('app_theme', 'ocean-blue') }}">
     @include('panitia.partials.header')
 
     <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 relative z-10 flex-grow w-full">

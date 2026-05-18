@@ -206,7 +206,7 @@
         }
     </style>
 </head>
-<body>
+<body class="theme-{{ get_setting('app_theme', 'ocean-blue') }}">
     <!-- Header -->
     @include('frontend.partials.header')
 

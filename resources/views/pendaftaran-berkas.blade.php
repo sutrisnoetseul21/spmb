@@ -24,7 +24,7 @@
         .custom-scrollbar::-webkit-scrollbar-thumb { background: #e2e8f0; border-radius: 10px; }
     </style>
 </head>
-<body class="antialiased bg-slate-50 font-['Plus_Jakarta_Sans'] text-slate-900">
+<body class="antialiased bg-slate-50 font-['Plus_Jakarta_Sans'] text-slate-900 theme-{{ get_setting('app_theme', 'ocean-blue') }}">
     @include('panitia.partials.header')
 
     <!-- Main Content -->

@@ -128,7 +128,7 @@
         <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
     @endif
 </head>
-<body>
+<body class="theme-{{ get_setting('app_theme', 'ocean-blue') }}">
     <div class="login-container">
         <div class="logo-container">
             <div class="logo-icon">P</div>

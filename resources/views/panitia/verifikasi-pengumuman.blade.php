@@ -18,7 +18,7 @@
     </style>
     @livewireStyles
 </head>
-<body class="antialiased bg-slate-50 font-['Plus_Jakarta_Sans'] text-slate-900 flex flex-col min-h-screen">
+<body class="antialiased bg-slate-50 font-['Plus_Jakarta_Sans'] text-slate-900 flex flex-col min-h-screen theme-{{ get_setting('app_theme', 'ocean-blue') }}">
     @include('panitia.partials.header')
 
     <!-- Main Content Shell -->

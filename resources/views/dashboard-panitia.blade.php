@@ -16,14 +16,14 @@
         
         body {
             font-family: 'Plus Jakarta Sans', sans-serif;
-            background: #f8fafc;
-            color: var(--text);
+            background: var(--body-bg, #f8fafc);
+            color: var(--text-primary, #0f172a);
             min-height: 100vh;
         }
 
         /* Banner */
         .page-banner {
-            background: linear-gradient(135deg, #0077b6 0%, #00b4d8 50%, #48cae4 100%);
+            background: linear-gradient(135deg, var(--banner-from, #0077b6) 0%, var(--banner-mid, #00b4d8) 50%, var(--banner-to, #48cae4) 100%);
             padding: 6.5rem 2rem 5rem;
             text-align: center;
         }
@@ -61,7 +61,7 @@
         .menu-card::before {
             content: '';
             position: absolute; top: 0; left: 0; width: 100%; height: 4px;
-            background: linear-gradient(90deg, #0077b6, #00b4d8);
+            background: linear-gradient(90deg, var(--header-from, #0077b6), var(--header-to, #00b4d8));
             transform: scaleX(0); transition: transform 0.3s ease;
             transform-origin: left;
         }
@@ -101,7 +101,7 @@
         .footer { text-align: center; padding: 2rem; color: #94a3b8; font-size: 0.8rem; }
     </style>
 </head>
-<body>
+<body class="theme-{{ get_setting('app_theme', 'ocean-blue') }}">
     @include('panitia.partials.header')
 
     <div class="page-banner">

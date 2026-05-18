@@ -21,8 +21,8 @@
             min-height: 100vh;
             position: relative;
             overflow-x: hidden;
-            background: #f8fafc;
-            color: #1e293b;
+            background: var(--body-bg, #f8fafc);
+            color: var(--text-primary, #1e293b);
         }
 
         /* ===== Soft Gradient Background ===== */
@@ -120,7 +120,7 @@
         /* ===== Marquee Style (Running Text) ===== */
         .marquee-section {
             width: 100%;
-            background: #0077b6;
+            background: var(--marquee-bg, #0077b6);
             color: white;
             display: flex;
             align-items: center;
@@ -130,8 +130,8 @@
             z-index: 10;
         }
         .marquee-label {
-            background: #ffcc00;
-            color: #000;
+            background: var(--marquee-label-bg, #ffcc00);
+            color: var(--marquee-label-color, #000);
             padding: 0 20px 0 15px;
             height: 100%;
             display: flex;
@@ -150,7 +150,7 @@
         .footer { width: 100%; padding: 2.5rem; text-align: center; font-size: 0.875rem; color: #94a3b8; background: #1e293b; z-index: 10; border-top: 1px solid rgba(255,255,255,0.05); }
     </style>
 </head>
-<body>
+<body class="theme-{{ get_setting('app_theme', 'ocean-blue') }}">
     <!-- Background -->
     <div class="bg-gradient"></div>
     <div class="orb orb-1"></div>

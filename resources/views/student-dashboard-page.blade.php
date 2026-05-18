@@ -21,7 +21,7 @@
         ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
     </style>
 </head>
-<body class="antialiased bg-slate-50 font-['Plus_Jakarta_Sans'] text-slate-900">
+<body class="antialiased bg-slate-50 font-['Plus_Jakarta_Sans'] text-slate-900 theme-{{ get_setting('app_theme', 'ocean-blue') }}">
     
     @include('student.partials.header')
 

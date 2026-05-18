@@ -2,6 +2,134 @@
 @tailwind components;
 @tailwind utilities;
 
+/* ==========================================================
+   SISTEM TEMA APLIKASI PPDB/SPMB
+   Setiap tema di-scope ke class .theme-* pada <body>
+   Tema DEFAULT: ocean-blue (identik dengan tampilan asal)
+   ========================================================== */
+
+/* ── Tema 1: ocean-blue (DEFAULT) ── */
+.theme-ocean-blue {
+    --header-from: #0077b6;
+    --header-to: #00b4d8;
+    --primary: #2563eb;
+    --primary-light: #eff6ff;
+    --banner-from: #0077b6;
+    --banner-mid: #00b4d8;
+    --banner-to: #48cae4;
+    --marquee-bg: #0077b6;
+    --marquee-label-bg: #ffcc00;
+    --marquee-label-color: #000;
+    --body-bg: #f8fafc;
+    --card-bg: #ffffff;
+    --card-border: #e2e8f0;
+    --text-primary: #0f172a;
+    --text-secondary: #64748b;
+    --card-hover-border: #cbd5e1;
+    --accent-btn: #0f5bd7;
+}
+
+/* ── Tema 2: forest-green ── */
+.theme-forest-green {
+    --header-from: #065f46;
+    --header-to: #10b981;
+    --primary: #059669;
+    --primary-light: #ecfdf5;
+    --banner-from: #065f46;
+    --banner-mid: #10b981;
+    --banner-to: #34d399;
+    --marquee-bg: #065f46;
+    --marquee-label-bg: #fbbf24;
+    --marquee-label-color: #000;
+    --body-bg: #f0fdf4;
+    --card-bg: #ffffff;
+    --card-border: #d1fae5;
+    --text-primary: #064e3b;
+    --text-secondary: #6b7280;
+    --card-hover-border: #a7f3d0;
+    --accent-btn: #059669;
+}
+
+/* ── Tema 3: royal-purple ── */
+.theme-royal-purple {
+    --header-from: #4c1d95;
+    --header-to: #7c3aed;
+    --primary: #7c3aed;
+    --primary-light: #f5f3ff;
+    --banner-from: #4c1d95;
+    --banner-mid: #7c3aed;
+    --banner-to: #a78bfa;
+    --marquee-bg: #4c1d95;
+    --marquee-label-bg: #fbbf24;
+    --marquee-label-color: #000;
+    --body-bg: #faf5ff;
+    --card-bg: #ffffff;
+    --card-border: #ede9fe;
+    --text-primary: #2e1065;
+    --text-secondary: #6b7280;
+    --card-hover-border: #c4b5fd;
+    --accent-btn: #7c3aed;
+}
+
+/* ── Tema 4: crimson-red ── */
+.theme-crimson-red {
+    --header-from: #7f1d1d;
+    --header-to: #dc2626;
+    --primary: #dc2626;
+    --primary-light: #fef2f2;
+    --banner-from: #7f1d1d;
+    --banner-mid: #dc2626;
+    --banner-to: #f87171;
+    --marquee-bg: #7f1d1d;
+    --marquee-label-bg: #fbbf24;
+    --marquee-label-color: #000;
+    --body-bg: #fff5f5;
+    --card-bg: #ffffff;
+    --card-border: #fee2e2;
+    --text-primary: #450a0a;
+    --text-secondary: #6b7280;
+    --card-hover-border: #fca5a5;
+    --accent-btn: #dc2626;
+}
+
+/* ── Tema 5: midnight-dark ── */
+.theme-midnight-dark {
+    --header-from: #0f172a;
+    --header-to: #1e293b;
+    --primary: #818cf8;
+    --primary-light: #1e1b4b;
+    --banner-from: #0f172a;
+    --banner-mid: #1e293b;
+    --banner-to: #334155;
+    --marquee-bg: #0f172a;
+    --marquee-label-bg: #818cf8;
+    --marquee-label-color: #fff;
+    --body-bg: #0f172a;
+    --card-bg: #1e293b;
+    --card-border: #334155;
+    --text-primary: #f1f5f9;
+    --text-secondary: #94a3b8;
+    --card-hover-border: #475569;
+    --accent-btn: #818cf8;
+}
+
+/* ── Dark mode overrides untuk Tailwind classes ── */
+.theme-midnight-dark body,
+.theme-midnight-dark {
+    background: var(--body-bg) !important;
+    color: var(--text-primary) !important;
+}
+.theme-midnight-dark .bg-white { background: var(--card-bg) !important; }
+.theme-midnight-dark .bg-slate-50 { background: #1e293b !important; }
+.theme-midnight-dark .bg-slate-100 { background: #273549 !important; }
+.theme-midnight-dark .border-slate-200 { border-color: var(--card-border) !important; }
+.theme-midnight-dark .text-slate-800 { color: #f1f5f9 !important; }
+.theme-midnight-dark .text-slate-700 { color: #e2e8f0 !important; }
+.theme-midnight-dark .text-slate-600 { color: #cbd5e1 !important; }
+.theme-midnight-dark .text-slate-500 { color: #94a3b8 !important; }
+.theme-midnight-dark .text-0f172a { color: #f1f5f9 !important; }
+.theme-midnight-dark .shadow-sm { box-shadow: 0 1px 2px rgba(0,0,0,0.4) !important; }
+
 @layer base {
     :root {
         --header-from: #0077b6;

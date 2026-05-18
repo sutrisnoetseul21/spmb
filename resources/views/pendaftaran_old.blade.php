@@ -76,7 +76,7 @@
     @livewireStyles
     @filamentStyles
 </head>
-<body class="antialiased">
+<body class="antialiased theme-{{ get_setting('app_theme', 'ocean-blue') }}">
     <!-- Header -->
     <header class="header">
         <div class="header-brand">

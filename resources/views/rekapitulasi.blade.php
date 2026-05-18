@@ -84,7 +84,7 @@
     </style>
     @livewireStyles
 </head>
-<body>
+<body class="theme-{{ get_setting('app_theme', 'ocean-blue') }}">
     @include('frontend.partials.header')
 
     <div class="page-header-rekap">

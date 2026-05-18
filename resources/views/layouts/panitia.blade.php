@@ -20,13 +20,13 @@
     <style>
         body { 
             font-family: 'Plus Jakarta Sans', sans-serif; 
-            background: #f8fafc; 
+            background: var(--body-bg, #f8fafc); 
             min-height: 100vh;
         }
         [x-cloak] { display: none !important; }
     </style>
 </head>
-<body class="antialiased">
+<body class="antialiased theme-{{ get_setting('app_theme', 'ocean-blue') }}">
     
     @include('panitia.partials.header')
 

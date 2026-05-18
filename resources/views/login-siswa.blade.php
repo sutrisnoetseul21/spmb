@@ -9,7 +9,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="bg-slate-50 font-['Plus_Jakarta_Sans'] min-h-screen flex items-center justify-center p-4">
+<body class="bg-slate-50 font-['Plus_Jakarta_Sans'] min-h-screen flex items-center justify-center p-4 theme-{{ get_setting('app_theme', 'ocean-blue') }}">
     <div class="max-w-md w-full bg-white rounded-3xl shadow-xl shadow-slate-200/50 border border-slate-200 p-8 text-center">
         <!-- Logo Placeholder -->
         <div class="w-20 h-20 bg-blue-600 rounded-2xl flex items-center justify-center mx-auto mb-6 shadow-lg shadow-blue-200">
