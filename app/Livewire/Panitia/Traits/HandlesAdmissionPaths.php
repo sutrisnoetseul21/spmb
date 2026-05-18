@@ -10,7 +10,7 @@ trait HandlesAdmissionPaths
 {
     public $showPathModal = false;
     public $pathId;
-    public $path_nama, $path_kuota, $path_kuota_persen, $path_dasar_seleksi, $path_status;
+    public $path_nama, $path_kuota, $path_kuota_persen, $path_dasar_seleksi, $path_status, $path_urutan;
 
     public function openPathModal($id = null)
     {
@@ -22,12 +22,14 @@ trait HandlesAdmissionPaths
             $this->path_kuota_persen = $path->kuota_persen;
             $this->path_dasar_seleksi = $path->dasar_seleksi;
             $this->path_status = $path->status;
+            $this->path_urutan = $path->urutan ?? 1;
         } else {
-            $this->reset(['path_nama', 'path_kuota', 'path_kuota_persen', 'path_dasar_seleksi', 'path_status']);
+            $this->reset(['path_nama', 'path_kuota', 'path_kuota_persen', 'path_dasar_seleksi', 'path_status', 'path_urutan']);
             $this->path_status = true;
             $this->path_dasar_seleksi = 'jarak';
             $this->path_kuota = 0;
             $this->path_kuota_persen = 0;
+            $this->path_urutan = 1;
         }
         $this->showPathModal = true;
     }
@@ -39,6 +41,7 @@ trait HandlesAdmissionPaths
             'path_kuota' => 'required|numeric',
             'path_kuota_persen' => 'nullable|numeric',
             'path_dasar_seleksi' => 'required',
+            'path_urutan' => 'required|integer|min:1',
         ]);
 
         $activeYear = AcademicYear::where('is_aktif', true)->first();
@@ -54,6 +57,7 @@ trait HandlesAdmissionPaths
                 'kuota_persen' => $this->path_kuota_persen ?? 0,
                 'dasar_seleksi' => $this->path_dasar_seleksi,
                 'status' => $this->path_status,
+                'urutan' => $this->path_urutan,
             ]
         );
 

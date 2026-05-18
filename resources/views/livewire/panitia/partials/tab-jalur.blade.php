@@ -38,6 +38,7 @@
         <table class="w-full text-left">
             <thead>
                 <tr class="bg-slate-50 border-b border-slate-200">
+                    <th class="px-6 py-4 text-[10px] font-black text-slate-400 uppercase tracking-widest w-20 text-center">Urutan</th>
                     <th class="px-6 py-4 text-[10px] font-black text-slate-400 uppercase tracking-widest">Nama Jalur</th>
                     <th class="px-6 py-4 text-[10px] font-black text-slate-400 uppercase tracking-widest">Kuota (Kursi)</th>
                     <th class="px-6 py-4 text-[10px] font-black text-slate-400 uppercase tracking-widest">Target (%)</th>
@@ -49,6 +50,11 @@
             <tbody class="divide-y divide-slate-100 bg-white">
                 @foreach($paths as $path)
                     <tr class="hover:bg-slate-50/50 transition-colors">
+                        <td class="px-6 py-4 text-center">
+                            <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-slate-100 text-slate-800 text-[10px] font-black">
+                                {{ $path->urutan ?? 1 }}
+                            </span>
+                        </td>
                         <td class="px-6 py-4 text-sm font-black text-slate-700">{{ $path->nama }}</td>
                         <td class="px-6 py-4">
                             <span class="text-sm font-black text-blue-600">{{ $path->kuota }}</span>

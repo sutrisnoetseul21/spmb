@@ -52,7 +52,7 @@
             <div class="flex items-center justify-between border-b-2 border-amber-100 pb-3">
                 <h4 class="text-xs font-black text-amber-600 uppercase tracking-widest flex items-center gap-2">
                     <span class="w-3 h-3 bg-amber-500 rounded-lg"></span>
-                    Range Jarak (Zonasi)
+                    Range Jarak
                 </h4>
                 <button wire:click="openRangeModal('distance')" class="p-2 bg-amber-50 text-amber-600 hover:bg-amber-100 rounded-lg transition-all">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path d="M12 4v16m8-8H4"/></svg>
@@ -94,7 +94,7 @@
             <div class="flex items-center justify-between border-b-2 border-indigo-100 pb-3">
                 <h4 class="text-xs font-black text-indigo-600 uppercase tracking-widest flex items-center gap-2">
                     <span class="w-3 h-3 bg-indigo-500 rounded-lg"></span>
-                    Range Nilai (Prestasi)
+                    Range Nilai
                 </h4>
                 <button wire:click="openRangeModal('score')" class="p-2 bg-indigo-50 text-indigo-600 hover:bg-indigo-100 rounded-lg transition-all">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path d="M12 4v16m8-8H4"/></svg>

@@ -9,7 +9,7 @@ class AdmissionPath extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['nama', 'kuota', 'kuota_persen', 'dasar_seleksi', 'status', 'academic_year_id', 'school_info_id'];
+    protected $fillable = ['nama', 'kuota', 'kuota_persen', 'dasar_seleksi', 'status', 'academic_year_id', 'school_info_id', 'urutan'];
 
     public function schoolInfo(): \Illuminate\Database\Eloquent\Relations\BelongsTo
     {
@@ -24,6 +24,7 @@ class AdmissionPath extends Model
     protected $casts = [
         'status' => 'boolean',
         'kuota' => 'integer',
+        'urutan' => 'integer',
     ];
 
     public function students(): \Illuminate\Database\Eloquent\Relations\HasMany

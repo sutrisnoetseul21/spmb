@@ -38,6 +38,7 @@ class LiveRanking extends Component
             $firstPath = AdmissionPath::where('status', true)
                 ->when($user->school_info_id, fn($q) => $q->where('school_info_id', $user->school_info_id))
                 ->when($activeYear, fn($q) => $q->where('academic_year_id', $activeYear->id))
+                ->orderBy('urutan', 'asc')
                 ->first();
             
             if ($firstPath) {
@@ -69,6 +70,7 @@ class LiveRanking extends Component
         return AdmissionPath::where('status', true)
             ->when($user->school_info_id, fn($q) => $q->where('school_info_id', $user->school_info_id))
             ->when($activeYear, fn($q) => $q->where('academic_year_id', $activeYear->id))
+            ->orderBy('urutan', 'asc')
             ->get();
     }
 

@@ -14,9 +14,9 @@
                         <label class="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1.5">Nama Jalur</label>
                         <input type="text" wire:model="path_nama" class="w-full px-4 py-3 bg-slate-50 border-2 border-slate-300 focus:border-blue-500 rounded-2xl font-bold text-sm">
                     </div>
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                         <div>
-                            <label class="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1.5">Daya Tampung (Siswa)</label>
+                            <label class="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1.5">Kuota (Siswa)</label>
                             <input type="number" wire:model="path_kuota" class="w-full px-4 py-3 bg-slate-50 border-2 border-slate-300 focus:border-blue-500 rounded-2xl font-bold text-sm">
                         </div>
                         <div>
@@ -26,13 +26,17 @@
                                 <span class="absolute right-4 top-1/2 -translate-y-1/2 text-xs font-black text-slate-400">%</span>
                             </div>
                         </div>
+                        <div>
+                            <label class="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1.5">Urutan</label>
+                            <input type="number" wire:model="path_urutan" min="1" class="w-full px-4 py-3 bg-slate-50 border-2 border-slate-300 focus:border-blue-500 rounded-2xl font-bold text-sm">
+                        </div>
                     </div>
                     <div class="grid grid-cols-1 gap-4">
                         <div>
                             <label class="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1.5">Dasar Seleksi Utama</label>
                             <select wire:model="path_dasar_seleksi" class="w-full px-4 py-3 bg-slate-50 border-2 border-slate-300 focus:border-blue-500 rounded-2xl font-bold text-sm">
-                                <option value="jarak">Jarak ke Sekolah (Zonasi)</option>
-                                <option value="nilai">Total Nilai TKA (Prestasi)</option>
+                                <option value="jarak">Jarak ke Sekolah</option>
+                                <option value="nilai">Total Nilai TKA</option>
                             </select>
                         </div>
                     </div>

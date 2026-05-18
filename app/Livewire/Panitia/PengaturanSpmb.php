@@ -136,6 +136,7 @@ class PengaturanSpmb extends Component
 
         $paths = AdmissionPath::where('school_info_id', $schoolId)
             ->when($activeYear, fn($q) => $q->where('academic_year_id', $activeYear->id))
+            ->orderBy('urutan', 'asc')
             ->get();
 
         $distanceRanges = DistanceRange::where(function($q) use ($schoolId) {
