@@ -42,6 +42,8 @@ class FrontendVerificationV3 extends Component
 
     // Edit Mode
     public bool $isEditing = false;
+    public string $mode = 'verify'; // 'verify', 'view', 'edit'
+    public bool $readonly = false;
 
     // Verification Modal State
     public bool $showVerificationModal = false;
@@ -80,8 +82,19 @@ class FrontendVerificationV3 extends Component
     public float $bobotRapot = 25;
     public float $bobotTka = 75;
 
-    public function mount(Student $student): void
+    public function mount(Student $student, string $mode = 'verify', bool $readonly = false): void
     {
+        $this->mode = $mode;
+        $this->readonly = $readonly;
+        
+        if ($this->mode === 'view') {
+            $this->readonly = true;
+            $this->isEditing = false;
+        } elseif ($this->mode === 'edit') {
+            $this->isEditing = true;
+            $this->readonly = false;
+        }
+
         if (auth()->check() && !auth()->user()->hasAnyRole(['superadmin', 'admin_sekolah'])) {
             if (!(auth()->user()->dashboard_permissions['berkas_siswa'] ?? false) &&
                 !(auth()->user()->dashboard_permissions['registrasi'] ?? false)) {
@@ -314,19 +327,35 @@ class FrontendVerificationV3 extends Component
     public function nextStep(): void
     {
         if ($this->currentStep < $this->totalSteps) $this->currentStep++;
-        $this->isEditing = false;
+        if ($this->mode === 'edit') {
+            $this->isEditing = true;
+        } else {
+            $this->isEditing = false;
+        }
     }
 
     public function prevStep(): void
     {
         if ($this->currentStep > 1) $this->currentStep--;
-        $this->isEditing = false;
+        if ($this->mode === 'edit') {
+            $this->isEditing = true;
+        } else {
+            $this->isEditing = false;
+        }
     }
 
-    public function enableEditing(): void { $this->isEditing = true; }
+    public function enableEditing(): void
+    {
+        if ($this->readonly) return;
+        $this->isEditing = true;
+    }
 
     public function cancelEditing(): void
     {
+        if ($this->mode === 'edit') {
+            $this->redirect(route('daftar-peserta'), navigate: true);
+            return;
+        }
         $this->student->refresh();
         $this->populateForms();
         $this->isEditing = false;
@@ -337,7 +366,11 @@ class FrontendVerificationV3 extends Component
         $this->saveCurrentStep();
         if ($this->currentStep < $this->totalSteps) {
             $this->currentStep++;
-            $this->isEditing = false;
+            if ($this->mode === 'edit') {
+                $this->isEditing = true;
+            } else {
+                $this->isEditing = false;
+            }
         }
     }
 
@@ -345,6 +378,10 @@ class FrontendVerificationV3 extends Component
     {
         $this->saveCurrentStep();
         $this->isEditing = false;
+        if ($this->mode === 'edit') {
+            session()->flash('success', 'Data pendaftar ' . $this->student->nama_lengkap . ' berhasil diperbarui.');
+            $this->redirect(route('daftar-peserta'), navigate: true);
+        }
     }
 
     protected function saveCurrentStep(): void
