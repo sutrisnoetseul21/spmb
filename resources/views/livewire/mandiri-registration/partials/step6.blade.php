@@ -150,6 +150,12 @@
                                     <td class="px-4 py-3 text-center bg-slate-100/50">0.5</td>
                                     <td class="px-4 py-3 text-center">0.25</td>
                                 </tr>
+                                <tr class="border-t-2 border-slate-100 bg-amber-50/20">
+                                    <td class="px-4 py-3 font-black text-amber-800 text-[10px] uppercase tracking-wider text-left">KEPEMIMPINAN ORGANISASI</td>
+                                    <td class="px-4 py-3 text-center">Ketua</td>
+                                    <td class="px-4 py-3 text-center bg-amber-50/50 text-amber-800 font-bold">0.5</td>
+                                    <td class="px-4 py-3 text-center">-</td>
+                                </tr>
                             </tbody>
                         </table>
                     </div>
