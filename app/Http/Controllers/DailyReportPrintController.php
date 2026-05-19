@@ -206,6 +206,18 @@ class DailyReportPrintController extends Controller
 
         $activeYear = \App\Models\AcademicYear::where('is_aktif', true)->first();
 
+        // Get students per path for the attachment page
+        $studentsPerPath = [];
+        foreach ($paths as $path) {
+            $studentsPerPath[$path->id] = Student::with(['schoolOfOrigin', 'grade', 'admissionPath'])
+                ->where('admission_path_id', $path->id)
+                ->when($schoolId, fn ($query) => $query->where('school_info_id', $schoolId))
+                ->whereIn(DB::raw('DATE(tanggal_mendaftar)'), $scheduledDates)
+                ->whereDate('tanggal_mendaftar', $selectedDate)
+                ->orderBy('nama_lengkap', 'asc')
+                ->get();
+        }
+
         return view('print.daily-report', [
             'selectedDate' => $selectedDate,
             'selectedSchool' => $schoolId ? SchoolInfo::find($schoolId) : null,
@@ -215,6 +227,7 @@ class DailyReportPrintController extends Controller
             'pathStats' => $pathStats,
             'activeYear' => $activeYear,
             'outOfRangeStudents' => collect($outOfRangeStudents),
+            'studentsPerPath' => $studentsPerPath,
         ]);
     }
 }

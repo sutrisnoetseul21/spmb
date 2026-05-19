@@ -345,60 +345,60 @@
     </div>
 
     <!-- SUMMARY SECTION -->
-    <section class="section" style="margin-bottom: 20px; border: 1px solid #cbd5e1; border-radius: 12px; overflow: hidden;">
-        <h2 class="section-title" style="margin: 0; padding: 10px 16px; font-size: 11pt; font-weight: 700; background: #f8fafc; border-bottom: 1px solid #cbd5e1;">Statistik Pendaftaran Harian Per Jalur</h2>
-        <div class="section-body" style="padding: 10px;">
-            <table class="data-table" style="width: 100%; border-collapse: collapse; font-size: 10pt; font-family: Arial, sans-serif;">
+    <section class="section" style="margin-bottom: 20px; border: none; overflow: hidden;">
+        <h2 class="section-title" style="margin: 0; padding: 6px 0; font-size: 12pt; font-weight: 700; background: transparent; border-bottom: 2px solid #000;">Statistik Pendaftaran Harian Per Jalur</h2>
+        <div class="section-body" style="padding: 10px 0;">
+            <table class="data-table" style="width: 100%; border-collapse: collapse; font-size: 11pt; font-family: Arial, sans-serif;">
                 <thead>
                     <tr>
-                        <th style="padding: 6px 10px; border: 1px solid #cbd5e1; background: #f8fafc; text-align: left;">Urutan</th>
-                        <th style="padding: 6px 10px; border: 1px solid #cbd5e1; background: #f8fafc; text-align: left;">Tanggal</th>
+                        <th style="padding: 6px 10px; border: 1px solid #000; text-align: left; width: 10%;">Urutan</th>
+                        <th style="padding: 6px 10px; border: 1px solid #000; text-align: left; width: 25%;">Tanggal</th>
                         @foreach ($paths as $path)
-                            <th class="text-center" style="padding: 6px 10px; border: 1px solid #cbd5e1; background: #f8fafc; text-align: center;">{{ $path->nama }}</th>
+                            <th class="text-center" style="padding: 6px 10px; border: 1px solid #000; text-align: center;">{{ $path->nama }}</th>
                         @endforeach
-                        <th class="text-right" style="padding: 6px 10px; border: 1px solid #cbd5e1; background: #f8fafc; text-align: right;">Total</th>
+                        <th class="text-right" style="padding: 6px 10px; border: 1px solid #000; text-align: right; width: 15%;">Total</th>
                     </tr>
                 </thead>
                 <tbody>
                     @forelse ($dailyStats as $stat)
                         <tr>
-                            <td style="padding: 6px 10px; border: 1px solid #cbd5e1;">{{ $stat['hari'] }}</td>
-                            <td style="padding: 6px 10px; border: 1px solid #cbd5e1;">{{ $stat['tanggal'] }}</td>
+                            <td style="padding: 6px 10px; border: 1px solid #000; font-size: 11pt;">{{ $stat['hari'] }}</td>
+                            <td style="padding: 6px 10px; border: 1px solid #000; font-size: 11pt;">{{ $stat['tanggal'] }}</td>
                             @foreach ($paths as $path)
-                                <td class="text-center" style="padding: 6px 10px; border: 1px solid #cbd5e1; text-align: center;">{{ $stat['paths'][$path->id] ?? 0 }}</td>
+                                <td class="text-center" style="padding: 6px 10px; border: 1px solid #000; font-size: 11pt; text-align: center;">{{ $stat['paths'][$path->id] ?? 0 }}</td>
                             @endforeach
-                            <td class="text-right" style="padding: 6px 10px; border: 1px solid #cbd5e1; text-align: right;"><strong>{{ $stat['total_hari_ini'] }}</strong></td>
+                            <td class="text-right" style="padding: 6px 10px; border: 1px solid #000; font-size: 11pt; text-align: right;"><strong>{{ $stat['total_hari_ini'] }}</strong></td>
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="{{ $paths->count() + 3 }}" style="padding: 6px 10px; border: 1px solid #cbd5e1;">Belum ada data pendaftaran.</td>
+                            <td colspan="{{ $paths->count() + 3 }}" style="padding: 6px 10px; border: 1px solid #000; font-size: 11pt;">Belum ada data pendaftaran.</td>
                         </tr>
                     @endforelse
                 </tbody>
                 <tfoot>
-                    <tr style="background: #f8fafc; font-weight: bold;">
-                        <td colspan="2" style="padding: 8px 10px; border: 1px solid #cbd5e1; text-align: center;">TOTAL KESELURUHAN</td>
+                    <tr style="font-weight: bold;">
+                        <td colspan="2" style="padding: 8px 10px; border: 1px solid #000; font-size: 11pt; text-align: center;">TOTAL KESELURUHAN</td>
                         @foreach ($paths as $path)
-                            <td class="text-center" style="padding: 8px 10px; border: 1px solid #cbd5e1; text-align: center;">{{ $pathGrandTotals[$path->id] ?? 0 }}</td>
+                            <td class="text-center" style="padding: 8px 10px; border: 1px solid #000; font-size: 11pt; text-align: center;">{{ $pathGrandTotals[$path->id] ?? 0 }}</td>
                         @endforeach
-                        <td class="text-right" style="padding: 8px 10px; border: 1px solid #cbd5e1; text-align: right;">{{ $totalPendaftar }}</td>
+                        <td class="text-right" style="padding: 8px 10px; border: 1px solid #000; font-size: 11pt; text-align: right;">{{ $totalPendaftar }}</td>
                     </tr>
                 </tfoot>
             </table>
         </div>
     </section>
 
-    <section class="section" style="margin-bottom: 20px; border: 1px solid #cbd5e1; border-radius: 12px; overflow: hidden;">
-        <h2 class="section-title" style="margin: 0; padding: 10px 16px; font-size: 11pt; font-weight: 700; background: #f8fafc; border-bottom: 1px solid #cbd5e1;">Rincian Per Jalur (Akumulasi)</h2>
-        <div class="section-body" style="padding: 10px;">
+    <section class="section" style="margin-bottom: 20px; border: none; overflow: hidden;">
+        <h2 class="section-title" style="margin: 0; padding: 6px 0; font-size: 12pt; font-weight: 700; background: transparent; border-bottom: 2px solid #000;">Rincian Per Jalur (Akumulasi)</h2>
+        <div class="section-body" style="padding: 10px 0;">
             <div class="grid cards" style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px;">
                 @foreach ($pathStats as $pathData)
-                    <div class="path-card" style="border: 1px solid #cbd5e1; border-radius: 10px; overflow: hidden;">
-                        <h3 style="margin: 0; padding: 8px 12px; font-size: 10pt; background: #f8fafc; border-bottom: 1px solid #cbd5e1;">{{ $pathData['path']->nama }}</h3>
-                        <table class="data-table" style="width: 100%; border-collapse: collapse; font-size: 9pt;">
+                    <div class="path-card" style="border: none; overflow: hidden; background: transparent;">
+                        <h3 style="margin: 0; padding: 6px 0; font-size: 11pt; font-weight: bold; background: transparent; border-bottom: 2px solid #000;">{{ $pathData['path']->nama }}</h3>
+                        <table class="data-table" style="width: 100%; border-collapse: collapse; font-size: 11pt;">
                             <thead>
                                 <tr>
-                                    <th style="padding: 5px 8px; border: 1px solid #cbd5e1; background: #f8fafc; text-align: left;">
+                                    <th style="padding: 5px 8px; border: 1px solid #000; text-align: left; font-size: 11pt;">
                                         @if ($pathData['type'] === 'jarak')
                                             Range Jarak
                                         @elseif ($pathData['type'] === 'nilai')
@@ -407,22 +407,22 @@
                                             Keterangan
                                         @endif
                                     </th>
-                                    <th class="text-right" style="padding: 5px 8px; border: 1px solid #cbd5e1; background: #f8fafc; text-align: right;">L</th>
-                                    <th class="text-right" style="padding: 5px 8px; border: 1px solid #cbd5e1; background: #f8fafc; text-align: right;">P</th>
-                                    <th class="text-right" style="padding: 5px 8px; border: 1px solid #cbd5e1; background: #f8fafc; text-align: right;">Total</th>
+                                    <th class="text-right" style="padding: 5px 8px; border: 1px solid #000; text-align: right; font-size: 11pt;">L</th>
+                                    <th class="text-right" style="padding: 5px 8px; border: 1px solid #000; text-align: right; font-size: 11pt;">P</th>
+                                    <th class="text-right" style="padding: 5px 8px; border: 1px solid #000; text-align: right; font-size: 11pt;">Total</th>
                                 </tr>
                             </thead>
                             <tbody>
                                 @forelse ($pathData['stats'] as $stat)
                                     <tr>
-                                        <td style="padding: 5px 8px; border: 1px solid #cbd5e1;">{{ $stat['name'] }}</td>
-                                        <td class="text-right" style="padding: 5px 8px; border: 1px solid #cbd5e1; text-align: right;">{{ $stat['male_count'] }}</td>
-                                        <td class="text-right" style="padding: 5px 8px; border: 1px solid #cbd5e1; text-align: right;">{{ $stat['female_count'] }}</td>
-                                        <td class="text-right" style="padding: 5px 8px; border: 1px solid #cbd5e1; text-align: right;">{{ $stat['count'] }}</td>
+                                        <td style="padding: 5px 8px; border: 1px solid #000; font-size: 11pt;">{{ $stat['name'] }}</td>
+                                        <td class="text-right" style="padding: 5px 8px; border: 1px solid #000; font-size: 11pt; text-align: right;">{{ $stat['male_count'] }}</td>
+                                        <td class="text-right" style="padding: 5px 8px; border: 1px solid #000; font-size: 11pt; text-align: right;">{{ $stat['female_count'] }}</td>
+                                        <td class="text-right" style="padding: 5px 8px; border: 1px solid #000; font-size: 11pt; text-align: right;">{{ $stat['count'] }}</td>
                                     </tr>
                                 @empty
                                     <tr>
-                                        <td colspan="4" style="padding: 5px 8px; border: 1px solid #cbd5e1;">Belum ada data pendaftaran.</td>
+                                        <td colspan="4" style="padding: 5px 8px; border: 1px solid #000; font-size: 11pt;">Belum ada data pendaftaran.</td>
                                     </tr>
                                 @endforelse
                             </tbody>
@@ -446,6 +446,77 @@
 
     <!-- TTD KETUA PANITIA -->
     @include('print.partials.ttd-ketua-panitia', ['school' => $selectedSchool, 'tanggalCetak' => $tanggalCetak])
+</div>
+
+<!-- HALAMAN LAMPIRAN -->
+<div class="page" style="page-break-before: always;">
+    <div style="margin-bottom: 20px; border-bottom: 2px solid #000; padding-bottom: 10px;">
+        <h3 style="text-align: center; font-size: 14pt; font-family: Arial, sans-serif; font-weight: bold; text-transform: uppercase; margin: 0;">LAMPIRAN PENDAFTARAN SPMB (REKAPITULASI TOTAL)</h3>
+        <p style="text-align: center; font-size: 11pt; font-family: Arial, sans-serif; margin-top: 5px;">
+            Total Keseluruhan Pendaftar: {{ $totalPendaftar }} Siswa
+        </p>
+    </div>
+
+    @foreach($paths as $index => $path)
+        @php
+            $students = $studentsPerPath[$path->id] ?? collect();
+        @endphp
+        <div style="margin-bottom: 30px;">
+            <h4 style="margin-bottom: 10px; font-size: 12pt; font-family: Arial, sans-serif;">{{ $index + 1 }}. {{ $path->nama }}</h4>
+            <table class="data-table" style="width: 100%; border-collapse: collapse; font-size: 11pt; font-family: Arial, sans-serif;">
+                <thead>
+                    <tr>
+                        <th style="width: 5%; padding: 6px 8px; border: 1px solid #000; text-align: left;">No</th>
+                        <th style="width: 15%; padding: 6px 8px; border: 1px solid #000; text-align: left;">No. Pendaftaran</th>
+                        <th style="width: 35%; padding: 6px 8px; border: 1px solid #000; text-align: left;">Nama Peserta</th>
+                        <th style="width: 20%; padding: 6px 8px; border: 1px solid #000; text-align: left;">Asal Sekolah</th>
+                        @if($path->dasar_seleksi === 'jarak')
+                            <th style="width: 15%; padding: 6px 8px; border: 1px solid #000; text-align: center;">Jarak</th>
+                        @elseif($path->dasar_seleksi === 'nilai')
+                            <th style="width: 15%; padding: 6px 8px; border: 1px solid #000; text-align: center;">Nilai Total</th>
+                        @else
+                            <th style="width: 15%; padding: 6px 8px; border: 1px solid #000; text-align: center;">Nilai/Jarak</th>
+                        @endif
+                        <th style="width: 10%; padding: 6px 8px; border: 1px solid #000; text-align: center;">Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @forelse($students as $idx => $student)
+                        @php
+                            $statusLabel = match($student->status_seleksi) {
+                                'draft' => 'Draft',
+                                'verified' => 'Terverifikasi',
+                                'accepted' => 'Diterima',
+                                'rejected' => 'Ditolak',
+                                'reserve' => 'Cadangan',
+                                'withdrawn' => 'Mundur',
+                                default => ucfirst($student->status_seleksi),
+                            };
+                            $jarak = $student->jarak_sekolah_meter ? $student->jarak_sekolah_meter . ' m' : '-';
+                        @endphp
+                        <tr>
+                            <td style="padding: 6px 8px; border: 1px solid #000; text-align: center; font-size: 11pt;">{{ $idx + 1 }}</td>
+                            <td style="padding: 6px 8px; border: 1px solid #000; font-size: 11pt;">{{ $student->no_pendaftaran }}</td>
+                            <td style="padding: 6px 8px; border: 1px solid #000; font-size: 11pt;">{{ $student->nama_lengkap }}</td>
+                            <td style="padding: 6px 8px; border: 1px solid #000; font-size: 11pt;">{{ $student->schoolOfOrigin->nama ?? '-' }}</td>
+                            @if($path->dasar_seleksi === 'jarak')
+                                <td style="padding: 6px 8px; border: 1px solid #000; text-align: center; font-size: 11pt;">{{ $jarak }}</td>
+                            @elseif($path->dasar_seleksi === 'nilai')
+                                <td style="padding: 6px 8px; border: 1px solid #000; text-align: center; font-size: 11pt;">{{ $student->grade->skor_akhir ?? '-' }}</td>
+                            @else
+                                <td style="padding: 6px 8px; border: 1px solid #000; text-align: center; font-size: 11pt;">-</td>
+                            @endif
+                            <td style="padding: 6px 8px; border: 1px solid #000; text-align: center; font-size: 11pt;">{{ $statusLabel }}</td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="6" style="padding: 6px 8px; border: 1px solid #000; text-align: center; font-size: 11pt;">Belum ada data pendaftaran untuk jalur {{ $path->nama }}.</td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+    @endforeach
 </div>
 
 <script>

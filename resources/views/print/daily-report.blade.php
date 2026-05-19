@@ -150,24 +150,23 @@
 
         /* === DATA SECTIONS === */
         .section {
-            margin-bottom: 12px;
-            border: 1px solid #cbd5e1;
-            border-radius: 6px;
+            margin-bottom: 15px;
+            border: none;
             overflow: hidden;
         }
 
         .section-title {
             margin: 0;
-            padding: 6px 12px;
-            font-size: 11pt;
+            padding: 6px 0;
+            font-size: 12pt;
             font-weight: 700;
             font-family: Arial, sans-serif;
-            background: #f8fafc;
-            border-bottom: 1px solid #cbd5e1;
+            background: transparent;
+            border-bottom: 2px solid #000;
         }
 
         .section-body {
-            padding: 8px;
+            padding: 10px 0;
         }
 
         .grid {
@@ -180,19 +179,19 @@
         }
 
         .path-card {
-            border: 1px solid #cbd5e1;
-            border-radius: 6px;
+            border: none;
             overflow: hidden;
-            background: #fff;
+            background: transparent;
         }
 
         .path-card h3 {
             margin: 0;
-            padding: 6px 10px;
-            font-size: 10pt;
+            padding: 6px 0;
+            font-size: 11pt;
+            font-weight: bold;
             font-family: Arial, sans-serif;
-            background: #f8fafc;
-            border-bottom: 1px solid #cbd5e1;
+            background: transparent;
+            border-bottom: 2px solid #000;
         }
 
         table.data-table {
@@ -205,14 +204,15 @@
         table.data-table th,
         table.data-table td {
             padding: 4px 8px;
-            border: 1px solid #cbd5e1;
+            border: 1px solid #000;
             text-align: left;
             vertical-align: top;
+            font-size: 11pt;
         }
 
         table.data-table th {
             background: #f8fafc;
-            font-size: 9pt;
+            font-size: 11pt;
             text-transform: uppercase;
             letter-spacing: 0.05em;
             color: #475569;
@@ -494,11 +494,11 @@
             <table class="data-table">
                 <thead>
                     <tr>
-                        <th>Tanggal</th>
+                        <th style="width: 25%;">Tanggal</th>
                         @foreach ($paths as $path)
                             <th class="text-center">{{ $path->nama }}</th>
                         @endforeach
-                        <th class="text-right">Total</th>
+                        <th class="text-right" style="width: 15%;">Total</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -564,6 +564,78 @@
 
     <!-- TTD KETUA PANITIA (dari partial) -->
     @include('print.partials.ttd-ketua-panitia', ['school' => $school, 'tanggalCetak' => $tanggalCetak])
+</div>
+
+<!-- HALAMAN LAMPIRAN -->
+<div class="page" style="page-break-before: always;">
+    <div style="margin-bottom: 20px; border-bottom: 2px solid #000; padding-bottom: 10px;">
+        <h3 style="text-align: center; font-size: 14pt; text-transform: uppercase;">LAMPIRAN PENDAFTARAN SPMB</h3>
+        <p style="text-align: center; font-size: 11pt; margin-top: 5px;">
+            Tanggal: {{ $tanggalIndo }} <br>
+            Total Pendaftar: {{ $totalPendaftar }} Siswa
+        </p>
+    </div>
+
+    @foreach($paths as $index => $path)
+        @php
+            $students = $studentsPerPath[$path->id] ?? collect();
+        @endphp
+        <div style="margin-bottom: 30px;">
+            <h4 style="margin-bottom: 10px; font-size: 12pt;">{{ $index + 1 }}. {{ $path->nama }}</h4>
+            <table class="data-table" style="width: 100%; border-collapse: collapse; font-size: 11pt;">
+                <thead>
+                    <tr>
+                        <th style="width: 5%;">No</th>
+                        <th style="width: 15%;">No. Pendaftaran</th>
+                        <th style="width: 35%;">Nama Peserta</th>
+                        <th style="width: 20%;">Asal Sekolah</th>
+                        @if($path->dasar_seleksi === 'jarak')
+                            <th style="width: 15%; text-align: center;">Jarak</th>
+                        @elseif($path->dasar_seleksi === 'nilai')
+                            <th style="width: 15%; text-align: center;">Nilai Total</th>
+                        @else
+                            <th style="width: 15%; text-align: center;">Nilai/Jarak</th>
+                        @endif
+                        <th style="width: 10%; text-align: center;">Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @forelse($students as $idx => $student)
+                        @php
+                            $statusLabel = match($student->status_seleksi) {
+                                'draft' => 'Draft',
+                                'verified' => 'Terverifikasi',
+                                'accepted' => 'Diterima',
+                                'rejected' => 'Ditolak',
+                                'reserve' => 'Cadangan',
+                                'withdrawn' => 'Mundur',
+                                default => ucfirst($student->status_seleksi),
+                            };
+                            $jarak = $student->jarak_sekolah_meter ? $student->jarak_sekolah_meter . ' m' : '-';
+                        @endphp
+                        <tr>
+                            <td class="text-center">{{ $idx + 1 }}</td>
+                            <td>{{ $student->no_pendaftaran }}</td>
+                            <td>{{ $student->nama_lengkap }}</td>
+                            <td>{{ $student->schoolOfOrigin->nama ?? '-' }}</td>
+                            @if($path->dasar_seleksi === 'jarak')
+                                <td class="text-center">{{ $jarak }}</td>
+                            @elseif($path->dasar_seleksi === 'nilai')
+                                <td class="text-center">{{ $student->grade->skor_akhir ?? '-' }}</td>
+                            @else
+                                <td class="text-center">-</td>
+                            @endif
+                            <td class="text-center">{{ $statusLabel }}</td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="6" class="text-center">Belum ada data pendaftaran di tanggal ini untuk jalur {{ $path->nama }}.</td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+    @endforeach
 </div>
 
 <script>
