@@ -153,3 +153,56 @@
     </div>
 </div>
 @endif
+
+{{-- Verification Success Modal --}}
+@if($showSuccessVerificationModal)
+<div class="fixed inset-0 z-[200] flex items-center justify-center p-4 bg-slate-900/80 backdrop-blur-sm animate-in fade-in duration-300">
+    <div class="bg-white w-full max-w-xl rounded-[2.5rem] shadow-2xl overflow-hidden animate-in zoom-in-95 duration-300 border border-slate-100">
+        
+        <!-- Success Banner -->
+        <div class="bg-gradient-to-br from-emerald-500 to-teal-600 px-8 py-10 text-center relative overflow-hidden">
+            <div class="absolute top-0 right-0 -mr-6 -mt-6 w-24 h-24 bg-emerald-400/30 rounded-full blur-xl"></div>
+            <div class="absolute bottom-0 left-0 -ml-6 -mb-6 w-24 h-24 bg-emerald-400/30 rounded-full blur-xl"></div>
+            
+            <div class="relative z-10 space-y-4">
+                <div class="w-16 h-16 bg-white/20 backdrop-blur-md rounded-2xl flex items-center justify-center mx-auto shadow-2xl border border-white/30 animate-bounce">
+                    <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                </div>
+                <div>
+                    <h3 class="text-2xl font-black text-white tracking-tight">Verifikasi Berhasil!</h3>
+                    <p class="text-emerald-50 font-bold text-sm leading-relaxed max-w-md mx-auto mt-1">
+                        Siswa <span class="underline decoration-2 underline-offset-4">{{ $student->nama_lengkap }}</span> telah diverifikasi oleh Panitia.
+                    </p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Actions Content -->
+        <div class="p-8 bg-white">
+            <p class="text-center text-slate-400 font-black text-[10px] uppercase tracking-[0.2em] mb-6">Pilih Tindakan Selanjutnya</p>
+            
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <a href="{{ url('/daftar-peserta') }}" class="group relative flex flex-col items-center justify-center gap-3 p-5 bg-gradient-to-br from-blue-600 to-indigo-700 text-white rounded-[2rem] transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl hover:shadow-blue-200 border-2 border-white/20 active:scale-95 shadow-lg shadow-blue-100/50">
+                    <div class="w-12 h-12 bg-white/20 backdrop-blur-md rounded-2xl flex items-center justify-center group-hover:scale-110 group-hover:bg-white/30 transition-all duration-300 shadow-inner">
+                        <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 6.75h12M8.25 12h12m-12 5.25h12M3.75 6.75h.007v.008H3.75V6.75zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zM3.75 12h.007v.008H3.75V12zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm-.375 5.25h.007v.008H3.75v-.008zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z"/></svg>
+                    </div>
+                    <span class="text-[10px] font-black uppercase tracking-widest text-center leading-tight">Kembali Ke<br>Daftar Peserta</span>
+                </a>
+
+                <a href="{{ route('admin.students.print', $student->id) }}" target="_blank" class="group relative flex flex-col items-center justify-center gap-3 p-5 bg-gradient-to-br from-orange-400 to-rose-600 text-white rounded-[2rem] transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl hover:shadow-orange-200 border-2 border-white/20 active:scale-95 shadow-lg shadow-orange-100/50">
+                    <div class="w-12 h-12 bg-white/20 backdrop-blur-md rounded-2xl flex items-center justify-center group-hover:scale-110 group-hover:bg-white/30 transition-all duration-300 shadow-inner">
+                        <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6.72 13.829c-.24.03-.48.062-.72.096m.72-.096a42.415 42.415 0 0110.56 0m-10.56 0L6.34 18m10.94-4.171c.24.03.48.062.72.096m-.72-.096L17.66 18m0 0 .229 2.523a1.125 1.125 0 01-1.12 1.227H7.231c-.662 0-1.18-.568-1.12-1.227L6.34 18m11.318 0h1.091A2.25 2.25 0 0021 15.75V9.456c0-1.081-.768-2.015-1.837-2.175a48.055 48.055 0 00-1.913-.247M6.34 18H5.25A2.25 2.25 0 013 15.75V9.456c0-1.081.768-2.015 1.837-2.175a48.041 48.041 0 011.913-.247m10.5 0a48.536 48.536 0 00-10.5 0m10.5 0V3.375c0-.621-.504-1.125-1.125-1.125h-8.25c-.621 0-1.125.504-1.125 1.125v3.659M18 10.5h.008v.008H18V10.5zm-3 0h.008v.008H15V10.5z"/></svg>
+                    </div>
+                    <span class="text-[10px] font-black uppercase tracking-widest text-center leading-tight">Cetak Bukti<br>Pendaftaran</span>
+                </a>
+            </div>
+        </div>
+        
+        <div class="px-8 py-5 bg-slate-50 border-t border-slate-100 flex items-center justify-between">
+            <a href="{{ url('/daftar-peserta') }}" class="text-[10px] font-black text-slate-500 uppercase tracking-widest hover:text-slate-700">Tutup</a>
+        </div>
+    </div>
+</div>
+@endif

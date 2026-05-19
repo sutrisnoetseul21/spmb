@@ -10,18 +10,65 @@
     ];
     $tgl = $student->tanggal_mendaftar ?: now();
     $tanggalFormatted = $tgl->day . ' ' . $bulanIndo[$tgl->month] . ' ' . $tgl->year;
+    $showFoto = $showFoto ?? false;
 @endphp
 
 <div style="margin-top: 10px; font-family: Arial, sans-serif; font-size: 11pt;">
+    @if($showFoto)
     <table style="width: 100%; border: none !important;">
         <tr style="border: none !important;">
-            <td style="width: 50%; border: none !important; padding: 0;">
+            <!-- Column 1: Orang Tua/Wali -->
+            <td style="width: 38%; border: none !important; padding: 0; vertical-align: top;">
+                <div style="width: 220px; text-align: center; margin: 0 auto; height: 4.2cm; display: flex; flex-direction: column; justify-content: space-between;">
+                    <div>
+                        Mengetahui<br>
+                        Orang Tua/Wali
+                    </div>
+                    <div style="font-weight: bold; text-decoration: underline;">
+                        ( {{ $student->parent->nama_ayah ?: ($student->parent->nama_ibu ?: '..............................') }} )
+                    </div>
+                </div>
+            </td>
+            
+            <!-- Column 2: Centered 3x4 Photo Box -->
+            <td style="width: 24%; border: none !important; padding: 0; text-align: center; vertical-align: middle;">
+                <div style="width: 3cm; height: 4cm; border: 1px dashed #000; margin: 0 auto; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; background: #fff; font-size: 8pt; color: #555; line-height: 1.2; box-sizing: border-box;">
+                    <div style="font-weight: bold; margin-bottom: 2px;">PAS FOTO</div>
+                    <div>3 x 4</div>
+                </div>
+            </td>
+
+            <!-- Column 3: Petugas Panitia -->
+            <td style="width: 38%; border: none !important; padding: 0; vertical-align: top;">
+                <div style="width: 220px; text-align: center; margin: 0 auto; height: 4.2cm; display: flex; flex-direction: column; justify-content: space-between;">
+                    <div>
+                        {{ $student->schoolInfo->kecamatan ?? '...................' }}, {{ $tanggalFormatted }}<br>
+                        Petugas Panitia
+                    </div>
+                    <div>
+                        <span style="font-weight: bold; text-decoration: underline;">
+                            ( {{ auth()->user()->name ?? strtoupper($student->nama_lengkap) }} )
+                        </span>
+                        @if(auth()->check() && auth()->user()->nip)
+                            <div style="font-size: 9pt; margin-top: 2px; line-height: 1;">NIP. {{ auth()->user()->nip }}</div>
+                        @else
+                            <div style="font-size: 9pt; margin-top: 2px; visibility: hidden; line-height: 1;">NIP. -</div>
+                        @endif
+                    </div>
+                </div>
+            </td>
+        </tr>
+    </table>
+    @else
+    <table style="width: 100%; border: none !important;">
+        <tr style="border: none !important;">
+            <td style="width: 50%; border: none !important; padding: 0; vertical-align: top;">
                 <div style="width: 220px; text-align: left; margin-right: auto;">
                     Mengetahui<br>
                     Orang Tua/Wali
                 </div>
             </td>
-            <td style="width: 50%; border: none !important; padding: 0;">
+            <td style="width: 50%; border: none !important; padding: 0; vertical-align: top;">
                 <div style="width: 220px; text-align: left; margin-left: auto;">
                     {{ $student->schoolInfo->kecamatan ?? '...................' }}, {{ $tanggalFormatted }}<br>
                     Petugas Panitia
@@ -33,14 +80,14 @@
             <td style="height: 50px; border: none !important;"></td>
         </tr>
         <tr style="border: none !important;">
-            <td style="border: none !important; padding: 0;">
+            <td style="border: none !important; padding: 0; vertical-align: bottom;">
                 <div style="width: 220px; text-align: left; margin-right: auto;">
                     <span style="font-weight: bold; text-decoration: underline;">
                         ( {{ $student->parent->nama_ayah ?: ($student->parent->nama_ibu ?: '..............................') }} )
                     </span>
                 </div>
             </td>
-            <td style="border: none !important; padding: 0;">
+            <td style="border: none !important; padding: 0; vertical-align: bottom;">
                 <div style="width: 220px; text-align: left; margin-left: auto;">
                     <span style="font-weight: bold; text-decoration: underline;">
                         ( {{ auth()->user()->name ?? strtoupper($student->nama_lengkap) }} )
@@ -52,4 +99,5 @@
             </td>
         </tr>
     </table>
+    @endif
 </div>

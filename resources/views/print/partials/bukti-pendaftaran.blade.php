@@ -125,6 +125,6 @@
 
     <!-- TTD (Page 2) -->
     <div style="margin-top: 40px;">
-        @include('print.partials.ttd-ortu-anak', ['student' => $student])
+        @include('print.partials.ttd-ortu-anak', ['student' => $student, 'showFoto' => true])
     </div>
 </div>

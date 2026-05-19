@@ -47,6 +47,7 @@ class FrontendVerificationV3 extends Component
 
     // Verification Modal State
     public bool $showVerificationModal = false;
+    public bool $showSuccessVerificationModal = false;
     public string $verificationStatus = 'verified';
     public string $verificationReason = '';
     public array $verificationCheckboxes = [];
@@ -523,8 +524,13 @@ class FrontendVerificationV3 extends Component
         ]);
 
         $this->showVerificationModal = false;
-        session()->flash('success', 'Status pendaftar ' . $this->student->nama_lengkap . ' berhasil diperbarui.');
-        $this->redirect(route('daftar-peserta'), navigate: true);
+        
+        if ($this->verificationStatus === 'verified') {
+            $this->showSuccessVerificationModal = true;
+        } else {
+            session()->flash('success', 'Status pendaftar ' . $this->student->nama_lengkap . ' berhasil diperbarui.');
+            $this->redirect(route('daftar-peserta'), navigate: true);
+        }
     }
 
     // Helpers
