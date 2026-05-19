@@ -43,11 +43,31 @@
                             </div>
                             <div class="flex-1 w-full">
                                 <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2 sm:hidden">Pilih File</p>
-                                <input type="file" 
-                                    wire:model="uploadedFiles.{{ $index }}" 
-                                    id="upload_doc_{{ $index }}"
-                                    accept=".jpg,.jpeg,.png,.pdf"
-                                    class="w-full text-xs text-slate-500 file:mr-4 file:py-2.5 file:px-6 file:rounded-xl file:border-0 file:text-[10px] file:font-black file:bg-blue-100 file:text-blue-700 hover:file:bg-blue-600 hover:file:text-white transition-all cursor-pointer">
+                                @if(isset($uploadedFiles[$index]) && $uploadedFiles[$index])
+                                    <div class="p-3 bg-emerald-50 border border-emerald-100 rounded-xl flex items-center justify-between animate-in fade-in duration-300">
+                                        <div class="flex items-center gap-2 overflow-hidden">
+                                            @if(in_array(strtolower($uploadedFiles[$index]->getClientOriginalExtension()), ['jpg', 'jpeg', 'png', 'webp']))
+                                                <div class="w-8 h-8 rounded border border-emerald-100 bg-white overflow-hidden flex-shrink-0">
+                                                    <img src="{{ $uploadedFiles[$index]->temporaryUrl() }}" class="w-full h-full object-cover">
+                                                </div>
+                                            @else
+                                                <svg class="w-5 h-5 text-emerald-600 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m2.25 0H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z"/></svg>
+                                            @endif
+                                            <span class="text-xs font-bold text-slate-700 truncate max-w-[150px] sm:max-w-[200px]" title="{{ $uploadedFiles[$index]->getClientOriginalName() }}">
+                                                {{ $uploadedFiles[$index]->getClientOriginalName() }}
+                                            </span>
+                                        </div>
+                                        <button type="button" wire:click="removeFile('uploadedFiles', {{ $index }})" class="text-[10px] font-black text-rose-600 hover:text-rose-800 uppercase tracking-wider">
+                                            Hapus
+                                        </button>
+                                    </div>
+                                @else
+                                    <input type="file" 
+                                        wire:model="uploadedFiles.{{ $index }}" 
+                                        id="upload_doc_{{ $index }}"
+                                        accept=".jpg,.jpeg,.png,.pdf"
+                                        class="w-full text-xs text-slate-500 file:mr-4 file:py-2.5 file:px-6 file:rounded-xl file:border-0 file:text-[10px] file:font-black file:bg-blue-100 file:text-blue-700 hover:file:bg-blue-600 hover:file:text-white transition-all cursor-pointer">
+                                @endif
                                 <div wire:loading wire:target="uploadedFiles.{{ $index }}" class="mt-1 text-[10px] font-bold text-blue-500 flex items-center gap-1">
                                     <svg class="animate-spin w-3 h-3" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path></svg>
                                     Mengunggah...

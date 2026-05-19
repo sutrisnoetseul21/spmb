@@ -259,8 +259,31 @@
                                 
                                 <div class="space-y-2">
                                     <label class="block text-[11px] font-black text-slate-500 uppercase tracking-widest ml-1">Upload Bukti Jarak <span class="text-rose-500">*</span></label>
-                                    <input type="file" wire:model="temp_bukti_jarak" class="w-full text-xs font-bold text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-[10px] file:font-black file:bg-amber-100 file:text-amber-700 hover:file:bg-amber-200 cursor-pointer">
-                                    <p class="text-[9px] text-slate-400 font-bold ml-1 italic">* Surat Domisili/KK/Peta (PDF/JPG max 2MB)</p>
+                                    @if($temp_bukti_jarak)
+                                        <div class="mt-2 p-3 bg-emerald-50 border border-emerald-200 rounded-xl flex items-center justify-between animate-in fade-in duration-300">
+                                            <div class="flex items-center gap-3 overflow-hidden">
+                                                @if(in_array(strtolower($temp_bukti_jarak->getClientOriginalExtension()), ['jpg', 'jpeg', 'png', 'webp']))
+                                                    <div class="w-10 h-10 rounded-lg overflow-hidden border border-emerald-100 bg-white flex-shrink-0">
+                                                        <img src="{{ $temp_bukti_jarak->temporaryUrl() }}" class="w-full h-full object-cover">
+                                                    </div>
+                                                @else
+                                                    <div class="w-10 h-10 rounded-lg bg-emerald-100 flex items-center justify-center text-emerald-600 flex-shrink-0">
+                                                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m2.25 0H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z"/></svg>
+                                                    </div>
+                                                @endif
+                                                <div class="truncate">
+                                                    <p class="text-xs font-black text-slate-800 truncate">{{ $temp_bukti_jarak->getClientOriginalName() }}</p>
+                                                    <p class="text-[9px] font-black text-emerald-600 uppercase tracking-wider">Berkas Terunggah</p>
+                                                </div>
+                                            </div>
+                                            <button type="button" wire:click="removeFile('temp_bukti_jarak')" class="px-3 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-600 rounded-lg text-[10px] font-black uppercase tracking-wider transition-colors flex-shrink-0">
+                                                Hapus
+                                            </button>
+                                        </div>
+                                    @else
+                                        <input type="file" wire:model="temp_bukti_jarak" class="w-full text-xs font-bold text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-[10px] file:font-black file:bg-amber-100 file:text-amber-700 hover:file:bg-amber-200 cursor-pointer">
+                                        <p class="text-[9px] text-slate-400 font-bold ml-1 italic">* Surat Domisili/KK/Peta (PDF/JPG max 2MB)</p>
+                                    @endif
                                     @error('temp_bukti_jarak') <span class="text-[10px] font-bold text-rose-500 ml-1">{{ $message }}</span> @enderror
                                 </div>
                             </div>
@@ -505,7 +528,30 @@
 
             <div class="mt-8 p-6 bg-white/50 border-2 border-dashed border-blue-200 rounded-2xl">
                 <p class="text-xs font-black text-slate-500 uppercase tracking-widest mb-4">Upload Bukti Nilai (Scan Rapor/Piagam)</p>
-                <input type="file" wire:model="docForm.berkas_pendukung_jalur.0" class="block w-full text-sm text-slate-500 file:mr-4 file:py-2.5 file:px-6 file:rounded-xl file:border-0 file:text-xs file:font-black file:bg-blue-100 file:text-blue-700 hover:file:bg-blue-600 hover:file:text-white transition-all cursor-pointer">
+                @if(isset($docForm->berkas_pendukung_jalur[0]) && $docForm->berkas_pendukung_jalur[0])
+                    <div class="mt-2 p-4 bg-emerald-50 border border-emerald-200 rounded-xl flex items-center justify-between animate-in fade-in duration-300">
+                        <div class="flex items-center gap-3 overflow-hidden">
+                            @if(in_array(strtolower($docForm->berkas_pendukung_jalur[0]->getClientOriginalExtension()), ['jpg', 'jpeg', 'png', 'webp']))
+                                <div class="w-12 h-12 rounded-lg overflow-hidden border border-emerald-100 bg-white flex-shrink-0">
+                                    <img src="{{ $docForm->berkas_pendukung_jalur[0]->temporaryUrl() }}" class="w-full h-full object-cover">
+                                </div>
+                            @else
+                                <div class="w-12 h-12 rounded-lg bg-emerald-100 flex items-center justify-center text-emerald-600 flex-shrink-0">
+                                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m2.25 0H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z"/></svg>
+                                </div>
+                            @endif
+                            <div class="truncate">
+                                <p class="text-xs font-black text-slate-800 truncate">{{ $docForm->berkas_pendukung_jalur[0]->getClientOriginalName() }}</p>
+                                <p class="text-[9px] font-black text-emerald-600 uppercase tracking-wider">File Siap Disimpan</p>
+                            </div>
+                        </div>
+                        <button type="button" wire:click="removeFile('berkas_pendukung_jalur')" class="px-3 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-600 rounded-lg text-[10px] font-black uppercase tracking-wider transition-colors flex-shrink-0">
+                            Hapus
+                        </button>
+                    </div>
+                @else
+                    <input type="file" wire:model="docForm.berkas_pendukung_jalur.0" class="block w-full text-sm text-slate-500 file:mr-4 file:py-2.5 file:px-6 file:rounded-xl file:border-0 file:text-xs file:font-black file:bg-blue-100 file:text-blue-700 hover:file:bg-blue-600 hover:file:text-white transition-all cursor-pointer">
+                @endif
             </div>
         </div>
     </div>

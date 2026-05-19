@@ -198,6 +198,29 @@ class MandiriRegistrationV3 extends Component
     public function removeWelfare($index) { unset($this->docForm->welfares_data[$index]); $this->docForm->welfares_data = array_values($this->docForm->welfares_data); }
     public function copyParentToWali($type) { $this->parentForm->copyToWali($type); }
 
+    public function removeFile($field, $index = null)
+    {
+        if ($field === 'berkas_pendukung_jalur') {
+            if (isset($this->docForm->berkas_pendukung_jalur[0]) && $this->docForm->berkas_pendukung_jalur[0]) {
+                try {
+                    if (method_exists($this->docForm->berkas_pendukung_jalur[0], 'delete')) {
+                        $this->docForm->berkas_pendukung_jalur[0]->delete();
+                    }
+                } catch (\Exception $e) {}
+                $this->docForm->berkas_pendukung_jalur[0] = null;
+            }
+        } elseif ($field === 'uploadedFiles' && $index !== null) {
+            if (isset($this->uploadedFiles[$index]) && $this->uploadedFiles[$index]) {
+                try {
+                    if (method_exists($this->uploadedFiles[$index], 'delete')) {
+                        $this->uploadedFiles[$index]->delete();
+                    }
+                } catch (\Exception $e) {}
+                $this->uploadedFiles[$index] = null;
+            }
+        }
+    }
+
     // Ukur Jarak Integration Logic (Mandiri)
     public function getUkurJarakStudentsProperty()
     {
