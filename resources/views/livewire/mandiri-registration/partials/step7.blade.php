@@ -29,11 +29,9 @@
                                             'Akta' => 'Akta Kelahiran',
                                             'Ijazah' => 'Ijazah / SKL',
                                             'KIP' => 'Kartu PIP/KIP',
-                                            'Rapor' => 'Scan Rapor / Nilai',
-                                            'Hasil TKA' => 'Hasil TKA (Tes Kemampuan Akademik)',
                                             default => $doc['jenis_dokumen']
                                         };
-                                        $isWajib = in_array($doc['jenis_dokumen'], ['KK', 'Akta', 'Ijazah', 'Rapor', 'Hasil TKA']);
+                                        $isWajib = in_array($doc['jenis_dokumen'], ['KK', 'Akta', 'Ijazah']);
                                     @endphp
                                     {{ $label }}
                                     @if($isWajib)

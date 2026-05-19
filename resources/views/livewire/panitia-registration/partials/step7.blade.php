@@ -28,13 +28,11 @@
                                             'Akta' => 'Akta Kelahiran',
                                             'Ijazah' => 'Ijazah / SKL',
                                             'KIP' => 'Kartu PIP/KIP',
-                                            'Rapor' => 'Scan Rapor / Nilai',
-                                            'Hasil TKA' => 'Hasil TKA (Tes Kemampuan Akademik)',
                                             default => $doc['jenis_dokumen']
                                         };
                                     @endphp
                                     {{ $label }}
-                                    @if(in_array($doc['jenis_dokumen'], ['KK', 'Akta', 'Ijazah', 'Rapor', 'Hasil TKA']))
+                                    @if(in_array($doc['jenis_dokumen'], ['KK', 'Akta', 'Ijazah']))
                                         <span class="ml-1.5 px-1.5 py-0.5 bg-slate-100 text-slate-400 text-[9px] font-black rounded uppercase tracking-wider">Opsional</span>
                                     @endif
                                 </div>

@@ -41,13 +41,21 @@ class ManageStudentFiles extends Component
             'Akta' => 'Akta Kelahiran',
             'Ijazah' => 'Ijazah / SKL',
             'Rapor' => 'Rapor',
+            'Hasil TKA' => 'Hasil TKA (Tes Kemampuan Akademik)',
             'KIP' => 'Kartu PIP/KIP',
-            'Pas Foto' => 'Pas Foto',
         ];
+
+        // Tambah Piagam Prestasi dinamis (hanya jika ada data prestasi anak)
+        $achievementCount = $this->student->achievements()->count();
+        if ($achievementCount > 0) {
+            for ($i = 1; $i <= $achievementCount; $i++) {
+                $types['Piagam Prestasi ' . $i] = 'Piagam Prestasi ' . $i;
+            }
+        }
 
         // Tambah Bukti Jarak jika ukur jarak digunakan
         if ($this->student->admissionPath?->dasar_seleksi === 'jarak' || $this->student->is_ukur_jarak) {
-            $types['bukti_jarak'] = 'Bukti Jarak (Surat Domisili/KK)';
+            $types['Bukti Jarak (Surat Domisili/KK)'] = 'Bukti Jarak (Surat Domisili/KK)';
         }
 
         return $types;

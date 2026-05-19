@@ -46,6 +46,10 @@ class FrontendRegistrationV3 extends Component
     public $temp_jarak_meter;
     public $temp_bukti_jarak;
 
+    // File Uploads (Step 1)
+    public $berkas_rapor;
+    public $berkas_tka;
+
     // File Uploads untuk Berkas Dokumen (indexed by document row index)
     public $uploadedFiles = [];
     
@@ -150,8 +154,6 @@ class FrontendRegistrationV3 extends Component
             ['jenis_dokumen' => 'KK', 'file_path' => null],
             ['jenis_dokumen' => 'Akta', 'file_path' => null],
             ['jenis_dokumen' => 'Ijazah', 'file_path' => null],
-            ['jenis_dokumen' => 'Rapor', 'file_path' => null],
-            ['jenis_dokumen' => 'Hasil TKA', 'file_path' => null],
         ];
 
         // Inisialisasi array file upload sejumlah dokumen awal
@@ -169,8 +171,8 @@ class FrontendRegistrationV3 extends Component
     // Helper Methods
     public function addAchievement() { $this->academicForm->achievements_data[] = ['nama_lomba' => '', 'tingkat' => 'Kabupaten', 'tahun' => date('Y'), 'peringkat' => 'Juara 1', 'skor' => 0, 'file_piagam' => null]; }
     public function removeAchievement($index) { unset($this->academicForm->achievements_data[$index]); $this->academicForm->achievements_data = array_values($this->academicForm->achievements_data); $this->academicForm->calculateTotalScore(); }
-    public function addBerkasJalur() { $this->docForm->berkas_pendukung_jalur[] = null; }
-    public function removeBerkasJalur($index) { unset($this->docForm->berkas_pendukung_jalur[$index]); $this->docForm->berkas_pendukung_jalur = array_values($this->docForm->berkas_pendukung_jalur); if (empty($this->docForm->berkas_pendukung_jalur)) $this->docForm->berkas_pendukung_jalur = [null]; }
+    public function addBerkasJalur() { /* Deprecated */ }
+    public function removeBerkasJalur($index) { /* Deprecated */ }
     public function toggleKip($status) 
     { 
         $this->docForm->punya_kip = $status; 
@@ -221,14 +223,28 @@ class FrontendRegistrationV3 extends Component
                 } catch (\Exception $e) {}
                 $this->temp_bukti_jarak = null;
             }
-        } elseif ($field === 'berkas_pendukung_jalur') {
-            if (isset($this->docForm->berkas_pendukung_jalur[0]) && $this->docForm->berkas_pendukung_jalur[0]) {
+        } elseif ($field === 'berkas_rapor') {
+            if ($this->berkas_rapor) {
                 try {
-                    if (method_exists($this->docForm->berkas_pendukung_jalur[0], 'delete')) {
-                        $this->docForm->berkas_pendukung_jalur[0]->delete();
+                    if (method_exists($this->berkas_rapor, 'delete')) $this->berkas_rapor->delete();
+                } catch (\Exception $e) {}
+                $this->berkas_rapor = null;
+            }
+        } elseif ($field === 'berkas_tka') {
+            if ($this->berkas_tka) {
+                try {
+                    if (method_exists($this->berkas_tka, 'delete')) $this->berkas_tka->delete();
+                } catch (\Exception $e) {}
+                $this->berkas_tka = null;
+            }
+        } elseif ($field === 'file_piagam' && $index !== null) {
+            if (isset($this->academicForm->achievements_data[$index]['file_piagam']) && $this->academicForm->achievements_data[$index]['file_piagam']) {
+                try {
+                    if (method_exists($this->academicForm->achievements_data[$index]['file_piagam'], 'delete')) {
+                        $this->academicForm->achievements_data[$index]['file_piagam']->delete();
                     }
                 } catch (\Exception $e) {}
-                $this->docForm->berkas_pendukung_jalur[0] = null;
+                $this->academicForm->achievements_data[$index]['file_piagam'] = null;
             }
         } elseif ($field === 'uploadedFiles' && $index !== null) {
             if (isset($this->uploadedFiles[$index]) && $this->uploadedFiles[$index]) {
@@ -297,8 +313,17 @@ class FrontendRegistrationV3 extends Component
                     'temp_bukti_jarak.required' => 'Bukti pengukuran jarak wajib diunggah.'
                 ]);
             }
-        }
-        elseif ($this->currentStep == 2) $this->personalForm->validate();
+            // Validasi file (Opsional untuk Panitia)
+            $this->validate([
+                'berkas_rapor' => 'nullable|file|mimes:jpg,jpeg,png,pdf|max:5120',
+                'berkas_tka' => 'nullable|file|mimes:jpg,jpeg,png,pdf|max:5120',
+                'academicForm.achievements_data.*.file_piagam' => 'nullable|file|mimes:jpg,jpeg,png,pdf|max:5120',
+            ], [
+                'berkas_rapor.max' => 'Ukuran berkas Rapor maksimal 5MB.',
+                'berkas_tka.max' => 'Ukuran berkas TKA maksimal 5MB.',
+                'academicForm.achievements_data.*.file_piagam.max' => 'Ukuran berkas Piagam maksimal 5MB.',
+            ]);
+        } elseif ($this->currentStep == 2) $this->personalForm->validate();
         elseif ($this->currentStep == 3) $this->addressForm->validate();
         elseif ($this->currentStep == 4) $this->parentForm->validate();
         elseif ($this->currentStep == 7) {
@@ -466,13 +491,27 @@ class FrontendRegistrationV3 extends Component
                     $student->documents()->create(['jenis_dokumen' => 'Bukti Jarak (Surat Domisili/KK)', 'file_path' => $this->selected_measurement->bukti_jarak, 'status' => 'valid']);
                 }
             } else {
-                $selectedPath = AdmissionPath::find($this->regForm->admission_path_id);
-                $jenisLabel = ($selectedPath?->dasar_seleksi === 'jarak') ? 'Bukti Jarak (Surat Domisili/KK)' : 'Bukti Nilai (Raport/Piagam)';
-                foreach ($this->docForm->berkas_pendukung_jalur as $index => $file) {
-                    if ($file) {
-                        $filePath = $this->storeCompressedFile($file, $folder, $student, $jenisLabel . '-' . ($index + 1));
-                        $student->documents()->create(['jenis_dokumen' => $jenisLabel . ' ' . ($index + 1), 'file_path' => $filePath]);
-                    }
+                if ($this->temp_bukti_jarak) {
+                    $filePath = $this->storeCompressedFile($this->temp_bukti_jarak, $folder, $student, 'Bukti Jarak (Surat Domisili/KK)');
+                    $student->documents()->create(['jenis_dokumen' => 'Bukti Jarak (Surat Domisili/KK)', 'file_path' => $filePath]);
+                }
+            }
+
+            // Simpan Rapor & TKA
+            if ($this->berkas_rapor) {
+                $path = $this->storeCompressedFile($this->berkas_rapor, $folder, $student, 'Rapor');
+                $student->documents()->create(['jenis_dokumen' => 'Rapor', 'file_path' => $path]);
+            }
+            if ($this->berkas_tka) {
+                $path = $this->storeCompressedFile($this->berkas_tka, $folder, $student, 'Hasil TKA');
+                $student->documents()->create(['jenis_dokumen' => 'Hasil TKA', 'file_path' => $path]);
+            }
+
+            // Simpan Piagam Prestasi
+            foreach ($this->academicForm->achievements_data as $index => $ach) {
+                if (!empty($ach['file_piagam'])) {
+                    $path = $this->storeCompressedFile($ach['file_piagam'], $folder, $student, 'Piagam Prestasi ' . ($index + 1));
+                    $student->documents()->create(['jenis_dokumen' => 'Piagam Prestasi ' . ($index + 1), 'file_path' => $path]);
                 }
             }
 

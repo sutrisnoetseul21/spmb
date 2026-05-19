@@ -352,10 +352,12 @@
                             <span class="text-[9px] font-black uppercase tracking-wider">Lihat Panduan Skor</span>
                         </button>
                     </h5>
-                    <button type="button" wire:click="addAchievement" class="inline-flex items-center gap-2 px-5 py-2.5 bg-blue-600 text-white rounded-xl text-xs font-black hover:bg-blue-700 transition-all shadow-xl shadow-blue-100 active:scale-95">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path d="M12 4v16m8-8H4"/></svg>
-                        TAMBAH PRESTASI
-                    </button>
+                    @if(count($academicForm->achievements_data) < 5)
+                        <button type="button" wire:click="addAchievement" class="inline-flex items-center gap-2 px-5 py-2.5 bg-blue-600 text-white rounded-xl text-xs font-black hover:bg-blue-700 transition-all shadow-xl shadow-blue-100 active:scale-95">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path d="M12 4v16m8-8H4"/></svg>
+                            TAMBAH PRESTASI
+                        </button>
+                    @endif
                 </div>
 
                 {{-- Achievement Guide Modal (Panitia Step 1) --}}
@@ -516,6 +518,37 @@
                                         <input type="number" wire:model.blur="academicForm.achievements_data.{{ $index }}.skor" class="w-full px-5 py-3 bg-slate-50 border-2 border-slate-100 rounded-2xl font-bold text-sm text-blue-700 focus:border-blue-500 transition-all">
                                     </div>
                                 </div>
+                                <div class="mt-8 pt-6 border-t border-slate-100">
+                                    <label class="text-[11px] font-black text-slate-500 uppercase tracking-widest ml-1 block mb-3">Upload Piagam Prestasi (Opsional)</label>
+                                    @if(isset($academicForm->achievements_data[$index]['file_piagam']) && $academicForm->achievements_data[$index]['file_piagam'])
+                                        <div class="p-3 bg-emerald-50 border border-emerald-100 rounded-xl flex items-center justify-between animate-in fade-in duration-300">
+                                            <div class="flex items-center gap-2 overflow-hidden">
+                                                @if(in_array(strtolower($academicForm->achievements_data[$index]['file_piagam']->getClientOriginalExtension()), ['jpg', 'jpeg', 'png', 'webp']))
+                                                    <div class="w-8 h-8 rounded border border-emerald-100 bg-white overflow-hidden flex-shrink-0">
+                                                        <img src="{{ $academicForm->achievements_data[$index]['file_piagam']->temporaryUrl() }}" class="w-full h-full object-cover">
+                                                    </div>
+                                                @else
+                                                    <div class="w-8 h-8 rounded border border-emerald-100 bg-white flex items-center justify-center text-emerald-600 flex-shrink-0">
+                                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m2.25 0H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z"/></svg>
+                                                    </div>
+                                                @endif
+                                                <span class="text-xs font-bold text-slate-700 truncate max-w-[200px]" title="{{ $academicForm->achievements_data[$index]['file_piagam']->getClientOriginalName() }}">
+                                                    {{ $academicForm->achievements_data[$index]['file_piagam']->getClientOriginalName() }}
+                                                </span>
+                                            </div>
+                                            <button type="button" wire:click="removeFile('file_piagam', {{ $index }})" class="text-[10px] font-black text-rose-600 hover:text-rose-800 uppercase tracking-wider">
+                                                Hapus
+                                            </button>
+                                        </div>
+                                    @else
+                                        <input type="file" wire:model="academicForm.achievements_data.{{ $index }}.file_piagam" class="w-full text-xs text-slate-500 file:mr-4 file:py-2.5 file:px-6 file:rounded-xl file:border-0 file:text-[10px] file:font-black file:bg-blue-100 file:text-blue-700 hover:file:bg-blue-600 hover:file:text-white transition-all cursor-pointer">
+                                        @error('academicForm.achievements_data.'.$index.'.file_piagam') <p class="mt-1 text-[10px] font-bold text-rose-500">{{ $message }}</p> @enderror
+                                    @endif
+                                    <div wire:loading wire:target="academicForm.achievements_data.{{ $index }}.file_piagam" class="mt-2 text-[10px] font-bold text-blue-500 flex items-center gap-1">
+                                        <svg class="animate-spin w-3 h-3" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path></svg>
+                                        Mengunggah...
+                                    </div>
+                                </div>
                             </div>
                         @endforeach
                     </div>
@@ -526,32 +559,74 @@
                 @endif
             </div>
 
-            <div class="mt-8 p-6 bg-white/50 border-2 border-dashed border-blue-200 rounded-2xl">
-                <p class="text-xs font-black text-slate-500 uppercase tracking-widest mb-4">Upload Bukti Nilai (Scan Rapor/Piagam)</p>
-                @if(isset($docForm->berkas_pendukung_jalur[0]) && $docForm->berkas_pendukung_jalur[0])
-                    <div class="mt-2 p-4 bg-emerald-50 border border-emerald-200 rounded-xl flex items-center justify-between animate-in fade-in duration-300">
-                        <div class="flex items-center gap-3 overflow-hidden">
-                            @if(in_array(strtolower($docForm->berkas_pendukung_jalur[0]->getClientOriginalExtension()), ['jpg', 'jpeg', 'png', 'webp']))
-                                <div class="w-12 h-12 rounded-lg overflow-hidden border border-emerald-100 bg-white flex-shrink-0">
-                                    <img src="{{ $docForm->berkas_pendukung_jalur[0]->temporaryUrl() }}" class="w-full h-full object-cover">
+            <div class="mt-8 grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Rapor Upload -->
+                <div class="p-6 bg-white/50 border-2 border-dashed border-blue-200 rounded-2xl">
+                    <p class="text-xs font-black text-slate-500 uppercase tracking-widest mb-4">Upload Scan Rapor</p>
+                    @if(isset($berkas_rapor) && $berkas_rapor)
+                        <div class="mt-2 p-4 bg-emerald-50 border border-emerald-200 rounded-xl flex items-center justify-between animate-in fade-in duration-300">
+                            <div class="flex items-center gap-3 overflow-hidden">
+                                @if(in_array(strtolower($berkas_rapor->getClientOriginalExtension()), ['jpg', 'jpeg', 'png', 'webp']))
+                                    <div class="w-12 h-12 rounded-lg overflow-hidden border border-emerald-100 bg-white flex-shrink-0">
+                                        <img src="{{ $berkas_rapor->temporaryUrl() }}" class="w-full h-full object-cover">
+                                    </div>
+                                @else
+                                    <div class="w-12 h-12 rounded-lg bg-emerald-100 flex items-center justify-center text-emerald-600 flex-shrink-0">
+                                        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m2.25 0H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z"/></svg>
+                                    </div>
+                                @endif
+                                <div class="truncate">
+                                    <p class="text-xs font-black text-slate-800 truncate">{{ $berkas_rapor->getClientOriginalName() }}</p>
+                                    <p class="text-[9px] font-black text-emerald-600 uppercase tracking-wider">File Siap Disimpan</p>
                                 </div>
-                            @else
-                                <div class="w-12 h-12 rounded-lg bg-emerald-100 flex items-center justify-center text-emerald-600 flex-shrink-0">
-                                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m2.25 0H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z"/></svg>
-                                </div>
-                            @endif
-                            <div class="truncate">
-                                <p class="text-xs font-black text-slate-800 truncate">{{ $docForm->berkas_pendukung_jalur[0]->getClientOriginalName() }}</p>
-                                <p class="text-[9px] font-black text-emerald-600 uppercase tracking-wider">File Siap Disimpan</p>
                             </div>
+                            <button type="button" wire:click="removeFile('berkas_rapor')" class="px-3 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-600 rounded-lg text-[10px] font-black uppercase tracking-wider transition-colors flex-shrink-0">
+                                Hapus
+                            </button>
                         </div>
-                        <button type="button" wire:click="removeFile('berkas_pendukung_jalur')" class="px-3 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-600 rounded-lg text-[10px] font-black uppercase tracking-wider transition-colors flex-shrink-0">
-                            Hapus
-                        </button>
+                    @else
+                        <input type="file" wire:model="berkas_rapor" class="block w-full text-sm text-slate-500 file:mr-4 file:py-2.5 file:px-6 file:rounded-xl file:border-0 file:text-xs file:font-black file:bg-blue-100 file:text-blue-700 hover:file:bg-blue-600 hover:file:text-white transition-all cursor-pointer">
+                    @endif
+                    @error('berkas_rapor') <p class="mt-2 text-[10px] font-bold text-rose-500">{{ $message }}</p> @enderror
+                    <div wire:loading wire:target="berkas_rapor" class="mt-2 text-[10px] font-bold text-blue-500 flex items-center gap-1">
+                        <svg class="animate-spin w-3 h-3" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path></svg>
+                        Mengunggah...
                     </div>
-                @else
-                    <input type="file" wire:model="docForm.berkas_pendukung_jalur.0" class="block w-full text-sm text-slate-500 file:mr-4 file:py-2.5 file:px-6 file:rounded-xl file:border-0 file:text-xs file:font-black file:bg-blue-100 file:text-blue-700 hover:file:bg-blue-600 hover:file:text-white transition-all cursor-pointer">
-                @endif
+                </div>
+
+                <!-- TKA Upload -->
+                <div class="p-6 bg-white/50 border-2 border-dashed border-blue-200 rounded-2xl">
+                    <p class="text-xs font-black text-slate-500 uppercase tracking-widest mb-4">Upload Hasil TKA</p>
+                    @if(isset($berkas_tka) && $berkas_tka)
+                        <div class="mt-2 p-4 bg-emerald-50 border border-emerald-200 rounded-xl flex items-center justify-between animate-in fade-in duration-300">
+                            <div class="flex items-center gap-3 overflow-hidden">
+                                @if(in_array(strtolower($berkas_tka->getClientOriginalExtension()), ['jpg', 'jpeg', 'png', 'webp']))
+                                    <div class="w-12 h-12 rounded-lg overflow-hidden border border-emerald-100 bg-white flex-shrink-0">
+                                        <img src="{{ $berkas_tka->temporaryUrl() }}" class="w-full h-full object-cover">
+                                    </div>
+                                @else
+                                    <div class="w-12 h-12 rounded-lg bg-emerald-100 flex items-center justify-center text-emerald-600 flex-shrink-0">
+                                        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m2.25 0H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z"/></svg>
+                                    </div>
+                                @endif
+                                <div class="truncate">
+                                    <p class="text-xs font-black text-slate-800 truncate">{{ $berkas_tka->getClientOriginalName() }}</p>
+                                    <p class="text-[9px] font-black text-emerald-600 uppercase tracking-wider">File Siap Disimpan</p>
+                                </div>
+                            </div>
+                            <button type="button" wire:click="removeFile('berkas_tka')" class="px-3 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-600 rounded-lg text-[10px] font-black uppercase tracking-wider transition-colors flex-shrink-0">
+                                Hapus
+                            </button>
+                        </div>
+                    @else
+                        <input type="file" wire:model="berkas_tka" class="block w-full text-sm text-slate-500 file:mr-4 file:py-2.5 file:px-6 file:rounded-xl file:border-0 file:text-xs file:font-black file:bg-blue-100 file:text-blue-700 hover:file:bg-blue-600 hover:file:text-white transition-all cursor-pointer">
+                    @endif
+                    @error('berkas_tka') <p class="mt-2 text-[10px] font-bold text-rose-500">{{ $message }}</p> @enderror
+                    <div wire:loading wire:target="berkas_tka" class="mt-2 text-[10px] font-bold text-blue-500 flex items-center gap-1">
+                        <svg class="animate-spin w-3 h-3" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path></svg>
+                        Mengunggah...
+                    </div>
+                </div>
             </div>
         </div>
     </div>
