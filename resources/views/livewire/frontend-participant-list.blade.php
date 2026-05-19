@@ -387,14 +387,26 @@
                                         @endif
 
                                         @if(auth()->user()->hasAnyRole(['superadmin', 'admin_sekolah']) || (isset(auth()->user()->dashboard_permissions['berkas_siswa']) && auth()->user()->dashboard_permissions['berkas_siswa']))
-                                        <button 
-                                            type="button" 
-                                            wire:click="openStatusModal({{ $participant->id }})" 
-                                            class="p-2 bg-emerald-500 hover:bg-emerald-600 text-white rounded-lg shadow-sm transform hover:-translate-y-0.5 transition-all" 
-                                            title="Ubah Status" 
-                                        >
-                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V1M17.5 2.5l-10 10L15 15l10-10z"/></svg>
-                                        </button>
+                                            @if($participant->status_seleksi === 'draft')
+                                            {{-- Draft: arahkan ke wizard verifikasi & edit --}}
+                                            <a 
+                                                href="{{ route('pendaftaran.verifikasi', $participant) }}"
+                                                class="p-2 bg-emerald-500 hover:bg-emerald-600 text-white rounded-lg shadow-sm transform hover:-translate-y-0.5 transition-all inline-flex items-center"
+                                                title="Verifikasi & Edit Data"
+                                            >
+                                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                                            </a>
+                                            @else
+                                            {{-- Non-draft: tetap gunakan modal popup ubah status --}}
+                                            <button 
+                                                type="button" 
+                                                wire:click="openStatusModal({{ $participant->id }})" 
+                                                class="p-2 bg-emerald-500 hover:bg-emerald-600 text-white rounded-lg shadow-sm transform hover:-translate-y-0.5 transition-all" 
+                                                title="Ubah Status" 
+                                            >
+                                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V1M17.5 2.5l-10 10L15 15l10-10z"/></svg>
+                                            </button>
+                                            @endif
                                         @endif
 
                                         <a href="{{ route('pendaftaran.view', $participant) }}" class="p-2 bg-blue-500 hover:bg-blue-600 text-white rounded-lg shadow-sm transform hover:-translate-y-0.5 transition-all" title="Lihat Detail">

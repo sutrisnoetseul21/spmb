@@ -316,19 +316,15 @@ class MandiriRegistrationV3 extends Component
                 }
             }
 
-            // Validasi file WAJIB untuk Mandiri
-            $this->validate([
-                'berkas_rapor' => 'required|file|mimes:jpg,jpeg,png,pdf|max:20480',
-                'berkas_tka' => 'required|file|mimes:jpg,jpeg,png,pdf|max:20480',
-                'academicForm.achievements_data.*.file_piagam' => 'required|file|mimes:jpg,jpeg,png,pdf|max:20480',
-            ], [
-                'berkas_rapor.required' => 'Berkas Rapor wajib diunggah.',
-                'berkas_rapor.max' => 'Ukuran berkas Rapor maksimal 20MB.',
-                'berkas_tka.required' => 'Berkas TKA wajib diunggah.',
-                'berkas_tka.max' => 'Ukuran berkas TKA maksimal 20MB.',
-                'academicForm.achievements_data.*.file_piagam.required' => 'Piagam prestasi wajib diunggah jika Anda menambahkan data prestasi.',
-                'academicForm.achievements_data.*.file_piagam.max' => 'Ukuran berkas Piagam maksimal 20MB.',
-            ]);
+            // Validasi piagam jika ada prestasi (berkas_rapor/tka divalidasi di step 6)
+            if (!empty($this->academicForm->achievements_data)) {
+                $this->validate([
+                    'academicForm.achievements_data.*.file_piagam' => 'required|file|mimes:jpg,jpeg,png,pdf|max:20480',
+                ], [
+                    'academicForm.achievements_data.*.file_piagam.required' => 'Piagam prestasi wajib diunggah jika Anda menambahkan data prestasi.',
+                    'academicForm.achievements_data.*.file_piagam.max' => 'Ukuran berkas Piagam maksimal 20MB.',
+                ]);
+            }
 
         } elseif ($this->currentStep == 2) {
             $this->personalForm->validate();
@@ -336,6 +332,17 @@ class MandiriRegistrationV3 extends Component
             $this->addressForm->validate();
         } elseif ($this->currentStep == 4) {
             $this->parentForm->validate();
+        } elseif ($this->currentStep == 6) {
+            // Validasi berkas Rapor & TKA (wajib untuk semua jalur mandiri)
+            $this->validate([
+                'berkas_rapor' => 'required|file|mimes:jpg,jpeg,png,pdf|max:20480',
+                'berkas_tka'   => 'required|file|mimes:jpg,jpeg,png,pdf|max:20480',
+            ], [
+                'berkas_rapor.required' => 'Scan Rapor wajib diunggah.',
+                'berkas_rapor.max'      => 'Ukuran Rapor maksimal 20MB.',
+                'berkas_tka.required'   => 'Hasil TKA wajib diunggah.',
+                'berkas_tka.max'        => 'Ukuran TKA maksimal 20MB.',
+            ]);
         } elseif ($this->currentStep == 7) {
             $errors = [];
 
@@ -350,8 +357,9 @@ class MandiriRegistrationV3 extends Component
             if (!in_array('KK', $uploadedTypes)) $errors['KK'] = 'Kartu Keluarga wajib diunggah.';
             if (!in_array('Akta', $uploadedTypes)) $errors['Akta'] = 'Akta Kelahiran wajib diunggah.';
             if (!in_array('Ijazah', $uploadedTypes)) $errors['Ijazah'] = 'Ijazah / SKL wajib diunggah.';
-            if (!in_array('Rapor', $uploadedTypes)) $errors['Rapor'] = 'Scan Rapor wajib diunggah.';
-            if (!in_array('Hasil TKA', $uploadedTypes)) $errors['TKA'] = 'Hasil TKA wajib diunggah.';
+            // berkas_rapor & berkas_tka diupload via properti terpisah (bukan uploadedFiles)
+            if (!$this->berkas_rapor) $errors['Rapor'] = 'Scan Rapor wajib diunggah (upload di langkah Nilai).';
+            if (!$this->berkas_tka) $errors['TKA'] = 'Hasil TKA wajib diunggah (upload di langkah Nilai).';
             
             // KIP WAJIB jika punya KIP
             if ($this->docForm->punya_kip && !in_array('KIP', $uploadedTypes)) {
