@@ -85,9 +85,13 @@
                             </div>
                         </div>
                     </div>
+                    @php
+                        $noWa = get_setting('info_no_hp_pengaduan', '');
+                        $noWaClean = $noWa ? preg_replace('/[^0-9]/', '', $noWa) : '';
+                        $waLink = $noWaClean ? '<a href="https://wa.me/' . $noWaClean . '" target="_blank" rel="noopener noreferrer" class="text-emerald-600 underline underline-offset-2 hover:text-emerald-700 transition-colors not-italic font-black">' . $noWa . '</a>' : '';
+                    @endphp
                     <p class="text-[10px] font-bold text-slate-400 mt-2 ml-1 leading-relaxed italic">
-                        @php $noWa = get_setting('info_no_hp_pengaduan', ''); @endphp
-                        * Sekolah tidak ditemukan? Silakan hubungi <strong>Panitia SPMB</strong> untuk menambahkan data sekolah asal@if($noWa) atau hubungi <a href="https://wa.me/{{ preg_replace('/[^0-9]/', '', $noWa) }}" target="_blank" rel="noopener noreferrer" class="text-emerald-600 underline underline-offset-2 hover:text-emerald-700 transition-colors not-italic font-black">nomor WhatsApp Panitia</a>@endif.
+                        * Sekolah tidak ditemukan? Silakan hubungi <strong>Panitia SPMB</strong> untuk menambahkan data sekolah asal{!! $waLink ? ' atau hubungi ' . $waLink : '' !!}.
                     </p>
                 @endif
                 @error('regForm.school_of_origin_id') <p class="text-xs font-bold text-red-500 mt-1 ml-1">{{ $message }}</p> @enderror
