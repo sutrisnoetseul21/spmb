@@ -139,7 +139,7 @@
             ],
             'jarak_meter' => 'required|numeric|min:0',
             'school_of_origin_id' => 'required',
-            'bukti_jarak' => ($this->measurement_id ? 'nullable|' : 'required|') . 'file|mimes:jpg,jpeg,png,pdf|max:5120',
+            'bukti_jarak' => ($this->measurement_id ? 'nullable|' : 'required|') . 'file|mimes:jpg,jpeg,png,pdf|max:20480',
         ];
     }
 
@@ -155,7 +155,7 @@
         'jarak_meter.numeric' => 'Jarak harus berupa angka.',
         'bukti_jarak.required' => 'Bukti ukur jarak wajib diunggah.',
         'bukti_jarak.mimes' => 'Format file harus JPG, PNG, atau PDF.',
-        'bukti_jarak.max' => 'Ukuran file maksimal 5MB.',
+        'bukti_jarak.max' => 'Ukuran file maksimal 20MB.',
     ];
  
     public function canEdit(DistanceMeasurement $measurement): bool

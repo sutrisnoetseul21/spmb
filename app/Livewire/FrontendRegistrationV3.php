@@ -307,7 +307,7 @@ class FrontendRegistrationV3 extends Component
             if ($admissionPath?->dasar_seleksi === 'jarak' && $this->has_measured_distance === false) {
                 $this->validate([
                     'temp_jarak_meter' => 'required|numeric|min:1',
-                    'temp_bukti_jarak' => 'required|file|mimes:jpg,jpeg,png,pdf|max:5120'
+                    'temp_bukti_jarak' => 'required|file|mimes:jpg,jpeg,png,pdf|max:20480'
                 ], [
                     'temp_jarak_meter.required' => 'Jarak wajib diisi untuk pendaftaran ' . ($admissionPath?->nama ?? 'Jalur Jarak') . '.',
                     'temp_bukti_jarak.required' => 'Bukti pengukuran jarak wajib diunggah.'
@@ -315,22 +315,22 @@ class FrontendRegistrationV3 extends Component
             }
             // Validasi file (Opsional untuk Panitia)
             $this->validate([
-                'berkas_rapor' => 'nullable|file|mimes:jpg,jpeg,png,pdf|max:5120',
-                'berkas_tka' => 'nullable|file|mimes:jpg,jpeg,png,pdf|max:5120',
-                'academicForm.achievements_data.*.file_piagam' => 'nullable|file|mimes:jpg,jpeg,png,pdf|max:5120',
+                'berkas_rapor' => 'nullable|file|mimes:jpg,jpeg,png,pdf|max:20480',
+                'berkas_tka' => 'nullable|file|mimes:jpg,jpeg,png,pdf|max:20480',
+                'academicForm.achievements_data.*.file_piagam' => 'nullable|file|mimes:jpg,jpeg,png,pdf|max:20480',
             ], [
-                'berkas_rapor.max' => 'Ukuran berkas Rapor maksimal 5MB.',
-                'berkas_tka.max' => 'Ukuran berkas TKA maksimal 5MB.',
-                'academicForm.achievements_data.*.file_piagam.max' => 'Ukuran berkas Piagam maksimal 5MB.',
+                'berkas_rapor.max' => 'Ukuran berkas Rapor maksimal 20MB.',
+                'berkas_tka.max' => 'Ukuran berkas TKA maksimal 20MB.',
+                'academicForm.achievements_data.*.file_piagam.max' => 'Ukuran berkas Piagam maksimal 20MB.',
             ]);
         } elseif ($this->currentStep == 2) $this->personalForm->validate();
         elseif ($this->currentStep == 3) $this->addressForm->validate();
         elseif ($this->currentStep == 4) $this->parentForm->validate();
         elseif ($this->currentStep == 7) {
             $this->validate([
-                'uploadedFiles.*' => 'nullable|file|mimes:jpg,jpeg,png,pdf|max:5120',
+                'uploadedFiles.*' => 'nullable|file|mimes:jpg,jpeg,png,pdf|max:20480',
             ], [
-                'uploadedFiles.*.max' => 'Ukuran berkas maksimal 5MB.',
+                'uploadedFiles.*.max' => 'Ukuran berkas maksimal 20MB.',
                 'uploadedFiles.*.mimes' => 'Format berkas harus JPG, PNG, atau PDF.',
             ]);
 

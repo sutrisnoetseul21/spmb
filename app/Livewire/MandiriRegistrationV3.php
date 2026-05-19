@@ -318,16 +318,16 @@ class MandiriRegistrationV3 extends Component
 
             // Validasi file WAJIB untuk Mandiri
             $this->validate([
-                'berkas_rapor' => 'required|file|mimes:jpg,jpeg,png,pdf|max:5120',
-                'berkas_tka' => 'required|file|mimes:jpg,jpeg,png,pdf|max:5120',
-                'academicForm.achievements_data.*.file_piagam' => 'required|file|mimes:jpg,jpeg,png,pdf|max:5120',
+                'berkas_rapor' => 'required|file|mimes:jpg,jpeg,png,pdf|max:20480',
+                'berkas_tka' => 'required|file|mimes:jpg,jpeg,png,pdf|max:20480',
+                'academicForm.achievements_data.*.file_piagam' => 'required|file|mimes:jpg,jpeg,png,pdf|max:20480',
             ], [
                 'berkas_rapor.required' => 'Berkas Rapor wajib diunggah.',
-                'berkas_rapor.max' => 'Ukuran berkas Rapor maksimal 5MB.',
+                'berkas_rapor.max' => 'Ukuran berkas Rapor maksimal 20MB.',
                 'berkas_tka.required' => 'Berkas TKA wajib diunggah.',
-                'berkas_tka.max' => 'Ukuran berkas TKA maksimal 5MB.',
+                'berkas_tka.max' => 'Ukuran berkas TKA maksimal 20MB.',
                 'academicForm.achievements_data.*.file_piagam.required' => 'Piagam prestasi wajib diunggah jika Anda menambahkan data prestasi.',
-                'academicForm.achievements_data.*.file_piagam.max' => 'Ukuran berkas Piagam maksimal 5MB.',
+                'academicForm.achievements_data.*.file_piagam.max' => 'Ukuran berkas Piagam maksimal 20MB.',
             ]);
 
         } elseif ($this->currentStep == 2) {
