@@ -159,6 +159,10 @@
                                 <span class="text-blue-500">•</span>
                                 Prestasi yang diakui maksimal 3 tahun terakhir.
                             </li>
+                            <li class="text-[11px] font-bold text-slate-500 flex gap-2 text-left">
+                                <span class="text-blue-500">•</span>
+                                Kepemimpinan organisasi (Ketua Pratama/Pemimpin Regu Utama dalam Pramuka dengan jumlah poin 0,5 yang dibuktikan dengan Surat Keputusan Kepala Sekolah).
+                            </li>
                         </ul>
                     </div>
                 </div>
