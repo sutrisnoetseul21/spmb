@@ -145,7 +145,7 @@
             </div>
             
             <div class="px-10 py-6 bg-slate-50/50 border-t border-slate-100 flex items-center justify-between">
-                <button wire:click="$set('showSuccessModal', false)" class="text-[10px] font-black text-blue-600 uppercase tracking-widest hover:text-blue-700">Tutup</button>
+                <a href="{{ route('dashboard-panitia') }}" class="text-[10px] font-black text-blue-600 uppercase tracking-widest hover:text-blue-700">Tutup</a>
             </div>
         </div>
     </div>
