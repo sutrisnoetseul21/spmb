@@ -42,6 +42,7 @@
                 ['id' => 'seleksi', 'label' => 'Range dan Bobot', 'icon' => '⚙️'],
                 ['id' => 'sekolah_asal', 'label' => 'Sekolah Asal', 'icon' => '🏢'],
                 ['id' => 'pengumuman', 'label' => 'Pengumuman', 'icon' => '📢'],
+                ['id' => 'dashboard_siswa', 'label' => 'Dashboard Siswa', 'icon' => '👨‍🎓'],
                 ['id' => 'tab_baru', 'label' => 'Fitur Baru', 'icon' => '🚀'],
             ];
         @endphp
@@ -87,6 +88,8 @@
             @include('livewire.panitia.partials.tab-sekolah-asal')
         @elseif($activeTab === 'pengumuman')
             @include('livewire.panitia.partials.tab-pengumuman')
+        @elseif($activeTab === 'dashboard_siswa')
+            @include('livewire.panitia.partials.tab-dashboard-siswa')
         @elseif($activeTab === 'tab_baru')
             @include('livewire.panitia.partials.tab-fitur')
         @endif

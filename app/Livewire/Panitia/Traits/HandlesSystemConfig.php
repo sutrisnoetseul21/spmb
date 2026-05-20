@@ -17,6 +17,11 @@ trait HandlesSystemConfig
     public $enable_pengumuman = true;
     public $pendingCount = 0;
 
+    public $pendaftaran_mandiri_open_title = '';
+    public $pendaftaran_mandiri_open_desc = '';
+    public $pendaftaran_mandiri_closed_title = '';
+    public $pendaftaran_mandiri_closed_desc = '';
+
     public function updatedEnablePengumuman($value)
     {
         // If trying to turn ON the announcement
@@ -87,6 +92,11 @@ trait HandlesSystemConfig
         AppSetting::updateOrCreate(['key' => 'enable_ukur_jarak'], ['value' => $this->enable_ukur_jarak ? '1' : '0', 'type' => 'boolean']);
         AppSetting::updateOrCreate(['key' => 'enable_pengumuman'], ['value' => $this->enable_pengumuman ? '1' : '0', 'type' => 'boolean']);
 
+        AppSetting::updateOrCreate(['key' => 'pendaftaran_mandiri_open_title'], ['value' => $this->pendaftaran_mandiri_open_title, 'type' => 'string']);
+        AppSetting::updateOrCreate(['key' => 'pendaftaran_mandiri_open_desc'], ['value' => $this->pendaftaran_mandiri_open_desc, 'type' => 'string']);
+        AppSetting::updateOrCreate(['key' => 'pendaftaran_mandiri_closed_title'], ['value' => $this->pendaftaran_mandiri_closed_title, 'type' => 'string']);
+        AppSetting::updateOrCreate(['key' => 'pendaftaran_mandiri_closed_desc'], ['value' => $this->pendaftaran_mandiri_closed_desc, 'type' => 'string']);
+
         Cache::forget('app_setting_enable_peringkat');
         Cache::forget('app_setting_enable_pendaftaran_mandiri');
         Cache::forget('app_setting_enable_pendaftaran_panitia');
@@ -94,6 +104,10 @@ trait HandlesSystemConfig
         Cache::forget('app_setting_enable_pengumuman');
         Cache::forget('app_setting_file_sk_pengumuman');
         Cache::forget('app_setting_file_daftar_siswa');
+        Cache::forget('app_setting_pendaftaran_mandiri_open_title');
+        Cache::forget('app_setting_pendaftaran_mandiri_open_desc');
+        Cache::forget('app_setting_pendaftaran_mandiri_closed_title');
+        Cache::forget('app_setting_pendaftaran_mandiri_closed_desc');
         Cache::forget('settings'); 
         
         session()->flash('success', 'Pengaturan fitur & file pengumuman berhasil diperbarui!');

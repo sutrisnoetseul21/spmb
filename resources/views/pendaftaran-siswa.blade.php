@@ -34,12 +34,21 @@
         
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 sm:py-28 relative z-10">
             <div class="text-center">
-                <h1 class="text-4xl sm:text-5xl font-extrabold text-white tracking-tight mb-6">
-                    Pendaftaran Mandiri
-                </h1>
-                <p class="text-lg sm:text-xl text-blue-100 max-w-2xl mx-auto font-medium leading-relaxed">
-                    Lengkapi formulir pendaftaran secara bertahap. Pastikan seluruh data valid dan sesuai dengan berkas asli Anda.
-                </p>
+                @if(Auth::guard('student')->check())
+                    <h1 class="text-4xl sm:text-5xl font-extrabold text-white tracking-tight mb-6 animate-in slide-in-from-top duration-500">
+                        Status Pendaftaran
+                    </h1>
+                    <p class="text-lg sm:text-xl text-blue-100 max-w-2xl mx-auto font-medium leading-relaxed animate-in fade-in duration-700">
+                        Portal Pendaftaran Mandiri SPMB {{ get_setting('site_name', 'Sekolah') }}. Detail status pendaftaran Anda tertera pada kartu di bawah ini.
+                    </p>
+                @else
+                    <h1 class="text-4xl sm:text-5xl font-extrabold text-white tracking-tight mb-6">
+                        Pendaftaran Mandiri
+                    </h1>
+                    <p class="text-lg sm:text-xl text-blue-100 max-w-2xl mx-auto font-medium leading-relaxed">
+                        Lengkapi formulir pendaftaran secara bertahap. Pastikan seluruh data valid dan sesuai dengan berkas asli Anda.
+                    </p>
+                @endif
             </div>
         </div>
     </div>

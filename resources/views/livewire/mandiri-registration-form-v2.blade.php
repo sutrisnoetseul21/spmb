@@ -1,44 +1,34 @@
 <div x-data="{ activeTab: 'pendaftaran', showPreview: false, previewUrl: '', previewType: '' }" class="max-w-6xl mx-auto pt-0 pb-8 px-4">
     <!-- Quick Summary Header (Unified Single Box - Clean Version) -->
     @if($readonly && isset($student))
-    <div class="mb-10 bg-gradient-to-r from-[#0f5bd7] via-[#1497de] to-[#14b8a6] rounded-[2.5rem] p-8 shadow-2xl shadow-blue-200 animate-in fade-in slide-in-from-top-4 duration-700 relative overflow-hidden">
+    <div class="mb-10 bg-gradient-to-r from-[#0f5bd7] via-[#1497de] to-[#14b8a6] rounded-[2.5rem] py-12 px-8 shadow-2xl shadow-blue-200 animate-in fade-in slide-in-from-top-4 duration-700 relative overflow-hidden text-center">
         <!-- Abstract Decorations -->
         <div class="absolute top-0 right-0 -mr-16 -mt-16 w-64 h-64 bg-white/10 rounded-full blur-3xl"></div>
         <div class="absolute bottom-0 left-0 -ml-16 -mb-16 w-48 h-48 bg-black/10 rounded-full blur-2xl"></div>
 
-        <div class="relative z-10 flex flex-col md:flex-row md:items-end justify-between gap-8">
-            <div class="space-y-4">
-                <div class="flex items-center justify-between">
-                    <div class="inline-flex items-center gap-2 px-3 py-1 bg-white/20 text-white rounded-lg text-[9px] font-black uppercase tracking-widest border border-white/30 backdrop-blur-sm">
-                        <span class="w-1.5 h-1.5 bg-white rounded-full animate-pulse"></span>
-                        Mode View Data Peserta
-                    
-                </div>
-                <h1 class="text-4xl font-black text-white tracking-tight">{{ $student->nama_lengkap }}</h1>
-                
-                <div class="flex flex-wrap gap-3 pt-2">
-                    <!-- Value Only Badges -->
-                    <div class="px-5 py-3 bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl flex items-center justify-center">
-                        <span class="text-xs font-black text-white uppercase tracking-wider">{{ $student->no_pendaftaran ?? '-' }}</span>
-                    </div>
-                    <div class="px-5 py-3 bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl flex items-center justify-center">
-                        <span class="text-xs font-black text-white uppercase tracking-wider">{{ $student->admissionPath?->nama ?? '-' }}</span>
-                    </div>
-                </div>
+        <div class="relative z-10 max-w-2xl mx-auto space-y-5">
+            <!-- Badge: Mode View Data Peserta -->
+            <div class="inline-flex items-center justify-center gap-2 px-4 py-2 bg-white/20 backdrop-blur-md rounded-full text-white text-[11px] font-black uppercase tracking-widest border border-white/30">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z"/>
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                </svg>
+                Mode View Data Peserta
             </div>
-            
-            <div class="flex flex-col items-end gap-2">
-                <!-- Restored the "Bagus" Indigo Box -->
-                <div class="w-20 h-20 bg-indigo-600 rounded-[2rem] flex items-center justify-center text-white text-4xl font-black shadow-xl shadow-indigo-900/20 border-4 border-white/20">
-                    {{ substr($student->nama_lengkap, 0, 1) }}
-                </div>
-                <div class="text-right">
-                    <p class="text-[9px] font-black text-white/60 uppercase tracking-widest">Tgl Daftar</p>
-                    <p class="text-xs font-black text-white">
-                        {{ ($student->tanggal_mendaftar ?? $student->created_at)?->isoFormat('D MMMM YYYY') }}
-                    </p>
-                </div>
-            </div>
+
+            <!-- Student Name -->
+            <h1 class="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
+                {{ $student->nama_lengkap }}
+            </h1>
+
+            <!-- Student Meta Details -->
+            <p class="text-sm sm:text-base text-blue-100 font-medium leading-relaxed">
+                No. Pendaftaran: <strong class="text-white">{{ $student->no_pendaftaran ?? '-' }}</strong>
+                &nbsp;&middot;&nbsp; 
+                Jalur: <strong class="text-white">{{ $student->admissionPath?->nama ?? '-' }}</strong>
+                &nbsp;&middot;&nbsp;
+                Tgl Daftar: <strong class="text-white">{{ ($student->tanggal_mendaftar ?? $student->created_at)?->isoFormat('D MMMM YYYY') }}</strong>
+            </p>
         </div>
     </div>
     @endif

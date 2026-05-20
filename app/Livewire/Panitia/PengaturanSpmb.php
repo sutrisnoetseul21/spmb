@@ -120,6 +120,11 @@ class PengaturanSpmb extends Component
         $this->enable_pengumuman = AppSetting::where('key', 'enable_pengumuman')->first()?->value != '0';
         $this->current_file_sk = AppSetting::where('key', 'file_sk_pengumuman')->first()?->value;
         $this->current_file_daftar = AppSetting::where('key', 'file_daftar_siswa')->first()?->value;
+
+        $this->pendaftaran_mandiri_open_title = AppSetting::where('key', 'pendaftaran_mandiri_open_title')->first()?->value ?? '';
+        $this->pendaftaran_mandiri_open_desc = AppSetting::where('key', 'pendaftaran_mandiri_open_desc')->first()?->value ?? '';
+        $this->pendaftaran_mandiri_closed_title = AppSetting::where('key', 'pendaftaran_mandiri_closed_title')->first()?->value ?? '';
+        $this->pendaftaran_mandiri_closed_desc = AppSetting::where('key', 'pendaftaran_mandiri_closed_desc')->first()?->value ?? '';
     }
 
     public function setTab($tab)

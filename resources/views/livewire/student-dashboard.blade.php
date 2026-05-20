@@ -30,29 +30,60 @@
                         <!-- Info / CTA Section -->
                         <div class="mb-10">
                             @if(!$student)
-                                <div class="bg-gradient-to-br from-[#0077b6] to-[#00b4d8] rounded-[2.5rem] p-10 text-white relative overflow-hidden shadow-2xl shadow-blue-500/20">
-                                    <div class="absolute top-0 right-0 -mr-16 -mt-16 w-64 h-64 bg-white/10 rounded-full blur-3xl"></div>
-                                    <div class="absolute bottom-0 left-0 -ml-8 -mb-8 w-32 h-32 bg-blue-400/30 rounded-full blur-2xl"></div>
-                                    
-                                    <div class="relative z-10 flex flex-col md:flex-row items-center justify-between gap-8">
-                                        <div class="text-center md:text-left">
-                                            <h3 class="text-3xl font-black mb-3 leading-tight">Pendaftaran SPMB <br> {{ $currentSchool->nama_sekolah ?? '' }} {{ $activeYear->nama ?? '' }} Mandiri Telah Dibuka!</h3>
-                                            <p class="text-blue-50/90 font-bold text-sm leading-relaxed mb-4">
-                                                Ayo, jangan lewatkan kesempatan ini! Segera daftarkan diri Anda untuk menjadi bagian dari sekolah kami.
-                                            </p>
-                                            <div class="bg-white/10 backdrop-blur-sm px-4 py-2 rounded-xl inline-block border border-white/20">
-                                                <p class="text-[10px] font-black uppercase tracking-widest text-white/90 flex items-center gap-2">
-                                                    <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"></path></svg>
-                                                    Info Syarat & Prosedur: <a href="/informasi" class="underline hover:text-white transition-colors">Klik Di Sini</a>
+                                @if(get_setting('enable_pendaftaran_mandiri', true))
+                                    <!-- Pendaftaran Mandiri Buka -->
+                                    <div class="bg-gradient-to-br from-[#0077b6] to-[#00b4d8] rounded-[2.5rem] p-10 text-white relative overflow-hidden shadow-2xl shadow-blue-500/20 animate-in fade-in duration-500">
+                                        <div class="absolute top-0 right-0 -mr-16 -mt-16 w-64 h-64 bg-white/10 rounded-full blur-3xl"></div>
+                                        <div class="absolute bottom-0 left-0 -ml-8 -mb-8 w-32 h-32 bg-blue-400/30 rounded-full blur-2xl"></div>
+                                        
+                                        <div class="relative z-10 flex flex-col md:flex-row items-center justify-between gap-8">
+                                            <div class="text-center md:text-left">
+                                                <h3 class="text-3xl font-black mb-3 leading-tight">
+                                                    {{ get_setting('pendaftaran_mandiri_open_title') ?: ('Pendaftaran SPMB ' . ($currentSchool->nama_sekolah ?? '') . ' ' . ($activeYear->nama ?? '') . ' Mandiri Telah Dibuka!') }}
+                                                </h3>
+                                                <p class="text-blue-50/90 font-bold text-sm leading-relaxed mb-4">
+                                                    {{ get_setting('pendaftaran_mandiri_open_desc') ?: 'Ayo, jangan lewatkan kesempatan ini! Segera daftarkan diri Anda untuk menjadi bagian dari sekolah kami.' }}
                                                 </p>
+                                                <div class="bg-white/10 backdrop-blur-sm px-4 py-2 rounded-xl inline-block border border-white/20">
+                                                    <p class="text-[10px] font-black uppercase tracking-widest text-white/90 flex items-center gap-2">
+                                                        <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"></path></svg>
+                                                        Info Syarat & Prosedur: <a href="/informasi" class="underline hover:text-white transition-colors">Klik Di Sini</a>
+                                                    </p>
+                                                </div>
+                                            </div>
+                                            <a href="{{ route('pendaftaran-siswa') }}" class="group inline-flex items-center gap-4 px-8 py-5 bg-white text-[#0077b6] rounded-3xl font-black text-base uppercase tracking-widest hover:bg-blue-50 hover:shadow-xl transition-all whitespace-nowrap">
+                                                Daftar Sekarang
+                                                <svg class="w-6 h-6 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
+                                            </a>
+                                        </div>
+                                    </div>
+                                @else
+                                    <!-- Pendaftaran Mandiri Tutup -->
+                                    <div class="bg-gradient-to-br from-[#0077b6] to-[#00b4d8] rounded-[2.5rem] p-10 text-white relative overflow-hidden shadow-2xl shadow-blue-500/20 animate-in fade-in duration-500">
+                                        <div class="absolute top-0 right-0 -mr-16 -mt-16 w-64 h-64 bg-white/10 rounded-full blur-3xl"></div>
+                                        <div class="absolute bottom-0 left-0 -ml-8 -mb-8 w-32 h-32 bg-blue-400/30 rounded-full blur-2xl"></div>
+                                        
+                                        <div class="relative z-10 flex flex-col md:flex-row items-center justify-between gap-8">
+                                            <div class="text-center md:text-left">
+                                                <h3 class="text-3xl font-black mb-3 leading-tight">
+                                                    {{ get_setting('pendaftaran_mandiri_closed_title', 'Pendaftaran Mandiri Ditutup') }}
+                                                </h3>
+                                                <p class="text-blue-50/90 font-bold text-sm leading-relaxed mb-4 max-w-2xl">
+                                                    {{ get_setting('pendaftaran_mandiri_closed_desc', 'Mohon maaf, pendaftaran secara mandiri saat ini sedang dinonaktifkan. Pendaftaran hanya dilakukan oleh Panitia, silakan ke sekolah untuk melakukan pendaftaran.') }}
+                                                </p>
+                                                <div class="bg-white/10 backdrop-blur-sm px-4 py-2 rounded-xl inline-block border border-white/20">
+                                                    <p class="text-[10px] font-black uppercase tracking-widest text-white/90 flex items-center gap-2">
+                                                        <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"></path></svg>
+                                                        Hubungi Panitia: <a href="/informasi" class="underline hover:text-white transition-colors">Informasi Sekolah</a>
+                                                    </p>
+                                                </div>
+                                            </div>
+                                            <div class="inline-flex items-center gap-2 px-8 py-5 bg-white/10 backdrop-blur-md rounded-3xl text-white border border-white/25 whitespace-nowrap">
+                                                <span class="text-xs font-black uppercase tracking-widest">Tidak Aktif</span>
                                             </div>
                                         </div>
-                                        <a href="{{ route('pendaftaran-siswa') }}" class="group inline-flex items-center gap-4 px-8 py-5 bg-white text-[#0077b6] rounded-3xl font-black text-base uppercase tracking-widest hover:bg-blue-50 hover:shadow-xl transition-all whitespace-nowrap">
-                                            Daftar Sekarang
-                                            <svg class="w-6 h-6 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
-                                        </a>
                                     </div>
-                                </div>
+                                @endif
                             @else
                                 <div class="bg-gradient-to-br from-emerald-500 to-teal-600 rounded-[2.5rem] p-10 text-white relative overflow-hidden shadow-2xl shadow-emerald-500/20">
                                     <div class="absolute top-0 right-0 -mr-16 -mt-16 w-64 h-64 bg-white/10 rounded-full blur-3xl"></div>
@@ -141,27 +172,54 @@
                     @if($activeMenu === 'data')
                     <div class="p-8">
                         @if(!$student)
-                        <div class="bg-gradient-to-br from-[#0077b6] to-[#00b4d8] rounded-[2.5rem] p-10 text-white relative overflow-hidden shadow-2xl shadow-blue-500/20">
-                            <div class="absolute top-0 right-0 -mr-16 -mt-16 w-64 h-64 bg-white/10 rounded-full blur-3xl"></div>
-                            <div class="relative z-10 flex flex-col md:flex-row items-center justify-between gap-8">
-                                <div class="text-center md:text-left">
-                                    <h3 class="text-3xl font-black mb-3 leading-tight">Anda Belum Terdaftar</h3>
-                                    <p class="text-blue-50/90 font-bold text-sm leading-relaxed mb-4">
-                                        Silakan lakukan pendaftaran SPMB Mandiri {{ $currentSchool->nama_sekolah ?? '' }} <br> Tahun Pelajaran {{ $activeYear->nama ?? '' }} untuk melihat data Anda.
-                                    </p>
-                                    <div class="bg-white/10 backdrop-blur-sm px-4 py-2 rounded-xl inline-block border border-white/20">
-                                        <p class="text-[10px] font-black uppercase tracking-widest text-white/90 flex items-center gap-2">
-                                            <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"></path></svg>
-                                            Info Syarat & Prosedur: <a href="/informasi" class="underline hover:text-white transition-colors">Klik Di Sini</a>
-                                        </p>
+                            @if(get_setting('enable_pendaftaran_mandiri', true))
+                                <div class="bg-gradient-to-br from-[#0077b6] to-[#00b4d8] rounded-[2.5rem] p-10 text-white relative overflow-hidden shadow-2xl shadow-blue-500/20">
+                                    <div class="absolute top-0 right-0 -mr-16 -mt-16 w-64 h-64 bg-white/10 rounded-full blur-3xl"></div>
+                                    <div class="relative z-10 flex flex-col md:flex-row items-center justify-between gap-8">
+                                        <div class="text-center md:text-left">
+                                            <h3 class="text-3xl font-black mb-3 leading-tight">Anda Belum Terdaftar</h3>
+                                            <p class="text-blue-50/90 font-bold text-sm leading-relaxed mb-4">
+                                                Silakan lakukan pendaftaran SPMB Mandiri {{ $currentSchool->nama_sekolah ?? '' }} <br> Tahun Pelajaran {{ $activeYear->nama ?? '' }} untuk melihat data Anda.
+                                            </p>
+                                            <div class="bg-white/10 backdrop-blur-sm px-4 py-2 rounded-xl inline-block border border-white/20">
+                                                <p class="text-[10px] font-black uppercase tracking-widest text-white/90 flex items-center gap-2">
+                                                    <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"></path></svg>
+                                                    Info Syarat & Prosedur: <a href="/informasi" class="underline hover:text-white transition-colors">Klik Di Sini</a>
+                                                </p>
+                                            </div>
+                                        </div>
+                                        <a href="{{ route('pendaftaran-siswa') }}" class="group inline-flex items-center gap-4 px-8 py-5 bg-white text-[#0077b6] rounded-3xl font-black text-base uppercase tracking-widest hover:bg-blue-50 hover:shadow-xl transition-all whitespace-nowrap">
+                                            Daftar Sekarang
+                                            <svg class="w-6 h-6 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
+                                        </a>
                                     </div>
                                 </div>
-                                <a href="{{ route('pendaftaran-siswa') }}" class="group inline-flex items-center gap-4 px-8 py-5 bg-white text-[#0077b6] rounded-3xl font-black text-base uppercase tracking-widest hover:bg-blue-50 hover:shadow-xl transition-all whitespace-nowrap">
-                                    Daftar Sekarang
-                                    <svg class="w-6 h-6 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
-                                </a>
-                            </div>
-                        </div>
+                            @else
+                                <div class="bg-gradient-to-br from-[#0077b6] to-[#00b4d8] rounded-[2.5rem] p-10 text-white relative overflow-hidden shadow-2xl shadow-blue-500/20 animate-in fade-in duration-500">
+                                    <div class="absolute top-0 right-0 -mr-16 -mt-16 w-64 h-64 bg-white/10 rounded-full blur-3xl"></div>
+                                    <div class="absolute bottom-0 left-0 -ml-8 -mb-8 w-32 h-32 bg-blue-400/30 rounded-full blur-2xl"></div>
+                                    
+                                    <div class="relative z-10 flex flex-col md:flex-row items-center justify-between gap-8">
+                                        <div class="text-center md:text-left">
+                                            <h3 class="text-3xl font-black mb-3 leading-tight">
+                                                {{ get_setting('pendaftaran_mandiri_closed_title', 'Pendaftaran Mandiri Ditutup') }}
+                                            </h3>
+                                            <p class="text-blue-50/90 font-bold text-sm leading-relaxed mb-4 max-w-2xl">
+                                                {{ get_setting('pendaftaran_mandiri_closed_desc', 'Mohon maaf, pendaftaran secara mandiri saat ini sedang dinonaktifkan. Pendaftaran hanya dilakukan oleh Panitia, silakan ke sekolah untuk melakukan pendaftaran.') }}
+                                            </p>
+                                            <div class="bg-white/10 backdrop-blur-sm px-4 py-2 rounded-xl inline-block border border-white/20">
+                                                <p class="text-[10px] font-black uppercase tracking-widest text-white/90 flex items-center gap-2">
+                                                    <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"></path></svg>
+                                                    Hubungi Panitia: <a href="/informasi" class="underline hover:text-white transition-colors">Informasi Sekolah</a>
+                                                </p>
+                                            </div>
+                                        </div>
+                                        <div class="inline-flex items-center gap-2 px-8 py-5 bg-white/10 backdrop-blur-md rounded-3xl text-white border border-white/25 whitespace-nowrap">
+                                            <span class="text-xs font-black uppercase tracking-widest">Tidak Aktif</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            @endif
                         @else
                         <div class="mt-4">
                             @livewire('mandiri-registration-form-v2', ['student' => $student, 'readonly' => true])
@@ -175,27 +233,54 @@
                         <h2 class="text-xl font-black text-slate-900 mb-8">Status Verifikasi</h2>
                         
                         @if(!$student)
-                            <div class="bg-gradient-to-br from-[#0077b6] to-[#00b4d8] rounded-[2.5rem] p-10 text-white relative overflow-hidden shadow-2xl shadow-blue-500/20">
-                                <div class="absolute top-0 right-0 -mr-16 -mt-16 w-64 h-64 bg-white/10 rounded-full blur-3xl"></div>
-                                <div class="relative z-10 flex flex-col md:flex-row items-center justify-between gap-8">
-                                    <div class="text-center md:text-left">
-                                        <h3 class="text-3xl font-black mb-3 leading-tight">Anda Belum Terdaftar</h3>
-                                        <p class="text-blue-50/90 font-bold text-sm leading-relaxed mb-4">
-                                            Silakan lakukan pendaftaran SPMB Mandiri {{ $currentSchool->nama_sekolah ?? '' }} <br> Tahun Pelajaran {{ $activeYear->nama ?? '' }} untuk memantau status Anda.
-                                        </p>
-                                        <div class="bg-white/10 backdrop-blur-sm px-4 py-2 rounded-xl inline-block border border-white/20">
-                                            <p class="text-[10px] font-black uppercase tracking-widest text-white/90 flex items-center gap-2">
-                                                <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"></path></svg>
-                                                Info Syarat & Prosedur: <a href="/informasi" class="underline hover:text-white transition-colors">Klik Di Sini</a>
+                            @if(get_setting('enable_pendaftaran_mandiri', true))
+                                <div class="bg-gradient-to-br from-[#0077b6] to-[#00b4d8] rounded-[2.5rem] p-10 text-white relative overflow-hidden shadow-2xl shadow-blue-500/20">
+                                    <div class="absolute top-0 right-0 -mr-16 -mt-16 w-64 h-64 bg-white/10 rounded-full blur-3xl"></div>
+                                    <div class="relative z-10 flex flex-col md:flex-row items-center justify-between gap-8">
+                                        <div class="text-center md:text-left">
+                                            <h3 class="text-3xl font-black mb-3 leading-tight">Anda Belum Terdaftar</h3>
+                                            <p class="text-blue-50/90 font-bold text-sm leading-relaxed mb-4">
+                                                Silakan lakukan pendaftaran SPMB Mandiri {{ $currentSchool->nama_sekolah ?? '' }} <br> Tahun Pelajaran {{ $activeYear->nama ?? '' }} untuk memantau status Anda.
                                             </p>
+                                            <div class="bg-white/10 backdrop-blur-sm px-4 py-2 rounded-xl inline-block border border-white/20">
+                                                <p class="text-[10px] font-black uppercase tracking-widest text-white/90 flex items-center gap-2">
+                                                    <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"></path></svg>
+                                                    Info Syarat & Prosedur: <a href="/informasi" class="underline hover:text-white transition-colors">Klik Di Sini</a>
+                                                </p>
+                                            </div>
+                                        </div>
+                                        <a href="{{ route('pendaftaran-siswa') }}" class="group inline-flex items-center gap-4 px-8 py-5 bg-white text-[#0077b6] rounded-3xl font-black text-base uppercase tracking-widest hover:bg-blue-50 hover:shadow-xl transition-all whitespace-nowrap">
+                                            Daftar Sekarang
+                                            <svg class="w-6 h-6 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
+                                        </a>
+                                    </div>
+                                </div>
+                            @else
+                                <div class="bg-gradient-to-br from-[#0077b6] to-[#00b4d8] rounded-[2.5rem] p-10 text-white relative overflow-hidden shadow-2xl shadow-blue-500/20 animate-in fade-in duration-500">
+                                    <div class="absolute top-0 right-0 -mr-16 -mt-16 w-64 h-64 bg-white/10 rounded-full blur-3xl"></div>
+                                    <div class="absolute bottom-0 left-0 -ml-8 -mb-8 w-32 h-32 bg-blue-400/30 rounded-full blur-2xl"></div>
+                                    
+                                    <div class="relative z-10 flex flex-col md:flex-row items-center justify-between gap-8">
+                                        <div class="text-center md:text-left">
+                                            <h3 class="text-3xl font-black mb-3 leading-tight">
+                                                {{ get_setting('pendaftaran_mandiri_closed_title', 'Pendaftaran Mandiri Ditutup') }}
+                                            </h3>
+                                            <p class="text-blue-50/90 font-bold text-sm leading-relaxed mb-4 max-w-2xl">
+                                                {{ get_setting('pendaftaran_mandiri_closed_desc', 'Mohon maaf, pendaftaran secara mandiri saat ini sedang dinonaktifkan. Pendaftaran hanya dilakukan oleh Panitia, silakan ke sekolah untuk melakukan pendaftaran.') }}
+                                            </p>
+                                            <div class="bg-white/10 backdrop-blur-sm px-4 py-2 rounded-xl inline-block border border-white/20">
+                                                <p class="text-[10px] font-black uppercase tracking-widest text-white/90 flex items-center gap-2">
+                                                    <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"></path></svg>
+                                                    Hubungi Panitia: <a href="/informasi" class="underline hover:text-white transition-colors">Informasi Sekolah</a>
+                                                </p>
+                                            </div>
+                                        </div>
+                                        <div class="inline-flex items-center gap-2 px-8 py-5 bg-white/10 backdrop-blur-md rounded-3xl text-white border border-white/25 whitespace-nowrap">
+                                            <span class="text-xs font-black uppercase tracking-widest">Tidak Aktif</span>
                                         </div>
                                     </div>
-                                    <a href="{{ route('pendaftaran-siswa') }}" class="group inline-flex items-center gap-4 px-8 py-5 bg-white text-[#0077b6] rounded-3xl font-black text-base uppercase tracking-widest hover:bg-blue-50 hover:shadow-xl transition-all whitespace-nowrap">
-                                        Daftar Sekarang
-                                        <svg class="w-6 h-6 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
-                                    </a>
                                 </div>
-                            </div>
+                            @endif
                         @elseif($student->status_seleksi === 'draft')
                             <div class="flex items-center gap-4 p-6 bg-amber-50 rounded-2xl border border-amber-200">
                                 <div class="w-12 h-12 bg-white rounded-xl flex items-center justify-center text-amber-600 border border-amber-200">

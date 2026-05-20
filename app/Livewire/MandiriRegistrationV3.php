@@ -49,6 +49,7 @@ class MandiriRegistrationV3 extends Component
     public bool $isAlreadyRegistered = false;
     public string $existingStatus = '';
     public bool $isMandiriDisabled = false;
+    public $student = null;
 
     // System Settings
     public $isAutoNumbering = false;
@@ -79,8 +80,9 @@ class MandiriRegistrationV3 extends Component
 
         // Cek jika sudah terdaftar/login sebagai siswa
         if (Auth::guard('student')->check()) {
+            $this->student = Auth::guard('student')->user();
             $this->isAlreadyRegistered = true;
-            $this->existingStatus = Auth::guard('student')->user()->status_seleksi;
+            $this->existingStatus = $this->student->status_seleksi;
             return;
         }
 
