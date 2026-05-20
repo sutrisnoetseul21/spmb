@@ -194,6 +194,10 @@
     $value = fn ($item) => filled($item) ? $item : '..............................';
     $school = $student->schoolInfo;
     
+    // Ambil pas foto siswa jika ada
+    $pasFotoDoc = $student->documents->firstWhere('jenis_dokumen', 'Pas Foto');
+    $pasFotoUrl = $pasFotoDoc ? asset('storage/' . $pasFotoDoc->file_path) : null;
+    
     $bulanIndo = [
         1 => 'Januari', 2 => 'Februari', 3 => 'Maret', 4 => 'April',
         5 => 'Mei', 6 => 'Juni', 7 => 'Juli', 8 => 'Agustus',
@@ -287,46 +291,50 @@
 
     <!-- B. DATA CALON MURID BARU -->
     <div class="section-header">B. DATA CALON MURID BARU</div>
-    <table class="info-table">
+    {{-- Wrapper flex: tabel data kiri + kotak foto kanan --}}
+    <div style="display: flex; align-items: flex-start; gap: 10px; width: 100%;">
+        {{-- Kiri: tabel data siswa --}}
+        <div style="flex: 1; min-width: 0;">
+        <table class="info-table" style="width: 100%;">
         <tr>
             <td class="label-cell">1. Nama Lengkap</td>
             <td class="colon-cell">:</td>
-            <td colspan="4" style="font-weight: bold;">{{ strtoupper($student->nama_lengkap) }}</td>
+            <td style="font-weight: bold;">{{ strtoupper($student->nama_lengkap) }}</td>
         </tr>
         <tr>
             <td class="label-cell">2. NISN</td>
             <td class="colon-cell">:</td>
-            <td colspan="4">{{ $student->nisn }}</td>
+            <td>{{ $student->nisn }}</td>
         </tr>
         <tr>
             <td class="label-cell">3. NIK</td>
             <td class="colon-cell">:</td>
-            <td colspan="4">{{ $student->nik }}</td>
+            <td>{{ $student->nik }}</td>
         </tr>
         <tr>
             <td class="label-cell">4. Tempat, Tgl Lahir</td>
             <td class="colon-cell">:</td>
-            <td colspan="4">{{ $student->tempat_lahir }}, {{ $student->tanggal_lahir ? $student->tanggal_lahir->format('d-m-Y') : '-' }}</td>
+            <td>{{ $student->tempat_lahir }}, {{ $student->tanggal_lahir ? $student->tanggal_lahir->format('d-m-Y') : '-' }}</td>
         </tr>
         <tr>
             <td class="label-cell">5. Jenis Kelamin</td>
             <td class="colon-cell">:</td>
-            <td colspan="4">{{ $student->jenis_kelamin == 'L' ? 'Laki-laki' : 'Perempuan' }}</td>
+            <td>{{ $student->jenis_kelamin == 'L' ? 'Laki-laki' : 'Perempuan' }}</td>
         </tr>
         <tr>
             <td class="label-cell">6. Agama</td>
             <td class="colon-cell">:</td>
-            <td colspan="4">{{ $student->agama ?? '-' }}</td>
+            <td>{{ $student->agama ?? '-' }}</td>
         </tr>
         <tr>
             <td class="label-cell">7. Jumlah Saudara</td>
             <td class="colon-cell">:</td>
-            <td colspan="4">Anak ke {{ $student->anak_ke ?? '...' }} dari {{ $student->jumlah_saudara_kandung ?? '...' }} Saudara</td>
+            <td>Anak ke {{ $student->anak_ke ?? '...' }} dari {{ $student->jumlah_saudara_kandung ?? '...' }} Saudara</td>
         </tr>
         <tr>
             <td class="label-cell">8. Alamat Rumah</td>
             <td class="colon-cell">:</td>
-            <td colspan="4">
+            <td>
                 {{ $student->alamat_jalan }}, RT {{ $student->rt }}/RW {{ $student->rw }}, 
                 Desa {{ $student->desa_kelurahan }}, Kec. {{ $student->kecamatan }}, 
                 {{ $student->kabupaten_kota }}, {{ $student->kodepos }}
@@ -335,7 +343,7 @@
         <tr>
             <td class="label-cell">9. Tinggi Badan</td>
             <td class="colon-cell">:</td>
-            <td colspan="4">
+            <td>
                 {{ $student->tinggi_badan ?? '...' }} cm &nbsp;&nbsp;&nbsp;
                 Berat: {{ $student->berat_badan ?? '...' }} kg &nbsp;&nbsp;&nbsp;
                 Lingkar Kepala: {{ $student->lingkar_kepala ?? '...' }} cm
@@ -344,7 +352,7 @@
         <tr>
             <td class="label-cell">10. KONTAK PERSON</td>
             <td class="colon-cell">:</td>
-            <td colspan="4">
+            <td>
                 @if(filled($student->no_hp))
                     {{ $student->no_hp }} (Siswa)
                 @endif
@@ -355,6 +363,21 @@
             </td>
         </tr>
     </table>
+        </div>
+        {{-- Kanan: kotak pas foto 3x4 cm (fixed, tidak berubah meski file besar) --}}
+        <div style="flex-shrink: 0; width: 3cm; display: flex; flex-direction: column; align-items: center; padding-top: 4px;">
+            <div style="width: 3cm; height: 4cm; border: 1px solid #000; overflow: hidden; display: flex; align-items: center; justify-content: center; box-sizing: border-box; background: #fff;">
+                @if($pasFotoUrl)
+                    <img src="{{ $pasFotoUrl }}" style="width: 3cm; height: 4cm; object-fit: cover; display: block;" alt="Pas Foto">
+                @else
+                    <div style="text-align: center; font-size: 7pt; color: #555; line-height: 1.3; padding: 4px;">
+                        <div style="font-weight: bold; margin-bottom: 2px;">PAS FOTO</div>
+                        <div>3 x 4</div>
+                    </div>
+                @endif
+            </div>
+        </div>
+    </div>
 
     <!-- NILAI -->
     <div class="section-header">DATA NILAI DAN PRESTASI</div>
@@ -441,7 +464,7 @@
     @include('print.partials.ttd-ortu-anak', ['student' => $student])
 
     <!-- PAGE 2: BUKTI PENDAFTARAN -->
-    @include('print.partials.bukti-pendaftaran', ['student' => $student, 'school' => $school])
+    @include('print.partials.bukti-pendaftaran', ['student' => $student, 'school' => $school, 'pasFotoUrl' => $pasFotoUrl])
 </div>
 
 <script>

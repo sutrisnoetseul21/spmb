@@ -11,6 +11,7 @@
     $tgl = $student->tanggal_mendaftar ?: now();
     $tanggalFormatted = $tgl->day . ' ' . $bulanIndo[$tgl->month] . ' ' . $tgl->year;
     $showFoto = $showFoto ?? false;
+    $pasFotoUrl = $pasFotoUrl ?? null;
 @endphp
 
 <div style="margin-top: 10px; font-family: Arial, sans-serif; font-size: 11pt;">
@@ -32,9 +33,15 @@
             
             <!-- Column 2: Centered 3x4 Photo Box -->
             <td style="width: 24%; border: none !important; padding: 0; text-align: center; vertical-align: middle;">
-                <div style="width: 3cm; height: 4cm; border: 1px dashed #000; margin: 0 auto; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; background: #fff; font-size: 8pt; color: #555; line-height: 1.2; box-sizing: border-box;">
-                    <div style="font-weight: bold; margin-bottom: 2px;">PAS FOTO</div>
-                    <div>3 x 4</div>
+                <div style="width: 3cm; height: 4cm; border: 1px solid #000; overflow: hidden; margin: 0 auto; display: flex; align-items: center; justify-content: center; box-sizing: border-box; background: #fff;">
+                    @if($pasFotoUrl)
+                        <img src="{{ $pasFotoUrl }}" style="width: 3cm; height: 4cm; object-fit: cover; display: block;" alt="Pas Foto">
+                    @else
+                        <div style="text-align: center; font-size: 7pt; color: #555; line-height: 1.3; padding: 4px;">
+                            <div style="font-weight: bold; margin-bottom: 2px;">PAS FOTO</div>
+                            <div>3 x 4</div>
+                        </div>
+                    @endif
                 </div>
             </td>
 
