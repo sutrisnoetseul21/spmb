@@ -12,12 +12,7 @@
                     <div class="inline-flex items-center gap-2 px-3 py-1 bg-white/20 text-white rounded-lg text-[9px] font-black uppercase tracking-widest border border-white/30 backdrop-blur-sm">
                         <span class="w-1.5 h-1.5 bg-white rounded-full animate-pulse"></span>
                         Mode View Data Peserta
-                    </div>
-                    @if($readonly && $student && $student->status_seleksi === 'draft' && get_setting('enable_pendaftaran_mandiri', true))
-                        <a href="{{ route('pendaftaran-siswa.edit', $student->id) }}" class="px-4 py-2 bg-white/20 hover:bg-white text-white hover:text-blue-600 rounded-xl text-[10px] font-black uppercase tracking-widest border border-white/30 transition-all backdrop-blur-sm">
-                            Edit Data
-                        </a>
-                    @endif
+                    
                 </div>
                 <h1 class="text-4xl font-black text-white tracking-tight">{{ $student->nama_lengkap }}</h1>
                 
