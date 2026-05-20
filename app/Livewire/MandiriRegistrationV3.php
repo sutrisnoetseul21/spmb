@@ -134,6 +134,7 @@ class MandiriRegistrationV3 extends Component
             ['jenis_dokumen' => 'KK', 'file_path' => null],
             ['jenis_dokumen' => 'Akta', 'file_path' => null],
             ['jenis_dokumen' => 'Ijazah', 'file_path' => null],
+            ['jenis_dokumen' => 'Pas Foto', 'file_path' => null],
         ];
 
         // Inisialisasi array file upload sejumlah dokumen awal

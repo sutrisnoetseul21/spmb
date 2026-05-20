@@ -154,6 +154,7 @@ class FrontendRegistrationV3 extends Component
             ['jenis_dokumen' => 'KK', 'file_path' => null],
             ['jenis_dokumen' => 'Akta', 'file_path' => null],
             ['jenis_dokumen' => 'Ijazah', 'file_path' => null],
+            ['jenis_dokumen' => 'Pas Foto', 'file_path' => null],
         ];
 
         // Inisialisasi array file upload sejumlah dokumen awal
@@ -328,10 +329,10 @@ class FrontendRegistrationV3 extends Component
         elseif ($this->currentStep == 4) $this->parentForm->validate();
         elseif ($this->currentStep == 7) {
             $this->validate([
-                'uploadedFiles.*' => 'nullable|file|mimes:jpg,jpeg,png,pdf|max:20480',
+                'uploadedFiles.*' => 'nullable|file|mimes:jpg,jpeg,png,webp,pdf|max:20480',
             ], [
                 'uploadedFiles.*.max' => 'Ukuran berkas maksimal 20MB.',
-                'uploadedFiles.*.mimes' => 'Format berkas harus JPG, PNG, atau PDF.',
+                'uploadedFiles.*.mimes' => 'Format berkas harus JPG, PNG, WEBP, atau PDF.',
             ]);
 
             $errors = [];

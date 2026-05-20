@@ -29,13 +29,18 @@
                                             'Akta' => 'Akta Kelahiran',
                                             'Ijazah' => 'Ijazah / SKL',
                                             'KIP' => 'Kartu PIP/KIP',
+                                            'Pas Foto' => 'Pas Foto 3x4',
                                             default => $doc['jenis_dokumen']
                                         };
                                         $isWajib = in_array($doc['jenis_dokumen'], ['KK', 'Akta', 'Ijazah']);
+                                        $isImageOnly = $doc['jenis_dokumen'] === 'Pas Foto';
                                     @endphp
                                     {{ $label }}
                                     @if($isWajib)
                                         <span class="text-rose-500 ml-0.5">*</span>
+                                    @elseif($isImageOnly)
+                                        <span class="ml-1.5 px-1.5 py-0.5 bg-slate-100 text-slate-400 text-[9px] font-black rounded uppercase tracking-wider">Opsional</span>
+                                        <div class="mt-1 text-[9px] font-bold text-amber-600">📷 Format: JPG/PNG saja</div>
                                     @endif
                                 </div>
                             </div>
@@ -63,7 +68,7 @@
                                     <input type="file" 
                                         wire:model="uploadedFiles.{{ $index }}" 
                                         id="upload_doc_{{ $index }}"
-                                        accept=".jpg,.jpeg,.png,.pdf"
+                                        accept="{{ $isImageOnly ? '.jpg,.jpeg,.png,.webp' : '.jpg,.jpeg,.png,.pdf' }}"
                                         class="w-full text-xs text-slate-500 file:mr-4 file:py-2.5 file:px-6 file:rounded-xl file:border-0 file:text-[10px] file:font-black file:bg-blue-100 file:text-blue-700 hover:file:bg-blue-600 hover:file:text-white transition-all cursor-pointer">
                                 @endif
                                 <div wire:loading wire:target="uploadedFiles.{{ $index }}" class="mt-1 text-[10px] font-bold text-blue-500 flex items-center gap-1">
@@ -72,7 +77,7 @@
                                 </div>
                             </div>
                             
-                            @if(!in_array($doc['jenis_dokumen'], ['KK', 'Akta', 'Ijazah', 'KIP', 'Rapor', 'Hasil TKA']))
+                            @if(!in_array($doc['jenis_dokumen'], ['KK', 'Akta', 'Ijazah', 'KIP', 'Rapor', 'Hasil TKA', 'Pas Foto']))
                                 <button type="button" wire:click="removeDocument({{ $index }})" class="sm:static absolute top-4 right-4 text-rose-400 hover:text-rose-600 p-2 rounded-xl transition-colors">
                                     <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path d="M6 18L18 6M6 6l12 12"/></svg>
                                 </button>

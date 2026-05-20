@@ -259,7 +259,7 @@ class FrontendVerificationV3 extends Component
         $docs = $s->documents->whereNotIn('jenis_dokumen', [
             'Rapor','Hasil TKA','Bukti Jarak (Surat Domisili/KK)',
         ])->filter(fn($d) => !str_starts_with($d->jenis_dokumen, 'Piagam'))->values();
-        $required = ['KK','Akta','Ijazah'];
+        $required = ['KK','Akta','Ijazah','Pas Foto'];
         $existing = $docs->pluck('jenis_dokumen')->toArray();
         $docList = [];
         foreach ($required as $r) {

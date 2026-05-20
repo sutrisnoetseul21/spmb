@@ -43,6 +43,7 @@ class ManageStudentFiles extends Component
             'Rapor' => 'Rapor',
             'Hasil TKA' => 'Hasil TKA (Tes Kemampuan Akademik)',
             'KIP' => 'Kartu PIP/KIP',
+            'Pas Foto' => 'Pas Foto 3x4',
         ];
 
         // Tambah Piagam Prestasi dinamis (hanya jika ada data prestasi anak)
