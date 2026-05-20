@@ -58,7 +58,7 @@ class AnnouncementPrintController extends Controller
             // All processed students (Accepted + Rejected) for the list
             $listStudents = (clone $studentsQuery)
                 ->whereIn('status_seleksi', ['accepted', 'rejected'])
-                ->orderByRaw("FIELD(status_seleksi, 'accepted', 'rejected')")
+                ->orderByRaw("CASE WHEN status_seleksi = 'accepted' THEN 1 WHEN status_seleksi = 'rejected' THEN 2 ELSE 3 END")
                 ->get()
                 ->map(function (Student $student, int $index) {
                     return [
