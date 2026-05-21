@@ -82,4 +82,16 @@ trait HandlesAdmissionPaths
         $path->delete();
         session()->flash('success', 'Jalur pendaftaran berhasil dihapus.');
     }
+
+    public function togglePathStatus(int $id): void
+    {
+        $path = AdmissionPath::find($id);
+        if (!$path) return;
+
+        $newStatus = !$path->status;
+        $path->update(['status' => $newStatus]);
+
+        $label = $newStatus ? 'diaktifkan' : 'dinonaktifkan';
+        session()->flash('success', "Jalur '{$path->nama}' berhasil {$label}.");
+    }
 }

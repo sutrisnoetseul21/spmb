@@ -75,10 +75,22 @@
                             <span class="text-[9px] font-bold text-slate-400 uppercase ml-1">Siswa</span>
                         </td>
                         <td class="px-6 py-4">
-                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[9px] font-black uppercase {{ $path->status ? 'bg-emerald-50 text-emerald-600' : 'bg-red-50 text-red-600' }}">
-                                <span class="w-1.5 h-1.5 rounded-full {{ $path->status ? 'bg-emerald-500' : 'bg-red-500' }}"></span>
+                            <button
+                                wire:click="togglePathStatus({{ $path->id }})"
+                                wire:loading.attr="disabled"
+                                wire:target="togglePathStatus({{ $path->id }})"
+                                title="{{ $path->status ? 'Klik untuk menonaktifkan jalur ini' : 'Klik untuk mengaktifkan jalur ini' }}"
+                                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[9px] font-black uppercase transition-all active:scale-95 cursor-pointer select-none
+                                    {{ $path->status
+                                        ? 'bg-emerald-50 text-emerald-600 hover:bg-emerald-100 border border-emerald-200'
+                                        : 'bg-red-50 text-red-500 hover:bg-red-100 border border-red-200' }}"
+                            >
+                                <span class="w-1.5 h-1.5 rounded-full {{ $path->status ? 'bg-emerald-500 animate-pulse' : 'bg-red-400' }}"></span>
                                 {{ $path->status ? 'Aktif' : 'Nonaktif' }}
-                            </span>
+                                <svg class="w-3 h-3 opacity-50" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 15L12 18.75 15.75 15m-7.5-6L12 5.25 15.75 9"/>
+                                </svg>
+                            </button>
                         </td>
                         <td class="px-6 py-4 text-right flex items-center justify-end gap-1">
                             <button wire:click="openPathModal({{ $path->id }})" class="p-2 text-blue-500 hover:bg-blue-50 rounded-xl transition-all active:scale-90" title="Edit Jalur">

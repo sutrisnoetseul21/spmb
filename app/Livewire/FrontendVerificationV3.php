@@ -52,6 +52,11 @@ class FrontendVerificationV3 extends Component
     public string $verificationReason = '';
     public array $verificationCheckboxes = [];
 
+    // Penomoran Panitia saat Verifikasi
+    public bool $changeToPanitiaNumber = false;
+    public string $newPanitiaNumber = '';
+    public bool $isMandiriNumber = false;
+
     // Common Info
     public $school_info_id;
     public $school_name;
@@ -505,12 +510,51 @@ class FrontendVerificationV3 extends Component
         ])->toArray();
     }
 
+    public function generateNewPanitiaNumber(): void
+    {
+        if ($this->isAutoNumbering) {
+            $lastStudent = Student::where('academic_year_id', $this->academic_year_id)
+                ->where('no_pendaftaran', 'like', $this->autoNumberPrefix . '%')
+                ->orderBy('no_pendaftaran', 'desc')
+                ->first();
+            $nextNumber = 1;
+            if ($lastStudent) {
+                preg_match('/\d+/', str_replace($this->autoNumberPrefix, '', $lastStudent->no_pendaftaran), $matches);
+                $nextNumber = isset($matches[0]) ? (int)$matches[0] + 1 : 1;
+            }
+            while (true) {
+                $candidateNo = $this->autoNumberPrefix . str_pad($nextNumber, 3, '0', STR_PAD_LEFT);
+                if (!Student::where('no_pendaftaran', $candidateNo)->where('academic_year_id', $this->academic_year_id)->exists()) {
+                    $this->newPanitiaNumber = $candidateNo;
+                    break;
+                }
+                $nextNumber++;
+            }
+        } else {
+            if (empty($this->newPanitiaNumber)) {
+                $this->newPanitiaNumber = '';
+            }
+        }
+    }
+
     // Verification
     public function confirmVerification(): void
     {
         $this->verificationStatus = 'verified';
         $this->verificationReason = '';
         $this->verificationCheckboxes = [];
+
+        // Check if student's current number is a mandiri number
+        $this->isMandiriNumber = !str_starts_with($this->student->no_pendaftaran, $this->autoNumberPrefix);
+
+        if ($this->isMandiriNumber) {
+            $this->changeToPanitiaNumber = true; // Checked/enabled by default
+            $this->generateNewPanitiaNumber();
+        } else {
+            $this->changeToPanitiaNumber = false;
+            $this->newPanitiaNumber = '';
+        }
+
         $this->showVerificationModal = true;
     }
 
@@ -524,16 +568,58 @@ class FrontendVerificationV3 extends Component
             'verificationCheckboxes.min' => 'Harap centang konfirmasi sebelum memproses.',
         ]);
 
-        $oldStatus = $this->student->status_seleksi;
-        $this->student->update(['status_seleksi' => $this->verificationStatus]);
+        if ($this->verificationStatus === 'verified' && $this->isMandiriNumber && $this->changeToPanitiaNumber && !$this->isAutoNumbering) {
+            $this->validate([
+                'newPanitiaNumber' => 'required|string|unique:students,no_pendaftaran,' . $this->student->id . ',id,academic_year_id,' . $this->academic_year_id,
+            ], [
+                'newPanitiaNumber.required' => 'Nomor pendaftaran panitia manual harus diisi.',
+                'newPanitiaNumber.unique' => 'Nomor pendaftaran ini sudah digunakan.',
+            ]);
+        }
 
-        StatusChangeHistory::create([
-            'student_id' => $this->student->id,
-            'old_status' => $oldStatus,
-            'new_status' => $this->verificationStatus,
-            'changed_by_user_id' => auth()->id(),
-            'alasan' => $this->verificationReason ?: ($this->verificationStatus === 'verified' ? 'Terverifikasi oleh Panitia' : 'Dikembalikan ke Draft oleh Panitia'),
-        ]);
+        $oldStatus = $this->student->status_seleksi;
+
+        DB::transaction(function () use ($oldStatus) {
+            $updateData = ['status_seleksi' => $this->verificationStatus];
+
+            if ($this->verificationStatus === 'verified' && $this->isMandiriNumber && $this->changeToPanitiaNumber) {
+                if ($this->isAutoNumbering) {
+                    // SECURE: Strict row-locking inside transaction to prevent duplicates
+                    $lastStudent = Student::where('academic_year_id', $this->academic_year_id)
+                        ->where('no_pendaftaran', 'like', $this->autoNumberPrefix . '%')
+                        ->lockForUpdate()
+                        ->orderBy('no_pendaftaran', 'desc')
+                        ->first();
+                    
+                    $nextNumber = 1;
+                    if ($lastStudent) {
+                        preg_match('/\d+/', str_replace($this->autoNumberPrefix, '', $lastStudent->no_pendaftaran), $matches);
+                        $nextNumber = isset($matches[0]) ? (int)$matches[0] + 1 : 1;
+                    }
+                    while (true) {
+                        $candidateNo = $this->autoNumberPrefix . str_pad($nextNumber, 3, '0', STR_PAD_LEFT);
+                        if (!Student::where('no_pendaftaran', $candidateNo)->where('academic_year_id', $this->academic_year_id)->exists()) {
+                            $updateData['no_pendaftaran'] = $candidateNo;
+                            $this->newPanitiaNumber = $candidateNo; // Sync local display state
+                            break;
+                        }
+                        $nextNumber++;
+                    }
+                } else {
+                    $updateData['no_pendaftaran'] = $this->newPanitiaNumber;
+                }
+            }
+
+            $this->student->update($updateData);
+
+            StatusChangeHistory::create([
+                'student_id' => $this->student->id,
+                'old_status' => $oldStatus,
+                'new_status' => $this->verificationStatus,
+                'changed_by_user_id' => auth()->id(),
+                'alasan' => $this->verificationReason ?: ($this->verificationStatus === 'verified' ? 'Terverifikasi oleh Panitia' : 'Dikembalikan ke Draft oleh Panitia'),
+            ]);
+        });
 
         $this->showVerificationModal = false;
         

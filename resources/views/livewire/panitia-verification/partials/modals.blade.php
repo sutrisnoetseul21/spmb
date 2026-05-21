@@ -101,6 +101,46 @@
                 </div>
             </div>
 
+            {{-- Penomoran Panitia saat Verifikasi --}}
+            @if($verificationStatus === 'verified' && $isMandiriNumber)
+            <div class="p-5 bg-gradient-to-br from-blue-50/50 to-indigo-50/30 rounded-2xl border-2 border-blue-100/50 space-y-4 animate-in fade-in duration-300">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-2.5">
+                        <span class="text-lg">📋</span>
+                        <span class="text-xs font-black text-blue-900 uppercase tracking-wider">Ubah ke No. Pendaftaran Panitia</span>
+                    </div>
+                    <label class="relative inline-flex items-center cursor-pointer">
+                        <input type="checkbox" wire:model.live="changeToPanitiaNumber" class="sr-only peer">
+                        <div class="w-9 h-5 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-blue-600"></div>
+                    </label>
+                </div>
+                
+                @if($changeToPanitiaNumber)
+                <div class="grid grid-cols-2 gap-4 pt-2.5 border-t border-blue-100/50">
+                    <div class="space-y-1">
+                        <span class="text-[9px] font-black text-slate-500 uppercase tracking-widest block">No. Mandiri Saat Ini</span>
+                        <span class="text-xs font-black text-slate-600 bg-white px-3 py-1.5 rounded-xl border border-slate-100 inline-block shadow-sm">{{ $student->no_pendaftaran }}</span>
+                    </div>
+                    <div class="space-y-1">
+                        <span class="text-[9px] font-black text-blue-500 uppercase tracking-widest block">No. Panitia Baru</span>
+                        @if($isAutoNumbering)
+                            <span class="text-xs font-black text-blue-700 bg-blue-100/50 px-3 py-1.5 rounded-xl border border-blue-200/50 inline-block animate-pulse shadow-sm">
+                                {{ $newPanitiaNumber ?: 'Mencari...' }}
+                            </span>
+                        @else
+                            <input type="text" wire:model="newPanitiaNumber" class="w-full px-3 py-1.5 bg-white border border-slate-250 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 rounded-xl font-bold text-xs transition-all shadow-sm">
+                            @error('newPanitiaNumber') <p class="text-[9px] font-bold text-rose-500 mt-1">{{ $message }}</p> @enderror
+                        @endif
+                    </div>
+                </div>
+                <p class="text-[10px] font-medium text-blue-600/90 leading-relaxed flex items-start gap-1.5">
+                    <svg class="w-3.5 h-3.5 text-blue-500 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11.25 11.25l.041-.02a.75.75 0 11.517 1.367l-.517.259v2.25H12c.382 0 .728.217.894.548l.067.135a.75.75 0 01-1.342.67L11.25 16v-4.75zm1.5-3.75a.75.75 0 11-1.5 0 .75.75 0 011.5 0zM21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                    <span>Nomor pendaftaran akan otomatis disinkronkan ke format panitia saat Anda menekan tombol proses verifikasi di bawah.</span>
+                </p>
+                @endif
+            </div>
+            @endif
+
             {{-- Reason --}}
             <div class="space-y-2">
                 <label class="text-[10px] font-black text-slate-400 uppercase tracking-widest block ml-1">Alasan / Catatan Verifikasi</label>

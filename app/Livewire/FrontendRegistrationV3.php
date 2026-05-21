@@ -123,7 +123,12 @@ class FrontendRegistrationV3 extends Component
         $this->bobotTka = (float)(AppSetting::where('key', 'bobot_tka')->first()?->value ?? 75);
 
         // Load data statis satu kali (tidak berubah selama sesi form)
-        $this->admissionPaths = AdmissionPath::where('school_info_id', $this->school_info_id)->get();
+        // Hanya jalur yang aktif yang ditampilkan ke panitia
+        $this->admissionPaths = AdmissionPath::where('school_info_id', $this->school_info_id)
+            ->where('status', true)
+            ->where('academic_year_id', $this->academic_year_id)
+            ->orderBy('urutan')
+            ->get();
 
         $schedule = \App\Models\PpdbSchedule::where('academic_year_id', $this->academic_year_id)->first();
         $this->schedule = $schedule;
