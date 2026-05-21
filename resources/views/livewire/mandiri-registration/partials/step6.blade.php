@@ -7,19 +7,19 @@
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-10">
         <div class="p-6 bg-white border-2 border-slate-300 rounded-2xl shadow-sm space-y-3">
             <label class="text-[10px] font-extrabold text-slate-400 uppercase tracking-widest block">Rata-rata Rapor</label>
-            <input type="number" step="0.01" wire:model.blur="academicForm.grade_data.rata_rata_rapor" class="w-full text-2xl font-black text-slate-900 border-none p-0 focus:ring-0 bg-transparent">
+            <input type="number" step="0.01" placeholder="0.00" wire:model.blur="academicForm.grade_data.rata_rata_rapor" class="w-full text-2xl font-black text-slate-900 border-none p-0 focus:ring-0 bg-transparent">
         </div>
         <div class="p-6 bg-white border-2 border-slate-300 rounded-2xl shadow-sm space-y-3">
             <label class="text-[10px] font-extrabold text-slate-400 uppercase tracking-widest block">Nilai TKA MTK</label>
-            <input type="number" step="0.01" wire:model.blur="academicForm.grade_data.nilai_tka_mtk" class="w-full text-2xl font-black text-slate-900 border-none p-0 focus:ring-0 bg-transparent">
+            <input type="number" step="0.01" placeholder="0.00" wire:model.blur="academicForm.grade_data.nilai_tka_mtk" class="w-full text-2xl font-black text-slate-900 border-none p-0 focus:ring-0 bg-transparent">
         </div>
         <div class="p-6 bg-white border-2 border-slate-300 rounded-2xl shadow-sm space-y-3">
             <label class="text-[10px] font-extrabold text-slate-400 uppercase tracking-widest block">Nilai TKA B.Indo</label>
-            <input type="number" step="0.01" wire:model.blur="academicForm.grade_data.nilai_tka_bindo" class="w-full text-2xl font-black text-slate-900 border-none p-0 focus:ring-0 bg-transparent">
+            <input type="number" step="0.01" placeholder="0.00" wire:model.blur="academicForm.grade_data.nilai_tka_bindo" class="w-full text-2xl font-black text-slate-900 border-none p-0 focus:ring-0 bg-transparent">
         </div>
         <div class="p-6 bg-blue-600 border border-blue-500 rounded-2xl shadow-lg shadow-blue-100 space-y-3 text-white">
             <label class="text-[10px] font-extrabold text-blue-100 uppercase tracking-widest block">Total Skor Akhir</label>
-            <div class="text-3xl font-black">{{ number_format($academicForm->grade_data['skor_akhir'], 2) }}</div>
+            <div class="text-3xl font-black">{{ number_format($academicForm->grade_data['skor_akhir'] ?? 0, 2, '.', '') }}</div>
         </div>
     </div>
 
@@ -32,7 +32,6 @@
         </h4>
         <div>
             <p class="text-2xl font-black text-slate-900">{{ number_format($selected_measurement->jarak_meter, 0, ',', '.') }} <span class="text-sm font-bold text-slate-400 uppercase">meter</span></p>
-            <p class="text-[10px] font-bold text-emerald-600 uppercase tracking-widest mt-1 italic text-xs">Data ini tersimpan sebagai cadangan validasi jika pendaftar melakukan pindah jalur.</p>
         </div>
     </div>
     @endif
@@ -46,10 +45,12 @@
                     <span class="text-[9px] font-black uppercase tracking-wider">Lihat Panduan Skor</span>
                 </button>
             </div>
-            <button type="button" wire:click="addAchievement" class="inline-flex items-center gap-2 px-4 py-2 bg-blue-100 text-blue-700 rounded-xl text-xs font-extrabold hover:bg-blue-600 hover:text-white transition-all shadow-sm">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
-                TAMBAH PRESTASI
-            </button>
+            @if(count($academicForm->achievements_data) < 5)
+                <button type="button" wire:click="addAchievement" class="inline-flex items-center gap-2 px-4 py-2 bg-blue-100 text-blue-700 rounded-xl text-xs font-extrabold hover:bg-blue-600 hover:text-white transition-all shadow-sm">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+                    TAMBAH PRESTASI
+                </button>
+            @endif
         </div>
 
         {{-- Achievement Guide Modal --}}
@@ -182,7 +183,8 @@
         </div>
 
         <div class="space-y-4">
-            @foreach($academicForm->achievements_data as $index => $achievement)
+        <div class="space-y-4">
+            @forelse($academicForm->achievements_data as $index => $achievement)
                 <div class="bg-white p-6 rounded-2xl border-2 border-slate-300 shadow-sm relative group animate-in zoom-in-95 duration-300">
                     <button type="button" wire:click="removeAchievement({{ $index }})" class="absolute top-4 right-4 p-2 text-slate-300 hover:text-rose-600 transition-colors">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
@@ -191,11 +193,11 @@
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6 pr-8">
                         <div class="space-y-2">
                             <label class="text-sm font-extrabold text-slate-700 ml-1">Nama Lomba / Prestasi</label>
-                            <input type="text" wire:model="academicForm.achievements_data.{{ $index }}.nama_lomba" class="w-full px-4 py-3 bg-white border-2 border-slate-300 rounded-xl font-bold text-slate-700 focus:ring-4 focus:ring-blue-100 focus:border-blue-500 transition-all" placeholder="Contoh: Juara 1 Karate">
+                            <input type="text" wire:model.blur="academicForm.achievements_data.{{ $index }}.nama_lomba" class="w-full px-4 py-3 bg-white border-2 border-slate-300 rounded-xl font-bold text-slate-700 focus:ring-4 focus:ring-blue-100 focus:border-blue-500 transition-all" placeholder="Contoh: Juara 1 Karate">
                         </div>
                         <div class="space-y-2">
                             <label class="text-sm font-extrabold text-slate-700 ml-1">Tingkat</label>
-                            <select wire:model="academicForm.achievements_data.{{ $index }}.tingkat" class="w-full px-4 py-3 bg-white border-2 border-slate-300 rounded-xl font-bold text-slate-700 focus:ring-4 focus:ring-blue-100 focus:border-blue-500 transition-all">
+                            <select wire:model.blur="academicForm.achievements_data.{{ $index }}.tingkat" class="w-full px-4 py-3 bg-white border-2 border-slate-300 rounded-xl font-bold text-slate-700 focus:ring-4 focus:ring-blue-100 focus:border-blue-500 transition-all">
                                 <option value="Sekolah">Sekolah</option>
                                 <option value="Kecamatan">Kecamatan</option>
                                 <option value="Kabupaten">Kabupaten/Kota</option>
@@ -208,7 +210,7 @@
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-6">
                         <div class="space-y-2">
                             <label class="text-sm font-extrabold text-slate-700 ml-1">Tahun</label>
-                            <input type="number" wire:model="academicForm.achievements_data.{{ $index }}.tahun" class="w-full px-4 py-3 bg-white border-2 border-slate-300 rounded-xl font-bold text-slate-700 focus:ring-4 focus:ring-blue-100 focus:border-blue-500 transition-all">
+                            <input type="number" wire:model.blur="academicForm.achievements_data.{{ $index }}.tahun" class="w-full px-4 py-3 bg-white border-2 border-slate-300 rounded-xl font-bold text-slate-700 focus:ring-4 focus:ring-blue-100 focus:border-blue-500 transition-all">
                         </div>
                         <div class="space-y-2">
                             <label class="text-sm font-extrabold text-slate-700 ml-1">Peringkat</label>
@@ -247,16 +249,16 @@
                                 <button type="button" wire:click="removeFile('file_piagam', {{ $index }})" class="text-[10px] font-black text-rose-600 hover:text-rose-800 uppercase tracking-wider px-3 py-1.5 bg-rose-50 hover:bg-rose-100 rounded-lg transition-colors">Hapus</button>
                             </div>
                         @else
-                            <input type="file" wire:model="academicForm.achievements_data.{{ $index }}.file_piagam" class="w-full text-xs text-slate-500 file:mr-4 file:py-2.5 file:px-6 file:rounded-xl file:border-0 file:text-[10px] file:font-black file:bg-blue-100 file:text-blue-700 hover:file:bg-blue-600 hover:file:text-white transition-all cursor-pointer">
+                            <x-client-uploader model="academicForm.achievements_data.{{ $index }}.file_piagam" maxSizeMb="7" accept=".jpg,.jpeg,.png,.pdf" />
                         @endif
                         @error('academicForm.achievements_data.'.$index.'.file_piagam') <p class="mt-1 text-[10px] font-bold text-rose-500">{{ $message }}</p> @enderror
-                        <div wire:loading wire:target="academicForm.achievements_data.{{ $index }}.file_piagam" class="mt-2 text-[10px] font-bold text-blue-500 flex items-center gap-1">
-                            <svg class="animate-spin w-3 h-3" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path></svg>
-                            Mengunggah...
-                        </div>
                     </div>
                 </div>
-            @endforeach
+            @empty
+                <div class="py-10 border-2 border-dashed border-slate-200 rounded-2xl text-center">
+                    <p class="text-xs font-bold text-slate-400">Belum ada data prestasi yang ditambahkan.</p>
+                </div>
+            @endforelse
         </div>
     </div>
 
@@ -290,13 +292,9 @@
                         <button type="button" wire:click="removeFile('berkas_rapor')" class="px-3 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-600 rounded-lg text-[10px] font-black uppercase tracking-wider transition-colors flex-shrink-0">Hapus</button>
                     </div>
                 @else
-                    <input type="file" wire:model="berkas_rapor" class="block w-full text-sm text-slate-500 file:mr-4 file:py-2.5 file:px-6 file:rounded-xl file:border-0 file:text-xs file:font-black file:bg-blue-100 file:text-blue-700 hover:file:bg-blue-600 hover:file:text-white transition-all cursor-pointer">
+                    <x-client-uploader model="berkas_rapor" maxSizeMb="7" accept=".jpg,.jpeg,.png,.pdf" class="block w-full text-sm text-slate-500 file:mr-4 file:py-2.5 file:px-6 file:rounded-xl file:border-0 file:text-xs file:font-black file:bg-blue-100 file:text-blue-700 hover:file:bg-blue-600 hover:file:text-white transition-all cursor-pointer" />
                 @endif
                 @error('berkas_rapor') <p class="mt-2 text-[10px] font-bold text-rose-500">{{ $message }}</p> @enderror
-                <div wire:loading wire:target="berkas_rapor" class="mt-2 text-[10px] font-bold text-blue-500 flex items-center gap-1">
-                    <svg class="animate-spin w-3 h-3" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path></svg>
-                    Mengunggah...
-                </div>
                 <p class="mt-3 text-[10px] font-bold text-slate-400 italic">* SKHNR = Surat Keterangan Nilai Raport</p>
             </div>
 
@@ -323,13 +321,9 @@
                         <button type="button" wire:click="removeFile('berkas_tka')" class="px-3 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-600 rounded-lg text-[10px] font-black uppercase tracking-wider transition-colors flex-shrink-0">Hapus</button>
                     </div>
                 @else
-                    <input type="file" wire:model="berkas_tka" class="block w-full text-sm text-slate-500 file:mr-4 file:py-2.5 file:px-6 file:rounded-xl file:border-0 file:text-xs file:font-black file:bg-blue-100 file:text-blue-700 hover:file:bg-blue-600 hover:file:text-white transition-all cursor-pointer">
+                    <x-client-uploader model="berkas_tka" maxSizeMb="7" accept=".jpg,.jpeg,.png,.pdf" class="block w-full text-sm text-slate-500 file:mr-4 file:py-2.5 file:px-6 file:rounded-xl file:border-0 file:text-xs file:font-black file:bg-blue-100 file:text-blue-700 hover:file:bg-blue-600 hover:file:text-white transition-all cursor-pointer" />
                 @endif
                 @error('berkas_tka') <p class="mt-2 text-[10px] font-bold text-rose-500">{{ $message }}</p> @enderror
-                <div wire:loading wire:target="berkas_tka" class="mt-2 text-[10px] font-bold text-blue-500 flex items-center gap-1">
-                    <svg class="animate-spin w-3 h-3" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path></svg>
-                    Mengunggah...
-                </div>
                 <p class="mt-3 text-[10px] font-bold text-slate-400 italic">* SHTKA = Sertifikat Hasil TKA</p>
             </div>
         </div>

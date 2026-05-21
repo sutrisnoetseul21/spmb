@@ -189,7 +189,7 @@
                                         <svg class="w-5 h-5 text-blue-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"/></svg>
                                         <span class="text-xs font-bold text-slate-700">Bukti Jarak Terlampir</span>
                                     </div>
-                                    <button type="button" @click.prevent="previewUrl = '{{ Storage::url($selected_measurement->bukti_jarak) }}'; previewType = 'image'; showPreview = true"
+                                    <button type="button" @click.prevent="$dispatch('open-preview', { url: '{{ Storage::url($selected_measurement->bukti_jarak) }}', type: 'image' })"
                                        class="text-xs font-extrabold text-blue-600 hover:text-blue-800 underline">Lihat</button>
                                 </div>
                                 @endif
@@ -205,8 +205,6 @@
                                     const q = this.search.toLowerCase();
                                     return this.measurements.filter(m =>
                                         m.nama_lengkap.toLowerCase().includes(q) ||
-                                        (m.nik && m.nik.includes(q)) ||
-                                        (m.nisn && m.nisn.includes(q)) ||
                                         m.registration_code.toLowerCase().includes(q)
                                     ).slice(0, 10);
                                 }
@@ -224,7 +222,7 @@
                                                 <div class="font-bold text-slate-800 text-sm group-hover:text-amber-700" x-text="m.nama_lengkap"></div>
                                                 <div class="px-2 py-0.5 bg-slate-100 text-[9px] font-black rounded uppercase text-slate-500 tracking-tighter" x-text="m.registration_code"></div>
                                             </div>
-                                            <div class="text-[10px] font-bold text-slate-500 mt-0.5" x-text="'Jarak: ' + Math.round(m.jarak_meter) + 'm | NIK: ' + (m.nik || '-')"></div>
+                                            <div class="text-[10px] font-bold text-slate-500 mt-0.5" x-text="'Jarak: ' + Math.round(m.jarak_meter) + 'm | Kode: ' + m.registration_code"></div>
                                         </button>
                                     </template>
                                     <div x-show="filtered.length === 0 && search.length >= 3" class="p-4 text-center text-xs font-bold text-slate-400">
@@ -281,7 +279,7 @@
                                             </button>
                                         </div>
                                     @else
-                                        <input type="file" wire:model="temp_bukti_jarak" class="w-full text-xs font-bold text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-[10px] file:font-black file:bg-amber-100 file:text-amber-700 hover:file:bg-amber-200 cursor-pointer">
+                                        <x-client-uploader model="temp_bukti_jarak" accept=".jpg,.jpeg,.png,.pdf" />
                                         <p class="text-[9px] text-slate-400 font-bold ml-1 italic">* Surat Domisili/KK/Peta (PDF/JPG max 2MB)</p>
                                     @endif
                                     @error('temp_bukti_jarak') <span class="text-[10px] font-bold text-rose-500 ml-1">{{ $message }}</span> @enderror
@@ -551,13 +549,9 @@
                                             </button>
                                         </div>
                                     @else
-                                        <input type="file" wire:model="academicForm.achievements_data.{{ $index }}.file_piagam" class="w-full text-xs text-slate-500 file:mr-4 file:py-2.5 file:px-6 file:rounded-xl file:border-0 file:text-[10px] file:font-black file:bg-blue-100 file:text-blue-700 hover:file:bg-blue-600 hover:file:text-white transition-all cursor-pointer">
+                                        <x-client-uploader model="academicForm.achievements_data.{{ $index }}.file_piagam" accept=".jpg,.jpeg,.png,.pdf" />
                                         @error('academicForm.achievements_data.'.$index.'.file_piagam') <p class="mt-1 text-[10px] font-bold text-rose-500">{{ $message }}</p> @enderror
                                     @endif
-                                    <div wire:loading wire:target="academicForm.achievements_data.{{ $index }}.file_piagam" class="mt-2 text-[10px] font-bold text-blue-500 flex items-center gap-1">
-                                        <svg class="animate-spin w-3 h-3" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path></svg>
-                                        Mengunggah...
-                                    </div>
                                 </div>
                             </div>
                         @endforeach
@@ -595,13 +589,9 @@
                             </button>
                         </div>
                     @else
-                        <input type="file" wire:model="berkas_rapor" class="block w-full text-sm text-slate-500 file:mr-4 file:py-2.5 file:px-6 file:rounded-xl file:border-0 file:text-xs file:font-black file:bg-blue-100 file:text-blue-700 hover:file:bg-blue-600 hover:file:text-white transition-all cursor-pointer">
+                        <x-client-uploader model="berkas_rapor" accept=".jpg,.jpeg,.png,.pdf" class="block w-full text-sm text-slate-500 file:mr-4 file:py-2.5 file:px-6 file:rounded-xl file:border-0 file:text-xs file:font-black file:bg-blue-100 file:text-blue-700 hover:file:bg-blue-600 hover:file:text-white transition-all cursor-pointer" />
                     @endif
                     @error('berkas_rapor') <p class="mt-2 text-[10px] font-bold text-rose-500">{{ $message }}</p> @enderror
-                    <div wire:loading wire:target="berkas_rapor" class="mt-2 text-[10px] font-bold text-blue-500 flex items-center gap-1">
-                        <svg class="animate-spin w-3 h-3" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path></svg>
-                        Mengunggah...
-                    </div>
                     <p class="mt-3 text-[10px] font-bold text-slate-400 italic">* SKHNR = Surat Keterangan Nilai Raport</p>
                 </div>
 
@@ -630,13 +620,9 @@
                             </button>
                         </div>
                     @else
-                        <input type="file" wire:model="berkas_tka" class="block w-full text-sm text-slate-500 file:mr-4 file:py-2.5 file:px-6 file:rounded-xl file:border-0 file:text-xs file:font-black file:bg-blue-100 file:text-blue-700 hover:file:bg-blue-600 hover:file:text-white transition-all cursor-pointer">
+                        <x-client-uploader model="berkas_tka" accept=".jpg,.jpeg,.png,.pdf" class="block w-full text-sm text-slate-500 file:mr-4 file:py-2.5 file:px-6 file:rounded-xl file:border-0 file:text-xs file:font-black file:bg-blue-100 file:text-blue-700 hover:file:bg-blue-600 hover:file:text-white transition-all cursor-pointer" />
                     @endif
                     @error('berkas_tka') <p class="mt-2 text-[10px] font-bold text-rose-500">{{ $message }}</p> @enderror
-                    <div wire:loading wire:target="berkas_tka" class="mt-2 text-[10px] font-bold text-blue-500 flex items-center gap-1">
-                        <svg class="animate-spin w-3 h-3" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path></svg>
-                        Mengunggah...
-                    </div>
                     <p class="mt-3 text-[10px] font-bold text-slate-400 italic">* SHTKA = Sertifikat Hasil TKA</p>
                 </div>
             </div>

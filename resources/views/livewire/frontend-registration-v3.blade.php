@@ -1,4 +1,4 @@
-<div class="bg-white rounded-[2rem] shadow-2xl shadow-blue-900/10 border border-slate-100 overflow-hidden" x-data="{ showPreview: false, previewUrl: '', previewType: '' }">
+<div class="bg-white rounded-[2rem] shadow-2xl shadow-blue-900/10 border border-slate-100 overflow-hidden" x-data="{ showPreview: false, previewUrl: '', previewType: '' }" @open-preview.window="showPreview = true; previewUrl = $event.detail.url; previewType = $event.detail.type">
     @if(!$hasPermission)
         <div class="p-12 text-center space-y-8 animate-in fade-in zoom-in duration-500">
             <div class="relative inline-block">

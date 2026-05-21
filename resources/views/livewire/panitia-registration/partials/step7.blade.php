@@ -7,13 +7,15 @@
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
         <!-- Dokumen -->
         <div class="lg:col-span-2 space-y-6">
-            <div class="bg-white rounded-2xl border border-2 border-slate-300 p-6">
+            <div class="bg-white rounded-2xl border-2 border-slate-300 p-6">
                 <div class="flex items-center justify-between mb-6">
                     <h4 class="text-sm font-extrabold text-slate-900 uppercase tracking-widest">Berkas Dokumen Pendukung</h4>
-                    <button type="button" wire:click="addLainnya" class="inline-flex items-center gap-2 px-3 py-1.5 bg-blue-50 text-blue-600 rounded-lg text-[10px] font-black hover:bg-blue-600 hover:text-white transition-all uppercase tracking-wider">
-                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path d="M12 4v16m8-8H4"/></svg>
-                        Tambah Berkas Lain
-                    </button>
+                    @if(count($docForm->documents_data) < 10)
+                        <button type="button" wire:click="addLainnya" class="inline-flex items-center gap-2 px-3 py-1.5 bg-blue-50 text-blue-600 rounded-lg text-[10px] font-black hover:bg-blue-600 hover:text-white transition-all uppercase tracking-wider">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path d="M12 4v16m8-8H4"/></svg>
+                            Tambah Berkas Lain
+                        </button>
+                    @endif
                 </div>
 
                 <div class="space-y-4">
@@ -34,11 +36,12 @@
                                         $isImageOnly = $doc['jenis_dokumen'] === 'Pas Foto';
                                     @endphp
                                     {{ $label }}
-                                    @if(in_array($doc['jenis_dokumen'], ['KK', 'Akta', 'Ijazah', 'Pas Foto']))
-                                        <span class="ml-1.5 px-1.5 py-0.5 bg-slate-100 text-slate-400 text-[9px] font-black rounded uppercase tracking-wider">Opsional</span>
-                                    @endif
+                                    <span class="ml-1.5 px-1.5 py-0.5 bg-slate-100 text-slate-400 text-[9px] font-black rounded uppercase tracking-wider">Opsional</span>
                                     @if($isImageOnly)
-                                        <div class="mt-1 text-[9px] font-bold text-amber-600">📷 Format: JPG/PNG saja</div>
+                                        <div class="mt-1 text-[9px] font-bold text-amber-600 flex items-center gap-1">
+                                            <svg class="w-3 h-3 inline-block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6.827 6.175A2.31 2.31 0 015.186 7.23c-.38.054-.757.112-1.134.175C2.999 7.58 2.25 8.507 2.25 9.574V18a2.25 2.25 0 002.25 2.25h15A2.25 2.25 0 0021.75 18V9.574c0-1.067-.75-1.994-1.802-2.169a47.865 47.865 0 00-1.134-.175 2.31 2.31 0 01-1.64-1.055l-.822-1.316a2.192 2.192 0 00-1.736-1.039 48.774 48.774 0 00-5.232 0 2.192 2.192 0 00-1.736 1.039l-.821 1.316z"></path><path d="M16.5 12.75a4.5 4.5 0 11-9 0 4.5 4.5 0 019 0zM18.75 10.5h.008v.008h-.008V10.5z"></path></svg>
+                                            Format: JPG/PNG saja
+                                        </div>
                                     @endif
                                 </div>
                             </div>
@@ -63,16 +66,11 @@
                                         </button>
                                     </div>
                                 @else
-                                    <input type="file" 
-                                        wire:model="uploadedFiles.{{ $index }}" 
+                                    <x-client-uploader 
+                                        model="uploadedFiles.{{ $index }}" 
                                         id="upload_doc_{{ $index }}"
-                                        accept="{{ $isImageOnly ? '.jpg,.jpeg,.png,.webp' : '.jpg,.jpeg,.png,.pdf' }}"
-                                        class="w-full text-xs text-slate-500 file:mr-4 file:py-2.5 file:px-6 file:rounded-xl file:border-0 file:text-[10px] file:font-black file:bg-blue-100 file:text-blue-700 hover:file:bg-blue-600 hover:file:text-white transition-all cursor-pointer">
+                                        accept="{{ $isImageOnly ? '.jpg,.jpeg,.png,.webp' : '.jpg,.jpeg,.png,.pdf' }}" />
                                 @endif
-                                <div wire:loading wire:target="uploadedFiles.{{ $index }}" class="mt-1 text-[10px] font-bold text-blue-500 flex items-center gap-1">
-                                    <svg class="animate-spin w-3 h-3" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path></svg>
-                                    Mengunggah...
-                                </div>
                             </div>
                             
                             @if(!in_array($doc['jenis_dokumen'], ['KK', 'Akta', 'Ijazah', 'KIP', 'Rapor', 'Hasil TKA', 'Pas Foto']))
@@ -115,11 +113,11 @@
                     <div class="space-y-4 animate-in slide-in-from-top-4 duration-300">
                         <div class="space-y-2">
                             <label class="text-[10px] font-black text-slate-400 uppercase">Nomor KIP</label>
-                            <input type="text" wire:model="docForm.nomor_kip" class="w-full bg-white/5 border-white/10 rounded-xl px-4 py-3 text-sm font-bold focus:ring-blue-500 focus:border-blue-500">
+                            <input type="text" wire:model="docForm.nomor_kip" class="w-full bg-slate-800 border-2 border-slate-700 rounded-xl px-4 py-3 text-sm font-bold focus:ring-blue-500 focus:border-blue-500 text-white">
                         </div>
                         <div class="space-y-2">
                             <label class="text-[10px] font-black text-slate-400 uppercase">Status</label>
-                            <select wire:model="docForm.penerima_kip" class="w-full bg-white/5 border-white/10 rounded-xl px-4 py-3 text-sm font-bold focus:ring-blue-500 focus:border-blue-500">
+                            <select wire:model="docForm.penerima_kip" class="w-full bg-slate-800 border-2 border-slate-700 rounded-xl px-4 py-3 text-sm font-bold focus:ring-blue-500 focus:border-blue-500 text-white">
                                 <option value="1">Tetap Menerima</option>
                                 <option value="0">Menolak</option>
                             </select>
@@ -128,26 +126,30 @@
                 @endif
             </div>
 
-            <div class="bg-white rounded-2xl border border-2 border-slate-300 p-6">
+            <div class="bg-white rounded-2xl border-2 border-slate-300 p-6">
                 <div class="flex items-center justify-between mb-6">
                     <h4 class="text-sm font-extrabold text-slate-900 uppercase tracking-widest">Kartu Lain</h4>
-                    <button type="button" wire:click="addWelfare" class="p-2 bg-slate-100 text-slate-600 rounded-lg hover:bg-slate-900 hover:text-white transition-all">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path d="M12 4v16m8-8H4"/></svg>
-                    </button>
+                    @if(count($docForm->welfares_data) < 5)
+                        <button type="button" wire:click="addWelfare" class="p-2 bg-slate-100 text-slate-600 rounded-lg hover:bg-slate-900 hover:text-white transition-all">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path d="M12 4v16m8-8H4"/></svg>
+                        </button>
+                    @endif
                 </div>
                 <div class="space-y-3">
-                    @foreach($docForm->welfares_data as $index => $welfare)
+                    @forelse($docForm->welfares_data as $index => $welfare)
                         <div class="p-4 bg-slate-50 rounded-xl border border-slate-100 space-y-3 relative group">
                             <button type="button" wire:click="removeWelfare({{ $index }})" class="absolute top-2 right-2 text-slate-300 hover:text-rose-500 transition-colors">
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path d="M6 18L18 6M6 6l12 12"/></svg>
                             </button>
                             <select wire:model="docForm.welfares_data.{{ $index }}.jenis" class="w-full bg-transparent border-none p-0 text-sm font-extrabold text-slate-800 focus:ring-0">
-                                <option value="01) PKH">PKH</option>
-                                <option value="02) PIP">PIP/KIP</option>
+                                <option value="PKH">PKH</option>
+                                <option value="PIP">PIP/KIP</option>
                             </select>
                             <input type="text" wire:model="docForm.welfares_data.{{ $index }}.nomor_kartu" class="w-full bg-white border-2 border-slate-300 rounded-lg px-3 py-2 text-xs font-bold" placeholder="Nomor Kartu">
                         </div>
-                    @endforeach
+                    @empty
+                        <div class="py-6 text-center border-2 border-dashed border-slate-200 rounded-xl text-slate-400 text-xs font-bold">Belum ada kartu lain yang ditambahkan</div>
+                    @endforelse
                 </div>
             </div>
         </div>

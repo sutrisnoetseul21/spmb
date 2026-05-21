@@ -1,4 +1,4 @@
-<div x-data="{ activeTab: 'pendaftaran', showPreview: false, previewUrl: '', previewType: '' }" class="max-w-6xl mx-auto pt-0 pb-8 px-4">
+<div x-data="{ activeTab: 'pendaftaran', showPreview: false, previewUrl: '', previewType: '' }" @open-preview.window="showPreview = true; previewUrl = $event.detail.url; previewType = $event.detail.type" class="max-w-6xl mx-auto pt-0 pb-8 px-4">
     <!-- Quick Summary Header (Unified Single Box - Clean Version) -->
     @if($readonly && isset($student))
     <div class="mb-10 bg-gradient-to-r from-[#0f5bd7] via-[#1497de] to-[#14b8a6] rounded-[2.5rem] py-12 px-8 shadow-2xl shadow-blue-200 animate-in fade-in slide-in-from-top-4 duration-700 relative overflow-hidden text-center">

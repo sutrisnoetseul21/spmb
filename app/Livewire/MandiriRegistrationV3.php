@@ -197,10 +197,15 @@ class MandiriRegistrationV3 extends Component
         $this->docForm->documents_data[] = ['jenis_dokumen' => 'Lainnya', 'file_path' => null]; 
         $this->uploadedFiles[] = null;
     }
-    public function removeDocument($index) { 
-        unset($this->docForm->documents_data[$index]); 
-        $this->docForm->documents_data = array_values($this->docForm->documents_data); 
-        unset($this->uploadedFiles[$index]);
+    public function removeDocument(int $index): void { 
+        // Hapus dari documents_data
+        $documents = $this->docForm->documents_data;
+        array_splice($documents, $index, 1);
+        $this->docForm->documents_data = $documents;
+        
+        // Hapus juga dari uploadedFiles dengan index yang sama
+        // lalu re-index agar tetap sinkron
+        array_splice($this->uploadedFiles, $index, 1);
         $this->uploadedFiles = array_values($this->uploadedFiles);
     }
     public function addWelfare() { $this->docForm->welfares_data[] = ['jenis' => '01) PKH', 'nomor_kartu' => '', 'nama_di_kartu' => '']; }
