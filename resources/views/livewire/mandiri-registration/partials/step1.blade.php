@@ -151,7 +151,6 @@
                                     placeholder="Masukkan 6 Digit Kode Registrasi (Contoh: AF23XB)..."
                                     maxlength="6"
                                     class="w-full px-4 py-3 bg-white border-2 border-amber-200 rounded-xl font-bold text-slate-700 focus:ring-4 focus:ring-amber-100 focus:border-amber-500 transition-all uppercase">
-                                    class="w-full px-4 py-3 bg-white border-2 border-amber-200 rounded-xl font-bold text-slate-700 focus:ring-4 focus:ring-amber-100 focus:border-amber-50 transition-all uppercase">
                                 <p class="text-[10px] font-bold text-slate-400 mt-1">Maksimal 6 karakter</p>
                                 
                                 <div x-show="open" class="absolute z-50 w-full mt-2 bg-white border-2 border-slate-200 rounded-2xl shadow-xl max-h-64 overflow-y-auto">
