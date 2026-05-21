@@ -183,7 +183,6 @@
         </div>
 
         <div class="space-y-4">
-        <div class="space-y-4">
             @forelse($academicForm->achievements_data as $index => $achievement)
                 <div class="bg-white p-6 rounded-2xl border-2 border-slate-300 shadow-sm relative group animate-in zoom-in-95 duration-300">
                     <button type="button" wire:click="removeAchievement({{ $index }})" class="absolute top-4 right-4 p-2 text-slate-300 hover:text-rose-600 transition-colors">
