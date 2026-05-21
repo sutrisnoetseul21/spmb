@@ -478,7 +478,7 @@
             <div class="mt-8 grid grid-cols-1 md:grid-cols-2 gap-6">
                 <!-- Rapor Upload -->
                 <div class="p-6 bg-white/50 border-2 border-dashed border-blue-200 rounded-2xl">
-                    <p class="text-xs font-black text-slate-500 uppercase tracking-widest mb-4">Upload Scan Rapor <span class="text-rose-500">*</span></p>
+                    <p class="text-xs font-black text-slate-500 uppercase tracking-widest mb-4">Upload SKHNR <span class="text-rose-500">*</span></p>
                     @if(isset($berkas_rapor) && $berkas_rapor)
                         <div class="mt-2 p-4 bg-emerald-50 border border-emerald-200 rounded-xl flex items-center justify-between animate-in fade-in duration-300">
                             <div class="flex items-center gap-3 overflow-hidden">
@@ -508,11 +508,12 @@
                         <svg class="animate-spin w-3 h-3" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path></svg>
                         Mengunggah...
                     </div>
+                    <p class="mt-3 text-[10px] font-bold text-slate-400 italic">* SKHNR = Surat Keterangan Nilai Raport</p>
                 </div>
 
                 <!-- TKA Upload -->
                 <div class="p-6 bg-white/50 border-2 border-dashed border-blue-200 rounded-2xl">
-                    <p class="text-xs font-black text-slate-500 uppercase tracking-widest mb-4">Upload Hasil TKA <span class="text-rose-500">*</span></p>
+                    <p class="text-xs font-black text-slate-500 uppercase tracking-widest mb-4">Upload SHTKA <span class="text-rose-500">*</span></p>
                     @if(isset($berkas_tka) && $berkas_tka)
                         <div class="mt-2 p-4 bg-emerald-50 border border-emerald-200 rounded-xl flex items-center justify-between animate-in fade-in duration-300">
                             <div class="flex items-center gap-3 overflow-hidden">
@@ -542,6 +543,7 @@
                         <svg class="animate-spin w-3 h-3" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path></svg>
                         Mengunggah...
                     </div>
+                    <p class="mt-3 text-[10px] font-bold text-slate-400 italic">* SHTKA = Sertifikat Hasil TKA</p>
                 </div>
             </div>
         </div>
