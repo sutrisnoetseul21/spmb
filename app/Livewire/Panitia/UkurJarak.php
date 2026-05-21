@@ -129,13 +129,11 @@
                 'nullable', 
                 $this->nisn ? 'numeric' : '', 
                 $this->nisn ? 'digits:10' : '', 
-                \Illuminate\Validation\Rule::unique('distance_measurements', 'nisn')->ignore($this->measurement_id ?: 'NULL'),
             ],
             'nik' => [
                 'nullable', 
                 $this->nik ? 'numeric' : '', 
                 $this->nik ? 'digits:16' : '', 
-                \Illuminate\Validation\Rule::unique('distance_measurements', 'nik')->ignore($this->measurement_id ?: 'NULL'),
             ],
             'jarak_meter' => 'required|numeric|min:0',
             'school_of_origin_id' => 'required',
@@ -190,26 +188,79 @@
     {
         $this->validate();
 
-        // TRIPLE CHECK: Sinkronisasi dengan data pendaftar (Student)
-        $existingStudent = null;
-        if (!empty($this->nik) || !empty($this->nisn)) {
-            $existingStudent = \App\Models\Student::where(function($q) {
-                if (!empty($this->nik)) $q->where('nik', $this->nik);
-                if (!empty($this->nisn)) $q->orWhere('nisn', $this->nisn);
-            })->first();
+        $activeYear = \App\Models\AcademicYear::where('is_aktif', true)->first();
+        $academic_year_id = $activeYear?->id;
+        $schoolInfoId = Auth::user()->school_info_id ?: \App\Models\SchoolInfo::first()?->id;
+
+        // === CEK 1: Duplikat NIK/NISN di tabel students ===
+        $dupErrors = [];
+        $nikStudent  = \App\Models\Student::where('academic_year_id', $academic_year_id)->where('nik', $this->nik)->first();
+        $nisnStudent = \App\Models\Student::where('academic_year_id', $academic_year_id)->where('nisn', $this->nisn)->first();
+
+        foreach ([['field' => 'nik', 'conflict' => $nikStudent], ['field' => 'nisn', 'conflict' => $nisnStudent]] as $check) {
+            $conflict = $check['conflict'];
+            $field    = $check['field'];
+            $label    = strtoupper($field);
+            if (!$conflict) continue;
+
+            $msg = match($conflict->status_seleksi) {
+                'withdrawn' => "$label ini sebelumnya mencabut berkas pendaftaran (No: {$conflict->no_pendaftaran}).",
+                'rejected' => "$label ini sudah dinyatakan Tidak Diterima pada pendaftaran (No: {$conflict->no_pendaftaran}).",
+                default => (function() use ($conflict, $label) {
+                    $statusLabel = match($conflict->status_seleksi) {
+                        'draft'    => 'Menunggu Verifikasi',
+                        'verified' => 'Terverifikasi',
+                        'accepted' => 'Diterima',
+                        'reserve'  => 'Cadangan',
+                        default    => ucfirst($conflict->status_seleksi),
+                    };
+                    return "$label ini sudah terdaftar sebagai Peserta atas nama: {$conflict->nama_lengkap} (No: {$conflict->no_pendaftaran}, Status: $statusLabel).";
+                })(),
+            };
+            $this->addError($field, $msg);
+            $dupErrors[$field] = $msg;
         }
 
-        if ($existingStudent) {
-            // Jika siswa sudah ada di daftar pendaftaran, NIK, NISN, Nama, dan Asal Sekolah HARUS cocok semua
-            $isMismatch = (!empty($this->nik) && trim($existingStudent->nik) !== trim($this->nik)) || 
-                          (!empty($this->nisn) && trim($existingStudent->nisn) !== trim($this->nisn)) || 
-                          (strtoupper(trim($existingStudent->nama_lengkap)) !== strtoupper(trim($this->nama_siswa))) ||
-                          ((int)$existingStudent->school_of_origin_id !== (int)$this->school_of_origin_id);
+        if (!empty($dupErrors)) {
+            throw \Illuminate\Validation\ValidationException::withMessages($dupErrors);
+        }
 
-            if ($isMismatch) {
-                $this->addError('nama_siswa', 'DATA TIDAK SINKRON DENGAN DATA PENDAFTARAN (CEK NAMA/NIK/NISN/SEKOLAH).');
-                return;
+        // === CEK 2: Duplikat NIK/NISN di tabel distance_measurements ===
+        $dmErrors = [];
+        
+        $nikDmQuery = \App\Models\DistanceMeasurement::where('school_info_id', $schoolInfoId)
+            ->where('academic_year_id', $academic_year_id)
+            ->where('nik', $this->nik);
+        $nisnDmQuery = \App\Models\DistanceMeasurement::where('school_info_id', $schoolInfoId)
+            ->where('academic_year_id', $academic_year_id)
+            ->where('nisn', $this->nisn);
+            
+        if ($this->measurement_id) {
+            $nikDmQuery->where('id', '!=', $this->measurement_id);
+            $nisnDmQuery->where('id', '!=', $this->measurement_id);
+        }
+        
+        $nikDm = $nikDmQuery->first();
+        $nisnDm = $nisnDmQuery->first();
+
+        foreach ([['field' => 'nik', 'dm' => $nikDm], ['field' => 'nisn', 'dm' => $nisnDm]] as $check) {
+            $dm    = $check['dm'];
+            $field = $check['field'];
+            $label = strtoupper($field);
+            if (!$dm) continue;
+
+            $jarak = number_format($dm->jarak_meter ?? 0, 0, ',', '.');
+            if (!$dm->is_used) {
+                $msg = "$label ini sudah ada di data Ukur Jarak (Kode: {$dm->registration_code}, Nama: {$dm->nama_lengkap}, Jarak: {$jarak} m).";
+            } else {
+                $msg = "$label ini sudah ada di data Ukur Jarak dan sudah digunakan pada Pendaftaran (Kode: {$dm->registration_code}).";
             }
+            $this->addError($field, $msg);
+            $dmErrors[$field] = $msg;
+        }
+
+        if (!empty($dmErrors)) {
+            throw \Illuminate\Validation\ValidationException::withMessages($dmErrors);
         }
 
         $this->showConfirmModal = true;

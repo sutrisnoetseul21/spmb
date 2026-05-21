@@ -404,9 +404,21 @@ class FrontendVerificationV3 extends Component
                     $this->validate([
                         'personalForm.nama_lengkap' => 'required|string|max:255',
                         'personalForm.nik' => ['required','numeric','digits:16',
-                            function($a,$v,$fail) { $e = Student::where('nik',$v)->where('id','!=',$this->student->id)->first(); if($e) $fail('NIK sudah terdaftar: '.$e->no_pendaftaran); }],
+                            function($a,$v,$fail) {
+                                $e = Student::where('nik',$v)
+                                    ->where('id','!=',$this->student->id)
+                                    ->where('academic_year_id', $this->academic_year_id)
+                                    ->first();
+                                if($e) $fail('NIK sudah terdaftar: '.$e->no_pendaftaran);
+                            }],
                         'personalForm.nisn' => ['required','numeric','digits:10',
-                            function($a,$v,$fail) { $e = Student::where('nisn',$v)->where('id','!=',$this->student->id)->first(); if($e) $fail('NISN sudah terdaftar: '.$e->no_pendaftaran); }],
+                            function($a,$v,$fail) {
+                                $e = Student::where('nisn',$v)
+                                    ->where('id','!=',$this->student->id)
+                                    ->where('academic_year_id', $this->academic_year_id)
+                                    ->first();
+                                if($e) $fail('NISN sudah terdaftar: '.$e->no_pendaftaran);
+                            }],
                         'personalForm.jenis_kelamin' => 'required|in:L,P',
                         'personalForm.tanggal_lahir' => 'required|date',
                         'personalForm.no_hp' => 'required|string',

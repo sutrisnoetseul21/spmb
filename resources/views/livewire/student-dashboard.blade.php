@@ -85,15 +85,25 @@
                                     </div>
                                 @endif
                             @else
-                                <div class="bg-gradient-to-br from-emerald-500 to-teal-600 rounded-[2.5rem] p-10 text-white relative overflow-hidden shadow-2xl shadow-emerald-500/20">
-                                    <div class="absolute top-0 right-0 -mr-16 -mt-16 w-64 h-64 bg-white/10 rounded-full blur-3xl"></div>
-                                    
-                                    <div class="relative z-10 flex flex-col md:flex-row items-center justify-between gap-8">
-                                        <div class="text-center md:text-left">
-                                            @if($student->status_seleksi === 'draft')
+                                @if($student->status_seleksi === 'draft')
+                                    <div class="bg-gradient-to-br from-emerald-500 to-teal-600 rounded-[2.5rem] p-10 text-white relative overflow-hidden shadow-2xl shadow-emerald-500/20 animate-in fade-in duration-500">
+                                        <div class="absolute top-0 right-0 -mr-16 -mt-16 w-64 h-64 bg-white/10 rounded-full blur-3xl"></div>
+                                        <div class="relative z-10 flex flex-col md:flex-row items-center justify-between gap-8">
+                                            <div class="text-center md:text-left">
                                                 <h3 class="text-3xl font-black mb-3 leading-tight">Pendaftaran Anda Berhasil!</h3>
                                                 <p class="text-emerald-50 font-medium text-lg max-w-xl">Silakan serahkan Kode Pendaftaran di bawah ini kepada Panitia untuk proses verifikasi berkas.</p>
-                                            @elseif($student->status_seleksi === 'verified' || ($student->status_seleksi === 'accepted' && !$isPengumumanEnabled))
+                                            </div>
+                                            <div class="bg-white/10 backdrop-blur-md border-2 border-white/30 rounded-[2rem] p-6 text-center min-w-[240px]">
+                                                <p class="text-[10px] font-black uppercase tracking-[0.3em] text-emerald-100 mb-2">Kode Pendaftaran:</p>
+                                                <div class="text-4xl font-black tracking-tighter">{{ $student->no_pendaftaran }}</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                @elseif($student->status_seleksi === 'verified' || ($student->status_seleksi === 'accepted' && !$isPengumumanEnabled))
+                                    <div class="bg-gradient-to-br from-emerald-500 to-teal-600 rounded-[2.5rem] p-10 text-white relative overflow-hidden shadow-2xl shadow-emerald-500/20 animate-in fade-in duration-500">
+                                        <div class="absolute top-0 right-0 -mr-16 -mt-16 w-64 h-64 bg-white/10 rounded-full blur-3xl"></div>
+                                        <div class="relative z-10 flex flex-col md:flex-row items-center justify-between gap-8">
+                                            <div class="text-center md:text-left">
                                                 <h3 class="text-3xl font-black mb-3 leading-tight">Selamat! Pendaftaran Terverifikasi</h3>
                                                 <p class="text-emerald-50 font-medium text-lg max-w-xl">
                                                     Pendaftaran Anda sudah diverifikasi oleh Panitia. 
@@ -103,20 +113,84 @@
                                                         Silakan menunggu pengumuman hasil seleksi sesuai jadwal yang telah ditentukan.
                                                     @endif
                                                 </p>
-                                            @elseif($student->status_seleksi === 'accepted' && $isPengumumanEnabled)
-                                                <h3 class="text-3xl font-black mb-3 leading-tight">Selamat! Anda Diterima</h3>
-                                                <p class="text-emerald-50 font-medium text-lg max-w-xl">Anda dinyatakan lulus seleksi. Silakan cek menu Status untuk informasi daftar ulang.</p>
-                                            @else
-                                                <h3 class="text-3xl font-black mb-3 leading-tight">Status Pendaftaran</h3>
-                                                <p class="text-emerald-50 font-medium text-lg max-w-xl">Status Anda saat ini adalah: <strong>{{ strtoupper($student->status_seleksi) }}</strong>. Silakan cek menu Status untuk detailnya.</p>
-                                            @endif
-                                        </div>
-                                        <div class="bg-white/10 backdrop-blur-md border-2 border-white/30 rounded-[2rem] p-6 text-center min-w-[240px]">
-                                            <p class="text-[10px] font-black uppercase tracking-[0.3em] text-emerald-100 mb-2">Kode Pendaftaran:</p>
-                                            <div class="text-4xl font-black tracking-tighter">{{ $student->no_pendaftaran }}</div>
+                                            </div>
+                                            <div class="bg-white/10 backdrop-blur-md border-2 border-white/30 rounded-[2rem] p-6 text-center min-w-[240px]">
+                                                <p class="text-[10px] font-black uppercase tracking-[0.3em] text-emerald-100 mb-2">Kode Pendaftaran:</p>
+                                                <div class="text-4xl font-black tracking-tighter">{{ $student->no_pendaftaran }}</div>
+                                            </div>
                                         </div>
                                     </div>
-                                </div>
+                                @elseif($student->status_seleksi === 'accepted' && $isPengumumanEnabled)
+                                    <div class="bg-gradient-to-br from-emerald-500 to-teal-600 rounded-[2.5rem] p-10 text-white relative overflow-hidden shadow-2xl shadow-emerald-500/20 animate-in fade-in duration-500">
+                                        <div class="absolute top-0 right-0 -mr-16 -mt-16 w-64 h-64 bg-white/10 rounded-full blur-3xl"></div>
+                                        <div class="relative z-10 flex flex-col md:flex-row items-center justify-between gap-8">
+                                            <div class="text-center md:text-left">
+                                                <h3 class="text-3xl font-black mb-3 leading-tight">Selamat! Anda Diterima</h3>
+                                                <p class="text-emerald-50 font-medium text-lg max-w-xl">Anda dinyatakan lulus seleksi. Silakan cek menu Status untuk informasi daftar ulang.</p>
+                                            </div>
+                                            <div class="bg-white/10 backdrop-blur-md border-2 border-white/30 rounded-[2rem] p-6 text-center min-w-[240px]">
+                                                <p class="text-[10px] font-black uppercase tracking-[0.3em] text-emerald-100 mb-2">Kode Pendaftaran:</p>
+                                                <div class="text-4xl font-black tracking-tighter">{{ $student->no_pendaftaran }}</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                @elseif($student->status_seleksi === 'rejected')
+                                    <div class="bg-gradient-to-br from-rose-500 to-red-600 rounded-[2.5rem] p-10 text-white relative overflow-hidden shadow-2xl shadow-rose-500/20 animate-in fade-in duration-500">
+                                        <div class="absolute top-0 right-0 -mr-16 -mt-16 w-64 h-64 bg-white/10 rounded-full blur-3xl"></div>
+                                        <div class="relative z-10 flex flex-col md:flex-row items-center justify-between gap-8">
+                                            <div class="text-center md:text-left">
+                                                <h3 class="text-3xl font-black mb-3 leading-tight">Status: Tidak Diterima</h3>
+                                                <p class="text-rose-50 font-medium text-lg max-w-xl leading-relaxed">Mohon maaf, Anda dinyatakan tidak lulus seleksi kali ini.</p>
+                                            </div>
+                                            <div class="bg-white/10 backdrop-blur-md border-2 border-white/30 rounded-[2rem] p-6 text-center min-w-[240px]">
+                                                <p class="text-[10px] font-black uppercase tracking-[0.3em] text-rose-100 mb-2">Kode Pendaftaran:</p>
+                                                <div class="text-4xl font-black tracking-tighter">{{ $student->no_pendaftaran }}</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                @elseif($student->status_seleksi === 'reserve')
+                                    <div class="bg-gradient-to-br from-[#0077b6] to-[#00b4d8] rounded-[2.5rem] p-10 text-white relative overflow-hidden shadow-2xl shadow-blue-500/20 animate-in fade-in duration-500">
+                                        <div class="absolute top-0 right-0 -mr-16 -mt-16 w-64 h-64 bg-white/10 rounded-full blur-3xl"></div>
+                                        <div class="relative z-10 flex flex-col md:flex-row items-center justify-between gap-8">
+                                            <div class="text-center md:text-left">
+                                                <h3 class="text-3xl font-black mb-3 leading-tight">Status: Cadangan</h3>
+                                                <p class="text-blue-50 font-medium text-lg max-w-xl leading-relaxed">Anda masuk dalam daftar cadangan. Pantau terus informasi selanjutnya di dashboard.</p>
+                                            </div>
+                                            <div class="bg-white/10 backdrop-blur-md border-2 border-white/30 rounded-[2rem] p-6 text-center min-w-[240px]">
+                                                <p class="text-[10px] font-black uppercase tracking-[0.3em] text-blue-100 mb-2">Kode Pendaftaran:</p>
+                                                <div class="text-4xl font-black tracking-tighter">{{ $student->no_pendaftaran }}</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                @elseif($student->status_seleksi === 'withdrawn')
+                                    <div class="bg-gradient-to-br from-slate-500 to-slate-700 rounded-[2.5rem] p-10 text-white relative overflow-hidden shadow-2xl shadow-slate-500/20 animate-in fade-in duration-500">
+                                        <div class="absolute top-0 right-0 -mr-16 -mt-16 w-64 h-64 bg-white/10 rounded-full blur-3xl"></div>
+                                        <div class="relative z-10 flex flex-col md:flex-row items-center justify-between gap-8">
+                                            <div class="text-center md:text-left">
+                                                <h3 class="text-3xl font-black mb-3 leading-tight">Status: Berkas Dicabut</h3>
+                                                <p class="text-slate-200 font-medium text-lg max-w-xl leading-relaxed">Anda telah mencabut berkas pendaftaran Anda.</p>
+                                            </div>
+                                            <div class="bg-white/10 backdrop-blur-md border-2 border-white/30 rounded-[2rem] p-6 text-center min-w-[240px]">
+                                                <p class="text-[10px] font-black uppercase tracking-[0.3em] text-slate-300 mb-2">Kode Pendaftaran:</p>
+                                                <div class="text-4xl font-black tracking-tighter">{{ $student->no_pendaftaran }}</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                @else
+                                    <div class="bg-gradient-to-br from-emerald-500 to-teal-600 rounded-[2.5rem] p-10 text-white relative overflow-hidden shadow-2xl shadow-emerald-500/20 animate-in fade-in duration-500">
+                                        <div class="absolute top-0 right-0 -mr-16 -mt-16 w-64 h-64 bg-white/10 rounded-full blur-3xl"></div>
+                                        <div class="relative z-10 flex flex-col md:flex-row items-center justify-between gap-8">
+                                            <div class="text-center md:text-left">
+                                                <h3 class="text-3xl font-black mb-3 leading-tight">Status Pendaftaran</h3>
+                                                <p class="text-emerald-50 font-medium text-lg max-w-xl leading-relaxed">Status Anda saat ini adalah: <strong>{{ strtoupper($student->status_seleksi) }}</strong>. Silakan cek menu Status untuk detailnya.</p>
+                                            </div>
+                                            <div class="bg-white/10 backdrop-blur-md border-2 border-white/30 rounded-[2rem] p-6 text-center min-w-[240px]">
+                                                <p class="text-[10px] font-black uppercase tracking-[0.3em] text-emerald-100 mb-2">Kode Pendaftaran:</p>
+                                                <div class="text-4xl font-black tracking-tighter">{{ $student->no_pendaftaran }}</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                @endif
                             @endif
                         </div>
 

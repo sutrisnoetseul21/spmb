@@ -331,6 +331,87 @@ class MandiriRegistrationV3 extends Component
 
         } elseif ($this->currentStep == 2) {
             $this->personalForm->validate();
+
+            // === CEK 1: Duplikat NIK/NISN di tabel students (scoped per tahun ajaran aktif) ===
+            // Dicek TERPISAH per field agar masing-masing bisa tampil error sendiri.
+            $dupErrors = [];
+
+            $nikConflict  = Student::where('academic_year_id', $this->academic_year_id)
+                ->where('nik', $this->personalForm->nik)->first();
+            $nisnConflict = Student::where('academic_year_id', $this->academic_year_id)
+                ->where('nisn', $this->personalForm->nisn)->first();
+
+            foreach ([['field' => 'nik', 'conflict' => $nikConflict], ['field' => 'nisn', 'conflict' => $nisnConflict]] as $check) {
+                $conflict = $check['conflict'];
+                $field    = $check['field'];
+                $label    = strtoupper($field);
+                if (!$conflict) continue;
+
+                $msg = match($conflict->status_seleksi) {
+                    'withdrawn' =>
+                        "$label ini sebelumnya mencabut berkas (No: {$conflict->no_pendaftaran}). " .
+                        "Silakan hubungi Panitia untuk memulihkan atau menghapus data tersebut.",
+                    'rejected' =>
+                        "$label ini sudah mengikuti seleksi tahun ini dan dinyatakan Tidak Diterima " .
+                        "(No: {$conflict->no_pendaftaran}). Pendaftaran ulang hanya bisa dilakukan di tahun ajaran berikutnya.",
+                    default => (function() use ($conflict, $label) {
+                        $statusLabel = match($conflict->status_seleksi) {
+                            'draft'    => 'Menunggu Verifikasi',
+                            'verified' => 'Terverifikasi',
+                            'accepted' => 'Diterima',
+                            'reserve'  => 'Cadangan',
+                            default    => ucfirst($conflict->status_seleksi),
+                        };
+                        return "$label ini sudah terdaftar atas nama: {$conflict->nama_lengkap} " .
+                               "(No: {$conflict->no_pendaftaran}, Status: $statusLabel). " .
+                               "Silakan login menggunakan NISN Anda atau hubungi Panitia.";
+                    })(),
+                };
+                $this->addError("personalForm.$field", $msg);
+                $dupErrors["personalForm.$field"] = $msg;
+            }
+
+            if (!empty($dupErrors)) {
+                throw \Illuminate\Validation\ValidationException::withMessages($dupErrors);
+            }
+
+            // === CEK 2: Duplikat NIK/NISN di tabel distance_measurements ===
+            // Jika siswa menggunakan data ukur jarak (distance_measurement_id terisi), abaikan cek duplikat untuk data ukur jaraknya sendiri.
+            if (!$this->distance_measurement_id) {
+                $dmErrors = [];
+
+                $nikDm  = DistanceMeasurement::where('school_info_id', $this->school_info_id)
+                    ->where('academic_year_id', $this->academic_year_id)
+                    ->where('nik', $this->personalForm->nik)
+                    ->first();
+                $nisnDm = DistanceMeasurement::where('school_info_id', $this->school_info_id)
+                    ->where('academic_year_id', $this->academic_year_id)
+                    ->where('nisn', $this->personalForm->nisn)
+                    ->first();
+
+                foreach ([['field' => 'nik', 'dm' => $nikDm], ['field' => 'nisn', 'dm' => $nisnDm]] as $check) {
+                    $dm    = $check['dm'];
+                    $field = $check['field'];
+                    $label = strtoupper($field);
+                    if (!$dm) continue;
+
+                    if (!$dm->is_used) {
+                        $msg = "$label ini sudah ada di data Ukur Jarak. " .
+                            "Jika mendaftar jalur yang membutuhkan jarak, silakan kembali ke Langkah 1 dan pilih 'Sudah Ukur Jarak'. " .
+                            "Jika ada kendala, hubungi Panitia.";
+                    } else {
+                        $msg = "$label ini sudah ada di data Ukur Jarak dan sudah digunakan. " .
+                            "Silakan hubungi Panitia.";
+                    }
+                    $this->addError("personalForm.$field", $msg);
+                    $dmErrors["personalForm.$field"] = $msg;
+                }
+
+                if (!empty($dmErrors)) {
+                    throw \Illuminate\Validation\ValidationException::withMessages($dmErrors);
+                }
+            }
+
         } elseif ($this->currentStep == 3) {
             $this->addressForm->validate();
         } elseif ($this->currentStep == 4) {
@@ -383,6 +464,27 @@ class MandiriRegistrationV3 extends Component
         
         DB::beginTransaction();
         try {
+            // === SAFETY NET: Re-check duplikat NIK/NISN sebelum insert (mencegah race condition) ===
+            $nikConflict  = Student::where('academic_year_id', $this->academic_year_id)->where('nik', $this->personalForm->nik)->first();
+            $nisnConflict = Student::where('academic_year_id', $this->academic_year_id)->where('nisn', $this->personalForm->nisn)->first();
+            if ($nikConflict || $nisnConflict) {
+                DB::rollBack();
+                $field = $nikConflict ? 'NIK' : 'NISN';
+                session()->flash('error', "$field sudah terdaftar di data siswa. Pendaftaran dibatalkan.");
+                return;
+            }
+
+            if (!$this->distance_measurement_id) {
+                $nikDm = DistanceMeasurement::where('academic_year_id', $this->academic_year_id)->where('nik', $this->personalForm->nik)->first();
+                $nisnDm = DistanceMeasurement::where('academic_year_id', $this->academic_year_id)->where('nisn', $this->personalForm->nisn)->first();
+                if ($nikDm || $nisnDm) {
+                    DB::rollBack();
+                    $field = $nikDm ? 'NIK' : 'NISN';
+                    session()->flash('error', "$field sudah terdaftar di data ukur jarak. Pendaftaran dibatalkan.");
+                    return;
+                }
+            }
+
             if ($this->isAutoNumbering) {
                 $lastStudent = Student::where('academic_year_id', $this->academic_year_id)
                     ->where('no_pendaftaran', 'like', $this->autoNumberPrefix . '%')

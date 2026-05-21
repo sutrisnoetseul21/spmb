@@ -324,8 +324,96 @@ class FrontendRegistrationV3 extends Component
                 'berkas_tka.max' => 'Ukuran berkas TKA maksimal 20MB.',
                 'academicForm.achievements_data.*.file_piagam.max' => 'Ukuran berkas Piagam maksimal 20MB.',
             ]);
-        } elseif ($this->currentStep == 2) $this->personalForm->validate();
-        elseif ($this->currentStep == 3) $this->addressForm->validate();
+        } elseif ($this->currentStep == 2) {
+            $this->personalForm->validate();
+
+            // === CEK 1: Duplikat NIK/NISN di tabel students (scoped per tahun ajaran aktif) ===
+            // Dicek TERPISAH per field agar masing-masing bisa tampil error sendiri.
+            // Scope per academic_year_id: siswa rejected/withdrawn tahun lalu tidak terblok di tahun baru.
+            $errors = [];
+
+            $nikConflict = Student::where('academic_year_id', $this->academic_year_id)
+                ->where('nik', $this->personalForm->nik)
+                ->first();
+            $nisnConflict = Student::where('academic_year_id', $this->academic_year_id)
+                ->where('nisn', $this->personalForm->nisn)
+                ->first();
+
+            foreach ([['field' => 'nik', 'conflict' => $nikConflict], ['field' => 'nisn', 'conflict' => $nisnConflict]] as $check) {
+                $conflict = $check['conflict'];
+                $field    = $check['field'];
+                $label    = strtoupper($field);
+                if (!$conflict) continue;
+
+                $msg = match($conflict->status_seleksi) {
+                    'withdrawn' =>
+                        "$label ini sebelumnya mencabut berkas (No: {$conflict->no_pendaftaran}). " .
+                        "Gunakan menu Pulihkan Berkas atau hapus data terlebih dahulu.",
+                    'rejected' =>
+                        "$label ini sudah mengikuti seleksi tahun ini dan dinyatakan Tidak Diterima " .
+                        "(No: {$conflict->no_pendaftaran}). Pendaftaran ulang hanya bisa dilakukan di tahun ajaran berikutnya.",
+                    default => (function() use ($conflict, $label) {
+                        $statusLabel = match($conflict->status_seleksi) {
+                            'draft'    => 'Menunggu Verifikasi',
+                            'verified' => 'Terverifikasi',
+                            'accepted' => 'Diterima',
+                            'reserve'  => 'Cadangan',
+                            default    => ucfirst($conflict->status_seleksi),
+                        };
+                        return "$label ini sudah terdaftar atas nama: {$conflict->nama_lengkap} " .
+                               "(No: {$conflict->no_pendaftaran}, Status: $statusLabel). " .
+                               "Silakan cek di menu Daftar Peserta.";
+                    })(),
+                };
+                $this->addError("personalForm.$field", $msg);
+                $errors["personalForm.$field"] = $msg;
+            }
+
+            if (!empty($errors)) {
+                throw \Illuminate\Validation\ValidationException::withMessages($errors);
+            }
+
+            // === CEK 2: Duplikat NIK/NISN di tabel distance_measurements ===
+            // Hanya dicek jika panitia pilih input manual (has_measured_distance = false).
+            // Jika has_measured_distance = true, data sudah dipilih dari daftar → skip.
+            if ($this->has_measured_distance === false) {
+                $dmErrors = [];
+
+                $nikDm  = DistanceMeasurement::where('school_info_id', $this->school_info_id)
+                    ->where('academic_year_id', $this->academic_year_id)
+                    ->where('nik', $this->personalForm->nik)
+                    ->first();
+                $nisnDm = DistanceMeasurement::where('school_info_id', $this->school_info_id)
+                    ->where('academic_year_id', $this->academic_year_id)
+                    ->where('nisn', $this->personalForm->nisn)
+                    ->first();
+
+                foreach ([['field' => 'nik', 'dm' => $nikDm], ['field' => 'nisn', 'dm' => $nisnDm]] as $check) {
+                    $dm    = $check['dm'];
+                    $field = $check['field'];
+                    $label = strtoupper($field);
+                    if (!$dm) continue;
+
+                    $jarak = number_format($dm->jarak_meter ?? 0, 0, ',', '.');
+                    if (!$dm->is_used) {
+                        $msg = "$label ini sudah ada di data Ukur Jarak " .
+                            "(Kode: {$dm->registration_code}, Nama: {$dm->nama_lengkap}, Jarak: {$jarak} m). " .
+                            "Anda wajib menggunakan data ini. " .
+                            "Kembali ke Langkah 1, pilih 'Sudah Ukur Jarak', lalu masukkan kode: {$dm->registration_code}.";
+                    } else {
+                        $msg = "$label ini sudah ada di data Ukur Jarak dan sudah digunakan " .
+                            "(Kode: {$dm->registration_code}). " .
+                            "Periksa halaman /ukur-jarak atau hubungi Administrator.";
+                    }
+                    $this->addError("personalForm.$field", $msg);
+                    $dmErrors["personalForm.$field"] = $msg;
+                }
+
+                if (!empty($dmErrors)) {
+                    throw \Illuminate\Validation\ValidationException::withMessages($dmErrors);
+                }
+            }
+        } elseif ($this->currentStep == 3) $this->addressForm->validate();
         elseif ($this->currentStep == 4) $this->parentForm->validate();
         elseif ($this->currentStep == 7) {
             $this->validate([
@@ -371,6 +459,19 @@ class FrontendRegistrationV3 extends Component
         $this->validateStep();
         DB::beginTransaction();
         try {
+            // === SAFETY NET: Re-check duplikat NIK/NISN sebelum insert (mencegah race condition) ===
+            $conflictStudent = Student::where('academic_year_id', $this->academic_year_id)
+                ->where(function ($q) {
+                    $q->where('nik', $this->personalForm->nik)
+                      ->orWhere('nisn', $this->personalForm->nisn);
+                })->first();
+            if ($conflictStudent) {
+                DB::rollBack();
+                $field = ($conflictStudent->nik === $this->personalForm->nik) ? 'nik' : 'nisn';
+                session()->flash('error', strtoupper($field) . ' sudah terdaftar (No: ' . $conflictStudent->no_pendaftaran . '). Pendaftaran dibatalkan.');
+                return;
+            }
+
             if ($this->isAutoNumbering) {
                 $lastStudent = Student::where('academic_year_id', $this->academic_year_id)
                     ->where('no_pendaftaran', 'like', $this->autoNumberPrefix . '%')
@@ -390,6 +491,7 @@ class FrontendRegistrationV3 extends Component
                     $nextNumber++;
                 }
             }
+
             
             // NEW LOGIC: Create Distance Measurement on-the-fly for Panitia
             $admissionPath = AdmissionPath::find($this->regForm->admission_path_id);
