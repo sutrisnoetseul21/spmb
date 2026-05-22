@@ -48,7 +48,7 @@
     </div>
 
     {{-- Main Content --}}
-    <main class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 -mt-16 sm:-mt-24 pb-20 relative z-20">
+    <main class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 -mt-16 sm:-mt-24 pb-20 relative">
         {{-- Elegant Back Button --}}
         <div class="mb-6 flex justify-start">
             <a href="{{ route('daftar-peserta') }}" class="inline-flex items-center gap-2.5 px-5 py-3 bg-white/10 hover:bg-white/20 backdrop-blur-md text-white rounded-2xl font-black text-xs uppercase tracking-widest shadow-lg transition-all border border-white/20 active:scale-95 group">
