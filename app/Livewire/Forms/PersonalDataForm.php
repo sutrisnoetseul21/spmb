@@ -16,8 +16,8 @@ class PersonalDataForm extends Form
     public $tempat_lahir;
     public $tanggal_lahir;
     public $agama = 'Islam';
-    public $jumlah_saudara_kandung = 0;
-    public $anak_ke = 1;
+    public $jumlah_saudara_kandung = null;
+    public $anak_ke = null;
     public $no_hp;
     public $email;
 
@@ -31,7 +31,7 @@ class PersonalDataForm extends Form
             'nisn'          => ['required', 'numeric', 'digits:10'],
             'nik'           => ['required', 'numeric', 'digits:16'],
             'no_kk'         => 'nullable|numeric|digits:16',
-            'email'         => 'nullable|email|max:255',
+            'email'         => 'required|email|max:255',
             'jenis_kelamin' => 'required|in:L,P',
             'agama'         => 'required|string|max:255',
             'tempat_lahir'  => 'required|string|max:255',
@@ -50,7 +50,7 @@ class PersonalDataForm extends Form
                     }
                 },
             ],
-            'anak_ke' => 'required|numeric|min:1',
+            'anak_ke' => 'nullable|numeric|min:1',
             'no_hp'   => 'required|string',
         ];
     }

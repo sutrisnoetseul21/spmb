@@ -15,14 +15,16 @@
     @endif
 
     <div class="space-y-6">
+        <!-- Row 1: Nama Lengkap -->
         <div class="space-y-2">
-            <label class="text-sm font-extrabold text-slate-700 ml-1">Nama Lengkap (Sesuai Ijazah)</label>
+            <label class="text-sm font-extrabold text-slate-700 ml-1">Nama Lengkap (Sesuai Ijazah) <span class="text-rose-500">*</span></label>
             <input type="text" wire:model="personalForm.nama_lengkap" 
                 {{ $distance_measurement_id ? 'readonly' : '' }}
                 class="w-full px-4 py-4 border-2 rounded-xl font-extrabold text-lg text-slate-900 focus:ring-4 focus:ring-blue-100 focus:border-blue-500 transition-all {{ $distance_measurement_id ? 'bg-slate-100 border-slate-200 cursor-not-allowed' : 'bg-white border-slate-300' }} @error('personalForm.nama_lengkap') border-red-500 bg-red-50 @enderror" placeholder="Contoh: AHMAD SUBAGJO">
             @error('personalForm.nama_lengkap') <p class="text-xs font-bold text-red-500 mt-1 ml-1">{{ $message }}</p> @enderror
         </div>
 
+        <!-- Row 2: NISN, NIK, Agama -->
         <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
             <div class="space-y-2">
                 <label class="text-sm font-extrabold text-slate-700 ml-1">NISN <span class="text-rose-500">*</span></label>
@@ -41,22 +43,6 @@
                 @error('personalForm.nik') <p class="text-xs font-bold text-red-500 mt-1 ml-1">{{ $message }}</p> @enderror
             </div>
             <div class="space-y-2">
-                <label class="text-sm font-extrabold text-slate-700 ml-1">Nomor KK</label>
-                <input type="text" wire:model="personalForm.no_kk" maxlength="16" class="w-full px-4 py-3 bg-white border-2 border-slate-300 rounded-xl font-bold text-slate-700 focus:ring-4 focus:ring-blue-100 focus:border-blue-500 transition-all @error('personalForm.no_kk') border-red-500 bg-red-50 @enderror" placeholder="16 Digit No. KK">
-                @error('personalForm.no_kk') <p class="text-xs font-bold text-red-500 mt-1 ml-1">{{ $message }}</p> @enderror
-            </div>
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <div class="space-y-2">
-                <label class="text-sm font-extrabold text-slate-700 ml-1">Jenis Kelamin <span class="text-rose-500">*</span></label>
-                <select wire:model="personalForm.jenis_kelamin" class="w-full px-4 py-3 bg-white border-2 border-slate-300 rounded-xl font-bold text-slate-700 focus:ring-4 focus:ring-blue-100 focus:border-blue-500 transition-all @error('personalForm.jenis_kelamin') border-red-500 bg-red-50 @enderror">
-                    <option value="L">Laki-laki</option>
-                    <option value="P">Perempuan</option>
-                </select>
-                @error('personalForm.jenis_kelamin') <p class="text-xs font-bold text-red-500 mt-1 ml-1">{{ $message }}</p> @enderror
-            </div>
-            <div class="space-y-2">
                 <label class="text-sm font-extrabold text-slate-700 ml-1">Agama <span class="text-rose-500">*</span></label>
                 <select wire:model="personalForm.agama" class="w-full px-4 py-3 bg-white border-2 border-slate-300 rounded-xl font-bold text-slate-700 focus:ring-4 focus:ring-blue-100 focus:border-blue-500 transition-all @error('personalForm.agama') border-red-500 bg-red-50 @enderror">
                     <option value="">Pilih Agama</option>
@@ -69,14 +55,22 @@
                 </select>
                 @error('personalForm.agama') <p class="text-xs font-bold text-red-500 mt-1 ml-1">{{ $message }}</p> @enderror
             </div>
-            <div class="space-y-2">
-                <label class="text-sm font-extrabold text-slate-700 ml-1">No. Akta Lahir</label>
-                <input type="text" wire:model="personalForm.no_reg_akta" maxlength="50" class="w-full px-4 py-3 bg-white border-2 border-slate-300 rounded-xl font-bold text-slate-700 focus:ring-4 focus:ring-blue-100 focus:border-blue-500 transition-all @error('personalForm.no_reg_akta') border-red-500 bg-red-50 @enderror" placeholder="No. Registrasi Akta">
-                @error('personalForm.no_reg_akta') <p class="text-xs font-bold text-red-500 mt-1 ml-1">{{ $message }}</p> @enderror
+            <!-- Hidden KK -->
+            <div class="hidden">
+                <input type="text" wire:model="personalForm.no_kk">
             </div>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <!-- Row 3: Jenis Kelamin, Tempat Lahir, Tanggal Lahir -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div class="space-y-2">
+                <label class="text-sm font-extrabold text-slate-700 ml-1">Jenis Kelamin <span class="text-rose-500">*</span></label>
+                <select wire:model="personalForm.jenis_kelamin" class="w-full px-4 py-3 bg-white border-2 border-slate-300 rounded-xl font-bold text-slate-700 focus:ring-4 focus:ring-blue-100 focus:border-blue-500 transition-all @error('personalForm.jenis_kelamin') border-red-500 bg-red-50 @enderror">
+                    <option value="L">Laki-laki</option>
+                    <option value="P">Perempuan</option>
+                </select>
+                @error('personalForm.jenis_kelamin') <p class="text-xs font-bold text-red-500 mt-1 ml-1">{{ $message }}</p> @enderror
+            </div>
             <div class="space-y-2">
                 <label class="text-sm font-extrabold text-slate-700 ml-1">Tempat Lahir <span class="text-rose-500">*</span></label>
                 <input type="text" wire:model="personalForm.tempat_lahir" class="w-full px-4 py-3 bg-white border-2 border-slate-300 rounded-xl font-bold text-slate-700 focus:ring-4 focus:ring-blue-100 focus:border-blue-500 transition-all @error('personalForm.tempat_lahir') border-red-500 bg-red-50 @enderror">
@@ -87,28 +81,28 @@
                 <input type="date" wire:model="personalForm.tanggal_lahir" class="w-full px-4 py-3 bg-white border-2 border-slate-300 rounded-xl font-bold text-slate-700 focus:ring-4 focus:ring-blue-100 focus:border-blue-500 transition-all @error('personalForm.tanggal_lahir') border-red-500 bg-red-50 @enderror">
                 @error('personalForm.tanggal_lahir') <p class="text-xs font-bold text-red-500 mt-1 ml-1">{{ $message }}</p> @enderror
             </div>
+            <!-- Hidden No Akta Lahir -->
+            <div class="hidden">
+                <input type="text" wire:model="personalForm.no_reg_akta">
+            </div>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
-            <div class="space-y-2">
-                <label class="text-sm font-extrabold text-slate-700 ml-1">Jml Saudara Kandung</label>
-                <input type="number" wire:model="personalForm.jumlah_saudara_kandung" class="w-full px-4 py-3 bg-white border-2 border-slate-300 rounded-xl font-bold text-slate-700 focus:ring-4 focus:ring-blue-100 focus:border-blue-500 transition-all">
-            </div>
-            <div class="space-y-2">
-                <label class="text-sm font-extrabold text-slate-700 ml-1">Anak Ke- <span class="text-rose-500">*</span></label>
-                <input type="number" wire:model="personalForm.anak_ke" class="w-full px-4 py-3 bg-white border-2 border-slate-300 rounded-xl font-bold text-slate-700 focus:ring-4 focus:ring-blue-100 focus:border-blue-500 transition-all @error('personalForm.anak_ke') border-red-500 bg-red-50 @enderror">
-                @error('personalForm.anak_ke') <p class="text-xs font-bold text-red-500 mt-1 ml-1">{{ $message }}</p> @enderror
-            </div>
+        <!-- Row 4: No. HP / WhatsApp & Email Siswa -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div class="space-y-2">
                 <label class="text-sm font-extrabold text-slate-700 ml-1">No. HP / WhatsApp <span class="text-rose-500">*</span></label>
                 <input type="text" wire:model="personalForm.no_hp" class="w-full px-4 py-3 bg-white border-2 border-slate-300 rounded-xl font-bold text-slate-700 focus:ring-4 focus:ring-blue-100 focus:border-blue-500 transition-all @error('personalForm.no_hp') border-red-500 bg-red-50 @enderror" placeholder="08xxxxxxxx">
                 @error('personalForm.no_hp') <p class="text-xs font-bold text-red-500 mt-1 ml-1">{{ $message }}</p> @enderror
             </div>
             <div class="space-y-2">
-                <label class="text-sm font-extrabold text-slate-700 ml-1">Email Siswa</label>
+                <label class="text-sm font-extrabold text-slate-700 ml-1">Email Siswa <span class="text-rose-500">*</span></label>
                 <input type="email" wire:model="personalForm.email" class="w-full px-4 py-3 bg-white border-2 border-slate-300 rounded-xl font-bold text-slate-700 focus:ring-4 focus:ring-blue-100 focus:border-blue-500 transition-all @error('personalForm.email') border-red-500 bg-red-50 @enderror" placeholder="Untuk Login Siswa">
                 @error('personalForm.email') <p class="text-xs font-bold text-red-500 mt-1 ml-1">{{ $message }}</p> @enderror
             </div>
+            <!-- Hidden Jml Saudara & Anak Ke -->
+            <div class="hidden">
+                <input type="number" wire:model="personalForm.jumlah_saudara_kandung">
+                <input type="number" wire:model="personalForm.anak_ke">
+            </div>
         </div>
-    </div>
 </div>
