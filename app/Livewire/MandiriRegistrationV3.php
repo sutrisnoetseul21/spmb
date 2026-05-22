@@ -20,7 +20,7 @@ class MandiriRegistrationV3 extends Component
 
     // Wizard State
     public int $currentStep = 1;
-    public int $totalSteps = 7;
+    public int $totalSteps = 6;
     
     // Form Objects
     public \App\Livewire\Forms\RegistrationDataForm $regForm;
@@ -422,9 +422,8 @@ class MandiriRegistrationV3 extends Component
 
         } elseif ($this->currentStep == 3) {
             $this->addressForm->validate();
-        } elseif ($this->currentStep == 4) {
             $this->parentForm->validate();
-        } elseif ($this->currentStep == 6) {
+        } elseif ($this->currentStep == 5) {
             // Validasi berkas Rapor & TKA (diubah menjadi nullable)
             $this->validate([
                 'berkas_rapor' => 'nullable|file|mimes:jpg,jpeg,png,pdf|max:20480',
@@ -433,7 +432,7 @@ class MandiriRegistrationV3 extends Component
                 'berkas_rapor.max'      => 'Ukuran Rapor maksimal 20MB.',
                 'berkas_tka.max'        => 'Ukuran TKA maksimal 20MB.',
             ]);
-        } elseif ($this->currentStep == 7) {
+        } elseif ($this->currentStep == 6) {
             $errors = [];
 
             // KK, Akta, Ijazah, Rapor, Hasil TKA WAJIB untuk Siswa (Di-bypass / Di-comment agar tidak wajib)

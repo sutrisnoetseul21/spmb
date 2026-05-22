@@ -105,4 +105,5 @@
                 <input type="number" wire:model="personalForm.anak_ke">
             </div>
         </div>
+    </div>
 </div>

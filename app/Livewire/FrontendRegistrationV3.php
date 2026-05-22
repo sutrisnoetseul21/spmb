@@ -34,7 +34,7 @@ class FrontendRegistrationV3 extends Component
 
     // Wizard State
     public int $currentStep = 1;
-    public int $totalSteps = 7;
+    public int $totalSteps = 6;
     
     // Ukur Jarak Integration (Specific to Panitia)
     public $has_measured_distance = null;
@@ -423,9 +423,10 @@ class FrontendRegistrationV3 extends Component
                     throw \Illuminate\Validation\ValidationException::withMessages($dmErrors);
                 }
             }
-        } elseif ($this->currentStep == 3) $this->addressForm->validate();
-        elseif ($this->currentStep == 4) $this->parentForm->validate();
-        elseif ($this->currentStep == 7) {
+        } elseif ($this->currentStep == 3) {
+            $this->addressForm->validate();
+            $this->parentForm->validate();
+        } elseif ($this->currentStep == 6) {
             $this->validate([
                 'uploadedFiles.*' => 'nullable|file|mimes:jpg,jpeg,png,webp,pdf|max:20480',
             ], [
