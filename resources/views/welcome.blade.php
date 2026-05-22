@@ -175,7 +175,7 @@
             
             <div class="relative z-10">
                 <h2 class="text-2xl sm:text-3xl font-extrabold mb-3">Siap Mendaftar?</h2>
-                <p class="text-blue-100 mb-8 max-w-md mx-auto text-sm sm:text-base">Baca informasi lengkap, periksa kuota jalur, dan daftarkan diri Anda sekarang juga sebelum kuota terpenuhi.</p>
+                <p class="text-blue-100 mb-8 max-w-md mx-auto text-sm sm:text-base">Baca informasi lengkap, periksa kuota jalur, dan daftarkan diri Anda sekarang juga sebelum kuota terpenuhi. Untuk jadwal pendaftaran, silakan kunjungi halaman informasi.</p>
                 <div class="flex flex-col sm:flex-row gap-4 justify-center">
                     <a href="{{ route('login-siswa') }}" class="inline-flex items-center justify-center gap-3 bg-yellow-400 hover:bg-yellow-500 text-slate-900 px-10 py-4 rounded-full font-black shadow-xl shadow-yellow-400/20 hover:scale-105 active:scale-95 transition-all">
                         <span class="text-xl">🔐</span> Daftar Sekarang
