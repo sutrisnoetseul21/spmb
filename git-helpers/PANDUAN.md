@@ -1,6 +1,9 @@
-# 📖 Panduan Alur Kerja Git & Deployment (Spentika)
+# 📖 Panduan Alur Kerja Git & Deployment (Spentika - ISOLATED)
 
-Folder `git-helpers` ini dibuat untuk membantu Anda melakukan commit, push ke branch khusus (`spentika`), membuat rilis tag (`v8.2.x`), dan **tidak lupa menggabungkannya ke branch `main`**.
+> [!WARNING]
+> **PANTANG KE MAIN!** Branch `spentika` berisi perubahan tampilan khusus untuk sekolah SMPN 3 Kedungreja. **Jangan pernah menggabungkan (merge) branch ini ke branch `main`** agar kode umum/sekolah lain tidak terganggu.
+
+Folder `git-helpers` ini dibuat untuk membantu Anda melakukan commit, push ke branch khusus (`spentika`), dan membuat rilis tag (`v8.2.x`) dengan aman tanpa menyentuh branch `main`.
 
 ---
 
@@ -21,7 +24,6 @@ Kami telah menyediakan script interaktif **`push-revisi.sh`** yang akan memandu 
 2. **Commit Otomatis:** Meminta Anda memasukkan pesan revisi, lalu melakukan commit.
 3. **Push Branch:** Menawarkan pilihan untuk langsung push branch aktif (`spentika`) ke GitHub.
 4. **Membuat Tag Rilis:** Menawarkan pilihan untuk membuat Tag baru (misal: `v8.2.2-spentika`) untuk memudahkan penarikan (pull) di VPS.
-5. **Gabung ke Main (Merge):** Menawarkan pilihan otomatis untuk menggabungkan revisi Anda ke branch `main`, mengunggahnya ke GitHub, lalu otomatis mengembalikan Anda ke branch `spentika` untuk melanjutkan pekerjaan.
 
 ---
 
@@ -36,25 +38,7 @@ git commit -m "pesan revisi Anda"
 git push origin spentika
 ```
 
-### 2. Gabungkan ke Branch `main` agar Tidak Lupa!
-```bash
-# Pindah ke branch main
-git checkout main
-
-# Tarik versi terbaru dari GitHub (jika ada perubahan dari luar)
-git pull origin main
-
-# Gabungkan revisi dari branch spentika ke main
-git merge spentika
-
-# Dorong perubahan main ke GitHub
-git push origin main
-
-# Kembali ke branch spentika untuk melanjutkan koding
-git checkout spentika
-```
-
-### 3. Buat Tag Rilis Khusus untuk VPS
+### 2. Buat Tag Rilis Khusus untuk VPS
 ```bash
 git tag -a v8.2.2-spentika -m "Revisi tampilan khusus spentika"
 git push origin v8.2.2-spentika

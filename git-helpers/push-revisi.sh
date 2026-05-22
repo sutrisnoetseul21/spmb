@@ -62,30 +62,10 @@ if [ "$JAWAB_TAG" == "y" ] || [ "$JAWAB_TAG" == "Y" ]; then
     fi
 fi
 
-# 6. PENGINGAT & AUTO-MERGE KE MAIN
+# 6. Selesai
 echo ""
 echo "========================================================"
-echo "⚠️  PENGINGAT PENTING: JANGAN LUPA UPDATE BRANCH MAIN! ⚠️"
-echo "========================================================"
-echo "Apakah Anda ingin menggabungkan perubahan ini ke branch utama 'main' sekarang?"
-read -p "(y/n): " JAWAB_MERGE
-
-if [ "$JAWAB_MERGE" == "y" ] || [ "$JAWAB_MERGE" == "Y" ]; then
-    echo "Mulai proses penggabungan ke branch main..."
-    git checkout main
-    git pull origin main
-    git merge "$BRANCH_AKTIF" --no-edit
-    git push origin main
-    git checkout "$BRANCH_AKTIF"
-    echo "✅ Penggabungan ke branch 'main' selesai dan didorong ke GitHub!"
-    echo "✅ Sekarang Anda kembali aktif di branch '$BRANCH_AKTIF'."
-else
-    echo "Perintah manual jika ingin merge ke main nanti:"
-    echo "  git checkout main"
-    echo "  git pull origin main"
-    echo "  git merge $BRANCH_AKTIF"
-    echo "  git push origin main"
-    echo "  git checkout $BRANCH_AKTIF"
-fi
-echo "========================================================"
 echo "🎉 Semua proses selesai!"
+echo "Revisi Anda telah tersimpan dengan aman di branch '$BRANCH_AKTIF'."
+echo "⚠️  PENTING: Perubahan ini KHUSUS untuk branch '$BRANCH_AKTIF' dan TIDAK digabungkan ke 'main'."
+echo "========================================================"
