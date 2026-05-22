@@ -167,7 +167,7 @@
         @endif
 
         <!-- 5. Berkas Siswa -->
-        @if(Auth::user()->hasAnyRole(['superadmin', 'admin_sekolah']) || (isset(Auth::user()->dashboard_permissions['berkas_siswa']) && Auth::user()->dashboard_permissions['berkas_siswa']))
+        {{-- @if(Auth::user()->hasAnyRole(['superadmin', 'admin_sekolah']) || (isset(Auth::user()->dashboard_permissions['berkas_siswa']) && Auth::user()->dashboard_permissions['berkas_siswa']))
         <a href="{{ public_url('/pendaftaran/berkas') }}" class="menu-card card-pink">
             <div class="menu-icon-wrapper">
                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
@@ -177,7 +177,7 @@
             <h2 class="menu-title">Berkas Siswa</h2>
             <p class="menu-desc">Kelola dan verifikasi dokumen persyaratan yang diunggah oleh peserta didik.</p>
         </a>
-        @endif
+        @endif --}}
 
         <!-- 6. Verifikasi dan Pengumuman -->
         @if(Auth::user()->hasAnyRole(['superadmin', 'admin_sekolah']) || (isset(Auth::user()->dashboard_permissions['verifikasi']) && Auth::user()->dashboard_permissions['verifikasi']))

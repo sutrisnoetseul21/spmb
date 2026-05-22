@@ -40,11 +40,11 @@
                 Cetak Berkas
             </a>
             @endif
-            @if(Auth::user()->hasAnyRole(['superadmin', 'admin_sekolah']) || (isset(Auth::user()->dashboard_permissions['berkas_siswa']) && Auth::user()->dashboard_permissions['berkas_siswa']))
+            {{-- @if(Auth::user()->hasAnyRole(['superadmin', 'admin_sekolah']) || (isset(Auth::user()->dashboard_permissions['berkas_siswa']) && Auth::user()->dashboard_permissions['berkas_siswa']))
             <a href="{{ public_url('/pendaftaran/berkas') }}" class="nav-item {{ request()->is('pendaftaran/berkas*') ? 'active' : '' }}">
                 Upload Berkas
             </a>
-            @endif
+            @endif --}}
         </nav>
 
         <!-- User Actions -->
@@ -117,9 +117,9 @@
                 @if(Auth::user()->hasAnyRole(['superadmin', 'admin_sekolah']) || (isset(Auth::user()->dashboard_permissions['cetak_berkas']) && Auth::user()->dashboard_permissions['cetak_berkas']))
                 <a href="{{ public_url('/cetak-berkas') }}" class="mobile-nav-item {{ request()->is('cetak-berkas') ? 'active' : '' }}">Cetak Berkas</a>
                 @endif
-                @if(Auth::user()->hasAnyRole(['superadmin', 'admin_sekolah']) || (isset(Auth::user()->dashboard_permissions['berkas_siswa']) && Auth::user()->dashboard_permissions['berkas_siswa']))
+                {{-- @if(Auth::user()->hasAnyRole(['superadmin', 'admin_sekolah']) || (isset(Auth::user()->dashboard_permissions['berkas_siswa']) && Auth::user()->dashboard_permissions['berkas_siswa']))
                 <a href="{{ public_url('/pendaftaran/berkas') }}" class="mobile-nav-item {{ request()->is('pendaftaran/berkas*') ? 'active' : '' }}">Upload Berkas</a>
-                @endif
+                @endif --}}
             </nav>
 
             <div class="mobile-drawer-footer">

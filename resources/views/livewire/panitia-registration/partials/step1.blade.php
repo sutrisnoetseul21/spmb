@@ -526,7 +526,7 @@
                                         <input type="number" wire:model.blur="academicForm.achievements_data.{{ $index }}.skor" class="w-full px-5 py-3 bg-slate-50 border-2 border-slate-100 rounded-2xl font-bold text-sm text-blue-700 focus:border-blue-500 transition-all">
                                     </div>
                                 </div>
-                                <div class="mt-8 pt-6 border-t border-slate-100">
+                                <div class="mt-8 pt-6 border-t border-slate-100 hidden">
                                     <label class="text-[11px] font-black text-slate-500 uppercase tracking-widest ml-1 block mb-3">Upload Piagam Prestasi (Opsional)</label>
                                     @if(isset($academicForm->achievements_data[$index]['file_piagam']) && $academicForm->achievements_data[$index]['file_piagam'])
                                         <div class="p-3 bg-emerald-50 border border-emerald-100 rounded-xl flex items-center justify-between animate-in fade-in duration-300">
@@ -563,7 +563,7 @@
                 @endif
             </div>
 
-            <div class="mt-8 grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="mt-8 grid grid-cols-1 md:grid-cols-2 gap-6 hidden">
                 <!-- Rapor Upload -->
                 <div class="p-6 bg-white/50 border-2 border-dashed border-blue-200 rounded-2xl">
                     <p class="text-xs font-black text-slate-500 uppercase tracking-widest mb-4">Upload SKHNR</p>
