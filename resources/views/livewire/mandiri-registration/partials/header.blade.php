@@ -23,7 +23,7 @@
                 </div>
                 <span class="mt-3 text-[10px] sm:text-xs font-extrabold uppercase tracking-widest hidden sm:block
                     {{ $currentStep == $i ? 'text-blue-600' : ($currentStep > $i ? 'text-emerald-600' : 'text-slate-400') }}">
-                    @if($i == 1) Jalur @elseif($i == 2) Data Diri @elseif($i == 3) Alamat & Ortu @elseif($i == 4) Periodik @elseif($i == 5) Berkas @else Pernyataan @endif
+                    @if($i == 1) Jalur @elseif($i == 2) Data Diri @elseif($i == 3) Ortu & Alamat @else Nilai @endif
                 </span>
             </div>
         @endfor

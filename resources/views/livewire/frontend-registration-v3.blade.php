@@ -68,15 +68,7 @@
             @endif
  
             @if($currentStep == 4)
-                @include('livewire.panitia-registration.partials.step5')
-            @endif
- 
-            @if($currentStep == 5)
                 @include('livewire.panitia-registration.partials.step6')
-            @endif
- 
-            @if($currentStep == 6)
-                @include('livewire.panitia-registration.partials.step7')
             @endif
  
             {{-- Global Error Alert --}}

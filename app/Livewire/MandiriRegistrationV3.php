@@ -20,7 +20,7 @@ class MandiriRegistrationV3 extends Component
 
     // Wizard State
     public int $currentStep = 1;
-    public int $totalSteps = 6;
+    public int $totalSteps = 4;
     
     // Form Objects
     public \App\Livewire\Forms\RegistrationDataForm $regForm;
@@ -423,43 +423,29 @@ class MandiriRegistrationV3 extends Component
         } elseif ($this->currentStep == 3) {
             $this->addressForm->validate();
             $this->parentForm->validate();
-        } elseif ($this->currentStep == 5) {
-            // Validasi berkas Rapor & TKA (diubah menjadi nullable)
+        } elseif ($this->currentStep == 4) {
             $this->validate([
+                'academicForm.grade_data.rata_rata_rapor' => 'required|numeric|min:0|max:100',
+                'academicForm.grade_data.nilai_tka_mtk' => 'required|numeric|min:0|max:100',
+                'academicForm.grade_data.nilai_tka_bindo' => 'required|numeric|min:0|max:100',
                 'berkas_rapor' => 'nullable|file|mimes:jpg,jpeg,png,pdf|max:20480',
-                'berkas_tka'   => 'nullable|file|mimes:jpg,jpeg,png,pdf|max:20480',
+                'berkas_tka' => 'nullable|file|mimes:jpg,jpeg,png,pdf|max:20480',
             ], [
-                'berkas_rapor.max'      => 'Ukuran Rapor maksimal 20MB.',
-                'berkas_tka.max'        => 'Ukuran TKA maksimal 20MB.',
+                'academicForm.grade_data.rata_rata_rapor.required' => 'Rata-rata Rapor wajib diisi.',
+                'academicForm.grade_data.nilai_tka_mtk.required' => 'Nilai TKA Matematika wajib diisi.',
+                'academicForm.grade_data.nilai_tka_bindo.required' => 'Nilai TKA Bahasa Indonesia wajib diisi.',
+                'academicForm.grade_data.rata_rata_rapor.numeric' => 'Rata-rata Rapor harus berupa angka.',
+                'academicForm.grade_data.nilai_tka_mtk.numeric' => 'Nilai TKA Matematika harus berupa angka.',
+                'academicForm.grade_data.nilai_tka_bindo.numeric' => 'Nilai TKA Bahasa Indonesia harus berupa angka.',
+                'academicForm.grade_data.rata_rata_rapor.min' => 'Rata-rata Rapor minimal 0.',
+                'academicForm.grade_data.nilai_tka_mtk.min' => 'Nilai TKA Matematika minimal 0.',
+                'academicForm.grade_data.nilai_tka_bindo.min' => 'Nilai TKA Bahasa Indonesia minimal 0.',
+                'academicForm.grade_data.rata_rata_rapor.max' => 'Rata-rata Rapor maksimal 100.',
+                'academicForm.grade_data.nilai_tka_mtk.max' => 'Nilai TKA Matematika maksimal 100.',
+                'academicForm.grade_data.nilai_tka_bindo.max' => 'Nilai TKA Bahasa Indonesia maksimal 100.',
+                'berkas_rapor.max' => 'Ukuran Rapor maksimal 20MB.',
+                'berkas_tka.max' => 'Ukuran TKA maksimal 20MB.',
             ]);
-        } elseif ($this->currentStep == 6) {
-            $errors = [];
-
-            // KK, Akta, Ijazah, Rapor, Hasil TKA WAJIB untuk Siswa (Di-bypass / Di-comment agar tidak wajib)
-            $uploadedTypes = [];
-            foreach ($this->uploadedFiles as $index => $file) {
-                if ($file && isset($this->docForm->documents_data[$index])) {
-                    $uploadedTypes[] = $this->docForm->documents_data[$index]['jenis_dokumen'];
-                }
-            }
-
-            // if (!in_array('KK', $uploadedTypes)) $errors['KK'] = 'Kartu Keluarga wajib diunggah.';
-            // if (!in_array('Akta', $uploadedTypes)) $errors['Akta'] = 'Akta Kelahiran wajib diunggah.';
-            // if (!in_array('Ijazah', $uploadedTypes)) $errors['Ijazah'] = 'Ijazah / SKL wajib diunggah.';
-            // // berkas_rapor & berkas_tka diupload via properti terpisah (bukan uploadedFiles)
-            // if (!$this->berkas_rapor) $errors['Rapor'] = 'Scan Rapor wajib diunggah (upload di langkah Nilai).';
-            // if (!$this->berkas_tka) $errors['TKA'] = 'Hasil TKA wajib diunggah (upload di langkah Nilai).';
-            // 
-            // // KIP WAJIB jika punya KIP
-            // if ($this->docForm->punya_kip && !in_array('KIP', $uploadedTypes)) {
-            //     $errors['KIP'] = 'Kartu KIP/PIP wajib diunggah.';
-            // }
-
-            if (!empty($errors)) {
-                $msg = implode(' ', $errors);
-                $this->addError('docForm.documents_data', $msg);
-                throw \Illuminate\Validation\ValidationException::withMessages(['docForm.documents_data' => $msg]);
-            }
         }
     }
 

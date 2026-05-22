@@ -34,7 +34,7 @@ class FrontendRegistrationV3 extends Component
 
     // Wizard State
     public int $currentStep = 1;
-    public int $totalSteps = 6;
+    public int $totalSteps = 4;
     
     // Ukur Jarak Integration (Specific to Panitia)
     public $has_measured_distance = null;
@@ -426,34 +426,29 @@ class FrontendRegistrationV3 extends Component
         } elseif ($this->currentStep == 3) {
             $this->addressForm->validate();
             $this->parentForm->validate();
-        } elseif ($this->currentStep == 6) {
+        } elseif ($this->currentStep == 4) {
             $this->validate([
-                'uploadedFiles.*' => 'nullable|file|mimes:jpg,jpeg,png,webp,pdf|max:20480',
+                'academicForm.grade_data.rata_rata_rapor' => 'required|numeric|min:0|max:100',
+                'academicForm.grade_data.nilai_tka_mtk' => 'required|numeric|min:0|max:100',
+                'academicForm.grade_data.nilai_tka_bindo' => 'required|numeric|min:0|max:100',
+                'berkas_rapor' => 'nullable|file|mimes:jpg,jpeg,png,pdf|max:20480',
+                'berkas_tka' => 'nullable|file|mimes:jpg,jpeg,png,pdf|max:20480',
             ], [
-                'uploadedFiles.*.max' => 'Ukuran berkas maksimal 20MB.',
-                'uploadedFiles.*.mimes' => 'Format berkas harus JPG, PNG, WEBP, atau PDF.',
+                'academicForm.grade_data.rata_rata_rapor.required' => 'Rata-rata Rapor wajib diisi.',
+                'academicForm.grade_data.nilai_tka_mtk.required' => 'Nilai TKA Matematika wajib diisi.',
+                'academicForm.grade_data.nilai_tka_bindo.required' => 'Nilai TKA Bahasa Indonesia wajib diisi.',
+                'academicForm.grade_data.rata_rata_rapor.numeric' => 'Rata-rata Rapor harus berupa angka.',
+                'academicForm.grade_data.nilai_tka_mtk.numeric' => 'Nilai TKA Matematika harus berupa angka.',
+                'academicForm.grade_data.nilai_tka_bindo.numeric' => 'Nilai TKA Bahasa Indonesia harus berupa angka.',
+                'academicForm.grade_data.rata_rata_rapor.min' => 'Rata-rata Rapor minimal 0.',
+                'academicForm.grade_data.nilai_tka_mtk.min' => 'Nilai TKA Matematika minimal 0.',
+                'academicForm.grade_data.nilai_tka_bindo.min' => 'Nilai TKA Bahasa Indonesia minimal 0.',
+                'academicForm.grade_data.rata_rata_rapor.max' => 'Rata-rata Rapor maksimal 100.',
+                'academicForm.grade_data.nilai_tka_mtk.max' => 'Nilai TKA Matematika maksimal 100.',
+                'academicForm.grade_data.nilai_tka_bindo.max' => 'Nilai TKA Bahasa Indonesia maksimal 100.',
+                'berkas_rapor.max' => 'Ukuran Rapor maksimal 20MB.',
+                'berkas_tka.max' => 'Ukuran TKA maksimal 20MB.',
             ]);
-
-            $errors = [];
-
-            // Panitia: Berkas bersifat opsional (kecuali KIP jika status bantuan aktif)
-            $uploadedTypes = [];
-            foreach ($this->uploadedFiles as $index => $file) {
-                if ($file && isset($this->docForm->documents_data[$index])) {
-                    $uploadedTypes[] = $this->docForm->documents_data[$index]['jenis_dokumen'];
-                }
-            }
-
-            // Validasi Panitia: Jika punya KIP, wajib upload kartu KIP
-            // if ($this->docForm->punya_kip && !in_array('KIP', $uploadedTypes)) {
-            //     $errors['KIP'] = 'Kartu KIP/PIP wajib diunggah karena status bantuan aktif.';
-            // }
-
-            if (!empty($errors)) {
-                $msg = implode(' ', $errors);
-                $this->addError('docForm.documents_data', $msg);
-                throw \Illuminate\Validation\ValidationException::withMessages(['docForm.documents_data' => $msg]);
-            }
         }
     }
 

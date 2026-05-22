@@ -327,12 +327,7 @@
             <td>{{ $student->agama ?? '-' }}</td>
         </tr>
         <tr>
-            <td class="label-cell">7. Jumlah Saudara</td>
-            <td class="colon-cell">:</td>
-            <td>Anak ke {{ $student->anak_ke ?? '...' }} dari {{ $student->jumlah_saudara_kandung ?? '...' }} Saudara</td>
-        </tr>
-        <tr>
-            <td class="label-cell">8. Alamat Rumah</td>
+            <td class="label-cell">7. Alamat Rumah</td>
             <td class="colon-cell">:</td>
             <td>
                 {{ $student->alamat_jalan }}, RT {{ $student->rt }}/RW {{ $student->rw }}, 
@@ -341,16 +336,7 @@
             </td>
         </tr>
         <tr>
-            <td class="label-cell">9. Tinggi Badan</td>
-            <td class="colon-cell">:</td>
-            <td>
-                {{ $student->tinggi_badan ?? '...' }} cm &nbsp;&nbsp;&nbsp;
-                Berat: {{ $student->berat_badan ?? '...' }} kg &nbsp;&nbsp;&nbsp;
-                Lingkar Kepala: {{ $student->lingkar_kepala ?? '...' }} cm
-            </td>
-        </tr>
-        <tr>
-            <td class="label-cell">10. KONTAK PERSON</td>
+            <td class="label-cell">8. KONTAK PERSON</td>
             <td class="colon-cell">:</td>
             <td>
                 @if(filled($student->no_hp))
@@ -440,22 +426,14 @@
             <table class="info-table">
                 <tr><td colspan="3" style="font-weight: bold;">DATA AYAH</td></tr>
                 <tr><td class="label-cell">1. Nama Ayah</td><td class="colon-cell">:</td><td>{{ $student->parent->nama_ayah ?? '-' }}</td></tr>
-                <tr><td>2. Tahun Lahir</td><td>:</td><td>{{ $student->parent->tahun_lahir_ayah ?? '-' }}</td></tr>
-                <tr><td>3. NIK Ayah</td><td>:</td><td>{{ $student->parent->nik_ayah ?? '-' }}</td></tr>
-                <tr><td>4. Pendidikan</td><td>:</td><td>{{ $cleanText($student->parent->pendidikan_ayah) }}</td></tr>
-                <tr><td>5. Pekerjaan</td><td>:</td><td>{{ $cleanText($student->parent->pekerjaan_ayah) }}</td></tr>
-                <tr><td>6. Penghasilan</td><td>:</td><td>{{ $cleanText($student->parent->penghasilan_ayah) }}</td></tr>
+                <tr><td>2. Penghasilan</td><td>:</td><td>{{ $cleanText($student->parent->penghasilan_ayah) }}</td></tr>
             </table>
         </div>
         <div style="flex: 1;">
             <table class="info-table">
                 <tr><td colspan="3" style="font-weight: bold;">DATA IBU</td></tr>
                 <tr><td class="label-cell">1. Nama Ibu</td><td class="colon-cell">:</td><td>{{ $student->parent->nama_ibu ?? '-' }}</td></tr>
-                <tr><td>2. Tahun Lahir</td><td>:</td><td>{{ $student->parent->tahun_lahir_ibu ?? '-' }}</td></tr>
-                <tr><td>3. NIK Ibu</td><td>:</td><td>{{ $student->parent->nik_ibu ?? '-' }}</td></tr>
-                <tr><td>4. Pendidikan</td><td>:</td><td>{{ $cleanText($student->parent->pendidikan_ibu) }}</td></tr>
-                <tr><td>5. Pekerjaan</td><td>:</td><td>{{ $cleanText($student->parent->pekerjaan_ibu) }}</td></tr>
-                <tr><td>6. Penghasilan</td><td>:</td><td>{{ $cleanText($student->parent->penghasilan_ibu) }}</td></tr>
+                <tr><td>2. Penghasilan</td><td>:</td><td>{{ $cleanText($student->parent->penghasilan_ibu) }}</td></tr>
             </table>
         </div>
     </div>

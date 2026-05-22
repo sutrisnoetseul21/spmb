@@ -17,11 +17,7 @@
             @elseif($currentStep == 3)
                 @include('livewire.mandiri-registration.partials.step3')
             @elseif($currentStep == 4)
-                @include('livewire.mandiri-registration.partials.step5')
-            @elseif($currentStep == 5)
                 @include('livewire.mandiri-registration.partials.step6')
-            @elseif($currentStep == 6)
-                @include('livewire.mandiri-registration.partials.step7')
             @endif
 
             @if(session()->has('error'))
