@@ -19,7 +19,7 @@
         body {
             font-family: Arial, Helvetica, sans-serif;
             font-size: 11pt;
-            line-height: 1.0;
+            line-height: 1.3;
             color: #000;
             background: #fff;
         }
