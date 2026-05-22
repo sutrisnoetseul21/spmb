@@ -433,7 +433,7 @@
                                     </div>
                                     <div class="space-y-2">
                                         <label class="text-[11px] font-black text-slate-500 uppercase tracking-widest ml-1">Skor Poin Tambahan</label>
-                                        <input type="number" readonly wire:model.blur="academicForm.achievements_data.{{ $index }}.skor" class="w-full px-5 py-3 bg-slate-100 border-2 border-slate-100 rounded-2xl font-bold text-sm text-slate-400 cursor-not-allowed pointer-events-none transition-all">
+                                        <input type="number" step="0.01" wire:model.blur="academicForm.achievements_data.{{ $index }}.skor" class="w-full px-5 py-3 bg-slate-50 border-2 border-slate-100 rounded-2xl font-bold text-sm text-blue-700 focus:border-blue-500 transition-all">
                                     </div>
                                 </div>
                                 <div class="mt-8 pt-6 border-t border-slate-100 hidden">
