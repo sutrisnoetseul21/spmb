@@ -65,8 +65,9 @@
         <div class="flex items-center justify-between mb-8">
             <div class="flex items-center gap-2">
                 <h4 class="text-lg font-extrabold text-slate-900 tracking-tight">Data Sertifikat / Prestasi</h4>
-                <button type="button" @click="showAchievementGuide = true" class="w-6 h-6 flex items-center justify-center bg-slate-200 text-slate-500 rounded-full hover:bg-blue-600 hover:text-white transition-all shadow-sm group">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.879 7.519c1.171-1.025 3.071-1.025 4.242 0 1.172 1.025 1.172 2.687 0 3.712-.203.179-.43.326-.67.442-.745.361-1.45.999-1.45 1.827v.75M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9 5.25h.008v.008H12v-.008z"/></svg>
+                <button type="button" @click="showAchievementGuide = true" class="inline-flex items-center gap-1.5 px-2.5 py-1 bg-slate-100 text-slate-500 rounded-lg hover:bg-blue-50 hover:text-blue-600 transition-all border border-slate-200 group">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.879 7.519c1.171-1.025 3.071-1.025 4.242 0 1.172 1.025 1.172 2.687 0 3.712-.203.179-.43.326-.67.442-.745.361-1.45.999-1.45 1.827v.75M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9 5.25h.008v.008H12v-.008z"/></svg>
+                    <span class="text-[9px] font-black uppercase tracking-wider">Lihat Panduan Skor</span>
                 </button>
             </div>
             @if($selectedDasarSeleksi !== 'nilai' && count($academicForm->achievements_data) < 5)
@@ -80,122 +81,124 @@
         {{-- Achievement Guide Modal --}}
         <div x-show="showAchievementGuide" 
             x-transition:enter="transition ease-out duration-300"
-            x-transition:enter-start="opacity-0 scale-95"
-            x-transition:enter-end="opacity-100 scale-100"
+            x-transition:enter-start="opacity-0"
+            x-transition:enter-end="opacity-100"
             x-transition:leave="transition ease-in duration-200"
-            x-transition:leave-start="opacity-100 scale-100"
-            x-transition:leave-end="opacity-0 scale-95"
-            class="fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-6" x-cloak>
+            x-transition:leave-start="opacity-100"
+            x-transition:leave-end="opacity-0"
+            class="fixed inset-0 z-[100] overflow-y-auto" x-cloak>
             
-            <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm" @click="showAchievementGuide = false"></div>
-            
-            <div class="relative bg-white rounded-3xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-hidden flex flex-col">
-                <div class="p-6 border-b border-slate-100 flex items-center justify-between bg-blue-600 text-white">
-                    <h3 class="font-black uppercase tracking-widest text-sm flex items-center gap-2">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18c-2.305 0-4.408.867-6 2.292m0-14.25v14.25"/></svg>
-                        Panduan Penskoran Prestasi
-                    </h3>
-                    <button @click="showAchievementGuide = false" class="p-2 hover:bg-white/20 rounded-lg transition-colors">
-                        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path d="M6 18L18 6M6 6l12 12"/></svg>
-                    </button>
-                </div>
+            <div class="flex items-start sm:items-center justify-center min-h-screen p-3 sm:p-6 text-center">
+                <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm transition-opacity" @click="showAchievementGuide = false"></div>
                 
-                <div class="p-6 sm:p-8 overflow-y-auto custom-scrollbar space-y-8">
-                    <div class="p-5 bg-amber-50 border-2 border-amber-200 rounded-2xl flex items-start gap-4">
-                        <div class="w-12 h-12 bg-amber-200 text-amber-700 rounded-xl flex items-center justify-center flex-shrink-0">
-                            <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M16.5 18.75h-9m9 0a3 3 0 013 3h-15a3 3 0 013-3m9 0v-3.375c0-.621-.503-1.125-1.125-1.125h-.871M7.5 18.75v-3.375c0-.621.504-1.125 1.125-1.125h.872m5.007 0V9.457c0-.644.179-1.276.51-1.821A4.493 4.493 0 0012 3.375a4.493 4.493 0 00-3.012 4.261 4.493 4.493 0 00.51 1.821V14.25h5.007z"/></svg>
-                        </div>
-                        <div>
-                            <h4 class="text-xs font-black text-amber-800 uppercase tracking-widest mb-1">Langsung Diterima (Golden Ticket)</h4>
-                            <p class="text-sm font-bold text-amber-700 leading-relaxed">Juara Internasional 1, 2, 3 dan Juara Nasional 1, 2, 3 otomatis dinyatakan LOLOS seleksi pendaftaran.</p>
-                        </div>
+                <div class="relative bg-white rounded-2xl sm:rounded-3xl shadow-2xl w-full max-w-xl my-6 sm:my-8 text-left transform transition-all flex flex-col overflow-hidden">
+                    <div class="p-4 sm:p-6 border-b border-slate-100 flex items-center justify-between bg-blue-600 text-white">
+                        <h3 class="font-black uppercase tracking-widest text-[10px] sm:text-sm flex items-center gap-2 pr-4 break-words">
+                            <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18c-2.305 0-4.408.867-6 2.292m0-14.25v14.25"/></svg>
+                            Panduan Penskoran Prestasi
+                        </h3>
+                        <button @click="showAchievementGuide = false" class="p-2 hover:bg-white/20 rounded-lg transition-colors flex-shrink-0">
+                            <svg class="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path d="M6 18L18 6M6 6l12 12"/></svg>
+                        </button>
                     </div>
+                    
+                    <div class="p-4 sm:p-6 overflow-y-auto custom-scrollbar space-y-4 sm:space-y-6 max-h-[60vh] sm:max-h-[70vh]">
+                        <div class="p-4 sm:p-5 bg-amber-50 border-2 border-amber-200 rounded-2xl flex items-start gap-3 sm:gap-4">
+                            <div class="w-10 h-10 sm:w-12 sm:h-12 bg-amber-200 text-amber-700 rounded-xl flex items-center justify-center flex-shrink-0">
+                                <svg class="w-6 h-6 sm:w-7 sm:h-7" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M16.5 18.75h-9m9 0a3 3 0 013 3h-15a3 3 0 013-3m9 0v-3.375c0-.621-.503-1.125-1.125-1.125h-.871M7.5 18.75v-3.375c0-.621.504-1.125 1.125-1.125h.872m5.007 0V9.457c0-.644.179-1.276.51-1.821A4.493 4.493 0 0012 3.375a4.493 4.493 0 00-3.012 4.261 4.493 4.493 0 00.51 1.821V14.25h5.007z"/></svg>
+                            </div>
+                            <div>
+                                <h4 class="text-[10px] sm:text-xs font-black text-amber-800 uppercase tracking-widest mb-1">Langsung Diterima (Golden Ticket)</h4>
+                                <p class="text-xs sm:text-sm font-bold text-amber-700 leading-relaxed normal-case">Juara Internasional 1, 2, 3 dan Juara Nasional 1, 2, 3 otomatis dinyatakan LOLOS seleksi pendaftaran.</p>
+                            </div>
+                        </div>
 
-                    <div class="overflow-hidden border-2 border-slate-100 rounded-2xl">
-                        <table class="w-full text-left border-collapse">
-                            <thead>
-                                <tr class="bg-slate-50 border-b-2 border-slate-100">
-                                    <th class="px-4 py-3 text-[10px] font-black text-slate-500 uppercase tracking-widest">Event / Jenjang</th>
-                                    <th class="px-4 py-3 text-[10px] font-black text-slate-500 uppercase tracking-widest text-center">Juara</th>
-                                    <th class="px-4 py-3 text-[10px] font-black text-slate-500 uppercase tracking-widest text-center">Perorangan</th>
-                                    <th class="px-4 py-3 text-[10px] font-black text-slate-500 uppercase tracking-widest text-center">Beregu</th>
-                                </tr>
-                            </thead>
-                            <tbody class="text-sm font-bold text-slate-600">
-                                <tr class="border-b border-slate-50">
-                                    <td class="px-4 py-3 bg-blue-50/30 font-black text-blue-700" rowspan="3">PROVINSI</td>
-                                    <td class="px-4 py-3 text-center">I</td>
-                                    <td class="px-4 py-3 text-center bg-blue-50/50">4.0</td>
-                                    <td class="px-4 py-3 text-center">3.0</td>
-                                </tr>
-                                <tr class="border-b border-slate-50">
-                                    <td class="px-4 py-3 text-center">II</td>
-                                    <td class="px-4 py-3 text-center bg-blue-50/50">3.5</td>
-                                    <td class="px-4 py-3 text-center">2.5</td>
-                                </tr>
-                                <tr class="border-b-2 border-slate-100">
-                                    <td class="px-4 py-3 text-center">III</td>
-                                    <td class="px-4 py-3 text-center bg-blue-50/50">3.0</td>
-                                    <td class="px-4 py-3 text-center">2.0</td>
-                                </tr>
-                                <tr class="border-b border-slate-50">
-                                    <td class="px-4 py-3 bg-emerald-50/30 font-black text-emerald-700" rowspan="3">KABUPATEN</td>
-                                    <td class="px-4 py-3 text-center">I</td>
-                                    <td class="px-4 py-3 text-center bg-emerald-50/50">2.5</td>
-                                    <td class="px-4 py-3 text-center">1.75</td>
-                                </tr>
-                                <tr class="border-b border-slate-50">
-                                    <td class="px-4 py-3 text-center">II</td>
-                                    <td class="px-4 py-3 text-center bg-emerald-50/50">2.0</td>
-                                    <td class="px-4 py-3 text-center">1.5</td>
-                                </tr>
-                                <tr class="border-b-2 border-slate-100">
-                                    <td class="px-4 py-3 text-center">III</td>
-                                    <td class="px-4 py-3 text-center bg-emerald-50/50">1.5</td>
-                                    <td class="px-4 py-3 text-center">1.25</td>
-                                </tr>
-                                <tr class="border-b border-slate-50">
-                                    <td class="px-4 py-3 bg-slate-50 font-black text-slate-700" rowspan="3">KECAMATAN</td>
-                                    <td class="px-4 py-3 text-center">I</td>
-                                    <td class="px-4 py-3 text-center bg-slate-100/50">1.0</td>
-                                    <td class="px-4 py-3 text-center">0.75</td>
-                                </tr>
-                                <tr class="border-b border-slate-50">
-                                    <td class="px-4 py-3 text-center">II</td>
-                                    <td class="px-4 py-3 text-center bg-slate-100/50">0.75</td>
-                                    <td class="px-4 py-3 text-center">0.5</td>
-                                </tr>
-                                <tr>
-                                    <td class="px-4 py-3 text-center">III</td>
-                                    <td class="px-4 py-3 text-center bg-slate-100/50">0.5</td>
-                                    <td class="px-4 py-3 text-center">0.25</td>
-                                </tr>
-                                <tr class="border-t-2 border-slate-100 bg-amber-50/20">
-                                    <td class="px-4 py-3 font-black text-amber-800 text-[10px] uppercase tracking-wider text-left">KEPEMIMPINAN ORGANISASI</td>
-                                    <td class="px-4 py-3 text-center">Ketua</td>
-                                    <td class="px-4 py-3 text-center bg-amber-50/50 text-amber-800 font-bold">0.5</td>
-                                    <td class="px-4 py-3 text-center">-</td>
-                                </tr>
-                            </tbody>
-                        </table>
-                    </div>
+                        <div class="overflow-x-auto border-2 border-slate-100 rounded-2xl">
+                            <table class="w-full text-left border-collapse min-w-[450px] sm:min-w-0">
+                                <thead>
+                                    <tr class="bg-slate-50 border-b-2 border-slate-100 text-center">
+                                        <th class="px-2 py-2 sm:px-4 sm:py-3 text-[9px] sm:text-[10px] font-black text-slate-500 uppercase tracking-widest text-left">Event / Jenjang</th>
+                                        <th class="px-2 py-2 sm:px-4 sm:py-3 text-[9px] sm:text-[10px] font-black text-slate-500 uppercase tracking-widest">Juara</th>
+                                        <th class="px-2 py-2 sm:px-4 sm:py-3 text-[9px] sm:text-[10px] font-black text-slate-500 uppercase tracking-widest">Perorangan</th>
+                                        <th class="px-2 py-2 sm:px-4 sm:py-3 text-[9px] sm:text-[10px] font-black text-slate-500 uppercase tracking-widest">Beregu</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="text-xs sm:text-sm font-bold text-slate-600 text-center">
+                                    <tr class="border-b border-slate-50">
+                                        <td class="px-2 py-2 sm:px-4 sm:py-3 bg-blue-50/30 font-black text-blue-700 text-left" rowspan="3">PROVINSI</td>
+                                        <td class="px-2 py-2 sm:px-4 sm:py-3">I</td>
+                                        <td class="px-2 py-2 sm:px-4 sm:py-3 bg-blue-50/50">4.0</td>
+                                        <td class="px-2 py-2 sm:px-4 sm:py-3">3.0</td>
+                                    </tr>
+                                    <tr class="border-b border-slate-50">
+                                        <td class="px-2 py-2 sm:px-4 sm:py-3">II</td>
+                                        <td class="px-2 py-2 sm:px-4 sm:py-3 bg-blue-50/50">3.5</td>
+                                        <td class="px-2 py-2 sm:px-4 sm:py-3">2.5</td>
+                                    </tr>
+                                    <tr class="border-b-2 border-slate-100">
+                                        <td class="px-2 py-2 sm:px-4 sm:py-3">III</td>
+                                        <td class="px-2 py-2 sm:px-4 sm:py-3 bg-blue-50/50">3.0</td>
+                                        <td class="px-2 py-2 sm:px-4 sm:py-3">2.0</td>
+                                    </tr>
+                                    <tr class="border-b border-slate-50">
+                                        <td class="px-2 py-2 sm:px-4 sm:py-3 bg-emerald-50/30 font-black text-emerald-700 text-left" rowspan="3">KABUPATEN</td>
+                                        <td class="px-2 py-2 sm:px-4 sm:py-3">I</td>
+                                        <td class="px-2 py-2 sm:px-4 sm:py-3 bg-emerald-50/50">2.5</td>
+                                        <td class="px-2 py-2 sm:px-4 sm:py-3">1.75</td>
+                                    </tr>
+                                    <tr class="border-b border-slate-50">
+                                        <td class="px-2 py-2 sm:px-4 sm:py-3">II</td>
+                                        <td class="px-2 py-2 sm:px-4 sm:py-3 bg-emerald-50/50">2.0</td>
+                                        <td class="px-2 py-2 sm:px-4 sm:py-3">1.5</td>
+                                    </tr>
+                                    <tr class="border-b-2 border-slate-100">
+                                        <td class="px-2 py-2 sm:px-4 sm:py-3">III</td>
+                                        <td class="px-2 py-2 sm:px-4 sm:py-3 bg-emerald-50/50">1.5</td>
+                                        <td class="px-2 py-2 sm:px-4 sm:py-3">1.25</td>
+                                    </tr>
+                                    <tr class="border-b border-slate-50">
+                                        <td class="px-2 py-2 sm:px-4 sm:py-3 bg-slate-50 font-black text-slate-700 text-left" rowspan="3">KECAMATAN</td>
+                                        <td class="px-2 py-2 sm:px-4 sm:py-3">I</td>
+                                        <td class="px-2 py-2 sm:px-4 sm:py-3 bg-slate-100/50">1.0</td>
+                                        <td class="px-2 py-2 sm:px-4 sm:py-3">0.75</td>
+                                    </tr>
+                                    <tr class="border-b border-slate-50">
+                                        <td class="px-2 py-2 sm:px-4 sm:py-3">II</td>
+                                        <td class="px-2 py-2 sm:px-4 sm:py-3 bg-slate-100/50">0.75</td>
+                                        <td class="px-2 py-2 sm:px-4 sm:py-3">0.5</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="px-2 py-2 sm:px-4 sm:py-3">III</td>
+                                        <td class="px-2 py-2 sm:px-4 sm:py-3 bg-slate-100/50">0.5</td>
+                                        <td class="px-2 py-2 sm:px-4 sm:py-3">0.25</td>
+                                    </tr>
+                                    <tr class="border-t-2 border-slate-100 bg-amber-50/20">
+                                        <td class="px-2 py-2 sm:px-4 sm:py-3 font-black text-amber-800 text-[9px] sm:text-[10px] uppercase tracking-wider text-left whitespace-normal break-words max-w-[120px] sm:max-w-none">KEPEMIMPINAN ORGANISASI</td>
+                                        <td class="px-2 py-2 sm:px-4 sm:py-3">Ketua</td>
+                                        <td class="px-2 py-2 sm:px-4 sm:py-3 bg-amber-50/50 text-amber-800 font-bold">0.5</td>
+                                        <td class="px-2 py-2 sm:px-4 sm:py-3">-</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
 
-                    <div class="bg-slate-50 p-5 rounded-2xl">
-                        <h4 class="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-3 italic">Catatan Penting:</h4>
-                        <ul class="space-y-2">
-                            <li class="text-[11px] font-bold text-slate-500 flex gap-2">
-                                <span class="text-blue-500">•</span>
-                                Hanya prestasi tertinggi yang akan diambil nilainya.
-                            </li>
-                            <li class="text-[11px] font-bold text-slate-500 flex gap-2">
-                                <span class="text-blue-500">•</span>
-                                Prestasi yang diakui maksimal 3 tahun terakhir.
-                            </li>
-                            <li class="text-[11px] font-bold text-slate-500 flex gap-2 text-left">
-                                <span class="text-blue-500">•</span>
-                                Kepemimpinan organisasi (Ketua Pratama/Pemimpin Regu Utama dalam Pramuka dengan jumlah poin 0,5 yang dibuktikan dengan Surat Keputusan Kepala Sekolah).
-                            </li>
-                        </ul>
+                        <div class="bg-slate-50 p-4 sm:p-5 rounded-2xl">
+                            <h4 class="text-[9px] sm:text-[10px] font-black text-slate-400 uppercase tracking-widest mb-3 italic">Catatan Penting:</h4>
+                            <ul class="space-y-2">
+                                <li class="text-[10px] sm:text-[11px] font-bold text-slate-500 flex gap-2 normal-case">
+                                    <span class="text-blue-500">•</span>
+                                    Hanya prestasi tertinggi yang akan diambil nilainya.
+                                </li>
+                                <li class="text-[10px] sm:text-[11px] font-bold text-slate-500 flex gap-2 normal-case">
+                                    <span class="text-blue-500">•</span>
+                                    Prestasi yang diakui maksimal 3 tahun terakhir.
+                                </li>
+                                <li class="text-[10px] sm:text-[11px] font-bold text-slate-500 flex gap-2 normal-case text-left">
+                                    <span class="text-blue-500">•</span>
+                                    Kepemimpinan organisasi (Ketua Pratama/Pemimpin Regu Utama dalam Pramuka dengan jumlah poin 0,5 yang dibuktikan dengan Surat Keputusan Kepala Sekolah).
+                                </li>
+                            </ul>
+                        </div>
                     </div>
                 </div>
             </div>

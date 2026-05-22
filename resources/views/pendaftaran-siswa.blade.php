@@ -54,7 +54,7 @@
     </div>
 
     <!-- Main Content -->
-    <main class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 -mt-16 sm:-mt-24 pb-20 relative z-20">
+    <main class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 -mt-16 sm:-mt-24 pb-20 relative">
         @livewire('mandiri-registration-v3')
 
         <footer class="mt-12 text-center text-slate-500 text-sm font-bold">

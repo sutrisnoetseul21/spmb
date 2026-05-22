@@ -43,7 +43,7 @@
     </div>
 
     <!-- Main Content -->
-    <main class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 -mt-16 sm:-mt-24 pb-20 relative z-20">
+    <main class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 -mt-16 sm:-mt-24 pb-20 relative">
         @if(!get_setting('enable_pendaftaran_mandiri', true))
             <div class="bg-white rounded-[2.5rem] shadow-2xl border border-slate-100 p-12 text-center">
                 <div class="w-20 h-20 bg-amber-100 rounded-2xl flex items-center justify-center text-amber-600 mx-auto mb-6">
