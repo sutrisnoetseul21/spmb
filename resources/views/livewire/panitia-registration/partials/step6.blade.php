@@ -243,7 +243,7 @@
                         </div>
                         <div class="space-y-2">
                             <label class="text-sm font-extrabold text-slate-700 ml-1">Skor Tambahan</label>
-                            <input type="number" wire:model.blur="academicForm.achievements_data.{{ $index }}.skor" class="w-full px-4 py-3 bg-white border-2 border-slate-300 rounded-xl font-bold text-blue-600 focus:ring-4 focus:ring-blue-100 focus:border-blue-500 transition-all {{ $selectedDasarSeleksi === 'nilai' ? 'cursor-not-allowed text-slate-400 bg-slate-50/55' : '' }}" {{ $selectedDasarSeleksi === 'nilai' ? 'disabled' : '' }}>
+                            <input type="number" step="0.01" wire:model.blur="academicForm.achievements_data.{{ $index }}.skor" class="w-full px-4 py-3 bg-white border-2 border-slate-300 rounded-xl font-bold text-blue-600 focus:ring-4 focus:ring-blue-100 focus:border-blue-500 transition-all {{ $selectedDasarSeleksi === 'nilai' ? 'cursor-not-allowed text-slate-400 bg-slate-50/55' : '' }}" {{ $selectedDasarSeleksi === 'nilai' ? 'disabled' : '' }}>
                         </div>
                     </div>
 
