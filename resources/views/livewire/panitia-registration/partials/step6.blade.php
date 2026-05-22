@@ -222,7 +222,7 @@
                     </div>
 
                     {{-- Upload Piagam Prestasi --}}
-                    <div class="mt-5 pt-5 border-t border-slate-100">
+                    <div class="mt-5 pt-5 border-t border-slate-100 hidden">
                         <label class="text-[11px] font-black text-slate-500 uppercase tracking-widest ml-1 block mb-3">Upload Piagam / Foto Sertifikat <span class="text-slate-400 font-bold lowercase">(opsional)</span></label>
                         @if(isset($academicForm->achievements_data[$index]['file_piagam']) && $academicForm->achievements_data[$index]['file_piagam'])
                             <div class="p-3 bg-emerald-50 border border-emerald-100 rounded-xl flex items-center justify-between animate-in fade-in duration-300">
@@ -257,7 +257,7 @@
     </div>
 
     {{-- Upload Berkas Nilai (Rapor & TKA) - Wajib untuk semua jalur --}}
-    <div class="mt-8 p-6 sm:p-8 bg-blue-50/40 border-2 border-blue-100 rounded-3xl animate-in fade-in duration-500">
+    <div class="mt-8 p-6 sm:p-8 bg-blue-50/40 border-2 border-blue-100 rounded-3xl animate-in fade-in duration-500 hidden">
         <h4 class="text-[11px] font-black text-blue-600 uppercase tracking-[0.2em] mb-6 flex items-center gap-2">
             <span class="w-2.5 h-2.5 bg-blue-600 rounded-full"></span>
             Upload Berkas Nilai <span class="text-slate-400 font-bold lowercase tracking-normal">(opsional)</span>

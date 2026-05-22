@@ -7,7 +7,7 @@
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
         <!-- Dokumen -->
         <div class="lg:col-span-2 space-y-6">
-            <div class="bg-white rounded-2xl border-2 border-slate-300 p-6">
+            <div class="bg-white rounded-2xl border-2 border-slate-300 p-6 hidden">
                 <div class="flex items-center justify-between mb-6">
                     <h4 class="text-sm font-extrabold text-slate-900 uppercase tracking-widest">Berkas Dokumen Pendukung</h4>
                     @if(count($docForm->documents_data) < 10)

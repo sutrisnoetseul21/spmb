@@ -255,7 +255,7 @@
                                     @error('temp_jarak_meter') <span class="text-[10px] font-bold text-rose-500 ml-1">{{ $message }}</span> @enderror
                                 </div>
                                 
-                                <div class="space-y-2">
+                                <div class="space-y-2 hidden">
                                     <label class="block text-[11px] font-black text-slate-500 uppercase tracking-widest ml-1">Upload Bukti Jarak <span class="text-rose-500">*</span></label>
                                     @if($temp_bukti_jarak)
                                         <div class="mt-2 p-3 bg-emerald-50 border border-emerald-200 rounded-xl flex items-center justify-between animate-in fade-in duration-300">

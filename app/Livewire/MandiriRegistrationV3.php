@@ -331,9 +331,8 @@ class MandiriRegistrationV3 extends Component
             // Validasi piagam jika ada prestasi (berkas_rapor/tka divalidasi di step 6)
             if (!empty($this->academicForm->achievements_data)) {
                 $this->validate([
-                    'academicForm.achievements_data.*.file_piagam' => 'required|file|mimes:jpg,jpeg,png,pdf|max:20480',
+                    'academicForm.achievements_data.*.file_piagam' => 'nullable|file|mimes:jpg,jpeg,png,pdf|max:20480',
                 ], [
-                    'academicForm.achievements_data.*.file_piagam.required' => 'Piagam prestasi wajib diunggah jika Anda menambahkan data prestasi.',
                     'academicForm.achievements_data.*.file_piagam.max' => 'Ukuran berkas Piagam maksimal 20MB.',
                 ]);
             }
@@ -426,20 +425,18 @@ class MandiriRegistrationV3 extends Component
         } elseif ($this->currentStep == 4) {
             $this->parentForm->validate();
         } elseif ($this->currentStep == 6) {
-            // Validasi berkas Rapor & TKA (wajib untuk semua jalur mandiri)
+            // Validasi berkas Rapor & TKA (diubah menjadi nullable)
             $this->validate([
-                'berkas_rapor' => 'required|file|mimes:jpg,jpeg,png,pdf|max:20480',
-                'berkas_tka'   => 'required|file|mimes:jpg,jpeg,png,pdf|max:20480',
+                'berkas_rapor' => 'nullable|file|mimes:jpg,jpeg,png,pdf|max:20480',
+                'berkas_tka'   => 'nullable|file|mimes:jpg,jpeg,png,pdf|max:20480',
             ], [
-                'berkas_rapor.required' => 'Scan Rapor wajib diunggah.',
                 'berkas_rapor.max'      => 'Ukuran Rapor maksimal 20MB.',
-                'berkas_tka.required'   => 'Hasil TKA wajib diunggah.',
                 'berkas_tka.max'        => 'Ukuran TKA maksimal 20MB.',
             ]);
         } elseif ($this->currentStep == 7) {
             $errors = [];
 
-            // KK, Akta, Ijazah, Rapor, Hasil TKA WAJIB untuk Siswa
+            // KK, Akta, Ijazah, Rapor, Hasil TKA WAJIB untuk Siswa (Di-bypass / Di-comment agar tidak wajib)
             $uploadedTypes = [];
             foreach ($this->uploadedFiles as $index => $file) {
                 if ($file && isset($this->docForm->documents_data[$index])) {
@@ -447,17 +444,17 @@ class MandiriRegistrationV3 extends Component
                 }
             }
 
-            if (!in_array('KK', $uploadedTypes)) $errors['KK'] = 'Kartu Keluarga wajib diunggah.';
-            if (!in_array('Akta', $uploadedTypes)) $errors['Akta'] = 'Akta Kelahiran wajib diunggah.';
-            if (!in_array('Ijazah', $uploadedTypes)) $errors['Ijazah'] = 'Ijazah / SKL wajib diunggah.';
-            // berkas_rapor & berkas_tka diupload via properti terpisah (bukan uploadedFiles)
-            if (!$this->berkas_rapor) $errors['Rapor'] = 'Scan Rapor wajib diunggah (upload di langkah Nilai).';
-            if (!$this->berkas_tka) $errors['TKA'] = 'Hasil TKA wajib diunggah (upload di langkah Nilai).';
-            
-            // KIP WAJIB jika punya KIP
-            if ($this->docForm->punya_kip && !in_array('KIP', $uploadedTypes)) {
-                $errors['KIP'] = 'Kartu KIP/PIP wajib diunggah.';
-            }
+            // if (!in_array('KK', $uploadedTypes)) $errors['KK'] = 'Kartu Keluarga wajib diunggah.';
+            // if (!in_array('Akta', $uploadedTypes)) $errors['Akta'] = 'Akta Kelahiran wajib diunggah.';
+            // if (!in_array('Ijazah', $uploadedTypes)) $errors['Ijazah'] = 'Ijazah / SKL wajib diunggah.';
+            // // berkas_rapor & berkas_tka diupload via properti terpisah (bukan uploadedFiles)
+            // if (!$this->berkas_rapor) $errors['Rapor'] = 'Scan Rapor wajib diunggah (upload di langkah Nilai).';
+            // if (!$this->berkas_tka) $errors['TKA'] = 'Hasil TKA wajib diunggah (upload di langkah Nilai).';
+            // 
+            // // KIP WAJIB jika punya KIP
+            // if ($this->docForm->punya_kip && !in_array('KIP', $uploadedTypes)) {
+            //     $errors['KIP'] = 'Kartu KIP/PIP wajib diunggah.';
+            // }
 
             if (!empty($errors)) {
                 $msg = implode(' ', $errors);

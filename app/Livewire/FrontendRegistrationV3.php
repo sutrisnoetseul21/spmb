@@ -318,7 +318,7 @@ class FrontendRegistrationV3 extends Component
             if ($admissionPath?->dasar_seleksi === 'jarak' && $this->has_measured_distance === false) {
                 $this->validate([
                     'temp_jarak_meter' => 'required|numeric|min:1',
-                    'temp_bukti_jarak' => 'required|file|mimes:jpg,jpeg,png,pdf|max:20480'
+                    'temp_bukti_jarak' => 'nullable|file|mimes:jpg,jpeg,png,pdf|max:20480'
                 ], [
                     'temp_jarak_meter.required' => 'Jarak wajib diisi untuk pendaftaran ' . ($admissionPath?->nama ?? 'Jalur Jarak') . '.',
                     'temp_bukti_jarak.required' => 'Bukti pengukuran jarak wajib diunggah.'
@@ -444,9 +444,9 @@ class FrontendRegistrationV3 extends Component
             }
 
             // Validasi Panitia: Jika punya KIP, wajib upload kartu KIP
-            if ($this->docForm->punya_kip && !in_array('KIP', $uploadedTypes)) {
-                $errors['KIP'] = 'Kartu KIP/PIP wajib diunggah karena status bantuan aktif.';
-            }
+            // if ($this->docForm->punya_kip && !in_array('KIP', $uploadedTypes)) {
+            //     $errors['KIP'] = 'Kartu KIP/PIP wajib diunggah karena status bantuan aktif.';
+            // }
 
             if (!empty($errors)) {
                 $msg = implode(' ', $errors);
