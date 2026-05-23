@@ -295,12 +295,7 @@
     </table>
     @endif
 
-    <!-- INFO PROSES -->
-    <div style="margin-top: 15px; font-size: 10pt; font-style: italic; color: #555;">
-        Diproses oleh: <strong>{{ $history->user->name ?? 'Sistem' }}</strong>
-        &nbsp;&nbsp;|&nbsp;&nbsp;
-        Pada: <strong>{{ $tanggalFormatted }}</strong> pukul {{ $tgl->format('H:i') }} WIB
-    </div>
+
 
     <!-- TTD -->
     <div style="margin-top: 30px;">
