@@ -227,14 +227,14 @@
         </thead>
         <tbody>
             <tr>
-                <td>Nama Jalur Pendaftaran</td>
-                <td style="text-align: center;">{{ $history->oldPath->nama ?? '-' }}</td>
-                <td style="text-align: center; font-weight: bold; color: #0f5bd7;">{{ $history->newPath->nama ?? '-' }}</td>
-            </tr>
-            <tr>
                 <td>Nomor Pendaftaran</td>
                 <td style="text-align: center;">{{ $history->old_no_pendaftaran ?? '-' }}</td>
                 <td style="text-align: center; font-weight: bold; color: #0f5bd7;">{{ $history->new_no_pendaftaran ?? '-' }}</td>
+            </tr>
+            <tr>
+                <td>Nama Jalur Pendaftaran</td>
+                <td style="text-align: center;">{{ $history->oldPath->nama ?? '-' }}</td>
+                <td style="text-align: center; font-weight: bold; color: #0f5bd7;">{{ $history->newPath->nama ?? '-' }}</td>
             </tr>
             <tr>
                 <td>Dasar Seleksi</td>
