@@ -125,6 +125,17 @@ class PengaturanSpmb extends Component
         $this->pendaftaran_mandiri_open_desc = AppSetting::where('key', 'pendaftaran_mandiri_open_desc')->first()?->value ?? '';
         $this->pendaftaran_mandiri_closed_title = AppSetting::where('key', 'pendaftaran_mandiri_closed_title')->first()?->value ?? '';
         $this->pendaftaran_mandiri_closed_desc = AppSetting::where('key', 'pendaftaran_mandiri_closed_desc')->first()?->value ?? '';
+        
+        $this->pendaftaran_mandiri_draft_title = AppSetting::where('key', 'pendaftaran_mandiri_draft_title')->first()?->value ?? '';
+        $this->pendaftaran_mandiri_draft_desc = AppSetting::where('key', 'pendaftaran_mandiri_draft_desc')->first()?->value ?? '';
+        $this->pendaftaran_mandiri_verified_title = AppSetting::where('key', 'pendaftaran_mandiri_verified_title')->first()?->value ?? '';
+        $this->pendaftaran_mandiri_verified_desc = AppSetting::where('key', 'pendaftaran_mandiri_verified_desc')->first()?->value ?? '';
+        $this->pendaftaran_mandiri_accepted_title = AppSetting::where('key', 'pendaftaran_mandiri_accepted_title')->first()?->value ?? '';
+        $this->pendaftaran_mandiri_accepted_desc = AppSetting::where('key', 'pendaftaran_mandiri_accepted_desc')->first()?->value ?? '';
+        $this->pendaftaran_mandiri_rejected_title = AppSetting::where('key', 'pendaftaran_mandiri_rejected_title')->first()?->value ?? '';
+        $this->pendaftaran_mandiri_rejected_desc = AppSetting::where('key', 'pendaftaran_mandiri_rejected_desc')->first()?->value ?? '';
+        $this->pendaftaran_mandiri_withdrawn_title = AppSetting::where('key', 'pendaftaran_mandiri_withdrawn_title')->first()?->value ?? '';
+        $this->pendaftaran_mandiri_withdrawn_desc = AppSetting::where('key', 'pendaftaran_mandiri_withdrawn_desc')->first()?->value ?? '';
     }
 
     public function setTab($tab)

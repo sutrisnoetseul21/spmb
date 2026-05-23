@@ -138,6 +138,116 @@
         </div>
     </div>
 
+    <!-- Status Text Customization Form -->
+    <div class="bg-white p-8 rounded-3xl border border-slate-200 shadow-sm space-y-6 mt-6">
+        <div class="border-b border-slate-100 pb-3">
+            <h5 class="text-sm font-black text-slate-800 uppercase tracking-tight">Kustomisasi Status Siswa</h5>
+            <p class="text-[10px] text-slate-400 font-black uppercase tracking-widest mt-0.5">Teks Dinamis Berdasarkan Status Seleksi (Kosongkan untuk bawaan sistem)</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+            <!-- Text settings when DRAFT -->
+            <div class="space-y-4">
+                <div class="flex items-center gap-2 text-amber-500">
+                    <span class="text-sm">⏳</span>
+                    <h6 class="text-xs font-black uppercase tracking-wider">Status: Menunggu Verifikasi (Draft)</h6>
+                </div>
+                
+                <div class="space-y-1.5">
+                    <label class="block text-[10px] font-black text-slate-500 uppercase tracking-widest">Judul Banner Status Draft</label>
+                    <input type="text" wire:model="pendaftaran_mandiri_draft_title" placeholder="Contoh: Pendaftaran Anda Berhasil!" 
+                        class="w-full px-4 py-3 bg-white border-2 border-slate-200 focus:border-blue-500 rounded-2xl font-bold text-xs transition-all outline-none">
+                </div>
+
+                <div class="space-y-1.5">
+                    <label class="block text-[10px] font-black text-slate-500 uppercase tracking-widest">Deskripsi Banner Status Draft</label>
+                    <textarea wire:model="pendaftaran_mandiri_draft_desc" rows="3" placeholder="Contoh: Silakan serahkan Kode Pendaftaran di bawah ini kepada Panitia..." 
+                        class="w-full px-4 py-3 bg-white border-2 border-slate-200 focus:border-blue-500 rounded-2xl font-bold text-xs transition-all outline-none resize-none"></textarea>
+                </div>
+            </div>
+
+            <!-- Text settings when VERIFIED -->
+            <div class="space-y-4">
+                <div class="flex items-center gap-2 text-emerald-500">
+                    <span class="text-sm">✅</span>
+                    <h6 class="text-xs font-black uppercase tracking-wider">Status: Terverifikasi</h6>
+                </div>
+
+                <div class="space-y-1.5">
+                    <label class="block text-[10px] font-black text-slate-500 uppercase tracking-widest">Judul Banner Status Terverifikasi</label>
+                    <input type="text" wire:model="pendaftaran_mandiri_verified_title" placeholder="Contoh: Selamat! Pendaftaran Terverifikasi" 
+                        class="w-full px-4 py-3 bg-white border-2 border-slate-200 focus:border-blue-500 rounded-2xl font-bold text-xs transition-all outline-none">
+                </div>
+
+                <div class="space-y-1.5">
+                    <label class="block text-[10px] font-black text-slate-500 uppercase tracking-widest">Deskripsi Banner Status Terverifikasi</label>
+                    <textarea wire:model="pendaftaran_mandiri_verified_desc" rows="3" placeholder="Contoh: Pendaftaran Anda sudah diverifikasi oleh Panitia..." 
+                        class="w-full px-4 py-3 bg-white border-2 border-slate-200 focus:border-blue-500 rounded-2xl font-bold text-xs transition-all outline-none resize-none"></textarea>
+                </div>
+            </div>
+
+            <!-- Text settings when ACCEPTED -->
+            <div class="space-y-4">
+                <div class="flex items-center gap-2 text-emerald-600">
+                    <span class="text-sm">🎉</span>
+                    <h6 class="text-xs font-black uppercase tracking-wider">Status: Diterima (Lulus)</h6>
+                </div>
+
+                <div class="space-y-1.5">
+                    <label class="block text-[10px] font-black text-slate-500 uppercase tracking-widest">Judul Banner Status Diterima</label>
+                    <input type="text" wire:model="pendaftaran_mandiri_accepted_title" placeholder="Contoh: Selamat! Anda Diterima" 
+                        class="w-full px-4 py-3 bg-white border-2 border-slate-200 focus:border-blue-500 rounded-2xl font-bold text-xs transition-all outline-none">
+                </div>
+
+                <div class="space-y-1.5">
+                    <label class="block text-[10px] font-black text-slate-500 uppercase tracking-widest">Deskripsi Banner Status Diterima</label>
+                    <textarea wire:model="pendaftaran_mandiri_accepted_desc" rows="3" placeholder="Contoh: Anda dinyatakan lulus seleksi..." 
+                        class="w-full px-4 py-3 bg-white border-2 border-slate-200 focus:border-blue-500 rounded-2xl font-bold text-xs transition-all outline-none resize-none"></textarea>
+                </div>
+            </div>
+
+            <!-- Text settings when REJECTED -->
+            <div class="space-y-4">
+                <div class="flex items-center gap-2 text-rose-600">
+                    <span class="text-sm">❌</span>
+                    <h6 class="text-xs font-black uppercase tracking-wider">Status: Ditolak (Tidak Lulus)</h6>
+                </div>
+
+                <div class="space-y-1.5">
+                    <label class="block text-[10px] font-black text-slate-500 uppercase tracking-widest">Judul Banner Status Ditolak</label>
+                    <input type="text" wire:model="pendaftaran_mandiri_rejected_title" placeholder="Contoh: Status: Tidak Diterima" 
+                        class="w-full px-4 py-3 bg-white border-2 border-slate-200 focus:border-blue-500 rounded-2xl font-bold text-xs transition-all outline-none">
+                </div>
+
+                <div class="space-y-1.5">
+                    <label class="block text-[10px] font-black text-slate-500 uppercase tracking-widest">Deskripsi Banner Status Ditolak</label>
+                    <textarea wire:model="pendaftaran_mandiri_rejected_desc" rows="3" placeholder="Contoh: Mohon maaf, Anda dinyatakan tidak lulus seleksi..." 
+                        class="w-full px-4 py-3 bg-white border-2 border-slate-200 focus:border-blue-500 rounded-2xl font-bold text-xs transition-all outline-none resize-none"></textarea>
+                </div>
+            </div>
+
+            <!-- Text settings when WITHDRAWN -->
+            <div class="space-y-4">
+                <div class="flex items-center gap-2 text-slate-600">
+                    <span class="text-sm">📁</span>
+                    <h6 class="text-xs font-black uppercase tracking-wider">Status: Cabut Berkas</h6>
+                </div>
+
+                <div class="space-y-1.5">
+                    <label class="block text-[10px] font-black text-slate-500 uppercase tracking-widest">Judul Banner Status Cabut Berkas</label>
+                    <input type="text" wire:model="pendaftaran_mandiri_withdrawn_title" placeholder="Contoh: Status: Berkas Dicabut" 
+                        class="w-full px-4 py-3 bg-white border-2 border-slate-200 focus:border-blue-500 rounded-2xl font-bold text-xs transition-all outline-none">
+                </div>
+
+                <div class="space-y-1.5">
+                    <label class="block text-[10px] font-black text-slate-500 uppercase tracking-widest">Deskripsi Banner Status Cabut Berkas</label>
+                    <textarea wire:model="pendaftaran_mandiri_withdrawn_desc" rows="3" placeholder="Contoh: Anda telah mencabut berkas pendaftaran Anda." 
+                        class="w-full px-4 py-3 bg-white border-2 border-slate-200 focus:border-blue-500 rounded-2xl font-bold text-xs transition-all outline-none resize-none"></textarea>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- Action Bar -->
     <div class="flex justify-end pt-8 border-t border-slate-100">
         <button 

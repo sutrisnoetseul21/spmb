@@ -90,8 +90,8 @@
                                         <div class="absolute top-0 right-0 -mr-16 -mt-16 w-64 h-64 bg-white/10 rounded-full blur-3xl"></div>
                                         <div class="relative z-10 flex flex-col md:flex-row items-center justify-between gap-8">
                                             <div class="text-center md:text-left">
-                                                <h3 class="text-3xl font-black mb-3 leading-tight">Pendaftaran Anda Berhasil!</h3>
-                                                <p class="text-emerald-50 font-medium text-lg max-w-xl">Silakan serahkan Kode Pendaftaran di bawah ini kepada Panitia untuk proses verifikasi berkas.</p>
+                                                <h3 class="text-3xl font-black mb-3 leading-tight">{{ get_setting('pendaftaran_mandiri_draft_title', 'Pendaftaran Anda Berhasil!') }}</h3>
+                                                <p class="text-emerald-50 font-medium text-lg max-w-xl">{{ get_setting('pendaftaran_mandiri_draft_desc', 'Silakan serahkan Kode Pendaftaran di bawah ini kepada Panitia untuk proses verifikasi berkas.') }}</p>
                                             </div>
                                             <div class="bg-white/10 backdrop-blur-md border-2 border-white/30 rounded-[2rem] p-6 text-center min-w-[240px]">
                                                 <p class="text-[10px] font-black uppercase tracking-[0.3em] text-emerald-100 mb-2">Kode Pendaftaran:</p>
@@ -104,9 +104,9 @@
                                         <div class="absolute top-0 right-0 -mr-16 -mt-16 w-64 h-64 bg-white/10 rounded-full blur-3xl"></div>
                                         <div class="relative z-10 flex flex-col md:flex-row items-center justify-between gap-8">
                                             <div class="text-center md:text-left">
-                                                <h3 class="text-3xl font-black mb-3 leading-tight">Selamat! Pendaftaran Terverifikasi</h3>
+                                                <h3 class="text-3xl font-black mb-3 leading-tight">{{ get_setting('pendaftaran_mandiri_verified_title', 'Selamat! Pendaftaran Terverifikasi') }}</h3>
                                                 <p class="text-emerald-50 font-medium text-lg max-w-xl">
-                                                    Pendaftaran Anda sudah diverifikasi oleh Panitia. 
+                                                    {{ get_setting('pendaftaran_mandiri_verified_desc', 'Pendaftaran Anda sudah diverifikasi oleh Panitia.') }}
                                                     @if($schedule && $schedule->tgl_pengumuman)
                                                         Silakan menunggu pengumuman hasil seleksi pada tanggal <strong>{{ $schedule->tgl_pengumuman->locale('id')->isoFormat('D MMMM Y') }}</strong>.
                                                     @else
@@ -125,8 +125,8 @@
                                         <div class="absolute top-0 right-0 -mr-16 -mt-16 w-64 h-64 bg-white/10 rounded-full blur-3xl"></div>
                                         <div class="relative z-10 flex flex-col md:flex-row items-center justify-between gap-8">
                                             <div class="text-center md:text-left">
-                                                <h3 class="text-3xl font-black mb-3 leading-tight">Selamat! Anda Diterima</h3>
-                                                <p class="text-emerald-50 font-medium text-lg max-w-xl">Anda dinyatakan lulus seleksi. Silakan cek menu Status untuk informasi daftar ulang.</p>
+                                                <h3 class="text-3xl font-black mb-3 leading-tight">{{ get_setting('pendaftaran_mandiri_accepted_title', 'Selamat! Anda Diterima') }}</h3>
+                                                <p class="text-emerald-50 font-medium text-lg max-w-xl">{{ get_setting('pendaftaran_mandiri_accepted_desc', 'Anda dinyatakan lulus seleksi. Silakan cek menu Status untuk informasi daftar ulang.') }}</p>
                                             </div>
                                             <div class="bg-white/10 backdrop-blur-md border-2 border-white/30 rounded-[2rem] p-6 text-center min-w-[240px]">
                                                 <p class="text-[10px] font-black uppercase tracking-[0.3em] text-emerald-100 mb-2">Kode Pendaftaran:</p>
@@ -139,8 +139,8 @@
                                         <div class="absolute top-0 right-0 -mr-16 -mt-16 w-64 h-64 bg-white/10 rounded-full blur-3xl"></div>
                                         <div class="relative z-10 flex flex-col md:flex-row items-center justify-between gap-8">
                                             <div class="text-center md:text-left">
-                                                <h3 class="text-3xl font-black mb-3 leading-tight">Status: Tidak Diterima</h3>
-                                                <p class="text-rose-50 font-medium text-lg max-w-xl leading-relaxed">Mohon maaf, Anda dinyatakan tidak lulus seleksi kali ini.</p>
+                                                <h3 class="text-3xl font-black mb-3 leading-tight">{{ get_setting('pendaftaran_mandiri_rejected_title', 'Status: Tidak Diterima') }}</h3>
+                                                <p class="text-rose-50 font-medium text-lg max-w-xl leading-relaxed">{{ get_setting('pendaftaran_mandiri_rejected_desc', 'Mohon maaf, Anda dinyatakan tidak lulus seleksi kali ini.') }}</p>
                                             </div>
                                             <div class="bg-white/10 backdrop-blur-md border-2 border-white/30 rounded-[2rem] p-6 text-center min-w-[240px]">
                                                 <p class="text-[10px] font-black uppercase tracking-[0.3em] text-rose-100 mb-2">Kode Pendaftaran:</p>
@@ -167,8 +167,8 @@
                                         <div class="absolute top-0 right-0 -mr-16 -mt-16 w-64 h-64 bg-white/10 rounded-full blur-3xl"></div>
                                         <div class="relative z-10 flex flex-col md:flex-row items-center justify-between gap-8">
                                             <div class="text-center md:text-left">
-                                                <h3 class="text-3xl font-black mb-3 leading-tight">Status: Berkas Dicabut</h3>
-                                                <p class="text-slate-200 font-medium text-lg max-w-xl leading-relaxed">Anda telah mencabut berkas pendaftaran Anda.</p>
+                                                <h3 class="text-3xl font-black mb-3 leading-tight">{{ get_setting('pendaftaran_mandiri_withdrawn_title', 'Status: Berkas Dicabut') }}</h3>
+                                                <p class="text-slate-200 font-medium text-lg max-w-xl leading-relaxed">{{ get_setting('pendaftaran_mandiri_withdrawn_desc', 'Anda telah mencabut berkas pendaftaran Anda.') }}</p>
                                             </div>
                                             <div class="bg-white/10 backdrop-blur-md border-2 border-white/30 rounded-[2rem] p-6 text-center min-w-[240px]">
                                                 <p class="text-[10px] font-black uppercase tracking-[0.3em] text-slate-300 mb-2">Kode Pendaftaran:</p>
@@ -360,7 +360,12 @@
                                 <div class="w-12 h-12 bg-white rounded-xl flex items-center justify-center text-amber-600 border border-amber-200">
                                     <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                                 </div>
-                                <div class="font-bold text-amber-900 uppercase tracking-widest text-xs">Status: Menunggu Verifikasi Panitia</div>
+                                <div>
+                                    <div class="font-bold text-amber-900 uppercase tracking-widest text-xs">{{ get_setting('pendaftaran_mandiri_draft_title', 'Status: Menunggu Verifikasi Panitia') }}</div>
+                                    @if(get_setting('pendaftaran_mandiri_draft_desc'))
+                                        <p class="text-amber-700 text-[10px] font-bold mt-1">{{ get_setting('pendaftaran_mandiri_draft_desc') }}</p>
+                                    @endif
+                                </div>
                             </div>
                         @elseif($student->status_seleksi === 'verified' || ($student->status_seleksi === 'accepted' && !$isPengumumanEnabled))
                             <div class="bg-gradient-to-br from-emerald-500 to-teal-600 rounded-[2rem] p-10 text-white relative overflow-hidden shadow-xl shadow-emerald-500/20">
@@ -369,9 +374,9 @@
                                     <div class="w-20 h-20 bg-white/20 backdrop-blur-md rounded-3xl flex items-center justify-center mb-6 border border-white/30">
                                         <svg class="w-10 h-10 text-white" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg>
                                     </div>
-                                    <h3 class="text-2xl font-black uppercase tracking-widest mb-2">TERVERIFIKASI</h3>
+                                    <h3 class="text-2xl font-black uppercase tracking-widest mb-2">{{ get_setting('pendaftaran_mandiri_verified_title', 'TERVERIFIKASI') }}</h3>
                                     <p class="text-emerald-50 font-extrabold text-sm leading-relaxed mb-6">
-                                        Pendaftaran Anda sudah diverifikasi oleh Panitia. Silakan menunggu pengumuman hasil seleksi sesuai jadwal yang telah ditentukan.
+                                        {{ get_setting('pendaftaran_mandiri_verified_desc', 'Pendaftaran Anda sudah diverifikasi oleh Panitia. Silakan menunggu pengumuman hasil seleksi sesuai jadwal yang telah ditentukan.') }}
                                     </p>
                                     
                                     @if($schedule && $schedule->tgl_pengumuman)
@@ -394,9 +399,13 @@
                                     <div class="w-20 h-20 bg-white/20 backdrop-blur-md rounded-3xl flex items-center justify-center mb-6 border border-white/30">
                                         <svg class="w-10 h-10 text-white" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg>
                                     </div>
-                                    <h3 class="text-2xl font-black uppercase tracking-widest mb-2">SELAMAT!</h3>
+                                    <h3 class="text-2xl font-black uppercase tracking-widest mb-2">{{ get_setting('pendaftaran_mandiri_accepted_title', 'SELAMAT!') }}</h3>
                                     <p class="text-emerald-50 font-extrabold text-sm leading-relaxed mb-4">
-                                        Anda dinyatakan <span class="bg-white text-emerald-600 px-2 py-0.5 rounded">LULUS SELEKSI</span> di <strong>{{ $student->schoolInfo->nama_sekolah }}</strong> dan diterima sebagai siswa baru.
+                                        @if(get_setting('pendaftaran_mandiri_accepted_desc'))
+                                            {{ get_setting('pendaftaran_mandiri_accepted_desc') }}
+                                        @else
+                                            Anda dinyatakan <span class="bg-white text-emerald-600 px-2 py-0.5 rounded">LULUS SELEKSI</span> di <strong>{{ $student->schoolInfo->nama_sekolah }}</strong> dan diterima sebagai siswa baru.
+                                        @endif
                                     </p>
                                     <div class="w-full h-px bg-white/20 mb-6"></div>
                                     
@@ -432,8 +441,8 @@
                                     <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path d="M6 18L18 6M6 6l12 12"/></svg>
                                 </div>
                                 <div>
-                                    <div class="font-black text-rose-900 uppercase tracking-widest text-xs">Status: Tidak Diterima</div>
-                                    <p class="text-rose-700 text-[10px] font-bold mt-1">Mohon maaf, Anda dinyatakan tidak lulus seleksi kali ini.</p>
+                                    <div class="font-black text-rose-900 uppercase tracking-widest text-xs">{{ get_setting('pendaftaran_mandiri_rejected_title', 'Status: Tidak Diterima') }}</div>
+                                    <p class="text-rose-700 text-[10px] font-bold mt-1">{{ get_setting('pendaftaran_mandiri_rejected_desc', 'Mohon maaf, Anda dinyatakan tidak lulus seleksi kali ini.') }}</p>
                                 </div>
                             </div>
                         @elseif($student->status_seleksi === 'reserve')
@@ -452,8 +461,8 @@
                                     <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path d="M6 18L18 6M6 6l12 12"/></svg>
                                 </div>
                                 <div>
-                                    <div class="font-black text-slate-900 uppercase tracking-widest text-xs">Status: Berkas Dicabut</div>
-                                    <p class="text-slate-600 text-[10px] font-bold mt-1">Anda telah mencabut berkas pendaftaran.</p>
+                                    <div class="font-black text-slate-900 uppercase tracking-widest text-xs">{{ get_setting('pendaftaran_mandiri_withdrawn_title', 'Status: Berkas Dicabut') }}</div>
+                                    <p class="text-slate-600 text-[10px] font-bold mt-1">{{ get_setting('pendaftaran_mandiri_withdrawn_desc', 'Anda telah mencabut berkas pendaftaran.') }}</p>
                                 </div>
                             </div>
                         @endif

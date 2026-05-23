@@ -22,6 +22,17 @@ trait HandlesSystemConfig
     public $pendaftaran_mandiri_closed_title = '';
     public $pendaftaran_mandiri_closed_desc = '';
 
+    public $pendaftaran_mandiri_draft_title = '';
+    public $pendaftaran_mandiri_draft_desc = '';
+    public $pendaftaran_mandiri_verified_title = '';
+    public $pendaftaran_mandiri_verified_desc = '';
+    public $pendaftaran_mandiri_accepted_title = '';
+    public $pendaftaran_mandiri_accepted_desc = '';
+    public $pendaftaran_mandiri_rejected_title = '';
+    public $pendaftaran_mandiri_rejected_desc = '';
+    public $pendaftaran_mandiri_withdrawn_title = '';
+    public $pendaftaran_mandiri_withdrawn_desc = '';
+
     public function updatedEnablePengumuman($value)
     {
         // If trying to turn ON the announcement
@@ -97,6 +108,17 @@ trait HandlesSystemConfig
         AppSetting::updateOrCreate(['key' => 'pendaftaran_mandiri_closed_title'], ['value' => $this->pendaftaran_mandiri_closed_title, 'type' => 'string']);
         AppSetting::updateOrCreate(['key' => 'pendaftaran_mandiri_closed_desc'], ['value' => $this->pendaftaran_mandiri_closed_desc, 'type' => 'string']);
 
+        AppSetting::updateOrCreate(['key' => 'pendaftaran_mandiri_draft_title'], ['value' => $this->pendaftaran_mandiri_draft_title, 'type' => 'string']);
+        AppSetting::updateOrCreate(['key' => 'pendaftaran_mandiri_draft_desc'], ['value' => $this->pendaftaran_mandiri_draft_desc, 'type' => 'string']);
+        AppSetting::updateOrCreate(['key' => 'pendaftaran_mandiri_verified_title'], ['value' => $this->pendaftaran_mandiri_verified_title, 'type' => 'string']);
+        AppSetting::updateOrCreate(['key' => 'pendaftaran_mandiri_verified_desc'], ['value' => $this->pendaftaran_mandiri_verified_desc, 'type' => 'string']);
+        AppSetting::updateOrCreate(['key' => 'pendaftaran_mandiri_accepted_title'], ['value' => $this->pendaftaran_mandiri_accepted_title, 'type' => 'string']);
+        AppSetting::updateOrCreate(['key' => 'pendaftaran_mandiri_accepted_desc'], ['value' => $this->pendaftaran_mandiri_accepted_desc, 'type' => 'string']);
+        AppSetting::updateOrCreate(['key' => 'pendaftaran_mandiri_rejected_title'], ['value' => $this->pendaftaran_mandiri_rejected_title, 'type' => 'string']);
+        AppSetting::updateOrCreate(['key' => 'pendaftaran_mandiri_rejected_desc'], ['value' => $this->pendaftaran_mandiri_rejected_desc, 'type' => 'string']);
+        AppSetting::updateOrCreate(['key' => 'pendaftaran_mandiri_withdrawn_title'], ['value' => $this->pendaftaran_mandiri_withdrawn_title, 'type' => 'string']);
+        AppSetting::updateOrCreate(['key' => 'pendaftaran_mandiri_withdrawn_desc'], ['value' => $this->pendaftaran_mandiri_withdrawn_desc, 'type' => 'string']);
+
         Cache::forget('app_setting_enable_peringkat');
         Cache::forget('app_setting_enable_pendaftaran_mandiri');
         Cache::forget('app_setting_enable_pendaftaran_panitia');
@@ -108,6 +130,16 @@ trait HandlesSystemConfig
         Cache::forget('app_setting_pendaftaran_mandiri_open_desc');
         Cache::forget('app_setting_pendaftaran_mandiri_closed_title');
         Cache::forget('app_setting_pendaftaran_mandiri_closed_desc');
+        Cache::forget('app_setting_pendaftaran_mandiri_draft_title');
+        Cache::forget('app_setting_pendaftaran_mandiri_draft_desc');
+        Cache::forget('app_setting_pendaftaran_mandiri_verified_title');
+        Cache::forget('app_setting_pendaftaran_mandiri_verified_desc');
+        Cache::forget('app_setting_pendaftaran_mandiri_accepted_title');
+        Cache::forget('app_setting_pendaftaran_mandiri_accepted_desc');
+        Cache::forget('app_setting_pendaftaran_mandiri_rejected_title');
+        Cache::forget('app_setting_pendaftaran_mandiri_rejected_desc');
+        Cache::forget('app_setting_pendaftaran_mandiri_withdrawn_title');
+        Cache::forget('app_setting_pendaftaran_mandiri_withdrawn_desc');
         Cache::forget('settings'); 
         
         session()->flash('success', 'Pengaturan fitur & file pengumuman berhasil diperbarui!');
