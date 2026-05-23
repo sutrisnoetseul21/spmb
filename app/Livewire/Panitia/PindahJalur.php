@@ -236,10 +236,35 @@ class PindahJalur extends Component
                 }
             }
 
-            $note = "Pindah jalur dari {$oldPathName} ke {$newPathName} pada " . now()->format('d/m/Y H:i') . ".\nAlasan: " . $this->reason;
+            $prefix = $newPath->prefix_panitia ?? '';
+            $lastStudent = Student::where('academic_year_id', $student->academic_year_id)
+                ->where('no_pendaftaran', 'like', $prefix . '%')
+                ->orderBy('no_pendaftaran', 'desc')
+                ->first();
+
+            $nextNumber = 1;
+            if ($lastStudent) {
+                $lastNo = str_replace($prefix, '', $lastStudent->no_pendaftaran);
+                preg_match('/\d+/', $lastNo, $matches);
+                $nextNumber = isset($matches[0]) ? (int)$matches[0] + 1 : 1;
+            }
+
+            $newNoPendaftaran = $student->no_pendaftaran;
+            while (true) {
+                $candidateNo = $prefix . str_pad($nextNumber, 3, '0', STR_PAD_LEFT);
+                if (!Student::where('no_pendaftaran', $candidateNo)->where('academic_year_id', $student->academic_year_id)->exists()) {
+                    $newNoPendaftaran = $candidateNo;
+                    break;
+                }
+                $nextNumber++;
+            }
+
+            $oldNoPendaftaran = $student->no_pendaftaran;
+            $note = "Pindah jalur dari {$oldPathName} (No. Pendaftaran: {$oldNoPendaftaran}) ke {$newPathName} (No. Pendaftaran Baru: {$newNoPendaftaran}) pada " . now()->format('d/m/Y H:i') . ".\nAlasan: " . $this->reason;
             $updatedVerificationNote = $student->catatan_verifikasi ? $student->catatan_verifikasi . "\n\n" . $note : $note;
 
             $student->update([
+                'no_pendaftaran' => $newNoPendaftaran,
                 'admission_path_id' => $this->targetPathId,
                 'distance_measurement_id' => $finalDistanceId,
                 'jarak_sekolah_meter' => $student->jarak_sekolah_meter,
@@ -287,12 +312,37 @@ class PindahJalur extends Component
             $newPath = AdmissionPath::find($history->old_path_id);
             $newPathName = $newPath?->nama ?? '-';
 
-            $note = "Pembatalan perpindahan: Kembali ke {$newPathName} dari {$oldPathName} pada " . now()->format('d/m/Y H:i') . " oleh " . auth()->user()->name;
+            $prefix = $newPath ? ($newPath->prefix_panitia ?? '') : '';
+            $lastStudent = Student::where('academic_year_id', $student->academic_year_id)
+                ->where('no_pendaftaran', 'like', $prefix . '%')
+                ->orderBy('no_pendaftaran', 'desc')
+                ->first();
+
+            $nextNumber = 1;
+            if ($lastStudent) {
+                $lastNo = str_replace($prefix, '', $lastStudent->no_pendaftaran);
+                preg_match('/\d+/', $lastNo, $matches);
+                $nextNumber = isset($matches[0]) ? (int)$matches[0] + 1 : 1;
+            }
+
+            $revertedNoPendaftaran = $student->no_pendaftaran;
+            while (true) {
+                $candidateNo = $prefix . str_pad($nextNumber, 3, '0', STR_PAD_LEFT);
+                if (!Student::where('no_pendaftaran', $candidateNo)->where('academic_year_id', $student->academic_year_id)->exists()) {
+                    $revertedNoPendaftaran = $candidateNo;
+                    break;
+                }
+                $nextNumber++;
+            }
+
+            $currentNoPendaftaran = $student->no_pendaftaran;
+            $note = "Pembatalan perpindahan: Kembali ke {$newPathName} (No. Pendaftaran Baru: {$revertedNoPendaftaran}) dari {$oldPathName} (No. Pendaftaran Saat Ini: {$currentNoPendaftaran}) pada " . now()->format('d/m/Y H:i') . " oleh " . auth()->user()->name;
             $updatedVerificationNote = $student->catatan_verifikasi ? $student->catatan_verifikasi . "\n\n" . $note : $note;
 
             // Jika kembali ke jalur yang bukan berbasis Jarak, kita tidak perlu menghapus ID Jarak, 
             // tapi biasanya ID Jarak dibiarkan saja agar data ukur jarak tidak hilang.
             $student->update([
+                'no_pendaftaran' => $revertedNoPendaftaran,
                 'admission_path_id' => $history->old_path_id,
                 'catatan_verifikasi' => $updatedVerificationNote,
             ]);
