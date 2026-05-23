@@ -314,7 +314,7 @@
         <div class="p-8 bg-blue-50/50 border-2 border-blue-200 rounded-3xl relative overflow-hidden">
             <h4 class="text-[11px] font-black text-blue-600 uppercase tracking-[0.2em] mb-6 flex items-center gap-2">
                 <span class="w-2.5 h-2.5 bg-blue-600 rounded-full"></span>
-                DATA NILAI (PATOKAN SELEKSI PRESTASI)
+                DATA NILAI ( SKHNR DAN SHTKA )
             </h4>
             
             <div class="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-4 gap-6">
@@ -344,10 +344,9 @@
                         <div class="w-10 h-10 bg-blue-100 text-blue-600 rounded-xl flex items-center justify-center">
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-7.714 2.143L11 21l-2.286-6.857L1 12l7.714-2.143L11 3z"/></svg>
                         </div>
-                        DATA PRESTASI (OPSIONAL)
-                        <button type="button" @click="showAchievementGuide = true" class="inline-flex items-center gap-1.5 px-2.5 py-1 bg-slate-100 text-slate-500 rounded-lg hover:bg-blue-50 hover:text-blue-600 transition-all border border-slate-200 group">
+                        PRESTASI ( JIKA MEMILIKI )
+                        <button type="button" @click="showAchievementGuide = true" class="inline-flex items-center justify-center w-6 h-6 bg-slate-100 text-slate-500 rounded-lg hover:bg-blue-50 hover:text-blue-600 transition-all border border-slate-200 group" title="Lihat Panduan Skor">
                             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.879 7.519c1.171-1.025 3.071-1.025 4.242 0 1.172 1.025 1.172 2.687 0 3.712-.203.179-.43.326-.67.442-.745.361-1.45.999-1.45 1.827v.75M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9 5.25h.008v.008H12v-.008z"/></svg>
-                            <span class="text-[9px] font-black uppercase tracking-wider">Lihat Panduan Skor</span>
                         </button>
                     </h5>
                     @if(count($academicForm->achievements_data) < 5)

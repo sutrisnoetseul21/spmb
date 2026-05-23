@@ -1,4 +1,4 @@
-<div class="bg-white rounded-[2rem] shadow-2xl shadow-blue-900/10 border border-slate-100 overflow-hidden" x-data="{ showPreview: false, previewUrl: '', previewType: '' }">
+<div class="bg-white rounded-[2rem] shadow-2xl shadow-blue-900/10 border border-slate-100 overflow-hidden" x-data="{ showPreview: false, previewUrl: '', previewType: '' }" x-init="$watch('$wire.currentStep', () => { window.scrollTo({ top: 0, behavior: 'smooth' }); })">
     @if(!$hasPermission)
         <div class="p-12 text-center space-y-8 animate-in fade-in zoom-in duration-500">
             <div class="w-32 h-32 bg-rose-50 text-rose-500 rounded-full flex items-center justify-center mx-auto shadow-inner border-4 border-white ring-8 ring-rose-50/50">

@@ -1,4 +1,4 @@
-<div class="relative bg-white rounded-3xl shadow-2xl shadow-slate-200/60 border border-slate-100 overflow-hidden {{ $isMandiriDisabled ? 'min-h-[600px]' : '' }}">
+<div x-data x-init="$watch('$wire.currentStep', () => { window.scrollTo({ top: 0, behavior: 'smooth' }); })" class="relative bg-white rounded-3xl shadow-2xl shadow-slate-200/60 border border-slate-100 overflow-hidden {{ $isMandiriDisabled ? 'min-h-[600px]' : '' }}">
     
     @if($isMandiriDisabled)
         @include('livewire.mandiri-registration.partials.status-disabled')

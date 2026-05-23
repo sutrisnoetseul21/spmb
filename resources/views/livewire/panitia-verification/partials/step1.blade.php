@@ -136,7 +136,7 @@
         <div class="p-8 bg-blue-50/50 border-2 border-blue-200 rounded-3xl">
             <h4 class="text-[11px] font-black text-blue-600 uppercase tracking-[0.2em] mb-6 flex items-center gap-2">
                 <span class="w-2.5 h-2.5 bg-blue-600 rounded-full"></span>
-                DATA NILAI (PATOKAN SELEKSI PRESTASI)
+                DATA NILAI ( SKHNR DAN SHTKA )
             </h4>
             <div class="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-4 gap-6">
                 <div class="bg-white p-6 rounded-2xl border-2 border-slate-200 shadow-sm space-y-2">
