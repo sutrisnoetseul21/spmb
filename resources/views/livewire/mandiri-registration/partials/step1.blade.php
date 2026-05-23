@@ -392,10 +392,31 @@
                     </div>
                 </div></div>
 
+                @php
+                    $mode_input_prestasi = \App\Models\AppSetting::where('key', 'mode_input_prestasi')->value('value') ?? 'otomatis';
+                @endphp
+
                 @if(count($academicForm->achievements_data) > 0)
-                    <div class="space-y-6">
+                    <div class="space-y-6" x-data="{ skorMap: @js($this->skor_prestasi), modeInput: '{{ $mode_input_prestasi }}' }">
                         @foreach($academicForm->achievements_data as $index => $achievement)
-                            <div class="bg-white p-8 rounded-3xl border-2 border-slate-100 shadow-sm relative group animate-in zoom-in-95 duration-300">
+                            <div class="bg-white p-8 rounded-3xl border-2 border-slate-100 shadow-sm relative group animate-in zoom-in-95 duration-300"
+                                x-data="{
+                                    tingkat: @entangle('academicForm.achievements_data.'.$index.'.tingkat'),
+                                    peringkat: @entangle('academicForm.achievements_data.'.$index.'.peringkat'),
+                                    jenis: @entangle('academicForm.achievements_data.'.$index.'.jenis'),
+                                    skor: @entangle('academicForm.achievements_data.'.$index.'.skor').live,
+                                    updateSkor() {
+                                        if (this.modeInput === 'otomatis' && this.tingkat && this.peringkat && this.jenis) {
+                                            if (this.skorMap[this.tingkat] && this.skorMap[this.tingkat][this.peringkat]) {
+                                                this.skor = this.skorMap[this.tingkat][this.peringkat][this.jenis] || 0;
+                                            } else {
+                                                this.skor = 0;
+                                            }
+                                        }
+                                    }
+                                }"
+                                x-init="$watch('tingkat', value => updateSkor()); $watch('peringkat', value => updateSkor()); $watch('jenis', value => updateSkor());"
+                            >
                                 <button type="button" wire:click="removeAchievement({{ $index }})" class="absolute top-6 right-6 p-2 text-slate-300 hover:text-rose-600 transition-colors">
                                     <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path d="M6 18L18 6M6 6l12 12"/></svg>
                                 </button>
@@ -407,33 +428,43 @@
                                     </div>
                                     <div class="space-y-2">
                                         <label class="text-[11px] font-black text-slate-500 uppercase tracking-widest ml-1">Tingkat Penyelenggaraan</label>
-                                        <select wire:model="academicForm.achievements_data.{{ $index }}.tingkat" class="w-full px-5 py-3 bg-slate-50 border-2 border-slate-100 rounded-2xl font-bold text-sm focus:border-blue-500 transition-all">
-                                            <option value="Sekolah">Tingkat Sekolah</option>
+                                        <select wire:model.live="academicForm.achievements_data.{{ $index }}.tingkat" class="w-full px-5 py-3 bg-slate-50 border-2 border-slate-100 rounded-2xl font-bold text-sm focus:border-blue-500 transition-all">
+                                            <option value="">-- Pilih --</option>
                                             <option value="Kecamatan">Tingkat Kecamatan</option>
-                                            <option value="Kabupaten">Tingkat Kabupaten/Kota</option>
+                                            <option value="Kabupaten/Kota">Tingkat Kabupaten/Kota</option>
                                             <option value="Provinsi">Tingkat Provinsi</option>
                                             <option value="Nasional">Tingkat Nasional</option>
                                             <option value="Internasional">Tingkat Internasional</option>
                                         </select>
                                     </div>
                                 </div>
-                                <div class="grid grid-cols-1 sm:grid-cols-3 gap-8">
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-8 pr-10">
+                                    <div class="space-y-2">
+                                        <label class="text-[11px] font-black text-slate-500 uppercase tracking-widest ml-1">Jenis Prestasi</label>
+                                        <select wire:model.live="academicForm.achievements_data.{{ $index }}.jenis" class="w-full px-5 py-3 bg-slate-50 border-2 border-slate-100 rounded-2xl font-bold text-sm focus:border-blue-500 transition-all">
+                                            <option value="">-- Pilih --</option>
+                                            <option value="Perorangan">Perorangan</option>
+                                            <option value="Beregu">Beregu</option>
+                                        </select>
+                                    </div>
                                     <div class="space-y-2">
                                         <label class="text-[11px] font-black text-slate-500 uppercase tracking-widest ml-1">Tahun Perolehan</label>
                                         <input type="number" wire:model="academicForm.achievements_data.{{ $index }}.tahun" class="w-full px-5 py-3 bg-slate-50 border-2 border-slate-100 rounded-2xl font-bold text-sm focus:border-blue-500 transition-all">
                                     </div>
+                                </div>
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-8">
                                     <div class="space-y-2">
                                         <label class="text-[11px] font-black text-slate-500 uppercase tracking-widest ml-1">Peringkat/Juara</label>
-                                        <select wire:model="academicForm.achievements_data.{{ $index }}.peringkat" class="w-full px-5 py-3 bg-slate-50 border-2 border-slate-100 rounded-2xl font-bold text-sm focus:border-blue-500 transition-all">
+                                        <select wire:model.live="academicForm.achievements_data.{{ $index }}.peringkat" class="w-full px-5 py-3 bg-slate-50 border-2 border-slate-100 rounded-2xl font-bold text-sm focus:border-blue-500 transition-all">
+                                            <option value="">-- Pilih --</option>
                                             <option value="Juara 1">Juara 1</option>
                                             <option value="Juara 2">Juara 2</option>
                                             <option value="Juara 3">Juara 3</option>
-                                            <option value="Harapan">Juara Harapan / Favorit</option>
                                         </select>
                                     </div>
                                     <div class="space-y-2">
                                         <label class="text-[11px] font-black text-slate-500 uppercase tracking-widest ml-1">Skor Poin Tambahan</label>
-                                        <input type="number" step="0.01" wire:model.blur="academicForm.achievements_data.{{ $index }}.skor" class="w-full px-5 py-3 bg-slate-50 border-2 border-slate-100 rounded-2xl font-bold text-sm text-blue-700 focus:border-blue-500 transition-all">
+                                        <input type="number" step="0.01" wire:model.blur="academicForm.achievements_data.{{ $index }}.skor" {{ $mode_input_prestasi === 'otomatis' ? 'readonly' : '' }} class="w-full px-5 py-3 {{ $mode_input_prestasi === 'otomatis' ? 'bg-slate-100 border-slate-200 text-slate-500 cursor-not-allowed' : 'bg-white border-slate-300 text-blue-700 focus:border-blue-500' }} border-2 rounded-2xl font-black text-sm transition-all">
                                     </div>
                                 </div>
                                 <div class="mt-8 pt-6 border-t border-slate-100">

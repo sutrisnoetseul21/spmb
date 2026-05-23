@@ -58,6 +58,7 @@ class MandiriRegistrationV3 extends Component
     // Cached Bobot (loaded once in mount, not per-request)
     public float $bobotRapot = 25;
     public float $bobotTka = 75;
+    public $skor_prestasi = [];
 
     // Ukur Jarak Integration (Mandiri)
     public $has_measured_distance = null;
@@ -119,6 +120,19 @@ class MandiriRegistrationV3 extends Component
         $this->bobotRapot = (float)(AppSetting::where('key', 'bobot_rapot')->first()?->value ?? 25);
         $this->bobotTka = (float)(AppSetting::where('key', 'bobot_tka')->first()?->value ?? 75);
 
+        $skorPrestasiRaw = AppSetting::where('key', 'skor_prestasi')->first()?->value;
+        if ($skorPrestasiRaw) {
+            $this->skor_prestasi = json_decode($skorPrestasiRaw, true) ?? [];
+        } else {
+            $this->skor_prestasi = [
+                'Internasional' => ['Juara 1' => ['Perorangan' => 100, 'Beregu' => 100], 'Juara 2' => ['Perorangan' => 100, 'Beregu' => 100], 'Juara 3' => ['Perorangan' => 100, 'Beregu' => 100]],
+                'Nasional' => ['Juara 1' => ['Perorangan' => 100, 'Beregu' => 100], 'Juara 2' => ['Perorangan' => 100, 'Beregu' => 100], 'Juara 3' => ['Perorangan' => 100, 'Beregu' => 100]],
+                'Provinsi' => ['Juara 1' => ['Perorangan' => 4.0, 'Beregu' => 3.0], 'Juara 2' => ['Perorangan' => 3.5, 'Beregu' => 2.5], 'Juara 3' => ['Perorangan' => 3.0, 'Beregu' => 2.0]],
+                'Kabupaten/Kota' => ['Juara 1' => ['Perorangan' => 2.5, 'Beregu' => 1.75], 'Juara 2' => ['Perorangan' => 2.0, 'Beregu' => 1.5], 'Juara 3' => ['Perorangan' => 1.5, 'Beregu' => 1.25]],
+                'Kecamatan' => ['Juara 1' => ['Perorangan' => 1.0, 'Beregu' => 0.75], 'Juara 2' => ['Perorangan' => 0.75, 'Beregu' => 0.5], 'Juara 3' => ['Perorangan' => 0.5, 'Beregu' => 0.25]]
+            ];
+        }
+
         // Load data statis satu kali (tidak berubah selama sesi form)
         // Hanya jalur yang aktif yang ditampilkan ke siswa
         $this->admissionPaths = AdmissionPath::where('school_info_id', $this->school_info_id)
@@ -166,7 +180,17 @@ class MandiriRegistrationV3 extends Component
     }
 
     // Helper Methods
-    public function addAchievement() { $this->academicForm->achievements_data[] = ['nama_lomba' => '', 'tingkat' => 'Kabupaten', 'tahun' => date('Y'), 'peringkat' => 'Juara 1', 'skor' => 0, 'file_piagam' => null]; }
+    public function addAchievement() {
+        $this->academicForm->achievements_data[] = [
+            'nama_lomba' => '',
+            'tingkat' => '',
+            'tahun' => date('Y'),
+            'peringkat' => '',
+            'jenis' => '',
+            'skor' => 0,
+            'file_piagam' => null
+        ];
+    }
     public function removeAchievement($index) { unset($this->academicForm->achievements_data[$index]); $this->academicForm->achievements_data = array_values($this->academicForm->achievements_data); $this->academicForm->calculateTotalScore(); }
     public function addBerkasJalur() { /* Deprecated */ }
     public function removeBerkasJalur($index) { /* Deprecated */ }

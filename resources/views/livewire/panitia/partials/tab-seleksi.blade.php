@@ -116,7 +116,7 @@
                                 <td class="px-4 py-4 font-bold text-slate-500 text-center">{{ $sr->min_score }} - {{ $sr->max_score }}</td>
                                 <td class="px-4 py-4 text-center">
                                     <div class="flex items-center justify-center gap-2">
-                                        <button wire:click="openRangeModal('score', {{ $sr->id }})" class="p-1.5 text-blue-500 hover:bg-blue-50 rounded-lg transition-all">
+                                         <button wire:click="openRangeModal('score', {{ $sr->id }})" class="p-1.5 text-blue-500 hover:bg-blue-50 rounded-lg transition-all">
                                             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0115.75 21H5.25A2.25 2.25 0 013 18.75V8.25A2.25 2.25 0 015.25 6H10"/></svg>
                                         </button>
                                         <button onclick="confirm('Hapus range ini?') || event.stopImmediatePropagation()" wire:click="deleteRange('score', {{ $sr->id }})" class="p-1.5 text-rose-500 hover:bg-rose-50 rounded-lg transition-all">
@@ -130,5 +130,58 @@
                 </table>
             </div>
         </div>
+    </div>
+
+    <!-- Part 3: Tabel Skor Prestasi -->
+    <div class="bg-slate-50 p-8 rounded-3xl border-2 border-slate-200 space-y-6">
+        <div class="mb-2 flex items-center justify-between">
+            <div class="flex-1">
+                <h4 class="text-lg font-black text-slate-900 tracking-tight">Pengaturan & Matriks Skor Prestasi</h4>
+                <p class="text-xs text-slate-500 font-bold mt-1 mb-4">Pilih mode input prestasi dan atur poin matriks berdasarkan tingkat, peringkat, dan jenis.</p>
+                
+                <div class="max-w-xs space-y-2 mb-2">
+                    <label class="text-[10px] font-black text-slate-400 uppercase tracking-widest block">Mode Input Prestasi</label>
+                    <select wire:model="mode_input_prestasi" class="w-full px-4 py-2.5 bg-white border-2 border-slate-300 rounded-xl font-bold text-slate-700 text-sm focus:ring-4 focus:ring-blue-100 focus:border-blue-500 transition-all cursor-pointer">
+                        <option value="otomatis">Otomatis </option>
+                        <option value="manual">Manual </option>
+                    </select>
+                </div>
+            </div>
+            <button wire:click="saveSkorPrestasiConfig" class="px-6 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-black text-[10px] uppercase tracking-widest shadow-lg shadow-blue-100 active:scale-95 transition-all self-end">
+                Simpan Matriks & Mode
+            </button>
+        </div>
+
+        <div class="overflow-x-auto rounded-3xl border border-slate-200 bg-white">
+            <table class="w-full text-left text-[11px]">
+                <thead class="bg-slate-50 border-b border-slate-200">
+                    <tr>
+                        <th class="px-4 py-4 font-black text-slate-400 uppercase tracking-widest text-center w-32">Tingkat</th>
+                        <th class="px-4 py-4 font-black text-slate-400 uppercase tracking-widest text-center">Peringkat</th>
+                        <th class="px-4 py-4 font-black text-slate-400 uppercase tracking-widest text-center">Perorangan</th>
+                        <th class="px-4 py-4 font-black text-slate-400 uppercase tracking-widest text-center">Beregu</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                    @foreach(['Internasional', 'Nasional', 'Provinsi', 'Kabupaten/Kota', 'Kecamatan'] as $tingkat)
+                        @foreach(['Juara 1', 'Juara 2', 'Juara 3'] as $idx => $peringkat)
+                        <tr class="hover:bg-slate-50/50 transition-colors">
+                            @if($idx === 0)
+                                <td class="px-4 py-4 font-black text-slate-700 text-center uppercase tracking-widest border-r border-slate-100" rowspan="3">{{ $tingkat }}</td>
+                            @endif
+                            <td class="px-4 py-3 font-bold text-slate-500 text-center">{{ $peringkat }}</td>
+                            <td class="px-4 py-3 text-center">
+                                <input type="number" step="0.01" wire:model="skor_prestasi.{{ $tingkat }}.{{ $peringkat }}.Perorangan" class="w-20 px-2 py-1.5 text-center bg-white border border-slate-300 focus:border-blue-500 rounded-lg font-bold text-[11px] transition-all">
+                            </td>
+                            <td class="px-4 py-3 text-center">
+                                <input type="number" step="0.01" wire:model="skor_prestasi.{{ $tingkat }}.{{ $peringkat }}.Beregu" class="w-20 px-2 py-1.5 text-center bg-white border border-slate-300 focus:border-blue-500 rounded-lg font-bold text-[11px] transition-all">
+                            </td>
+                        </tr>
+                        @endforeach
+                    @endforeach
+                </tbody>
+            </table>
+        </div>
+        <p class="text-[10px] font-bold text-slate-400 italic">* Khusus untuk Internasional dan Nasional di-set 100 agar langsung diterima (Golden Ticket).</p>
     </div>
 </div>
