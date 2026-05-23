@@ -159,7 +159,8 @@ trait StudentTableActions
 
             // Jika dari draft ke verified, berikan nomor pendaftaran panitia
             if ($oldStatus === 'draft' && $newStatus === 'verified') {
-                $prefix = \App\Models\AppSetting::where('key', 'reg_no_prefix')->first()?->value ?? 'REG-';
+                $path = \App\Models\AdmissionPath::find($student->admission_path_id);
+                $prefix = $path ? ($path->prefix_panitia ?? '') : '';
                 
                 $lastStudent = \App\Models\Student::where('academic_year_id', $student->academic_year_id)
                     ->where('no_pendaftaran', 'like', $prefix . '%')
@@ -210,7 +211,8 @@ trait StudentTableActions
             $updateData = ['status_seleksi' => 'verified'];
             
             // Berikan nomor pendaftaran panitia
-            $prefix = \App\Models\AppSetting::where('key', 'reg_no_prefix')->first()?->value ?? 'REG-';
+            $path = \App\Models\AdmissionPath::find($student->admission_path_id);
+            $prefix = $path ? ($path->prefix_panitia ?? '') : '';
             $lastStudent = \App\Models\Student::where('academic_year_id', $student->academic_year_id)
                 ->where('no_pendaftaran', 'like', $prefix . '%')
                 ->orderBy('no_pendaftaran', 'desc')

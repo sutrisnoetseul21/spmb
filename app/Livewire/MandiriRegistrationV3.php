@@ -107,14 +107,12 @@ class MandiriRegistrationV3 extends Component
 
         // Load Settings (Independent/Mandiri version)
         $this->isAutoNumbering = AppSetting::where('key', 'reg_no_auto_mandiri')->first()?->value == '1';
-        $this->autoNumberPrefix = AppSetting::where('key', 'reg_no_prefix_mandiri')->first()?->value ?? '';
+        $this->autoNumberPrefix = ''; // Prefix now depends on path
         
         if ($this->isAutoNumbering) {
             $this->regForm->no_pendaftaran = 'Otomatis (Sistem)';
         } else {
-            if (!empty($this->autoNumberPrefix)) {
-                $this->regForm->no_pendaftaran = $this->autoNumberPrefix;
-            }
+            $this->regForm->no_pendaftaran = '';
         }
 
         // Cache bobot kalkulasi agar tidak query DB setiap interaksi
@@ -158,6 +156,10 @@ class MandiriRegistrationV3 extends Component
         if ($property === 'regForm.admission_path_id') {
             $path = AdmissionPath::find($this->regForm->admission_path_id);
             $this->selectedDasarSeleksi = $path?->dasar_seleksi;
+            
+            if ($path && !$this->isAutoNumbering && empty($this->regForm->no_pendaftaran)) {
+                $this->regForm->no_pendaftaran = $path->prefix_mandiri ?? '';
+            }
             $this->has_measured_distance = null;
             $this->clearUkurJarakSelection();
         }
@@ -511,23 +513,24 @@ class MandiriRegistrationV3 extends Component
             }
 
             if ($this->isAutoNumbering) {
+                $pathPrefix = AdmissionPath::find($this->regForm->admission_path_id)?->prefix_mandiri ?? '';
                 $lastStudent = Student::where('academic_year_id', $this->academic_year_id)
-                    ->where('no_pendaftaran', 'like', $this->autoNumberPrefix . '%')
+                    ->where('no_pendaftaran', 'like', $pathPrefix . '%')
                     ->lockForUpdate()
                     ->orderBy('no_pendaftaran', 'desc')
                     ->first();
                 
                 $nextNumber = 1;
                 if ($lastStudent) {
-                    $lastNo = str_replace($this->autoNumberPrefix, '', $lastStudent->no_pendaftaran);
-                    preg_match('/\d+/', $lastNo, $matches);
+                    preg_match('/\d+/', str_replace($pathPrefix, '', $lastStudent->no_pendaftaran), $matches);
                     $nextNumber = isset($matches[0]) ? (int)$matches[0] + 1 : 1;
                 }
-
                 while (true) {
-                    $candidateNo = $this->autoNumberPrefix . str_pad($nextNumber, 3, '0', STR_PAD_LEFT);
-                    $exists = Student::where('no_pendaftaran', $candidateNo)->where('academic_year_id', $this->academic_year_id)->exists();
-                    if (!$exists) { $this->regForm->no_pendaftaran = $candidateNo; break; }
+                    $candidateNo = $pathPrefix . str_pad($nextNumber, 3, '0', STR_PAD_LEFT);
+                    if (!Student::where('no_pendaftaran', $candidateNo)->where('academic_year_id', $this->academic_year_id)->exists()) {
+                        $this->regForm->no_pendaftaran = $candidateNo;
+                        break;
+                    }
                     $nextNumber++;
                 }
             }

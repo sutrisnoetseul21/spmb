@@ -9,7 +9,7 @@ class AdmissionPath extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['nama', 'kuota', 'kuota_persen', 'dasar_seleksi', 'status', 'academic_year_id', 'school_info_id', 'urutan'];
+    protected $fillable = ['nama', 'kuota', 'kuota_persen', 'dasar_seleksi', 'status', 'academic_year_id', 'school_info_id', 'urutan', 'prefix_panitia', 'prefix_mandiri'];
 
     public function schoolInfo(): \Illuminate\Database\Eloquent\Relations\BelongsTo
     {

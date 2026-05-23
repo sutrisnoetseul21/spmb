@@ -23,14 +23,20 @@
                     </label>
                 </div>
 
-                <div class="space-y-3 pt-4 border-t border-slate-200">
-                    <label class="block text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Prefix Panitia</label>
-                    <input type="text" wire:model="reg_no_prefix" placeholder="Contoh: REG-" 
-                            class="w-full px-4 py-3 bg-white border-2 border-slate-200 focus:border-blue-500 rounded-2xl font-black text-sm transition-all">
-                    <div class="mt-2 px-3 py-2 bg-blue-50 border border-blue-100 rounded-xl inline-flex items-center gap-2">
-                        <span class="text-[9px] font-black text-blue-600 uppercase">Preview:</span>
-                        <span class="text-[10px] font-black text-blue-800">{{ $reg_no_prefix ?: '...' }}{{ $reg_no_auto ? '001' : 'XXX' }}</span>
-                    </div>
+                <div class="space-y-4 pt-4 border-t border-slate-200">
+                    <label class="block text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Prefix Panitia per Jalur</label>
+                    @foreach($paths as $path)
+                        <div class="bg-white p-3 rounded-2xl border border-slate-200 flex flex-col gap-2">
+                            <span class="text-xs font-bold text-slate-700 ml-1">{{ $path->nama }}</span>
+                            <div class="flex items-center gap-3">
+                                <input type="text" wire:model="path_prefixes.{{ $path->id }}.panitia" placeholder="Contoh: REG-" 
+                                        class="w-full px-3 py-2 bg-slate-50 border-2 border-slate-100 focus:border-blue-500 rounded-xl font-black text-sm transition-all">
+                                <div class="px-3 py-2 bg-blue-50 border border-blue-100 rounded-xl whitespace-nowrap">
+                                    <span class="text-[10px] font-black text-blue-800">{{ $path_prefixes[$path->id]['panitia'] ?? '...' }}{{ $reg_no_auto ? '001' : 'XXX' }}</span>
+                                </div>
+                            </div>
+                        </div>
+                    @endforeach
                 </div>
             </div>
 
@@ -51,14 +57,20 @@
                     </label>
                 </div>
 
-                <div class="space-y-3 pt-4 border-t border-indigo-100">
-                    <label class="block text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Prefix Mandiri</label>
-                    <input type="text" wire:model="reg_no_prefix_mandiri" placeholder="Contoh: ONLINE-" 
-                            class="w-full px-4 py-3 bg-white border-2 border-indigo-200 focus:border-indigo-500 rounded-2xl font-black text-sm transition-all">
-                    <div class="mt-2 px-3 py-2 bg-indigo-50 border border-indigo-100 rounded-xl inline-flex items-center gap-2">
-                        <span class="text-[9px] font-black text-indigo-600 uppercase">Preview:</span>
-                        <span class="text-[10px] font-black text-indigo-800">{{ $reg_no_prefix_mandiri ?: '...' }}{{ $reg_no_auto_mandiri ? '001' : 'XXX' }}</span>
-                    </div>
+                <div class="space-y-4 pt-4 border-t border-indigo-100">
+                    <label class="block text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Prefix Mandiri per Jalur</label>
+                    @foreach($paths as $path)
+                        <div class="bg-white p-3 rounded-2xl border border-indigo-100 flex flex-col gap-2">
+                            <span class="text-xs font-bold text-indigo-900 ml-1">{{ $path->nama }}</span>
+                            <div class="flex items-center gap-3">
+                                <input type="text" wire:model="path_prefixes.{{ $path->id }}.mandiri" placeholder="Contoh: ONLINE-" 
+                                        class="w-full px-3 py-2 bg-indigo-50 border-2 border-indigo-100 focus:border-indigo-500 rounded-xl font-black text-sm transition-all">
+                                <div class="px-3 py-2 bg-indigo-100 border border-indigo-200 rounded-xl whitespace-nowrap">
+                                    <span class="text-[10px] font-black text-indigo-800">{{ $path_prefixes[$path->id]['mandiri'] ?? '...' }}{{ $reg_no_auto_mandiri ? '001' : 'XXX' }}</span>
+                                </div>
+                            </div>
+                        </div>
+                    @endforeach
                 </div>
             </div>
         </div>

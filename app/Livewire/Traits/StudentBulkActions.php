@@ -52,10 +52,11 @@ trait StudentBulkActions
         if (empty($this->selectedParticipants)) return;
 
         $count = 0;
-        $prefix = \App\Models\AppSetting::where('key', 'reg_no_prefix')->first()?->value ?? 'REG-';
         foreach ($this->selectedParticipants as $id) {
             $student = Student::find($id);
             if ($student && $student->status_seleksi === 'draft') {
+                $path = \App\Models\AdmissionPath::find($student->admission_path_id);
+                $prefix = $path ? ($path->prefix_panitia ?? '') : '';
                 $updateData = ['status_seleksi' => 'verified'];
                 
                 // Cari nomor terakhir untuk setiap siswa (agar urut)

@@ -115,8 +115,8 @@ class FrontendRegistrationV3 extends Component
         $this->regForm->status_seleksi = 'verified'; // Default for panitia
 
         $this->isAutoNumbering = AppSetting::where('key', 'reg_no_auto')->first()?->value == '1';
-        $this->autoNumberPrefix = AppSetting::where('key', 'reg_no_prefix')->first()?->value ?? '';
-        $this->regForm->no_pendaftaran = $this->isAutoNumbering ? 'Otomatis (Sistem)' : $this->autoNumberPrefix;
+        $this->autoNumberPrefix = ''; // Prefix now depends on path
+        $this->regForm->no_pendaftaran = $this->isAutoNumbering ? 'Otomatis (Sistem)' : '';
 
         // Cache bobot kalkulasi agar tidak query DB setiap interaksi
         $this->bobotRapot = (float)(AppSetting::where('key', 'bobot_rapot')->first()?->value ?? 25);
@@ -302,7 +302,23 @@ class FrontendRegistrationV3 extends Component
         }
     }
 
-    public function clearUkurJarakSelection() { $this->distance_measurement_id = null; $this->selected_measurement = null; $this->search_ukur_jarak = ''; }
+    public function clearUkurJarakSelection()
+    {
+        $this->distance_measurement_id = null;
+        $this->selected_measurement = null;
+        $this->has_measured_distance = null;
+        $this->academicForm->grade_data = []; // Reset juga agar konsisten
+    }
+
+    public function updatedRegFormAdmissionPathId($value)
+    {
+        if ($value && !$this->isAutoNumbering) {
+            $path = AdmissionPath::find($value);
+            if ($path) {
+                $this->regForm->no_pendaftaran = $path->prefix_panitia ?? '';
+            }
+        }
+    }
 
     // Wizard Navigation
     public function nextStep(): void { $this->validateStep(); if ($this->currentStep < $this->totalSteps) $this->currentStep++; }
@@ -499,18 +515,19 @@ class FrontendRegistrationV3 extends Component
             }
 
             if ($this->isAutoNumbering) {
+                $pathPrefix = AdmissionPath::find($this->regForm->admission_path_id)?->prefix_panitia ?? '';
                 $lastStudent = Student::where('academic_year_id', $this->academic_year_id)
-                    ->where('no_pendaftaran', 'like', $this->autoNumberPrefix . '%')
+                    ->where('no_pendaftaran', 'like', $pathPrefix . '%')
                     ->lockForUpdate()
                     ->orderBy('no_pendaftaran', 'desc')
                     ->first();
                 $nextNumber = 1;
                 if ($lastStudent) {
-                    preg_match('/\d+/', str_replace($this->autoNumberPrefix, '', $lastStudent->no_pendaftaran), $matches);
+                    preg_match('/\d+/', str_replace($pathPrefix, '', $lastStudent->no_pendaftaran), $matches);
                     $nextNumber = isset($matches[0]) ? (int)$matches[0] + 1 : 1;
                 }
                 while (true) {
-                    $candidateNo = $this->autoNumberPrefix . str_pad($nextNumber, 3, '0', STR_PAD_LEFT);
+                    $candidateNo = $pathPrefix . str_pad($nextNumber, 3, '0', STR_PAD_LEFT);
                     if (!Student::where('no_pendaftaran', $candidateNo)->where('academic_year_id', $this->academic_year_id)->exists()) {
                         $this->regForm->no_pendaftaran = $candidateNo; break;
                     }

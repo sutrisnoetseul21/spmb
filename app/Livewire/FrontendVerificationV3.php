@@ -126,7 +126,7 @@ class FrontendVerificationV3 extends Component
         $this->bobotRapot = (float)(AppSetting::where('key', 'bobot_rapot')->first()?->value ?? 25);
         $this->bobotTka = (float)(AppSetting::where('key', 'bobot_tka')->first()?->value ?? 75);
         $this->isAutoNumbering = AppSetting::where('key', 'reg_no_auto')->first()?->value == '1';
-        $this->autoNumberPrefix = AppSetting::where('key', 'reg_no_prefix')->first()?->value ?? '';
+        $this->autoNumberPrefix = $student->admissionPath?->prefix_panitia ?? '';
 
         $this->admissionPaths = AdmissionPath::where('school_info_id', $this->school_info_id)->get();
 

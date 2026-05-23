@@ -110,9 +110,15 @@ class PengaturanSpmb extends Component
 
         // Load App Settings
         $this->reg_no_auto = AppSetting::where('key', 'reg_no_auto')->first()?->value == '1';
-        $this->reg_no_prefix = AppSetting::where('key', 'reg_no_prefix')->first()?->value ?? '';
         $this->reg_no_auto_mandiri = AppSetting::where('key', 'reg_no_auto_mandiri')->first()?->value == '1';
-        $this->reg_no_prefix_mandiri = AppSetting::where('key', 'reg_no_prefix_mandiri')->first()?->value ?? '';
+
+        $allPaths = AdmissionPath::all();
+        foreach ($allPaths as $p) {
+            $this->path_prefixes[$p->id] = [
+                'panitia' => $p->prefix_panitia,
+                'mandiri' => $p->prefix_mandiri,
+            ];
+        }
         $this->enable_peringkat = AppSetting::where('key', 'enable_peringkat')->first()?->value != '0';
         $this->enable_pendaftaran_mandiri = AppSetting::where('key', 'enable_pendaftaran_mandiri')->first()?->value != '0';
         $this->enable_pendaftaran_panitia = AppSetting::where('key', 'enable_pendaftaran_panitia')->first()?->value != '0';
