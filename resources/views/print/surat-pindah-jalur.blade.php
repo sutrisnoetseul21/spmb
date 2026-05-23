@@ -232,6 +232,11 @@
                 <td style="text-align: center; font-weight: bold; color: #0f5bd7;">{{ $history->newPath->nama ?? '-' }}</td>
             </tr>
             <tr>
+                <td>Nomor Pendaftaran</td>
+                <td style="text-align: center;">{{ $history->old_no_pendaftaran ?? '-' }}</td>
+                <td style="text-align: center; font-weight: bold; color: #0f5bd7;">{{ $history->new_no_pendaftaran ?? '-' }}</td>
+            </tr>
+            <tr>
                 <td>Dasar Seleksi</td>
                 <td style="text-align: center; text-transform: capitalize;">{{ $history->oldPath->dasar_seleksi ?? '-' }}</td>
                 <td style="text-align: center; text-transform: capitalize; font-weight: bold;">{{ $history->newPath->dasar_seleksi ?? '-' }}</td>
