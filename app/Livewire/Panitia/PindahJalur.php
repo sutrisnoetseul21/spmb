@@ -237,26 +237,49 @@ class PindahJalur extends Component
             }
 
             $prefix = $newPath->prefix_panitia ?? '';
-            $lastStudent = Student::where('academic_year_id', $student->academic_year_id)
-                ->where('no_pendaftaran', 'like', $prefix . '%')
-                ->orderBy('no_pendaftaran', 'desc')
+            
+            // Logika Dinamis: Cek riwayat nomor pendaftaran terdahulu di jalur target ini
+            $restoredNo = null;
+            $previousHistory = PathChangeHistory::where('student_id', $student->id)
+                ->where('old_path_id', $this->targetPathId)
+                ->whereNotNull('old_no_pendaftaran')
+                ->latest()
                 ->first();
 
-            $nextNumber = 1;
-            if ($lastStudent) {
-                $lastNo = str_replace($prefix, '', $lastStudent->no_pendaftaran);
-                preg_match('/\d+/', $lastNo, $matches);
-                $nextNumber = isset($matches[0]) ? (int)$matches[0] + 1 : 1;
+            if ($previousHistory) {
+                $oldCandidateNo = $previousHistory->old_no_pendaftaran;
+                $isOccupied = Student::where('no_pendaftaran', $oldCandidateNo)
+                    ->where('academic_year_id', $student->academic_year_id)
+                    ->exists();
+                if (!$isOccupied) {
+                    $restoredNo = $oldCandidateNo;
+                }
             }
 
-            $newNoPendaftaran = $student->no_pendaftaran;
-            while (true) {
-                $candidateNo = $prefix . str_pad($nextNumber, 3, '0', STR_PAD_LEFT);
-                if (!Student::where('no_pendaftaran', $candidateNo)->where('academic_year_id', $student->academic_year_id)->exists()) {
-                    $newNoPendaftaran = $candidateNo;
-                    break;
+            if ($restoredNo) {
+                $newNoPendaftaran = $restoredNo;
+            } else {
+                $lastStudent = Student::where('academic_year_id', $student->academic_year_id)
+                    ->where('no_pendaftaran', 'like', $prefix . '%')
+                    ->orderBy('no_pendaftaran', 'desc')
+                    ->first();
+
+                $nextNumber = 1;
+                if ($lastStudent) {
+                    $lastNo = str_replace($prefix, '', $lastStudent->no_pendaftaran);
+                    preg_match('/\d+/', $lastNo, $matches);
+                    $nextNumber = isset($matches[0]) ? (int)$matches[0] + 1 : 1;
                 }
-                $nextNumber++;
+
+                $newNoPendaftaran = $student->no_pendaftaran;
+                while (true) {
+                    $candidateNo = $prefix . str_pad($nextNumber, 3, '0', STR_PAD_LEFT);
+                    if (!Student::where('no_pendaftaran', $candidateNo)->where('academic_year_id', $student->academic_year_id)->exists()) {
+                        $newNoPendaftaran = $candidateNo;
+                        break;
+                    }
+                    $nextNumber++;
+                }
             }
 
             $oldNoPendaftaran = $student->no_pendaftaran;
@@ -274,7 +297,9 @@ class PindahJalur extends Component
             $history = PathChangeHistory::create([
                 'student_id' => $student->id,
                 'old_path_id' => $oldPathId,
+                'old_no_pendaftaran' => $oldNoPendaftaran,
                 'new_path_id' => $this->targetPathId,
+                'new_no_pendaftaran' => $newNoPendaftaran,
                 'changed_by_user_id' => auth()->id(),
                 'alasan' => $this->reason,
             ]);
@@ -313,26 +338,42 @@ class PindahJalur extends Component
             $newPathName = $newPath?->nama ?? '-';
 
             $prefix = $newPath ? ($newPath->prefix_panitia ?? '') : '';
-            $lastStudent = Student::where('academic_year_id', $student->academic_year_id)
-                ->where('no_pendaftaran', 'like', $prefix . '%')
-                ->orderBy('no_pendaftaran', 'desc')
-                ->first();
-
-            $nextNumber = 1;
-            if ($lastStudent) {
-                $lastNo = str_replace($prefix, '', $lastStudent->no_pendaftaran);
-                preg_match('/\d+/', $lastNo, $matches);
-                $nextNumber = isset($matches[0]) ? (int)$matches[0] + 1 : 1;
+            
+            // Logika Dinamis: Gunakan kembali nomor pendaftaran lama jika masih belum dihuni
+            $restoredNo = null;
+            if ($history->old_no_pendaftaran) {
+                $isOccupied = Student::where('no_pendaftaran', $history->old_no_pendaftaran)
+                    ->where('academic_year_id', $student->academic_year_id)
+                    ->exists();
+                if (!$isOccupied) {
+                    $restoredNo = $history->old_no_pendaftaran;
+                }
             }
 
-            $revertedNoPendaftaran = $student->no_pendaftaran;
-            while (true) {
-                $candidateNo = $prefix . str_pad($nextNumber, 3, '0', STR_PAD_LEFT);
-                if (!Student::where('no_pendaftaran', $candidateNo)->where('academic_year_id', $student->academic_year_id)->exists()) {
-                    $revertedNoPendaftaran = $candidateNo;
-                    break;
+            if ($restoredNo) {
+                $revertedNoPendaftaran = $restoredNo;
+            } else {
+                $lastStudent = Student::where('academic_year_id', $student->academic_year_id)
+                    ->where('no_pendaftaran', 'like', $prefix . '%')
+                    ->orderBy('no_pendaftaran', 'desc')
+                    ->first();
+
+                $nextNumber = 1;
+                if ($lastStudent) {
+                    $lastNo = str_replace($prefix, '', $lastStudent->no_pendaftaran);
+                    preg_match('/\d+/', $lastNo, $matches);
+                    $nextNumber = isset($matches[0]) ? (int)$matches[0] + 1 : 1;
                 }
-                $nextNumber++;
+
+                $revertedNoPendaftaran = $student->no_pendaftaran;
+                while (true) {
+                    $candidateNo = $prefix . str_pad($nextNumber, 3, '0', STR_PAD_LEFT);
+                    if (!Student::where('no_pendaftaran', $candidateNo)->where('academic_year_id', $student->academic_year_id)->exists()) {
+                        $revertedNoPendaftaran = $candidateNo;
+                        break;
+                    }
+                    $nextNumber++;
+                }
             }
 
             $currentNoPendaftaran = $student->no_pendaftaran;

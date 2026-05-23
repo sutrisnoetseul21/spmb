@@ -12,7 +12,9 @@ class PathChangeHistory extends Model
     protected $fillable = [
         'student_id',
         'old_path_id',
+        'old_no_pendaftaran',
         'new_path_id',
+        'new_no_pendaftaran',
         'changed_by_user_id',
         'alasan',
     ];
