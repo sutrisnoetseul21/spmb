@@ -12,11 +12,23 @@
         <button wire:click="nextStep" 
                 @if(
                     $currentStep == 1 && 
-                    in_array($selectedDasarSeleksi, ['jarak', 'nilai']) && 
                     (
-                        $has_measured_distance === null || 
-                        ($has_measured_distance === true && !$distance_measurement_id) ||
-                        ($has_measured_distance === false && $selectedDasarSeleksi === 'jarak' && !$temp_jarak_meter)
+                        (
+                            in_array($selectedDasarSeleksi, ['jarak', 'nilai']) && 
+                            (
+                                $has_measured_distance === null || 
+                                ($has_measured_distance === true && !$distance_measurement_id) ||
+                                ($has_measured_distance === false && $selectedDasarSeleksi === 'jarak' && !$temp_jarak_meter)
+                            )
+                        ) ||
+                        (
+                            $selectedDasarSeleksi === 'nilai' && 
+                            (
+                                empty($academicForm->grade_data['rata_rata_rapor']) || (float)$academicForm->grade_data['rata_rata_rapor'] <= 0 ||
+                                empty($academicForm->grade_data['nilai_tka_mtk']) || (float)$academicForm->grade_data['nilai_tka_mtk'] <= 0 ||
+                                empty($academicForm->grade_data['nilai_tka_bindo']) || (float)$academicForm->grade_data['nilai_tka_bindo'] <= 0
+                            )
+                        )
                     )
                 ) 
                     disabled 

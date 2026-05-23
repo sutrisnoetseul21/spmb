@@ -324,6 +324,22 @@ class FrontendRegistrationV3 extends Component
                     'temp_bukti_jarak.required' => 'Bukti pengukuran jarak wajib diunggah.'
                 ]);
             }
+
+            // Validation for Panitia scores
+            if ($admissionPath?->dasar_seleksi === 'nilai') {
+                $this->validate([
+                    'academicForm.grade_data.rata_rata_rapor' => 'required|numeric|gt:0',
+                    'academicForm.grade_data.nilai_tka_mtk' => 'required|numeric|gt:0',
+                    'academicForm.grade_data.nilai_tka_bindo' => 'required|numeric|gt:0',
+                ], [
+                    'academicForm.grade_data.rata_rata_rapor.required' => 'Rata-rata Rapor wajib diisi.',
+                    'academicForm.grade_data.rata_rata_rapor.gt' => 'Rata-rata Rapor harus lebih besar dari 0.',
+                    'academicForm.grade_data.nilai_tka_mtk.required' => 'Nilai TKA Matematika wajib diisi.',
+                    'academicForm.grade_data.nilai_tka_mtk.gt' => 'Nilai TKA Matematika harus lebih besar dari 0.',
+                    'academicForm.grade_data.nilai_tka_bindo.required' => 'Nilai TKA Bahasa Indonesia wajib diisi.',
+                    'academicForm.grade_data.nilai_tka_bindo.gt' => 'Nilai TKA Bahasa Indonesia harus lebih besar dari 0.',
+                ]);
+            }
             // Validasi file (Opsional untuk Panitia)
             $this->validate([
                 'berkas_rapor' => 'nullable|file|mimes:jpg,jpeg,png,pdf|max:20480',

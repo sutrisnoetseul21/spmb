@@ -328,6 +328,22 @@ class MandiriRegistrationV3 extends Component
                 }
             }
 
+            // Validation for Mandiri scores
+            if ($this->selectedDasarSeleksi === 'nilai') {
+                $this->validate([
+                    'academicForm.grade_data.rata_rata_rapor' => 'required|numeric|gt:0',
+                    'academicForm.grade_data.nilai_tka_mtk' => 'required|numeric|gt:0',
+                    'academicForm.grade_data.nilai_tka_bindo' => 'required|numeric|gt:0',
+                ], [
+                    'academicForm.grade_data.rata_rata_rapor.required' => 'Rata-rata Rapor wajib diisi.',
+                    'academicForm.grade_data.rata_rata_rapor.gt' => 'Rata-rata Rapor harus lebih besar dari 0.',
+                    'academicForm.grade_data.nilai_tka_mtk.required' => 'Nilai TKA Matematika wajib diisi.',
+                    'academicForm.grade_data.nilai_tka_mtk.gt' => 'Nilai TKA Matematika harus lebih besar dari 0.',
+                    'academicForm.grade_data.nilai_tka_bindo.required' => 'Nilai TKA Bahasa Indonesia wajib diisi.',
+                    'academicForm.grade_data.nilai_tka_bindo.gt' => 'Nilai TKA Bahasa Indonesia harus lebih besar dari 0.',
+                ]);
+            }
+
             // Validasi piagam jika ada prestasi (berkas_rapor/tka divalidasi di step 6)
             if (!empty($this->academicForm->achievements_data)) {
                 $this->validate([
