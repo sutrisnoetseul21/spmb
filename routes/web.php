@@ -422,7 +422,7 @@ Route::middleware('school.resolve')->group(function () {
 
     // --- LOGIN PANITIA ---
     Route::get('/login-panitia', [\App\Http\Controllers\FrontendAuthController::class, 'showLoginForm'])->name('login-panitia');
-    Route::post('/login-panitia', [\App\Http\Controllers\FrontendAuthController::class, 'login']);
+    Route::post('/login-panitia', [\App\Http\Controllers\FrontendAuthController::class, 'login'])->middleware('throttle:login');
     Route::match(['get', 'post'], '/logout-panitia', [\App\Http\Controllers\FrontendAuthController::class, 'logout'])->name('logout-panitia');
 
     // --- PENDAFTARAN SISWA MANDIRI ---

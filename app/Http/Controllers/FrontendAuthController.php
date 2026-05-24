@@ -7,6 +7,8 @@ use Illuminate\Support\Facades\Auth;
 use App\Traits\HasMathCaptcha;
 use App\Traits\HasCloudflareTurnstile;
 
+use Illuminate\Support\Facades\Log;
+
 class FrontendAuthController extends Controller
 {
     use HasMathCaptcha, HasCloudflareTurnstile;
@@ -52,6 +54,12 @@ class FrontendAuthController extends Controller
                 return redirect(public_url('/dashboard-panitia'));
             }
             
+            Log::warning('Login gagal: Hak akses tidak sah', [
+                'ip' => $request->ip(),
+                'email' => $request->email,
+                'user_id' => $user->id,
+            ]);
+
             // If not authorized, log them out and show error
             Auth::logout();
             $request->session()->invalidate();
@@ -61,6 +69,11 @@ class FrontendAuthController extends Controller
                 'email' => 'Anda tidak memiliki akses ke halaman ini.',
             ])->onlyInput('email');
         }
+
+        Log::warning('Login gagal: Kredensial tidak cocok', [
+            'ip' => $request->ip(),
+            'email' => $request->email,
+        ]);
 
         return back()->withErrors([
             'email' => 'Kredensial yang diberikan tidak cocok dengan catatan kami.',
