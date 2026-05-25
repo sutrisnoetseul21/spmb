@@ -107,6 +107,7 @@ class PengaturanSpmb extends Component
         // Load Scoring Config
         $this->bobot_rapot = AppSetting::where('key', 'bobot_rapot')->first()?->value ?? 25;
         $this->bobot_tka = AppSetting::where('key', 'bobot_tka')->first()?->value ?? 75;
+        $this->mode_input_prestasi = AppSetting::where('key', 'mode_input_prestasi')->first()?->value ?? 'otomatis';
 
         $skorPrestasiRaw = AppSetting::where('key', 'skor_prestasi')->first()?->value;
         if ($skorPrestasiRaw) {
