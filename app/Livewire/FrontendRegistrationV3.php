@@ -542,6 +542,7 @@ class FrontendRegistrationV3 extends Component
             if ($this->isAutoNumbering) {
                 $pathPrefix = AdmissionPath::find($this->regForm->admission_path_id)?->prefix_panitia ?? '';
                 $lastStudent = Student::where('academic_year_id', $this->academic_year_id)
+                    ->where('school_info_id', $this->school_info_id)
                     ->where('no_pendaftaran', 'like', $pathPrefix . '%')
                     ->lockForUpdate()
                     ->orderBy('no_pendaftaran', 'desc')
@@ -553,7 +554,7 @@ class FrontendRegistrationV3 extends Component
                 }
                 while (true) {
                     $candidateNo = $pathPrefix . str_pad($nextNumber, 3, '0', STR_PAD_LEFT);
-                    if (!Student::where('no_pendaftaran', $candidateNo)->where('academic_year_id', $this->academic_year_id)->exists()) {
+                    if (!Student::where('no_pendaftaran', $candidateNo)->where('academic_year_id', $this->academic_year_id)->where('school_info_id', $this->school_info_id)->exists()) {
                         $this->regForm->no_pendaftaran = $candidateNo; break;
                     }
                     $nextNumber++;
