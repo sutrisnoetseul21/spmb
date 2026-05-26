@@ -179,6 +179,17 @@
                         </tr>
                         @endforeach
                     @endforeach
+                    
+                    <tr class="hover:bg-slate-50/50 transition-colors bg-amber-50/5">
+                        <td class="px-4 py-4 font-black text-amber-850 text-center uppercase tracking-widest border-r border-slate-100">Kepemimpinan Organisasi</td>
+                        <td class="px-4 py-3 font-bold text-slate-500 text-center">Ketua Pratama / Pimpinan Regu Utama</td>
+                        <td class="px-4 py-3 text-center">
+                            <input type="number" step="0.01" wire:model="skor_prestasi.Kepemimpinan Organisasi.Ketua Pratama.Perorangan" class="w-20 px-2 py-1.5 text-center bg-white border border-slate-300 focus:border-blue-500 rounded-lg font-bold text-[11px] transition-all">
+                        </td>
+                        <td class="px-4 py-3 text-center">
+                            <input type="number" step="0.01" wire:model="skor_prestasi.Kepemimpinan Organisasi.Ketua Pratama.Beregu" class="w-20 px-2 py-1.5 text-center bg-white border border-slate-300 focus:border-blue-500 rounded-lg font-bold text-[11px] transition-all">
+                        </td>
+                    </tr>
                 </tbody>
             </table>
         </div>

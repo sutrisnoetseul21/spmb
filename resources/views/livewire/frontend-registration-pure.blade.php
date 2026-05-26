@@ -428,6 +428,7 @@
                                     <option value="Provinsi">Provinsi</option>
                                     <option value="Nasional">Nasional</option>
                                     <option value="Internasional">Internasional</option>
+                                    <option value="Kepemimpinan Organisasi">Kepemimpinan Organisasi</option>
                                 </select>
                             </div>
                         </div>
@@ -443,6 +444,7 @@
                                     <option value="Juara 2">Juara 2</option>
                                     <option value="Juara 3">Juara 3</option>
                                     <option value="Harapan">Harapan</option>
+                                    <option value="Ketua Pratama">Ketua Pratama / Pimpinan Regu Utama</option>
                                 </select>
                             </div>
                             <div class="form-group">

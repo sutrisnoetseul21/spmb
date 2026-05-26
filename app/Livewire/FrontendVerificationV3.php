@@ -87,6 +87,7 @@ class FrontendVerificationV3 extends Component
     public string $autoNumberPrefix = '';
     public float $bobotRapot = 25;
     public float $bobotTka = 75;
+    public $skor_prestasi = [];
 
     public function mount(Student $student, string $mode = 'verify', bool $readonly = false): void
     {
@@ -127,6 +128,19 @@ class FrontendVerificationV3 extends Component
         $this->bobotTka = (float)(AppSetting::where('key', 'bobot_tka')->first()?->value ?? 75);
         $this->isAutoNumbering = AppSetting::where('key', 'reg_no_auto')->first()?->value == '1';
         $this->autoNumberPrefix = $student->admissionPath?->prefix_panitia ?? '';
+
+        $skorPrestasiRaw = AppSetting::where('key', 'skor_prestasi')->first()?->value;
+        if ($skorPrestasiRaw) {
+            $this->skor_prestasi = json_decode($skorPrestasiRaw, true) ?? [];
+        } else {
+            $this->skor_prestasi = [
+                'Internasional' => ['Juara 1' => ['Perorangan' => 100, 'Beregu' => 100], 'Juara 2' => ['Perorangan' => 100, 'Beregu' => 100], 'Juara 3' => ['Perorangan' => 100, 'Beregu' => 100]],
+                'Nasional' => ['Juara 1' => ['Perorangan' => 100, 'Beregu' => 100], 'Juara 2' => ['Perorangan' => 100, 'Beregu' => 100], 'Juara 3' => ['Perorangan' => 100, 'Beregu' => 100]],
+                'Provinsi' => ['Juara 1' => ['Perorangan' => 4.0, 'Beregu' => 3.0], 'Juara 2' => ['Perorangan' => 3.5, 'Beregu' => 2.5], 'Juara 3' => ['Perorangan' => 3.0, 'Beregu' => 2.0]],
+                'Kabupaten/Kota' => ['Juara 1' => ['Perorangan' => 2.5, 'Beregu' => 1.75], 'Juara 2' => ['Perorangan' => 2.0, 'Beregu' => 1.5], 'Juara 3' => ['Perorangan' => 1.5, 'Beregu' => 1.25]],
+                'Kecamatan' => ['Juara 1' => ['Perorangan' => 1.0, 'Beregu' => 0.75], 'Juara 2' => ['Perorangan' => 0.75, 'Beregu' => 0.5], 'Juara 3' => ['Perorangan' => 0.5, 'Beregu' => 0.25]]
+            ];
+        }
 
         $this->admissionPaths = AdmissionPath::where('school_info_id', $this->school_info_id)->get();
 
@@ -247,6 +261,7 @@ class FrontendVerificationV3 extends Component
             'tingkat' => $a->tingkat,
             'tahun' => $a->tahun,
             'peringkat' => $a->peringkat,
+            'jenis' => 'Perorangan',
             'skor' => $a->skor,
             'file_piagam' => null,
         ])->toArray();
@@ -472,9 +487,12 @@ class FrontendVerificationV3 extends Component
         $folder = 'student-docs/' . \Illuminate\Support\Str::slug($s->nama_lengkap . ' ' . $s->nisn);
         
         foreach ($this->academicForm->achievements_data as $index => $ach) {
-            if (!empty(trim($ach['nama_lomba'] ?? ''))) {
+            $hasName = !empty(trim($ach['nama_lomba'] ?? ''));
+            $hasTingkat = !empty($ach['tingkat'] ?? '');
+            
+            if ($hasName || $hasTingkat) {
                 $s->achievements()->create([
-                    'nama_lomba' => $ach['nama_lomba'],
+                    'nama_lomba' => $hasName ? $ach['nama_lomba'] : $ach['tingkat'],
                     'tingkat'   => $ach['tingkat']   ?? 'Kecamatan',
                     'tahun'     => $ach['tahun']     ?? date('Y'),
                     'peringkat' => $ach['peringkat'] ?? 'Juara 1',
@@ -505,6 +523,7 @@ class FrontendVerificationV3 extends Component
             'tingkat'   => $a->tingkat,
             'tahun'     => $a->tahun,
             'peringkat' => $a->peringkat,
+            'jenis'     => 'Perorangan',
             'skor'      => $a->skor,
             'file_piagam' => null,
         ])->toArray();
@@ -632,7 +651,7 @@ class FrontendVerificationV3 extends Component
     }
 
     // Helpers
-    public function addAchievement() { $this->academicForm->achievements_data[] = ['nama_lomba'=>'','tingkat'=>'Kabupaten','tahun'=>date('Y'),'peringkat'=>'Juara 1','skor'=>0,'file_piagam'=>null]; }
+    public function addAchievement() { $this->academicForm->achievements_data[] = ['nama_lomba'=>'','tingkat'=>'Kabupaten','tahun'=>date('Y'),'peringkat'=>'Juara 1','jenis'=>'Perorangan','skor'=>0,'file_piagam'=>null]; }
     public function removeAchievement($i) { unset($this->academicForm->achievements_data[$i]); $this->academicForm->achievements_data = array_values($this->academicForm->achievements_data); $this->academicForm->calculateTotalScore(); }
     public function toggleKip($s) { $this->docForm->punya_kip = $s; }
     public function addWelfare() { $this->docForm->welfares_data[] = ['jenis'=>'01) PKH','nomor_kartu'=>'','nama_di_kartu'=>'']; }

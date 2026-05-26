@@ -122,6 +122,12 @@ class PengaturanSpmb extends Component
             ];
         }
 
+        if (!isset($this->skor_prestasi['Kepemimpinan Organisasi'])) {
+            $this->skor_prestasi['Kepemimpinan Organisasi'] = [
+                'Ketua Pratama' => ['Perorangan' => 0.5, 'Beregu' => 0.5]
+            ];
+        }
+
         // Load App Settings
         $this->reg_no_auto = AppSetting::where('key', 'reg_no_auto')->first()?->value == '1';
         $this->reg_no_auto_mandiri = AppSetting::where('key', 'reg_no_auto_mandiri')->first()?->value == '1';

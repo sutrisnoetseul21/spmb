@@ -313,12 +313,32 @@
 
         @if($isEditing)
             {{-- EDIT MODE: Full form --}}
-            <div class="space-y-4">
+            @php
+                $mode_input_prestasi = \App\Models\AppSetting::where('key', 'mode_input_prestasi')->value('value') ?? 'otomatis';
+            @endphp
+            <div class="space-y-4" x-data="{ skorMap: @js($this->skor_prestasi), modeInput: '{{ $mode_input_prestasi }}' }">
                 @forelse($academicForm->achievements_data as $index => $achievement)
                     @php
                         $piagamDoc = $student->documents->fresh()->first(fn($d) => $d->jenis_dokumen === ('Piagam Prestasi ' . ($index + 1)));
                     @endphp
-                    <div class="bg-white p-5 rounded-2xl border-2 border-blue-100 shadow-sm relative group animate-in zoom-in-95 duration-300">
+                    <div class="bg-white p-5 rounded-2xl border-2 border-blue-100 shadow-sm relative group animate-in zoom-in-95 duration-300"
+                        x-data="{
+                            tingkat: @entangle('academicForm.achievements_data.'.$index.'.tingkat'),
+                            peringkat: @entangle('academicForm.achievements_data.'.$index.'.peringkat'),
+                            jenis: 'Perorangan',
+                            skor: @entangle('academicForm.achievements_data.'.$index.'.skor').live,
+                            updateSkor() {
+                                if (this.modeInput === 'otomatis' && this.tingkat && this.peringkat && this.jenis) {
+                                    if (this.skorMap[this.tingkat] && this.skorMap[this.tingkat][this.peringkat]) {
+                                        this.skor = this.skorMap[this.tingkat][this.peringkat][this.jenis] || 0;
+                                    } else {
+                                        this.skor = 0;
+                                    }
+                                }
+                            }
+                        }"
+                        x-init="$watch('tingkat', value => updateSkor()); $watch('peringkat', value => updateSkor());"
+                    >
                         {{-- Hapus baris --}}
                         <button type="button" wire:click="removeAchievement({{ $index }})"
                             class="absolute top-3 right-3 p-1.5 text-slate-300 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors">
@@ -342,6 +362,7 @@
                                     <option value="Provinsi">Provinsi</option>
                                     <option value="Nasional">Nasional</option>
                                     <option value="Internasional">Internasional</option>
+                                    <option value="Kepemimpinan Organisasi">Kepemimpinan Organisasi</option>
                                 </select>
                             </div>
                         </div>
@@ -359,12 +380,14 @@
                                     <option value="Juara 2">Juara 2</option>
                                     <option value="Juara 3">Juara 3</option>
                                     <option value="Harapan">Harapan</option>
+                                    <option value="Ketua Pratama">Ketua Pratama / Pimpinan Regu Utama</option>
                                 </select>
                             </div>
                             <div class="space-y-1">
                                 <label class="text-[10px] font-black text-slate-500 uppercase tracking-widest">Skor</label>
-                                <input type="number" step="0.5" wire:model.blur="academicForm.achievements_data.{{ $index }}.skor"
-                                    class="w-full px-3 py-2.5 bg-white border-2 border-slate-300 rounded-xl text-sm font-black text-blue-600 focus:ring-4 focus:ring-blue-100 focus:border-blue-400 transition-all">
+                                <input type="number" step="0.01" wire:model.blur="academicForm.achievements_data.{{ $index }}.skor"
+                                    {{ $mode_input_prestasi === 'otomatis' ? 'readonly' : '' }}
+                                    class="w-full px-3 py-2.5 {{ $mode_input_prestasi === 'otomatis' ? 'bg-slate-100 border-slate-200 text-slate-500 cursor-not-allowed font-black' : 'bg-white border-slate-300 text-blue-600 focus:ring-4 focus:ring-blue-100 focus:border-blue-400' }} border-2 rounded-xl font-bold transition-all">
                             </div>
                         </div>
 

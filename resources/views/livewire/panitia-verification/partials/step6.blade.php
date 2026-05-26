@@ -189,12 +189,33 @@
             </div>
         </div>
 
-        <div class="space-y-4">
+        @php
+            $mode_input_prestasi = \App\Models\AppSetting::where('key', 'mode_input_prestasi')->value('value') ?? 'otomatis';
+        @endphp
+
+        <div class="space-y-4" x-data="{ skorMap: @js($this->skor_prestasi), modeInput: '{{ $mode_input_prestasi }}' }">
             @foreach($academicForm->achievements_data as $index => $achievement)
                 @php
                     $piagamDoc = $student->documents->first(fn($d) => $d->jenis_dokumen === ('Piagam Prestasi ' . ($index + 1)));
                 @endphp
-                <div class="bg-white p-6 rounded-2xl border-2 border-slate-300 shadow-sm relative group animate-in zoom-in-95 duration-300">
+                <div class="bg-white p-6 rounded-2xl border-2 border-slate-300 shadow-sm relative group animate-in zoom-in-95 duration-300"
+                    x-data="{
+                        tingkat: @entangle('academicForm.achievements_data.'.$index.'.tingkat'),
+                        peringkat: @entangle('academicForm.achievements_data.'.$index.'.peringkat'),
+                        jenis: 'Perorangan',
+                        skor: @entangle('academicForm.achievements_data.'.$index.'.skor').live,
+                        updateSkor() {
+                            if (this.modeInput === 'otomatis' && this.tingkat && this.peringkat && this.jenis) {
+                                if (this.skorMap[this.tingkat] && this.skorMap[this.tingkat][this.peringkat]) {
+                                    this.skor = this.skorMap[this.tingkat][this.peringkat][this.jenis] || 0;
+                                } else {
+                                    this.skor = 0;
+                                }
+                            }
+                        }
+                    }"
+                    x-init="$watch('tingkat', value => updateSkor()); $watch('peringkat', value => updateSkor());"
+                >
                     <button type="button" wire:click="removeAchievement({{ $index }})" class="absolute top-4 right-4 p-2 text-slate-300 hover:text-rose-600 transition-colors">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
                     </button>
@@ -213,6 +234,7 @@
                                 <option value="Provinsi">Provinsi</option>
                                 <option value="Nasional">Nasional</option>
                                 <option value="Internasional">Internasional</option>
+                                <option value="Kepemimpinan Organisasi">Kepemimpinan Organisasi</option>
                             </select>
                         </div>
                     </div>
@@ -228,11 +250,15 @@
                                 <option value="Juara 2">Juara 2</option>
                                 <option value="Juara 3">Juara 3</option>
                                 <option value="Harapan">Harapan</option>
+                                <option value="Ketua Pratama">Ketua Pratama / Pimpinan Regu Utama</option>
                             </select>
                         </div>
                         <div class="space-y-2">
                             <label class="text-sm font-extrabold text-slate-700 ml-1">Skor Tambahan</label>
-                            <input type="number" step="0.01" wire:model.blur="academicForm.achievements_data.{{ $index }}.skor" class="w-full px-4 py-3 bg-white border-2 border-slate-300 rounded-xl font-bold text-blue-600 focus:ring-4 focus:ring-blue-100 focus:border-blue-500 transition-all" @disabled(!$isEditing)>
+                            <input type="number" step="0.01" wire:model.blur="academicForm.achievements_data.{{ $index }}.skor"
+                                {{ $mode_input_prestasi === 'otomatis' ? 'readonly' : '' }}
+                                class="w-full px-4 py-3 {{ $mode_input_prestasi === 'otomatis' ? 'bg-slate-100 border-slate-200 text-slate-500 cursor-not-allowed font-black' : 'bg-white border-slate-300 text-blue-600 focus:ring-4 focus:ring-blue-100 focus:border-blue-500' }} border-2 rounded-xl font-bold transition-all"
+                                @disabled(!$isEditing)>
                         </div>
                     </div>
 
