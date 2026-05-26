@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>Pengaturan Aplikasi - {{ get_setting('site_name', 'SPMB') }}</title>
     
     <!-- Fonts -->
@@ -13,9 +14,95 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <link rel="stylesheet" href="{{ asset('css/panitia-header.css') }}">
     
-    <!-- Trix Editor Assets -->
-    <link rel="stylesheet" type="text/css" href="{{ asset('vendor/trix/trix.css') }}">
-    <script type="text/javascript" src="{{ asset('vendor/trix/trix.js') }}"></script>
+    <!-- Quill Editor Assets -->
+    <link href="https://cdn.jsdelivr.net/npm/quill@2.0.2/dist/quill.snow.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/quill@2.0.2/dist/quill.js"></script>
+    
+    <style>
+        .ql-toolbar.ql-snow { border: none !important; border-bottom: 1px solid #e2e8f0 !important; background: #f8fafc; font-family: inherit; }
+        .ql-container.ql-snow { border: none !important; font-family: inherit !important; font-size: inherit !important; }
+        .ql-editor { min-height: 150px; padding: 1rem; }
+        .ql-editor p { margin-bottom: 0.5rem; }
+    </style>
+    
+    <script>
+        window.quillEditor = function(wireModel) {
+            return {
+                init() {
+                    // Prevent multiple initializations
+                    if (this.$refs.editor.classList.contains('ql-container')) {
+                        return;
+                    }
+
+                    const quill = new Quill(this.$refs.editor, {
+                        theme: 'snow',
+                        modules: {
+                            toolbar: [
+                                [{ 'header': [1, 2, 3, false] }],
+                                ['bold', 'italic', 'underline', 'strike'],
+                                [{ 'list': 'ordered'}, { 'list': 'bullet' }],
+                                ['link', 'image'],
+                                ['clean']
+                            ]
+                        }
+                    });
+
+                    // Set initial value
+                    quill.root.innerHTML = this.$wire.get(wireModel) || '';
+
+                    // Watch for backend updates
+                    this.$watch('$wire.' + wireModel, (value) => {
+                        if (quill.root.innerHTML !== value) {
+                            quill.root.innerHTML = value || '';
+                        }
+                    });
+
+                    // Sync with Livewire on text change
+                    quill.on('text-change', () => {
+                        this.$wire.set(wireModel, quill.root.innerHTML);
+                    });
+
+                    // Custom image handler to upload to backend instead of base64 encoding
+                    quill.getModule('toolbar').addHandler('image', () => {
+                        const input = document.createElement('input');
+                        input.setAttribute('type', 'file');
+                        input.setAttribute('accept', 'image/*');
+                        input.click();
+
+                        input.onchange = async () => {
+                            const file = input.files[0];
+                            if(!file) return;
+                            
+                            const formData = new FormData();
+                            formData.append('file', file);
+
+                            const range = quill.getSelection(true) || {index: quill.getLength()};
+
+                            const xhr = new XMLHttpRequest();
+                            xhr.open("POST", "{{ route('editor.upload') }}", true);
+                            const csrfToken = document.head.querySelector('meta[name="csrf-token"]');
+                            if (csrfToken) {
+                                xhr.setRequestHeader('X-CSRF-TOKEN', csrfToken.content);
+                            } else {
+                                xhr.setRequestHeader('X-CSRF-TOKEN', '{{ csrf_token() }}');
+                            }
+                            
+                            xhr.onload = function() {
+                                if (xhr.status === 200) {
+                                    const response = JSON.parse(xhr.responseText);
+                                    quill.insertEmbed(range.index, 'image', response.url);
+                                    quill.setSelection(range.index + 1);
+                                } else {
+                                    alert("Gagal mengunggah gambar. Pastikan ukuran file tidak terlalu besar.");
+                                }
+                            };
+                            xhr.send(formData);
+                        };
+                    });
+                }
+            };
+        };
+    </script>
     
     @livewireStyles
     

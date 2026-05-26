@@ -36,42 +36,24 @@
             <div class="space-y-8 pt-4">
                 <div class="space-y-2">
                     <label class="block text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Persyaratan Umum</label>
-                    <div wire:ignore>
-                        <input id="persyaratan" type="hidden" value="{{ $info_persyaratan }}">
-                        <trix-editor 
-                            input="persyaratan" 
-                            class="trix-content bg-white border-2 border-slate-200 rounded-2xl p-4 min-h-[150px] shadow-inner focus:border-blue-500 transition-all"
-                            x-data 
-                            x-on:trix-change="$wire.set('info_persyaratan', $event.target.value)"
-                        ></trix-editor>
+                    <div wire:ignore x-data="quillEditor('info_persyaratan')" class="rounded-2xl border-2 border-slate-200 overflow-hidden shadow-inner focus-within:border-blue-500 transition-all bg-white">
+                        <div x-ref="editor"></div>
                     </div>
                     @error('info_persyaratan') <span class="text-[10px] text-rose-500 font-bold ml-1">{{ $message }}</span> @enderror
                 </div>
 
                 <div class="space-y-2">
                     <label class="block text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Jalur Pendaftaran</label>
-                    <div wire:ignore>
-                        <input id="jalur" type="hidden" value="{{ $info_jalur }}">
-                        <trix-editor 
-                            input="jalur" 
-                            class="trix-content bg-white border-2 border-slate-200 rounded-2xl p-4 min-h-[150px] shadow-inner focus:border-blue-500 transition-all"
-                            x-data 
-                            x-on:trix-change="$wire.set('info_jalur', $event.target.value)"
-                        ></trix-editor>
+                    <div wire:ignore x-data="quillEditor('info_jalur')" class="rounded-2xl border-2 border-slate-200 overflow-hidden shadow-inner focus-within:border-blue-500 transition-all bg-white">
+                        <div x-ref="editor"></div>
                     </div>
                     @error('info_jalur') <span class="text-[10px] text-rose-500 font-bold ml-1">{{ $message }}</span> @enderror
                 </div>
 
                 <div class="space-y-2">
                     <label class="block text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Prosedur Pendaftaran</label>
-                    <div wire:ignore>
-                        <input id="prosedur" type="hidden" value="{{ $info_prosedur }}">
-                        <trix-editor 
-                            input="prosedur" 
-                            class="trix-content bg-white border-2 border-slate-200 rounded-2xl p-4 min-h-[150px] shadow-inner focus:border-blue-500 transition-all"
-                            x-data 
-                            x-on:trix-change="$wire.set('info_prosedur', $event.target.value)"
-                        ></trix-editor>
+                    <div wire:ignore x-data="quillEditor('info_prosedur')" class="rounded-2xl border-2 border-slate-200 overflow-hidden shadow-inner focus-within:border-blue-500 transition-all bg-white">
+                        <div x-ref="editor"></div>
                     </div>
                     @error('info_prosedur') <span class="text-[10px] text-rose-500 font-bold ml-1">{{ $message }}</span> @enderror
                 </div>

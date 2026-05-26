@@ -528,6 +528,14 @@ Route::middleware('school.resolve')->group(function () {
         Route::get('/backup/export-excel', function () {
             return Excel::download(new \App\Exports\MasterBackupExport, 'MASTER_BACKUP_SPMB_' . date('Ymd_His') . '.xlsx');
         })->name('backup.excel')->middleware('role:superadmin|admin_sekolah');
+
+        Route::post('/editor-upload', function (\Illuminate\Http\Request $request) {
+            if ($request->hasFile('file')) {
+                $path = $request->file('file')->store('editor-attachments', 'public');
+                return response()->json(['url' => asset('storage/' . $path)]);
+            }
+            return response()->json(['error' => 'No file uploaded.'], 400);
+        })->name('editor.upload');
     });
 
     Route::middleware(['auth', 'role:superadmin'])->group(function () {
