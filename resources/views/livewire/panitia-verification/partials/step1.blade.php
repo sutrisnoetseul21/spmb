@@ -157,8 +157,6 @@
                 </div>
             </div>
         </div>
-    </div>
-    @endif
 
     {{-- Data Prestasi --}}
     <div class="mt-8 p-6 sm:p-8 bg-blue-50/40 border-2 border-blue-100 rounded-3xl animate-in fade-in duration-500" x-data="{ showAchievementGuide: false }">
@@ -499,8 +497,10 @@
             @endif
         @endif
     </div>
+    @endif
 
     {{-- Berkas Rapor & TKA (selalu tampil untuk semua jalur) --}}
+    @if($selectedDasarSeleksi === 'nilai')
     @php
         $raporDoc = $student->documents->firstWhere('jenis_dokumen', 'Rapor');
         $tkaDoc   = $student->documents->firstWhere('jenis_dokumen', 'Hasil TKA');
@@ -520,4 +520,5 @@
             @include('livewire.panitia-verification.partials._file_card')
         </div>
     </div>
+    @endif
 </div>
