@@ -58,7 +58,14 @@ Route::middleware('school.resolve')->group(function () {
             }
 
             $schools = $schoolQuery->get();
-            $totalDT = $schools->sum('daya_tampung');
+            
+            // Total Daya Tampung (DT) - Sum of quotas of all active paths
+            $pathQuery = \App\Models\AdmissionPath::where('academic_year_id', $activeYear->id)
+                ->where('status', true);
+            if ($currentSchool) {
+                $pathQuery->where('school_info_id', $currentSchool->id);
+            }
+            $totalDT = $pathQuery->sum('kuota');
 
             // Pendaftar Aktif (Terverifikasi, Diterima, Ditolak, Cadangan)
             $pendaftarQuery = \App\Models\Student::where('academic_year_id', $activeYear->id)
@@ -68,22 +75,28 @@ Route::middleware('school.resolve')->group(function () {
             $withdrawnQuery = \App\Models\Student::where('academic_year_id', $activeYear->id)
                 ->where('status_seleksi', 'withdrawn');
 
+            // Total Pendaftar Masuk (Aktif + Cabut Berkas)
+            $pendaftarMasukQuery = \App\Models\Student::where('academic_year_id', $activeYear->id)
+                ->whereIn('status_seleksi', ['verified', 'accepted', 'rejected', 'reserve', 'withdrawn']);
+
             if ($currentSchool) {
                 $pendaftarQuery->where('school_info_id', $currentSchool->id);
                 $withdrawnQuery->where('school_info_id', $currentSchool->id);
+                $pendaftarMasukQuery->where('school_info_id', $currentSchool->id);
             }
 
             $totalPendaftar = $pendaftarQuery->count();
             $totalWithdrawn = $withdrawnQuery->count();
+            $totalPendaftarMasuk = $pendaftarMasukQuery->count();
 
             // Distribusi per jalur
-            $pathQuery = \App\Models\AdmissionPath::where('academic_year_id', $activeYear->id)
+            $pathQuery2 = \App\Models\AdmissionPath::where('academic_year_id', $activeYear->id)
                 ->where('status', true)
                 ->orderBy('urutan', 'asc');
             if ($currentSchool) {
-                $pathQuery->where('school_info_id', $currentSchool->id);
+                $pathQuery2->where('school_info_id', $currentSchool->id);
             }
-            $paths = $pathQuery->get();
+            $paths = $pathQuery2->get();
 
             $pathGroups = $paths->groupBy('nama');
             foreach ($pathGroups as $nama => $group) {
@@ -103,7 +116,7 @@ Route::middleware('school.resolve')->group(function () {
             }
         }
 
-        return view('rekapitulasi', compact('totalDT', 'totalPendaftar', 'totalWithdrawn', 'distribusiJalur', 'activeYear'));
+        return view('rekapitulasi', compact('totalDT', 'totalPendaftarMasuk', 'totalPendaftar', 'totalWithdrawn', 'distribusiJalur', 'activeYear'));
     });
 
     // --- KUOTA PENDAFTARAN ---

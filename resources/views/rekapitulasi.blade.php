@@ -67,20 +67,32 @@
             border-radius: 999px; margin-bottom: 1.5rem;
         }
         .stat-grid {
-            display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
-            gap: 1rem; margin-bottom: 1rem;
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+            gap: 1.25rem; margin-bottom: 1.5rem;
         }
-        .stat-card { border-radius: 0.75rem; padding: 1.25rem 1rem; text-align: center; color: white; }
-        .stat-card.dt { background: linear-gradient(135deg, #f59e0b, #d97706); }
-        .stat-card.pendaftar { background: linear-gradient(135deg, #0077b6, #00b4d8); }
-        .stat-card.rasio { background: linear-gradient(135deg, #0077b6, #0096c7); }
+        .stat-card {
+            border-radius: 1rem;
+            padding: 1.5rem 1.25rem;
+            text-align: center;
+            color: white;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.06);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.12);
+        }
+        .stat-card.kuota { background: linear-gradient(135deg, #f59e0b, #d97706); }
+        .stat-card.total { background: linear-gradient(135deg, #3b82f6, #1d4ed8); }
+        .stat-card.aktif { background: linear-gradient(135deg, #10b981, #047857); }
+        .stat-card.cabut { background: linear-gradient(135deg, #ef4444, #dc2626); }
         .stat-label {
             font-size: 0.75rem; font-weight: 700; text-transform: uppercase;
             letter-spacing: 0.05em; opacity: 0.9; margin-bottom: 0.375rem;
         }
         .stat-value { font-size: 2.25rem; font-weight: 800; line-height: 1.1; margin-bottom: 0.25rem; }
         .stat-sub { font-size: 0.75rem; opacity: 0.85; }
-
+        
         .section-card {
             background: white; border-radius: 1rem; padding: 1.75rem 2rem;
             box-shadow: 0 1px 3px rgba(0,0,0,0.05), 0 4px 12px rgba(0,0,0,0.03);
@@ -122,20 +134,25 @@
 
             <!-- Stat Cards -->
             <div class="stat-grid">
-                <div class="stat-card dt">
-                    <div class="stat-label">Total Daya Tampung (DT)</div>
+                <div class="stat-card kuota">
+                    <div class="stat-label">Total Daya Tampung</div>
                     <div class="stat-value">{{ number_format($totalDT) }}</div>
                     <div class="stat-sub">Kursi Tersedia</div>
                 </div>
-                <div class="stat-card pendaftar">
-                    <div class="stat-label">Total Pendaftar Saat Ini</div>
-                    <div class="stat-value">{{ number_format($totalPendaftar) }}</div>
-                    <div class="stat-sub">Peserta Terverifikasi</div>
+                <div class="stat-card total">
+                    <div class="stat-label">Total Pendaftar Masuk</div>
+                    <div class="stat-value">{{ number_format($totalPendaftarMasuk) }}</div>
+                    <div class="stat-sub">Semua Berkas Terdata</div>
                 </div>
-                <div class="stat-card rasio" style="background: linear-gradient(135deg, #ef4444, #dc2626);">
-                    <div class="stat-label">Pendaftar Cabut Berkas</div>
+                <div class="stat-card aktif">
+                    <div class="stat-label">Pendaftar Aktif</div>
+                    <div class="stat-value">{{ number_format($totalPendaftar) }}</div>
+                    <div class="stat-sub">Mengikuti Seleksi</div>
+                </div>
+                <div class="stat-card cabut">
+                    <div class="stat-label">Cabut Berkas</div>
                     <div class="stat-value">{{ number_format($totalWithdrawn) }}</div>
-                    <div class="stat-sub">Siswa mengundurkan diri</div>
+                    <div class="stat-sub">Mengundurkan Diri</div>
                 </div>
             </div>
         </div>
