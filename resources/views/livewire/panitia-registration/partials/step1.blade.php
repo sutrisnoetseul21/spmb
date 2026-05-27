@@ -497,7 +497,7 @@
                                     jenis: @entangle('academicForm.achievements_data.'.$index.'.jenis'),
                                     skor: @entangle('academicForm.achievements_data.'.$index.'.skor').live,
                                     updateSkor() {
-                                        if (this.modeInput === 'otomatis' && this.tingkat && this.peringkat && this.jenis) {
+                                        if (this.tingkat && this.peringkat && this.jenis) {
                                             if (this.skorMap[this.tingkat] && this.skorMap[this.tingkat][this.peringkat]) {
                                                 this.skor = this.skorMap[this.tingkat][this.peringkat][this.jenis] || 0;
                                             } else {
