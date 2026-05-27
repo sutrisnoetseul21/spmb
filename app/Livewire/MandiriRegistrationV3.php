@@ -133,6 +133,12 @@ class MandiriRegistrationV3 extends Component
             ];
         }
 
+        if (!isset($this->skor_prestasi['Kepemimpinan Organisasi'])) {
+            $this->skor_prestasi['Kepemimpinan Organisasi'] = [
+                'Ketua Pratama' => ['Perorangan' => 0.5, 'Beregu' => 0.5]
+            ];
+        }
+
         // Load data statis satu kali (tidak berubah selama sesi form)
         // Hanya jalur yang aktif yang ditampilkan ke siswa
         $this->admissionPaths = AdmissionPath::where('school_info_id', $this->school_info_id)

@@ -142,6 +142,12 @@ class FrontendVerificationV3 extends Component
             ];
         }
 
+        if (!isset($this->skor_prestasi['Kepemimpinan Organisasi'])) {
+            $this->skor_prestasi['Kepemimpinan Organisasi'] = [
+                'Ketua Pratama' => ['Perorangan' => 0.5, 'Beregu' => 0.5]
+            ];
+        }
+
         $this->admissionPaths = AdmissionPath::where('school_info_id', $this->school_info_id)->get();
 
         $schedule = \App\Models\PpdbSchedule::where('academic_year_id', $this->academic_year_id)->first();
