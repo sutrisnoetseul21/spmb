@@ -148,7 +148,7 @@ class FrontendRegistrationPure extends Component
 
     public function addAchievement()
     {
-        $this->achievements_data[] = ['nama_lomba' => '', 'tingkat' => 'Kabupaten', 'tahun' => date('Y'), 'peringkat' => 'Juara 1', 'skor' => 0, 'file_piagam' => null];
+        $this->achievements_data[] = ['nama_lomba' => '', 'tingkat' => '', 'tahun' => date('Y'), 'peringkat' => '', 'skor' => 0, 'file_piagam' => null];
     }
 
     public function removeAchievement($index)

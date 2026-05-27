@@ -63,9 +63,9 @@
                     <div class="w-full lg:w-40">
                         <label class="{{ $lb }}">Tingkat</label>
                         <select wire:model="data.achievements_data.{{ $index }}.tingkat" @disabled($readonly) class="{{ $ic }} px-2">
-                            <option value="Sekolah">Sekolah</option>
+                            <option value="">-- Pilih --</option>
                             <option value="Kecamatan">Kecamatan</option>
-                            <option value="Kabupaten">Kabupaten</option>
+                            <option value="Kabupaten">Kabupaten/Kota</option>
                             <option value="Provinsi">Provinsi</option>
                             <option value="Nasional">Nasional</option>
                             <option value="Internasional">Internasional</option>
@@ -75,6 +75,7 @@
                     <div class="w-full lg:w-40">
                         <label class="{{ $lb }}">Peringkat</label>
                         <select wire:model="data.achievements_data.{{ $index }}.peringkat" @disabled($readonly) class="{{ $ic }} px-2">
+                            <option value="">-- Pilih --</option>
                             <option value="Juara 1">Juara 1</option>
                             <option value="Juara 2">Juara 2</option>
                             <option value="Juara 3">Juara 3</option>

@@ -422,7 +422,7 @@
                             <div class="form-group">
                                 <label>Tingkat</label>
                                 <select wire:model="achievements_data.{{ $index }}.tingkat" class="form-input">
-                                    <option value="Sekolah">Sekolah</option>
+                                    <option value="">-- Pilih --</option>
                                     <option value="Kecamatan">Kecamatan</option>
                                     <option value="Kabupaten">Kabupaten/Kota</option>
                                     <option value="Provinsi">Provinsi</option>
@@ -440,6 +440,7 @@
                             <div class="form-group">
                                 <label>Peringkat</label>
                                 <select wire:model="achievements_data.{{ $index }}.peringkat" class="form-input">
+                                    <option value="">-- Pilih --</option>
                                     <option value="Juara 1">Juara 1</option>
                                     <option value="Juara 2">Juara 2</option>
                                     <option value="Juara 3">Juara 3</option>

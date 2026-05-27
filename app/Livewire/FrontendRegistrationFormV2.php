@@ -115,9 +115,9 @@ class FrontendRegistrationFormV2 extends Component
     {
         $this->data['achievements_data'][] = [
             'nama_lomba' => '',
-            'tingkat' => 'Kabupaten',
+            'tingkat' => '',
             'tahun' => date('Y'),
-            'peringkat' => 'Juara 1',
+            'peringkat' => '',
             'skor' => 0
         ];
     }

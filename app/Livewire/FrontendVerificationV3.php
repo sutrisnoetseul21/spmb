@@ -493,9 +493,9 @@ class FrontendVerificationV3 extends Component
             if ($hasName || $hasTingkat) {
                 $s->achievements()->create([
                     'nama_lomba' => $hasName ? $ach['nama_lomba'] : $ach['tingkat'],
-                    'tingkat'   => $ach['tingkat']   ?? 'Kecamatan',
+                    'tingkat'   => !empty($ach['tingkat']) ? $ach['tingkat'] : '',
                     'tahun'     => $ach['tahun']     ?? date('Y'),
-                    'peringkat' => $ach['peringkat'] ?? 'Juara 1',
+                    'peringkat' => !empty($ach['peringkat']) ? $ach['peringkat'] : '',
                     'skor'      => $ach['skor']      ?? 0,
                 ]);
 
@@ -651,7 +651,7 @@ class FrontendVerificationV3 extends Component
     }
 
     // Helpers
-    public function addAchievement() { $this->academicForm->achievements_data[] = ['nama_lomba'=>'','tingkat'=>'Kabupaten','tahun'=>date('Y'),'peringkat'=>'Juara 1','jenis'=>'Perorangan','skor'=>0,'file_piagam'=>null]; }
+    public function addAchievement() { $this->academicForm->achievements_data[] = ['nama_lomba'=>'','tingkat'=>'','tahun'=>date('Y'),'peringkat'=>'','jenis'=>'Perorangan','skor'=>0,'file_piagam'=>null]; }
     public function removeAchievement($i) { unset($this->academicForm->achievements_data[$i]); $this->academicForm->achievements_data = array_values($this->academicForm->achievements_data); $this->academicForm->calculateTotalScore(); }
     public function toggleKip($s) { $this->docForm->punya_kip = $s; }
     public function addWelfare() { $this->docForm->welfares_data[] = ['jenis'=>'01) PKH','nomor_kartu'=>'','nama_di_kartu'=>'']; }

@@ -354,9 +354,9 @@
                             </div>
                             <div class="space-y-1">
                                 <label class="text-[10px] font-black text-slate-500 uppercase tracking-widest">Tingkat</label>
-                                <select wire:model="academicForm.achievements_data.{{ $index }}.tingkat"
+                                <select wire:model="academicForm.achievements_data.{{ $index }}.tingkat" x-model="tingkat"
                                     class="w-full px-3 py-2.5 bg-white border-2 border-slate-300 rounded-xl text-sm font-bold text-slate-700 focus:ring-4 focus:ring-blue-100 focus:border-blue-400 transition-all">
-                                    <option value="Sekolah">Sekolah</option>
+                                    <option value="">-- Pilih --</option>
                                     <option value="Kecamatan">Kecamatan</option>
                                     <option value="Kabupaten">Kabupaten/Kota</option>
                                     <option value="Provinsi">Provinsi</option>
@@ -374,8 +374,9 @@
                             </div>
                             <div class="space-y-1">
                                 <label class="text-[10px] font-black text-slate-500 uppercase tracking-widest">Peringkat</label>
-                                <select wire:model="academicForm.achievements_data.{{ $index }}.peringkat"
+                                <select wire:model="academicForm.achievements_data.{{ $index }}.peringkat" x-model="peringkat"
                                     class="w-full px-3 py-2.5 bg-white border-2 border-slate-300 rounded-xl text-sm font-bold text-slate-700 focus:ring-4 focus:ring-blue-100 focus:border-blue-400 transition-all">
+                                    <option value="">-- Pilih --</option>
                                     <option value="Juara 1">Juara 1</option>
                                     <option value="Juara 2">Juara 2</option>
                                     <option value="Juara 3">Juara 3</option>
