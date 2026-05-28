@@ -1,4 +1,4 @@
-<header class="hdr" x-data="{ mobileMenuOpen: false }">
+<header class="hdr" x-data="{ mobileMenuOpen: false, loginModalOpen: false }">
     <div class="hdr-inner">
         <!-- Logo & Brand -->
         <a href="{{ url('/') }}" class="hdr-brand">
@@ -82,10 +82,10 @@
                     </div>
                 </div>
             @else
-                <a href="{{ public_url('/login-panitia') }}" class="hdr-login-btn">
+                <button type="button" @click="loginModalOpen = true" class="hdr-login-btn">
                     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
                     Login
-                </a>
+                </button>
             @endif
 
             <!-- Mobile Menu Toggle -->
@@ -129,11 +129,14 @@
                         </div>
                      </div>
                 @else
-                    <a href="{{ public_url('/login-panitia') }}" class="mobile-login-btn">
-                        Login Petugas
-                    </a>
+                    <button type="button" @click="loginModalOpen = true; mobileMenuOpen = false" class="mobile-login-btn">
+                        Login Portal
+                    </button>
                 @endif
             </div>
         </div>
     </div>
+
+    <!-- Modal Login Pilihan (Siswa vs Panitia) -->
+    @include('frontend.partials.login-modal')
 </header>
