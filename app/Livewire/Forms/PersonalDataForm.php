@@ -12,10 +12,10 @@ class PersonalDataForm extends Form
     public $nik;
     public $no_kk;
     public $no_reg_akta;
-    public $jenis_kelamin = 'L';
+    public $jenis_kelamin = '';
     public $tempat_lahir;
     public $tanggal_lahir;
-    public $agama = 'Islam';
+    public $agama = '';
     public $jumlah_saudara_kandung = 0;
     public $anak_ke = 1;
     public $no_hp;

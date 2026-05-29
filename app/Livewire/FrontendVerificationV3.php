@@ -89,6 +89,11 @@ class FrontendVerificationV3 extends Component
     public float $bobotTka = 75;
     public $skor_prestasi = [];
 
+    // === DM Sync Warning Modal ===
+    public bool $showDmSyncWarning = false;
+    public string $pendingStep = '';
+    public array $pendingDmSyncFields = [];
+
     public function mount(Student $student, string $mode = 'verify', bool $readonly = false): void
     {
         $this->mode = $mode;
@@ -390,6 +395,38 @@ class FrontendVerificationV3 extends Component
 
     public function saveAndNext(): void
     {
+        // Intercept step 1 & 2 jika ada DM link dan ada perubahan field yang terlink
+        if (in_array($this->currentStep, [1, 2]) && $this->hasDmLink()) {
+            $changedFields = $this->getDmSyncFields($this->currentStep);
+            if (!empty($changedFields)) {
+                $this->pendingStep       = 'saveAndNext';
+                $this->pendingDmSyncFields = $changedFields;
+                $this->showDmSyncWarning = true;
+                return; // Tunggu konfirmasi user
+            }
+        }
+        $this->executeSaveAndNext();
+    }
+
+    public function confirmDmSync(): void
+    {
+        $this->showDmSyncWarning = false;
+        match ($this->pendingStep) {
+            'saveAndNext'  => $this->executeSaveAndNext(),
+            'saveLastStep' => $this->executeSaveLastStep(),
+            default        => null,
+        };
+    }
+
+    public function cancelDmSync(): void
+    {
+        $this->showDmSyncWarning  = false;
+        $this->pendingStep        = '';
+        $this->pendingDmSyncFields = [];
+    }
+
+    private function executeSaveAndNext(): void
+    {
         $this->saveCurrentStep();
         if ($this->currentStep < $this->totalSteps) {
             $this->currentStep++;
@@ -401,7 +438,7 @@ class FrontendVerificationV3 extends Component
         }
     }
 
-    public function saveLastStep(): void
+    private function executeSaveLastStep(): void
     {
         $this->saveCurrentStep();
         $this->isEditing = false;
@@ -411,6 +448,71 @@ class FrontendVerificationV3 extends Component
         }
     }
 
+    /**
+     * Cek apakah siswa ini sudah punya link ke distance_measurement
+     */
+    private function hasDmLink(): bool
+    {
+        return !empty($this->student->distance_measurement_id);
+    }
+
+    /**
+     * Cek field apa yang berubah dibanding data DM terkait (step 1 & 2)
+     * Return array of ['label' => ..., 'lama' => ..., 'baru' => ...]
+     */
+    private function getDmSyncFields(int $step): array
+    {
+        $dm = $this->student->distanceMeasurement;
+        if (!$dm) return [];
+        $fields = [];
+        if ($step === 1 && (int)$dm->school_of_origin_id !== (int)$this->regForm->school_of_origin_id) {
+            $fields[] = [
+                'label' => 'Sekolah Asal',
+                'lama'  => $dm->schoolOfOrigin?->nama ?? '-',
+                'baru'  => $this->regForm->searchOriginSchool ?? '-',
+            ];
+        }
+        if ($step === 2) {
+            if ($dm->nama_lengkap !== $this->personalForm->nama_lengkap)
+                $fields[] = ['label' => 'Nama Lengkap', 'lama' => $dm->nama_lengkap, 'baru' => $this->personalForm->nama_lengkap];
+            if ($dm->nik !== $this->personalForm->nik)
+                $fields[] = ['label' => 'NIK', 'lama' => $dm->nik, 'baru' => '*** (disembunyikan)'];
+            if ($dm->nisn !== $this->personalForm->nisn)
+                $fields[] = ['label' => 'NISN', 'lama' => $dm->nisn, 'baru' => '*** (disembunyikan)'];
+        }
+        return $fields;
+    }
+
+    /**
+     * Tambah log ke students.edit_log untuk setiap step yang disimpan
+     * Format: [dd/mm/yyyy HH:MM] NamaUser (step-N): perubahan
+     */
+    private function appendStudentEditLog(Student $s, int $step, array $changes): void
+    {
+        if (empty($changes)) return;
+        $logEntry = '[' . now()->format('d/m/Y H:i') . '] '
+            . auth()->user()->name
+            . ' (step-' . $step . '): '
+            . implode('; ', $changes);
+        $s->update(['edit_log' => trim(ltrim(($s->edit_log ?? '') . "\n" . $logEntry))]);
+        $s->refresh();
+    }
+
+    public function saveLastStep(): void
+    {
+        // Intercept step 1 & 2 jika ada DM link dan ada perubahan
+        if (in_array($this->currentStep, [1, 2]) && $this->hasDmLink()) {
+            $changedFields = $this->getDmSyncFields($this->currentStep);
+            if (!empty($changedFields)) {
+                $this->pendingStep       = 'saveLastStep';
+                $this->pendingDmSyncFields = $changedFields;
+                $this->showDmSyncWarning = true;
+                return;
+            }
+        }
+        $this->executeSaveLastStep();
+    }
+
     protected function saveCurrentStep(): void
     {
         DB::transaction(function () {
@@ -418,14 +520,40 @@ class FrontendVerificationV3 extends Component
             switch ($this->currentStep) {
                 case 1:
                     $this->regForm->validate();
+
+                    // Capture data lama untuk log sebelum update
+                    $oldSchoolId = $s->school_of_origin_id;
+                    $oldSchoolName = $s->schoolOfOrigin?->nama ?? '-';
+
                     $s->update([
-                        'no_pendaftaran'    => $this->regForm->no_pendaftaran,
-                        'tanggal_mendaftar' => $this->regForm->tanggal_mendaftar,
+                        'no_pendaftaran'      => $this->regForm->no_pendaftaran,
+                        'tanggal_mendaftar'   => $this->regForm->tanggal_mendaftar,
                         'school_of_origin_id' => $this->regForm->school_of_origin_id,
                     ]);
-                    // Simpan juga data prestasi jika ada perubahan
                     $this->saveAchievementsToDb($s);
+
+                    // Log perubahan ke students.edit_log
+                    $changes1 = [];
+                    if ((int)$oldSchoolId !== (int)$this->regForm->school_of_origin_id)
+                        $changes1[] = 'Sekolah Asal: ' . $oldSchoolName . ' → ' . ($this->regForm->searchOriginSchool ?? '-');
+                    if (!empty($changes1)) $this->appendStudentEditLog($s, 1, $changes1);
+                    elseif ($s->wasChanged()) $this->appendStudentEditLog($s, 1, ['Data pendaftaran diperbarui']);
+
+                    // Sync ke distance_measurements jika ada DM link
+                    if ($s->distance_measurement_id && (int)$oldSchoolId !== (int)$this->regForm->school_of_origin_id) {
+                        $dm = DistanceMeasurement::find($s->distance_measurement_id);
+                        if ($dm) {
+                            $logDm = '[' . now()->format('d/m/Y H:i') . '] '
+                                . auth()->user()->name
+                                . ' (data-siswa): Sekolah Asal: ' . $oldSchoolName . ' → ' . ($this->regForm->searchOriginSchool ?? '-');
+                            $dm->update([
+                                'school_of_origin_id' => $this->regForm->school_of_origin_id,
+                                'keterangan'          => trim(ltrim(($dm->keterangan ?? '') . "\n" . $logDm)),
+                            ]);
+                        }
+                    }
                     break;
+
                 case 2:
                     $this->validate([
                         'personalForm.nama_lengkap' => 'required|string|max:255',
@@ -447,37 +575,93 @@ class FrontendVerificationV3 extends Component
                             }],
                         'personalForm.jenis_kelamin' => 'required|in:L,P',
                         'personalForm.tanggal_lahir' => 'required|date',
-                        'personalForm.no_hp' => 'required|string',
+                        'personalForm.no_hp'         => 'required|string',
                     ]);
+
+                    // Capture data lama sebelum update
+                    $oldNama = $s->nama_lengkap;
+                    $oldNik  = $s->nik;
+                    $oldNisn = $s->nisn;
+
                     $s->update($this->personalForm->all());
+
+                    // Log ke students.edit_log
+                    $changes2 = [];
+                    if ($oldNama !== $this->personalForm->nama_lengkap)
+                        $changes2[] = 'Nama: ' . $oldNama . ' → ' . $this->personalForm->nama_lengkap;
+                    if ($oldNik !== $this->personalForm->nik)
+                        $changes2[] = 'NIK diperbarui';
+                    if ($oldNisn !== $this->personalForm->nisn)
+                        $changes2[] = 'NISN diperbarui';
+                    if (!empty($changes2)) $this->appendStudentEditLog($s, 2, $changes2);
+                    elseif ($s->wasChanged()) $this->appendStudentEditLog($s, 2, ['Data pribadi diperbarui']);
+
+                    // Sync ke distance_measurements jika ada DM link
+                    if ($s->distance_measurement_id) {
+                        $dm = DistanceMeasurement::find($s->distance_measurement_id);
+                        if ($dm) {
+                            $dmChanges = [];
+                            if ($dm->nama_lengkap !== $this->personalForm->nama_lengkap)
+                                $dmChanges[] = 'Nama: ' . $dm->nama_lengkap . ' → ' . $this->personalForm->nama_lengkap;
+                            if ($dm->nik !== $this->personalForm->nik)
+                                $dmChanges[] = 'NIK diperbarui';
+                            if ($dm->nisn !== $this->personalForm->nisn)
+                                $dmChanges[] = 'NISN diperbarui';
+
+                            if (!empty($dmChanges)) {
+                                $logDm = '[' . now()->format('d/m/Y H:i') . '] '
+                                    . auth()->user()->name
+                                    . ' (data-siswa): ' . implode('; ', $dmChanges);
+                                $dm->update([
+                                    'nama_lengkap' => $this->personalForm->nama_lengkap,
+                                    'nik'          => $this->personalForm->nik,
+                                    'nisn'         => $this->personalForm->nisn,
+                                    'keterangan'   => trim(ltrim(($dm->keterangan ?? '') . "\n" . $logDm)),
+                                ]);
+                            }
+                        }
+                    }
                     break;
+
                 case 3:
                     $this->addressForm->validate();
                     $s->update($this->addressForm->all());
+                    $this->appendStudentEditLog($s, 3, ['Data alamat & kontak diperbarui']);
                     break;
+
                 case 4:
                     $this->parentForm->validate();
                     if ($s->parent) $s->parent()->update($this->parentForm->all());
                     else $s->parent()->create($this->parentForm->all());
+                    $this->appendStudentEditLog($s, 4, ['Data orang tua/wali diperbarui']);
                     break;
+
                 case 5:
                     $this->periodicForm->validate();
+                    $oldJarak = $s->jarak_sekolah_meter;
                     $s->update($this->periodicForm->all());
+                    $changes5 = [];
+                    if ((string)$oldJarak !== (string)$this->periodicForm->jarak_sekolah_meter)
+                        $changes5[] = 'Jarak Sekolah: ' . ($oldJarak ?? '-') . 'm → ' . ($this->periodicForm->jarak_sekolah_meter ?? '-') . 'm';
+                    $this->appendStudentEditLog($s, 5, $changes5 ?: ['Data berkala (tinggi, berat, dll) diperbarui']);
                     break;
+
                 case 6:
                     $this->academicForm->calculateTotalScore($this->bobotRapot, $this->bobotTka);
                     if ($s->grade) $s->grade()->update($this->academicForm->grade_data);
                     else $s->grade()->create($this->academicForm->grade_data);
-                    // Simpan achievements
                     $this->saveAchievementsToDb($s);
+                    $this->appendStudentEditLog($s, 6, ['Data nilai & prestasi akademik diperbarui']);
                     break;
+
                 case 7:
                     $s->update([
-                        'punya_kip' => $this->docForm->punya_kip,
-                        'nomor_kip' => $this->docForm->nomor_kip,
-                        'penerima_kip' => $this->docForm->penerima_kip,
-                        'alasan_menolak_pip' => $this->docForm->alasan_menolak_pip,
+                        'punya_kip'           => $this->docForm->punya_kip,
+                        'nomor_kip'           => $this->docForm->nomor_kip,
+                        'penerima_kip'        => $this->docForm->penerima_kip,
+                        'alasan_menolak_pip'  => $this->docForm->alasan_menolak_pip,
                     ]);
+                    $this->appendStudentEditLog($s, 7, ['Data KIP/PIP & kesejahteraan diperbarui']);
                     break;
             }
         });

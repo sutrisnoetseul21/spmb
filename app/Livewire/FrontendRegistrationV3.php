@@ -113,7 +113,7 @@ class FrontendRegistrationV3 extends Component
         }
 
         $today = now()->format('Y-m-d');
-        $this->regForm->tanggal_mendaftar = in_array($today, $registrationDates) ? $today : ($registrationDates[0] ?? $today);
+        $this->regForm->tanggal_mendaftar = $today;
         $this->regForm->status_seleksi = 'verified'; // Default for panitia
 
         $this->isAutoNumbering = AppSetting::where('key', 'reg_no_auto')->first()?->value == '1';

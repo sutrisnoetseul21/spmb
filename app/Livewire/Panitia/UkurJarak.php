@@ -7,6 +7,7 @@
  use Livewire\WithPagination;
  use App\Models\DistanceMeasurement;
  use App\Models\SchoolOfOrigin;
+ use App\Models\Student;
  use Illuminate\Support\Facades\DB;
  use Illuminate\Support\Facades\Auth;
  use Illuminate\Support\Facades\Storage;
@@ -44,6 +45,9 @@
  
     public $existing_bukti_url;
     public $existing_bukti_ext;
+
+    // Log catatan perubahan (opsional, diisi panitia)
+    public $catatan_edit = '';
  
     public function mount()
     {
@@ -117,8 +121,25 @@
         $this->reset([
             'measurement_id', 'registration_code', 'nama_siswa', 'nisn', 'nik', 'jarak_meter', 
             'bukti_jarak', 'school_of_origin_id', 'searchOriginSchool',
-            'existing_bukti_url', 'existing_bukti_ext'
+            'existing_bukti_url', 'existing_bukti_ext', 'catatan_edit'
         ]);
+    }
+
+    /**
+     * Buat entri log perubahan untuk distance_measurements.keterangan
+     * Dipanggil saat setiap edit di /ukur-jarak (is_used true maupun false)
+     */
+    private function buildLogEntry(DistanceMeasurement $dm, array $changes): string
+    {
+        $statusNote = $dm->is_used ? '' : ' [Data belum terpakai]';
+        $changesText = implode('; ', $changes);
+        $catatan = $this->catatan_edit ? '. Catatan: ' . $this->catatan_edit : '';
+        return '[' . now()->format('d/m/Y H:i') . '] '
+            . Auth::user()->name
+            . ' (ukur-jarak): '
+            . $changesText
+            . $catatan
+            . $statusNote;
     }
  
     public function rules()
@@ -186,6 +207,28 @@
  
     public function confirmSave()
     {
+        // Deteksi apakah ini mode edit terbatas (data sudah dipakai)
+        $isEditTerbatas = false;
+        if ($this->measurement_id) {
+            $existing = DistanceMeasurement::find($this->measurement_id);
+            $isEditTerbatas = $existing?->is_used ?? false;
+        }
+
+        if ($isEditTerbatas) {
+            // Mode edit terbatas: hanya validasi jarak dan bukti
+            // SKIP CEK duplikat NIK/NISN karena data memang sudah ada di students
+            $this->validate([
+                'jarak_meter' => 'required|numeric|min:0',
+                'bukti_jarak' => 'nullable|file|mimes:jpg,jpeg,png,pdf|max:20480',
+            ], [
+                'jarak_meter.required' => 'Jarak ke sekolah wajib diisi.',
+                'jarak_meter.numeric'  => 'Jarak harus berupa angka.',
+            ]);
+            $this->showConfirmModal = true;
+            return;
+        }
+
+        // Mode normal (is_used = false): validasi penuh seperti biasa
         $this->validate();
 
         $activeYear = \App\Models\AcademicYear::where('is_aktif', true)->first();
@@ -205,8 +248,8 @@
 
             $msg = match($conflict->status_seleksi) {
                 'withdrawn' => "$label ini sebelumnya mencabut berkas pendaftaran (No: {$conflict->no_pendaftaran}).",
-                'rejected' => "$label ini sudah dinyatakan Tidak Diterima pada pendaftaran (No: {$conflict->no_pendaftaran}).",
-                default => (function() use ($conflict, $label) {
+                'rejected'  => "$label ini sudah dinyatakan Tidak Diterima pada pendaftaran (No: {$conflict->no_pendaftaran}).",
+                default     => (function() use ($conflict, $label) {
                     $statusLabel = match($conflict->status_seleksi) {
                         'draft'    => 'Menunggu Verifikasi',
                         'verified' => 'Terverifikasi',
@@ -228,19 +271,17 @@
         // === CEK 2: Duplikat NIK/NISN di tabel distance_measurements ===
         $dmErrors = [];
         
-        $nikDmQuery = \App\Models\DistanceMeasurement::where('school_info_id', $schoolInfoId)
-            ->where('academic_year_id', $academic_year_id)
-            ->where('nik', $this->nik);
+        $nikDmQuery  = \App\Models\DistanceMeasurement::where('school_info_id', $schoolInfoId)
+            ->where('academic_year_id', $academic_year_id)->where('nik', $this->nik);
         $nisnDmQuery = \App\Models\DistanceMeasurement::where('school_info_id', $schoolInfoId)
-            ->where('academic_year_id', $academic_year_id)
-            ->where('nisn', $this->nisn);
+            ->where('academic_year_id', $academic_year_id)->where('nisn', $this->nisn);
             
         if ($this->measurement_id) {
             $nikDmQuery->where('id', '!=', $this->measurement_id);
             $nisnDmQuery->where('id', '!=', $this->measurement_id);
         }
         
-        $nikDm = $nikDmQuery->first();
+        $nikDm  = $nikDmQuery->first();
         $nisnDm = $nisnDmQuery->first();
 
         foreach ([['field' => 'nik', 'dm' => $nikDm], ['field' => 'nisn', 'dm' => $nisnDm]] as $check) {
@@ -250,11 +291,9 @@
             if (!$dm) continue;
 
             $jarak = number_format($dm->jarak_meter ?? 0, 0, ',', '.');
-            if (!$dm->is_used) {
-                $msg = "$label ini sudah ada di data Ukur Jarak (Kode: {$dm->registration_code}, Nama: {$dm->nama_lengkap}, Jarak: {$jarak} m).";
-            } else {
-                $msg = "$label ini sudah ada di data Ukur Jarak dan sudah digunakan pada Pendaftaran (Kode: {$dm->registration_code}).";
-            }
+            $msg = !$dm->is_used
+                ? "$label ini sudah ada di data Ukur Jarak (Kode: {$dm->registration_code}, Nama: {$dm->nama_lengkap}, Jarak: {$jarak} m)."
+                : "$label ini sudah ada di data Ukur Jarak dan sudah digunakan pada Pendaftaran (Kode: {$dm->registration_code}).";
             $this->addError($field, $msg);
             $dmErrors[$field] = $msg;
         }
@@ -278,36 +317,85 @@
     public function save()
     {
         $this->showConfirmModal = false;
-        
-        if ($this->measurement_id) {
-            $existing = DistanceMeasurement::find($this->measurement_id);
-            if ($existing && !$this->canEdit($existing)) {
-                $this->dispatch('notify', ['type' => 'error', 'message' => 'Anda tidak memiliki izin untuk mengedit data ini.']);
-                return;
-            }
+
+        $existing = $this->measurement_id ? DistanceMeasurement::find($this->measurement_id) : null;
+
+        // Guard: cek izin edit
+        if ($existing && !$this->canEdit($existing)) {
+            $this->dispatch('notify', ['type' => 'error', 'message' => 'Anda tidak memiliki izin untuk mengedit data ini.']);
+            return;
         }
 
         if (!get_setting('enable_ukur_jarak', true)) {
             session()->flash('error', 'Mohon maaf, fitur ukur jarak saat ini sedang dinonaktifkan oleh Admin.');
             return;
         }
- 
+
+        $isEditTerbatas = $existing?->is_used ?? false;
+
+        // Guard: edit data is_used=true hanya untuk admin/superadmin
+        if ($isEditTerbatas && !Auth::user()->hasAnyRole(['superadmin', 'admin_sekolah'])) {
+            $this->dispatch('notify', ['type' => 'error', 'message' => 'Hanya Admin Sekolah/Superadmin yang dapat mengedit data yang sudah digunakan dalam pendaftaran.']);
+            return;
+        }
+
         try {
             DB::beginTransaction();
- 
+
+            // =====================================================
+            // MODE EDIT TERBATAS: data is_used = true
+            // Hanya update jarak + bukti + log keterangan
+            // Sync otomatis ke students.jarak_sekolah_meter
+            // =====================================================
+            if ($isEditTerbatas) {
+                $changes = [];
+                if ((float)$existing->jarak_meter !== (float)$this->jarak_meter) {
+                    $changes[] = 'Jarak: ' . number_format($existing->jarak_meter, 0, ',', '.') . 'm → ' . number_format($this->jarak_meter, 0, ',', '.') . 'm';
+                }
+
+                $updateData = ['jarak_meter' => $this->jarak_meter];
+
+                if ($this->bukti_jarak) {
+                    $subfolder = Str::slug($existing->nama_lengkap . ' ' . ($existing->nisn ?? $existing->registration_code));
+                    $folder    = 'distance-docs/' . $subfolder;
+                    $path      = $this->storeCompressedFile($this->bukti_jarak, $folder, $existing);
+                    $updateData['bukti_jarak'] = $path;
+                    $changes[] = 'Bukti jarak diperbarui';
+                }
+
+                // Buat log entry
+                $logEntry = $this->buildLogEntry($existing, $changes ?: ['Disimpan ulang tanpa perubahan jarak']);
+                $updateData['keterangan'] = trim(ltrim(($existing->keterangan ?? '') . "\n" . $logEntry));
+
+                $existing->update($updateData);
+
+                // Sync ke students: update jarak_sekolah_meter
+                Student::where('distance_measurement_id', $existing->id)
+                    ->update(['jarak_sekolah_meter' => $this->jarak_meter]);
+
+                DB::commit();
+                $this->catatan_edit = '';
+                $this->savedMeasurementId = $existing->id;
+                $this->showSuccessModal = true;
+                return;
+            }
+
+            // =====================================================
+            // MODE NORMAL: data is_used = false (create atau edit bebas)
+            // =====================================================
             $schoolInfoId = Auth::user()->school_info_id ?: \App\Models\SchoolInfo::first()?->id;
-            $activeYear = \App\Models\AcademicYear::where('is_aktif', true)->first();
+            $activeYear   = \App\Models\AcademicYear::where('is_aktif', true)->first();
 
             $data = [
-                'nama_lengkap' => $this->nama_siswa,
-                'nisn' => $this->nisn,
-                'nik' => $this->nik,
-                'jarak_meter' => $this->jarak_meter,
-                'school_of_origin_id' => $this->school_of_origin_id,
-                'school_info_id' => $schoolInfoId,
-                'academic_year_id' => $activeYear?->id,
-                'created_by' => Auth::id(),
-                'source' => 'ukur_jarak', // Dibuat di aplikasi ukur-jarak
+                'nama_lengkap'       => $this->nama_siswa,
+                'nisn'               => $this->nisn,
+                'nik'                => $this->nik,
+                'jarak_meter'        => $this->jarak_meter,
+                'school_of_origin_id'=> $this->school_of_origin_id,
+                'school_info_id'     => $schoolInfoId,
+                'academic_year_id'   => $activeYear?->id,
+                'created_by'         => Auth::id(),
+                'source'             => 'ukur_jarak',
             ];
 
             if (!$this->measurement_id) {
@@ -315,19 +403,41 @@
             }
 
             $measurement = DistanceMeasurement::updateOrCreate(['id' => $this->measurement_id], $data);
- 
+
             if ($this->bukti_jarak) {
                 $subfolder = Str::slug($measurement->nama_lengkap . ' ' . ($measurement->nisn ?? $measurement->registration_code));
-                $folder = 'distance-docs/' . $subfolder;
-                $path = $this->storeCompressedFile($this->bukti_jarak, $folder, $measurement);
+                $folder    = 'distance-docs/' . $subfolder;
+                $path      = $this->storeCompressedFile($this->bukti_jarak, $folder, $measurement);
                 $measurement->update(['bukti_jarak' => $path]);
             }
- 
+
+            // Log untuk edit (bukan create baru)
+            if ($this->measurement_id && $existing) {
+                $changes = [];
+                if ($existing->nama_lengkap !== $this->nama_siswa)
+                    $changes[] = 'Nama: ' . $existing->nama_lengkap . ' → ' . $this->nama_siswa;
+                if ((float)$existing->jarak_meter !== (float)$this->jarak_meter)
+                    $changes[] = 'Jarak: ' . number_format($existing->jarak_meter, 0, ',', '.') . 'm → ' . number_format($this->jarak_meter, 0, ',', '.') . 'm';
+                if ($existing->nik !== $this->nik)
+                    $changes[] = 'NIK diperbarui';
+                if ($existing->nisn !== $this->nisn)
+                    $changes[] = 'NISN diperbarui';
+                if ($existing->school_of_origin_id !== (int)$this->school_of_origin_id)
+                    $changes[] = 'Sekolah Asal diperbarui';
+                if ($this->bukti_jarak)
+                    $changes[] = 'Bukti jarak diperbarui';
+
+                if (!empty($changes) || $this->catatan_edit) {
+                    $logEntry = $this->buildLogEntry($measurement, $changes ?: ['Update data']);
+                    $measurement->update(['keterangan' => trim(ltrim(($measurement->keterangan ?? '') . "\n" . $logEntry))]);
+                }
+            }
+
             DB::commit();
-            
+            $this->catatan_edit = '';
             $this->savedMeasurementId = $measurement->id;
             $this->showSuccessModal = true;
- 
+
         } catch (\Exception $e) {
             DB::rollBack();
             session()->flash('error', 'Gagal menyimpan data: ' . $e->getMessage());
@@ -459,21 +569,26 @@
                 ->paginate($this->perPageTrash, ['*'], 'trashPage');
 
             return view('livewire.panitia.ukur-jarak', [
-                'measurements' => $measurements,
+                'measurements'        => $measurements,
                 'deletedMeasurements' => $deletedMeasurements,
-                'isBlocked' => !get_setting('enable_ukur_jarak', true)
+                'isBlocked'           => !get_setting('enable_ukur_jarak', true),
+                'isEditTerbatas'      => false,
             ]);
         }
- 
+
         $schoolsOfOrigin = SchoolOfOrigin::where('nama', $likeOperator, '%' . $this->searchOriginSchool . '%')
                                 ->orWhere('npsn', $likeOperator, '%' . $this->searchOriginSchool . '%')
                                 ->orderBy('nama')
                                 ->take(100)
                                 ->get();
-                                
+
+        // Cek apakah data yang sedang diedit sudah is_used
+        $currentMeasurement = $this->measurement_id ? DistanceMeasurement::find($this->measurement_id) : null;
+
         return view('livewire.panitia.ukur-jarak', [
             'schoolsOfOrigin' => $schoolsOfOrigin,
-            'isBlocked' => !get_setting('enable_ukur_jarak', true)
+            'isBlocked'       => !get_setting('enable_ukur_jarak', true),
+            'isEditTerbatas'  => $currentMeasurement?->is_used ?? false,
         ]);
     }
 

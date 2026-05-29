@@ -129,7 +129,7 @@ Route::middleware('school.resolve')->group(function () {
             $query = \App\Models\SchoolInfo::whereHas('academicYears', function ($q) use ($activeYear) {
                 $q->where('academic_years.id', $activeYear->id);
             })->with(['admissionPaths' => function ($q) use ($activeYear) {
-                $q->where('academic_year_id', $activeYear->id)->where('status', true);
+                $q->where('academic_year_id', $activeYear->id);
             }]);
 
             if ($currentSchool) {
@@ -175,9 +175,9 @@ Route::middleware('school.resolve')->group(function () {
 
         if ($sekolahId && $activeYear) {
             $selectedSchool = \App\Models\SchoolInfo::find($sekolahId);
-            $paths = \App\Models\AdmissionPath::where('status', true)
-                ->where('academic_year_id', $activeYear->id)
+            $paths = \App\Models\AdmissionPath::where('academic_year_id', $activeYear->id)
                 ->where('school_info_id', $sekolahId)
+                ->orderBy('urutan', 'asc')
                 ->get();
 
             $pathsToRank = $paths;
@@ -259,9 +259,9 @@ Route::middleware('school.resolve')->group(function () {
 
         if ($sekolahId && $activeYear) {
             $selectedSchool = \App\Models\SchoolInfo::find($sekolahId);
-            $paths = \App\Models\AdmissionPath::where('status', true)
-                ->where('academic_year_id', $activeYear->id)
+            $paths = \App\Models\AdmissionPath::where('academic_year_id', $activeYear->id)
                 ->where('school_info_id', $sekolahId)
+                ->orderBy('urutan', 'asc')
                 ->orderBy('urutan', 'asc')
                 ->get();
 

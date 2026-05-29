@@ -35,7 +35,7 @@ class LiveRanking extends Component
         if (!$this->pathId) {
             $user = auth()->user();
             $activeYear = AcademicYear::where('is_aktif', true)->first();
-            $firstPath = AdmissionPath::where('status', true)
+            $firstPath = AdmissionPath::where('academic_year_id', $activeYear->id ?? null)
                 ->when($user->school_info_id, fn($q) => $q->where('school_info_id', $user->school_info_id))
                 ->when($activeYear, fn($q) => $q->where('academic_year_id', $activeYear->id))
                 ->orderBy('urutan', 'asc')
@@ -67,7 +67,7 @@ class LiveRanking extends Component
         $user = auth()->user();
         $activeYear = AcademicYear::where('is_aktif', true)->first();
         
-        return AdmissionPath::where('status', true)
+        return AdmissionPath::where('academic_year_id', $activeYear->id ?? null)
             ->when($user->school_info_id, fn($q) => $q->where('school_info_id', $user->school_info_id))
             ->when($activeYear, fn($q) => $q->where('academic_year_id', $activeYear->id))
             ->orderBy('urutan', 'asc')

@@ -6,7 +6,15 @@
     'class' => 'w-full text-xs text-slate-500 file:mr-4 file:py-2.5 file:px-6 file:rounded-xl file:border-0 file:text-[10px] file:font-black file:bg-blue-100 file:text-blue-700 hover:file:bg-blue-600 hover:file:text-white transition-all cursor-pointer'
 ])
 
-<div x-data="clientUploader({ model: '{{ $model }}', maxSizeMb: {{ $maxSizeMb }} })">
+<div x-data="clientUploader({ model: '{{ $model }}', maxSizeMb: {{ $maxSizeMb }} })"
+    @mouseenter="isHovered = true"
+    @mouseleave="isHovered = false"
+    @paste.window="if(isHovered) handlePaste($event)"
+    class="relative group"
+>
+    <div x-show="isHovered" class="absolute -top-6 left-0 text-[9px] font-black text-amber-500 bg-amber-50 px-2 py-0.5 rounded shadow-sm border border-amber-200 z-10" x-transition x-cloak>
+        Tekan Ctrl+V untuk Paste
+    </div>
     <input type="file" 
         @change="handleFileChange($event)" 
         @if($id) id="{{ $id }}" @endif

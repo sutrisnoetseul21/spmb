@@ -469,6 +469,27 @@
                             </div>
                         </td>
                     </tr>
+                    {{-- Log Edit Data Siswa (hanya admin/superadmin) --}}
+                    @if(auth()->user()->hasAnyRole(['superadmin', 'admin_sekolah']) && $participant->edit_log)
+                    <tr class="bg-indigo-50/40 border-t border-indigo-100">
+                        <td colspan="{{ $currentTab === 'deleted' ? 7 : 9 }}" class="px-6 py-2.5">
+                            <div x-data="{ openEditLog: false }">
+                                <button type="button" @click="openEditLog = !openEditLog"
+                                    class="flex items-center gap-2 text-[10px] font-black text-indigo-700 hover:text-indigo-900 uppercase tracking-widest transition-colors">
+                                    <svg class="w-3.5 h-3.5 transition-transform" :class="{ 'rotate-90': openEditLog }" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+                                    📝 Log Edit Data Siswa
+                                    <span class="bg-indigo-200 text-indigo-800 px-1.5 py-0.5 rounded-md font-black">
+                                        {{ substr_count(trim($participant->edit_log), "\n") + 1 }} entri
+                                    </span>
+                                </button>
+                                <div x-show="openEditLog" x-transition class="mt-2 p-3 bg-white border border-indigo-200 rounded-xl shadow-sm">
+                                    <pre class="text-[10px] text-slate-600 font-mono whitespace-pre-wrap leading-relaxed">{{ trim($participant->edit_log) }}</pre>
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+                    @endif
+
                 @empty
                     <tr>
                         <td colspan="6" class="px-6 py-12 text-center bg-slate-50/50">
@@ -981,6 +1002,25 @@
                             @endif
                         </div>
                     </div>
+
+                    {{-- Log Perubahan Ukur Jarak (hanya admin/superadmin) --}}
+                    @if(auth()->user()->hasAnyRole(['superadmin', 'admin_sekolah']) && $this->ukurJarakStudent->distanceMeasurement?->keterangan)
+                    <div class="mt-6 pt-4 border-t border-slate-100">
+                        <div x-data="{ openDmLog: false }">
+                            <button type="button" @click="openDmLog = !openDmLog"
+                                class="flex items-center gap-2 text-[10px] font-black text-amber-700 hover:text-amber-900 uppercase tracking-widest transition-colors mb-3">
+                                <svg class="w-3.5 h-3.5 transition-transform" :class="{ 'rotate-90': openDmLog }" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+                                📋 Log Perubahan Ukur Jarak
+                                <span class="bg-amber-200 text-amber-800 px-1.5 py-0.5 rounded-md font-black">
+                                    {{ substr_count(trim($this->ukurJarakStudent->distanceMeasurement->keterangan), "\n") + 1 }} entri
+                                </span>
+                            </button>
+                            <div x-show="openDmLog" x-transition class="p-3 bg-amber-50 border border-amber-200 rounded-xl">
+                                <pre class="text-[10px] text-slate-600 font-mono whitespace-pre-wrap leading-relaxed">{{ trim($this->ukurJarakStudent->distanceMeasurement->keterangan) }}</pre>
+                            </div>
+                        </div>
+                    </div>
+                    @endif
                 </div>
             </div>
         </div>

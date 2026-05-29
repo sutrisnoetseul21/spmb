@@ -60,6 +60,69 @@
         @include('livewire.panitia-verification.partials.modals')
     @endif
 
+    {{-- DM Sync Warning Modal --}}
+    @if($showDmSyncWarning)
+    <div class="fixed inset-0 z-[150] overflow-y-auto flex items-center justify-center p-4" aria-modal="true">
+        <div class="fixed inset-0 bg-slate-900/70 backdrop-blur-md" wire:click="cancelDmSync"></div>
+        <div class="relative z-10 w-full max-w-lg bg-white rounded-[2rem] shadow-2xl border border-slate-100 animate-in zoom-in-95 duration-300">
+            <div class="p-8">
+                {{-- Icon --}}
+                <div class="flex items-center gap-5 mb-6">
+                    <div class="w-14 h-14 rounded-2xl bg-amber-50 border-2 border-amber-200 flex items-center justify-center text-amber-600 flex-shrink-0 shadow-sm">
+                        <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z"/></svg>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-black text-slate-900 uppercase tracking-tight">Peringatan: Data Ukur Jarak</h3>
+                        <p class="text-xs font-bold text-slate-500 mt-1">Siswa ini memiliki data ukur jarak yang terhubung</p>
+                    </div>
+                </div>
+
+                <p class="text-sm text-slate-700 mb-4 leading-relaxed">
+                    Perubahan berikut akan <strong class="text-amber-700">otomatis memperbarui data Ukur Jarak</strong> yang terhubung dengan siswa ini:
+                </p>
+
+                {{-- Tabel perubahan --}}
+                <div class="rounded-2xl border border-amber-200 overflow-hidden mb-6">
+                    <table class="w-full text-xs">
+                        <thead class="bg-amber-50">
+                            <tr>
+                                <th class="px-4 py-2.5 text-left font-black text-amber-800 uppercase tracking-widest">Field</th>
+                                <th class="px-4 py-2.5 text-left font-black text-amber-800 uppercase tracking-widest">Data Lama</th>
+                                <th class="px-4 py-2.5 text-left font-black text-amber-800 uppercase tracking-widest">Data Baru</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-amber-100">
+                            @foreach($pendingDmSyncFields as $field)
+                            <tr>
+                                <td class="px-4 py-2.5 font-bold text-slate-700">{{ $field['label'] }}</td>
+                                <td class="px-4 py-2.5 text-slate-500 line-through">{{ $field['lama'] ?? '-' }}</td>
+                                <td class="px-4 py-2.5 font-bold text-emerald-700">{{ $field['baru'] ?? '-' }}</td>
+                            </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+
+                <p class="text-[11px] text-slate-400 mb-6">
+                    Perubahan ini akan tercatat dalam <span class="font-bold text-slate-600">log riwayat edit</span> data ukur jarak.
+                </p>
+
+                {{-- Actions --}}
+                <div class="flex flex-col sm:flex-row gap-3">
+                    <button type="button" wire:click="confirmDmSync"
+                        class="flex-1 px-6 py-3.5 bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-white rounded-2xl font-black text-xs uppercase tracking-widest shadow-lg shadow-amber-200 transition-all active:scale-95">
+                        ✓ Lanjutkan & Update Ukur Jarak
+                    </button>
+                    <button type="button" wire:click="cancelDmSync"
+                        class="flex-1 px-6 py-3.5 bg-white border-2 border-slate-200 text-slate-600 rounded-2xl font-black text-xs uppercase tracking-widest hover:bg-slate-50 transition-all active:scale-95">
+                        Batal
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    @endif
+
     {{-- File Preview Popup Modal --}}
     <div x-show="showPreview" x-cloak
         x-transition:enter="transition ease-out duration-200"

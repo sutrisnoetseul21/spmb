@@ -90,7 +90,7 @@ class RekapLaporan extends Component
             ->when($date, fn($q) => $q->whereDate('tanggal_mendaftar', $date));
 
         // Available Paths for current school
-        $paths = AdmissionPath::where('status', true)
+        $paths = AdmissionPath::where('academic_year_id', $activeYear->id ?? null)
             ->when($schoolId, fn($q) => $q->where('school_info_id', $schoolId))
             ->orderBy('urutan', 'asc')
             ->get();

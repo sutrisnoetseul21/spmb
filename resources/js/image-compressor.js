@@ -78,6 +78,29 @@ window.clientUploader = function(config) {
         isUploading: false,
         uploadProgress: 0,
         errorMsg: '',
+        isHovered: false,
+
+        handlePaste(event) {
+            const items = event.clipboardData?.items;
+            if (!items) return;
+
+            for (let i = 0; i < items.length; i++) {
+                if (items[i].type.indexOf('image') !== -1) {
+                    const blob = items[i].getAsFile();
+                    const file = new File([blob], 'screenshot_' + new Date().getTime() + '.png', { type: blob.type });
+                    
+                    // Buat event buatan untuk diteruskan ke handleFileChange
+                    const fakeEvent = {
+                        target: {
+                            files: [file],
+                            value: ''
+                        }
+                    };
+                    this.handleFileChange(fakeEvent);
+                    return; // Hanya ambil 1 gambar pertama
+                }
+            }
+        },
 
         async handleFileChange(event) {
             const file = event.target.files[0];

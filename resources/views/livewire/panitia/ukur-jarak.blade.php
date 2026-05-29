@@ -204,6 +204,26 @@
                                     </div>
                                 </td>
                             </tr>
+                            {{-- Log Keterangan Accordion (hanya untuk admin/superadmin) --}}
+                            @if(auth()->user()->hasAnyRole(['superadmin', 'admin_sekolah']) && $m->keterangan)
+                            <tr class="bg-amber-50/60 border-t border-amber-100">
+                                <td colspan="6" class="px-6 py-3">
+                                    <div x-data="{ openLog: false }">
+                                        <button type="button" @click="openLog = !openLog"
+                                            class="flex items-center gap-2 text-[10px] font-black text-amber-700 hover:text-amber-900 uppercase tracking-widest transition-colors">
+                                            <svg class="w-3.5 h-3.5 transition-transform" :class="{ 'rotate-90': openLog }" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+                                            📋 Log Perubahan
+                                            <span class="bg-amber-200 text-amber-800 px-1.5 py-0.5 rounded-md font-black">
+                                                {{ substr_count(trim($m->keterangan), "\n") + 1 }} entri
+                                            </span>
+                                        </button>
+                                        <div x-show="openLog" x-transition class="mt-3 p-3 bg-white border border-amber-200 rounded-xl shadow-sm">
+                                            <pre class="text-[10px] text-slate-600 font-mono whitespace-pre-wrap leading-relaxed">{{ trim($m->keterangan) }}</pre>
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                            @endif
                         @empty
                             <tr>
                                 <td colspan="6" class="px-6 py-20 text-center bg-slate-50/50">
@@ -430,8 +450,28 @@
                     </div>
                 </div>
             @else
-                <form wire:submit="confirmSave" class="p-6 md:p-10 space-y-10">
-                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-12">
+            <form wire:submit="confirmSave" class="p-6 md:p-10 space-y-10">
+
+                {{-- Banner Mode Edit Terbatas --}}
+                @if($measurement_id && $isEditTerbatas)
+                <div class="p-5 bg-amber-50 border-2 border-amber-200 rounded-2xl flex items-start gap-4 shadow-sm animate-in fade-in zoom-in-95 duration-300">
+                    <div class="w-10 h-10 bg-amber-400 rounded-xl flex items-center justify-center text-white shrink-0 shadow-md">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z"/></svg>
+                    </div>
+                    <div>
+                        <p class="text-sm font-black text-amber-900 uppercase tracking-wider">Data Sudah Terpakai — Mode Edit Terbatas</p>
+                        <p class="text-xs text-amber-800 mt-1 leading-relaxed">
+                            Data identitas dikunci karena sudah digunakan dalam proses pendaftaran.
+                            Anda hanya dapat mengubah <strong>Jarak (meter)</strong> dan <strong>Gambar Bukti</strong>.
+                        </p>
+                        <p class="text-xs text-amber-700 mt-2 font-bold">
+                            ⚡ Perubahan jarak akan otomatis memperbarui data di halaman Data Siswa.
+                        </p>
+                    </div>
+                </div>
+                @endif
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-12">
                         <!-- Left Column: Identity -->
                         <div class="space-y-8">
                             <div class="flex items-center gap-3 border-b border-slate-100 pb-4">
@@ -455,29 +495,55 @@
 
                             <div class="space-y-2">
                                 <label class="block text-[11px] font-black text-slate-500 uppercase tracking-widest ml-1">Nama Lengkap <span class="text-rose-500">*</span></label>
-                                <input type="text" wire:model="nama_siswa" placeholder="Ketik nama lengkap sesuai ijazah/akta..." 
-                                    class="w-full px-5 py-4 bg-slate-50 border-2 border-slate-100 focus:bg-white focus:border-blue-500 focus:ring-4 focus:ring-blue-500/5 rounded-2xl font-black text-sm transition-all @error('nama_siswa') border-red-300 bg-red-50 @enderror">
+                                @if($isEditTerbatas)
+                                    <div class="w-full px-5 py-4 bg-slate-100 border-2 border-slate-200 rounded-2xl flex items-center gap-3 cursor-not-allowed">
+                                        <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z"/></svg>
+                                        <span class="text-sm font-black text-slate-500">{{ $nama_siswa }}</span>
+                                    </div>
+                                @else
+                                    <input type="text" wire:model="nama_siswa" placeholder="Ketik nama lengkap sesuai ijazah/akta..."
+                                        class="w-full px-5 py-4 bg-slate-50 border-2 border-slate-100 focus:bg-white focus:border-blue-500 focus:ring-4 focus:ring-blue-500/5 rounded-2xl font-black text-sm transition-all @error('nama_siswa') border-red-300 bg-red-50 @enderror">
+                                @endif
                                 @error('nama_siswa') <span class="text-[10px] font-bold text-red-500 uppercase tracking-wider ml-1">{{ $message }}</span> @enderror
                             </div>
 
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
                                 <div class="space-y-2">
                                     <label class="block text-[11px] font-black text-slate-500 uppercase tracking-widest ml-1">NIK (16 Digit) <span class="text-rose-500">*</span></label>
-                                    <input type="text" wire:model="nik" placeholder="Input NIK..." maxlength="16"
-                                        class="w-full px-5 py-4 bg-slate-50 border-2 border-slate-100 focus:bg-white focus:border-blue-500 focus:ring-4 focus:ring-blue-500/5 rounded-2xl font-black text-sm transition-all @error('nik') border-red-300 bg-red-50 @enderror">
+                                    @if($isEditTerbatas)
+                                        <div class="w-full px-5 py-4 bg-slate-100 border-2 border-slate-200 rounded-2xl flex items-center gap-3 cursor-not-allowed">
+                                            <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z"/></svg>
+                                            <span class="text-sm font-black text-slate-500">{{ $nik ?: '-' }}</span>
+                                        </div>
+                                    @else
+                                        <input type="text" wire:model="nik" placeholder="Input NIK..." maxlength="16"
+                                            class="w-full px-5 py-4 bg-slate-50 border-2 border-slate-100 focus:bg-white focus:border-blue-500 focus:ring-4 focus:ring-blue-500/5 rounded-2xl font-black text-sm transition-all @error('nik') border-red-300 bg-red-50 @enderror">
+                                    @endif
                                     @error('nik') <span class="text-[10px] font-bold text-red-500 uppercase tracking-wider ml-1">{{ $message }}</span> @enderror
                                 </div>
                                 <div class="space-y-2">
                                     <label class="block text-[11px] font-black text-slate-500 uppercase tracking-widest ml-1">NISN (10 Digit)</label>
-                                    <input type="text" wire:model="nisn" placeholder="Input NISN..." maxlength="10"
-                                        class="w-full px-5 py-4 bg-slate-50 border-2 border-slate-100 focus:bg-white focus:border-blue-500 focus:ring-4 focus:ring-blue-500/5 rounded-2xl font-black text-sm transition-all @error('nisn') border-red-300 bg-red-50 @enderror">
+                                    @if($isEditTerbatas)
+                                        <div class="w-full px-5 py-4 bg-slate-100 border-2 border-slate-200 rounded-2xl flex items-center gap-3 cursor-not-allowed">
+                                            <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z"/></svg>
+                                            <span class="text-sm font-black text-slate-500">{{ $nisn ?: '-' }}</span>
+                                        </div>
+                                    @else
+                                        <input type="text" wire:model="nisn" placeholder="Input NISN..." maxlength="10"
+                                            class="w-full px-5 py-4 bg-slate-50 border-2 border-slate-100 focus:bg-white focus:border-blue-500 focus:ring-4 focus:ring-blue-500/5 rounded-2xl font-black text-sm transition-all @error('nisn') border-red-300 bg-red-50 @enderror">
+                                    @endif
                                     @error('nisn') <span class="text-[10px] font-bold text-red-500 uppercase tracking-wider ml-1">{{ $message }}</span> @enderror
                                 </div>
                             </div>
 
                             <div class="space-y-2">
                                 <label class="block text-[11px] font-black text-slate-500 uppercase tracking-widest ml-1">Sekolah Asal (SD/MI) <span class="text-rose-500">*</span></label>
-                                @if($school_of_origin_id)
+                                @if($isEditTerbatas)
+                                    <div class="w-full px-5 py-5 bg-slate-100 border-2 border-slate-200 rounded-3xl flex items-center gap-4 cursor-not-allowed shadow-sm">
+                                        <svg class="w-5 h-5 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z"/></svg>
+                                        <span class="text-sm font-black text-slate-500">{{ $searchOriginSchool ?: '-' }}</span>
+                                    </div>
+                                @elseif($school_of_origin_id)
                                     <div class="w-full px-5 py-5 bg-blue-50 border-2 border-blue-200 rounded-3xl flex items-center justify-between shadow-sm group">
                                         <div class="flex items-center gap-4 overflow-hidden">
                                             <div class="w-12 h-12 rounded-2xl bg-white flex items-center justify-center text-blue-600 flex-shrink-0 shadow-sm border border-blue-100">
@@ -639,6 +705,20 @@
                             </div>
                         </div>
                     </div>
+
+                    {{-- Field Catatan Perubahan (untuk semua mode edit) --}}
+                    @if($measurement_id)
+                    <div class="space-y-2 pt-4 border-t border-slate-100">
+                        <label class="block text-[11px] font-black text-slate-500 uppercase tracking-widest ml-1">
+                            Catatan Perubahan
+                            <span class="text-slate-400 font-medium normal-case tracking-normal">(opsional)</span>
+                        </label>
+                        <textarea wire:model="catatan_edit" rows="2"
+                            placeholder="Alasan perubahan, misal: Koreksi pengukuran ulang, perbaikan data, dll..."
+                            class="w-full px-5 py-4 bg-slate-50 border-2 border-slate-100 focus:bg-white focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/5 rounded-2xl text-sm transition-all resize-none font-medium text-slate-700"></textarea>
+                        <p class="text-[10px] text-slate-400 ml-1">📋 Catatan ini akan disimpan sebagai bagian dari log perubahan data.</p>
+                    </div>
+                    @endif
 
                     <div class="pt-10 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-end gap-5">
                         <button type="button" wire:click="setMode('list')" class="w-full sm:w-auto px-10 py-4 bg-white border-2 border-slate-200 text-slate-500 rounded-2xl font-black text-xs uppercase tracking-widest hover:bg-slate-50 hover:text-slate-700 transition-all active:scale-95">

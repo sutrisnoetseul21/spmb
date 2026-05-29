@@ -238,84 +238,96 @@
                             @endphp
 
                             @if($needsDistance)
-                                <div class="space-y-4 p-5 bg-emerald-50/50 rounded-2xl border border-emerald-200 mt-4 animate-in zoom-in-95 duration-300">
-                                    <div>
-                                        <h4 class="text-xs font-black text-emerald-700 uppercase tracking-widest flex items-center gap-2 mb-1">
-                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-                                            Siswa Belum Memiliki Data Jarak
-                                        </h4>
-                                        <p class="text-[11px] font-bold text-slate-500">Jalur {{ $newPath?->nama }} mewajibkan data jarak. Silakan lengkapi data di bawah ini:</p>
-                                    </div>
-                                    
-                                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                                        <label class="flex flex-col items-start gap-2 p-4 bg-white rounded-xl border-2 {{ $inputDistanceMode === 'search' ? 'border-emerald-500 bg-emerald-50/30' : 'border-slate-100' }} cursor-pointer hover:border-emerald-300 transition-all relative">
-                                            <div class="flex items-center gap-2">
-                                                <input type="radio" wire:model.live="inputDistanceMode" value="search" class="w-4 h-4 text-emerald-600 focus:ring-emerald-500">
-                                                <span class="text-xs font-black text-slate-700 uppercase tracking-wider">Pilih dari Data</span>
-                                            </div>
-                                            <p class="text-[10px] text-slate-500 font-medium pl-6">Cari berdasarkan Nama, NISN, atau Kode Ukur Jarak.</p>
-                                        </label>
-                                        <label class="flex flex-col items-start gap-2 p-4 bg-white rounded-xl border-2 {{ $inputDistanceMode === 'manual' ? 'border-emerald-500 bg-emerald-50/30' : 'border-slate-100' }} cursor-pointer hover:border-emerald-300 transition-all relative">
-                                            <div class="flex items-center gap-2">
-                                                <input type="radio" wire:model.live="inputDistanceMode" value="manual" class="w-4 h-4 text-emerald-600 focus:ring-emerald-500">
-                                                <span class="text-xs font-black text-slate-700 uppercase tracking-wider">Input Manual</span>
-                                            </div>
-                                            <p class="text-[10px] text-slate-500 font-medium pl-6">Masukkan manual jarak meteran baru.</p>
-                                        </label>
-                                    </div>
-                                    @error('inputDistanceMode') <p class="text-[10px] font-bold text-rose-500">{{ $message }}</p> @enderror
-
-                                    @if($inputDistanceMode === 'search')
-                                        <div class="pt-2 space-y-3 animate-in fade-in duration-300">
-                                            <div class="space-y-2">
-                                                <label class="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">Cari Data Jarak</label>
-                                                <div class="relative">
-                                                    <input type="text" wire:model.live.debounce.500ms="searchUkurJarak" placeholder="Ketik Nama, NISN, atau Kode..." class="w-full pl-10 pr-4 py-3 bg-white border-2 border-slate-200 rounded-xl font-bold text-sm text-slate-700 uppercase focus:border-emerald-500 focus:ring-emerald-200 transition-all">
-                                                    <svg class="w-5 h-5 text-slate-400 absolute left-3.5 top-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
-                                                </div>
-                                                @error('searchUkurJarak') <p class="text-[10px] font-bold text-rose-500 ml-1">{{ $message }}</p> @enderror
-                                            </div>
-                                            
-                                            @if($searchUkurJarak && strlen($searchUkurJarak) >= 3)
-                                                @if($this->ukurJarakOptions->count() > 0)
-                                                    <div class="space-y-2 mt-2">
-                                                        @foreach($this->ukurJarakOptions as $ukur)
-                                                            <div class="p-3 bg-white border-2 border-emerald-400 rounded-xl flex items-center justify-between shadow-sm animate-in zoom-in-95">
-                                                                <div>
-                                                                    <div class="text-[10px] font-black text-emerald-600 uppercase tracking-widest mb-1">KODE: {{ $ukur->registration_code }}</div>
-                                                                    <div class="text-sm font-black text-slate-900">{{ number_format($ukur->jarak_meter, 0, ',', '.') }} Meter</div>
-                                                                    <div class="text-[10px] font-bold text-slate-500 mt-1 uppercase">{{ $ukur->nama_lengkap }}</div>
-                                                                </div>
-                                                                <button type="button" wire:click="selectDistance({{ $ukur->id }})" class="px-4 py-2 {{ $selectedDistanceId === $ukur->id ? 'bg-emerald-600 text-white' : 'bg-emerald-100 text-emerald-700 hover:bg-emerald-600 hover:text-white' }} rounded-xl text-[10px] font-black uppercase tracking-widest transition-all">
-                                                                    {{ $selectedDistanceId === $ukur->id ? 'Terpilih' : 'Pilih' }}
-                                                                </button>
-                                                            </div>
-                                                        @endforeach
+                                    <div class="mt-4 animate-in zoom-in-95 duration-300">
+                                        @if($autoMatchedDistanceId)
+                                            <!-- Perfect Match Alert -->
+                                            <div class="p-5 bg-blue-50/80 rounded-2xl border-2 border-blue-200">
+                                                <div class="flex gap-3">
+                                                    <div class="w-10 h-10 rounded-xl bg-blue-100 flex items-center justify-center text-blue-600 flex-shrink-0">
+                                                        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                                                     </div>
-                                                @else
-                                                    <div class="p-3 bg-rose-50 rounded-xl border border-rose-100 text-center animate-in zoom-in-95">
-                                                        <p class="text-[11px] font-bold text-rose-600">Kode tidak ditemukan atau sudah dipakai siswa lain.</p>
+                                                    <div>
+                                                        <h4 class="text-[11px] font-black text-blue-800 uppercase tracking-widest mb-1">Data Jarak Ditemukan Otomatis</h4>
+                                                        <p class="text-[11px] font-bold text-slate-600">Sistem menemukan kecocokan NIK, NISN, Nama, dan Asal Sekolah (Kode: <span class="font-black text-blue-700">{{ $autoMatchedDistanceCode }}</span>). Data ini otomatis terpilih, pastikan kembali sebelum memindahkan jalur.</p>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        @else
+                                            <!-- Need Manual Input / Partial Match Warning -->
+                                            <div class="p-5 bg-emerald-50/50 rounded-2xl border border-emerald-200">
+                                                <div class="mb-4">
+                                                    <h4 class="text-xs font-black text-emerald-700 uppercase tracking-widest flex items-center gap-2 mb-1">
+                                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                                                        Siswa Belum Memiliki Data Jarak
+                                                    </h4>
+                                                    <p class="text-[11px] font-bold text-slate-500">Jalur {{ $newPath?->nama }} mewajibkan data jarak. Silakan input jarak secara manual.</p>
+                                                </div>
+
+                                                @if($partialMatchWarning)
+                                                    <div class="mb-4 p-3 bg-rose-50 border-2 border-rose-200 rounded-xl flex gap-3 animate-in fade-in">
+                                                        <svg class="w-5 h-5 text-rose-500 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z"/></svg>
+                                                        <p class="text-[10px] font-bold text-rose-700 leading-relaxed">{{ $partialMatchWarning }}</p>
                                                     </div>
                                                 @endif
-                                            @endif
-                                        </div>
-                                    @endif
 
-                                    @if($inputDistanceMode === 'manual')
-                                        <div class="pt-2 space-y-4 animate-in fade-in duration-300">
-                                            <div class="space-y-2">
-                                                <label class="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">Jarak ke Sekolah (Meter)</label>
-                                                <input type="number" wire:model="temp_jarak_meter" placeholder="Contoh: 1500" class="w-full px-4 py-3 bg-white border-2 border-slate-200 rounded-xl font-bold text-sm text-slate-700 focus:border-emerald-500 focus:ring-emerald-200 transition-all">
-                                                @error('temp_jarak_meter') <p class="text-[10px] font-bold text-rose-500 ml-1">{{ $message }}</p> @enderror
+                                                <div class="space-y-4">
+                                                    <div class="space-y-2">
+                                                        <label class="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">Jarak ke Sekolah (Meter)</label>
+                                                        <input type="number" wire:model="temp_jarak_meter" placeholder="Contoh: 1500" class="w-full px-4 py-3 bg-white border-2 border-slate-200 rounded-xl font-bold text-sm text-slate-700 focus:border-emerald-500 focus:ring-emerald-200 transition-all">
+                                                        @error('temp_jarak_meter') <p class="text-[10px] font-bold text-rose-500 ml-1">{{ $message }}</p> @enderror
+                                                    </div>
+                                                    <div class="space-y-2">
+                                                        <label class="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">Upload Surat Domisili/KK/SS Maps (Opsional)</label>
+                                                        <div class="relative" 
+                                                            x-data="{ isUploading: false, progress: 0 }" 
+                                                            x-on:livewire-upload-start="isUploading = true" 
+                                                            x-on:livewire-upload-finish="isUploading = false" 
+                                                            x-on:livewire-upload-error="isUploading = false" 
+                                                            x-on:livewire-upload-progress="progress = $event.detail.progress"
+                                                            x-on:paste.window="
+                                                                const items = $event.clipboardData.items;
+                                                                for (let i = 0; i < items.length; i++) {
+                                                                    if (items[i].type.indexOf('image') !== -1) {
+                                                                        const blob = items[i].getAsFile();
+                                                                        const file = new File([blob], 'screenshot_' + new Date().getTime() + '.png', { type: blob.type });
+                                                                        @this.upload('temp_bukti_jarak', file);
+                                                                    }
+                                                                }
+                                                            ">
+                                                            <div class="flex items-center justify-center w-full">
+                                                                <label class="flex flex-col items-center justify-center w-full h-36 border-4 border-slate-100 border-dashed rounded-3xl cursor-pointer bg-slate-50/50 hover:bg-white hover:border-emerald-400 transition-all group relative overflow-hidden">
+                                                                    <div class="flex flex-col items-center justify-center pt-5 pb-6 text-center px-6">
+                                                                        @if ($temp_bukti_jarak)
+                                                                            @if (str_starts_with($temp_bukti_jarak->getMimeType(), 'image/'))
+                                                                                <img src="{{ $temp_bukti_jarak->temporaryUrl() }}" class="w-16 h-16 object-cover rounded-xl mb-2 shadow-sm border-2 border-white ring-1 ring-slate-200">
+                                                                            @else
+                                                                                <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center mb-2 shadow-sm border border-emerald-50">
+                                                                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg>
+                                                                                </div>
+                                                                            @endif
+                                                                            <p class="text-[9px] font-black text-slate-800 uppercase tracking-widest line-clamp-1 max-w-[150px]">{{ $temp_bukti_jarak->getClientOriginalName() }}</p>
+                                                                        @else
+                                                                            <div class="w-10 h-10 rounded-xl bg-white flex items-center justify-center text-slate-300 mb-2 shadow-sm border border-slate-100 group-hover:text-emerald-500 group-hover:scale-110 transition-all">
+                                                                                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/></svg>
+                                                                            </div>
+                                                                            <p class="text-[10px] font-black text-slate-600 uppercase tracking-widest mb-1 group-hover:text-emerald-600 transition-colors">Pilih File / Paste (Ctrl+V)</p>
+                                                                            <p class="text-[9px] text-slate-400 font-bold">JPG, PNG, PDF max 2MB</p>
+                                                                        @endif
+                                                                    </div>
+                                                                    <input type="file" wire:model="temp_bukti_jarak" class="hidden" accept=".jpg,.jpeg,.png,.pdf" />
+                                                                </label>
+                                                            </div>
+                                                            <!-- Progress Bar -->
+                                                            <div x-show="isUploading" class="absolute bottom-0 left-0 right-0 h-1.5 bg-slate-200 rounded-b-3xl overflow-hidden">
+                                                                <div class="h-full bg-emerald-500 transition-all duration-300" :style="`width: ${progress}%`"></div>
+                                                            </div>
+                                                        </div>
+                                                        @error('temp_bukti_jarak') <p class="text-[10px] font-bold text-rose-500 ml-1">{{ $message }}</p> @enderror
+                                                    </div>
+                                                </div>
                                             </div>
-                                            <div class="space-y-2">
-                                                <label class="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">Upload Surat Domisili/KK (Opsional)</label>
-                                                <input type="file" wire:model="temp_bukti_jarak" class="block w-full text-sm text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-[10px] file:font-black file:uppercase file:tracking-widest file:bg-emerald-100 file:text-emerald-700 hover:file:bg-emerald-600 hover:file:text-white transition-all cursor-pointer bg-white border-2 border-slate-200 rounded-xl p-2">
-                                                @error('temp_bukti_jarak') <p class="text-[10px] font-bold text-rose-500 ml-1">{{ $message }}</p> @enderror
-                                            </div>
-                                        </div>
-                                    @endif
-                                </div>
+                                        @endif
+                                    </div>
                             @endif
                         </div>
 

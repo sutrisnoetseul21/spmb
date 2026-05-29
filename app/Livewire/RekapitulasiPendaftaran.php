@@ -43,8 +43,7 @@ class RekapitulasiPendaftaran extends Component
         $school = $currentSchool ?: SchoolInfo::first();
         $schoolId = $school?->id;
 
-        $paths = AdmissionPath::where('status', true)
-            ->where('academic_year_id', $activeYear->id)
+        $paths = AdmissionPath::where('academic_year_id', $activeYear->id)
             ->when($schoolId, fn ($q) => $q->where('school_info_id', $schoolId))
             ->orderBy('urutan', 'asc')
             ->get();

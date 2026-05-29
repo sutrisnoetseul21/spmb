@@ -29,9 +29,11 @@ class PindahJalur extends Component
     public bool $hasPermission = true;
 
     // Distance Measurement states
-    public $inputDistanceMode = ''; // 'search' or 'manual'
-    public $searchUkurJarak = '';
-    public $selectedDistanceId = null;
+    public $inputDistanceMode = ''; // 'manual'
+    public $autoMatchedDistanceId = null;
+    public $autoMatchedDistanceCode = '';
+    public $partialMatchWarning = '';
+    
     public $temp_jarak_meter = null;
     public $temp_bukti_jarak = null;
 
@@ -65,12 +67,71 @@ class PindahJalur extends Component
         $this->agreement = false;
         
         $this->inputDistanceMode = '';
-        $this->searchUkurJarak = '';
-        $this->selectedDistanceId = null;
+        $this->autoMatchedDistanceId = null;
+        $this->autoMatchedDistanceCode = '';
+        $this->partialMatchWarning = '';
+        
         $this->temp_jarak_meter = null;
         $this->temp_bukti_jarak = null;
         
         $this->showModal = true;
+    }
+
+    public function updatedTargetPathId($value)
+    {
+        $this->checkDistanceData($value);
+    }
+
+    public function checkDistanceData($targetPathId)
+    {
+        $this->autoMatchedDistanceId = null;
+        $this->autoMatchedDistanceCode = '';
+        $this->partialMatchWarning = '';
+        $this->inputDistanceMode = '';
+
+        if (!$targetPathId) return;
+
+        $student = $this->selectedStudent;
+        if (!$student) return;
+
+        $newPath = AdmissionPath::find($targetPathId);
+        if (!$newPath || $newPath->dasar_seleksi !== 'jarak' || $student->distance_measurement_id) {
+            return;
+        }
+
+        // Auto-Scan based on NIK or NISN
+        $matches = DistanceMeasurement::where('academic_year_id', $student->academic_year_id)
+            ->where('is_used', false)
+            ->where(function($q) use ($student) {
+                if (!empty($student->nik)) {
+                    $q->orWhere('nik', $student->nik);
+                }
+                if (!empty($student->nisn)) {
+                    $q->orWhere('nisn', $student->nisn);
+                }
+            })
+            ->get();
+
+        if ($matches->isEmpty()) {
+            $this->inputDistanceMode = 'manual';
+            return;
+        }
+
+        // Cari perfect match
+        $perfectMatch = $matches->first(function($m) use ($student) {
+            return strtolower(trim($m->nama_lengkap)) === strtolower(trim($student->nama_lengkap)) &&
+                   $m->school_of_origin_id === $student->school_of_origin_id;
+        });
+
+        if ($perfectMatch) {
+            $this->autoMatchedDistanceId = $perfectMatch->id;
+            $this->autoMatchedDistanceCode = $perfectMatch->registration_code;
+        } else {
+            // Partial match
+            $partial = $matches->first();
+            $this->partialMatchWarning = "Peringatan: Ditemukan data ukur jarak dengan NIK/NISN yang cocok (Kode: {$partial->registration_code}), tetapi Nama/Asal Sekolah berbeda (terdaftar dengan nama: {$partial->nama_lengkap}). Harap input manual data jarak di bawah ini.";
+            $this->inputDistanceMode = 'manual';
+        }
     }
 
     public function closeModal()
@@ -91,40 +152,11 @@ class PindahJalur extends Component
 
         $activeYear = AcademicYear::where('is_aktif', true)->first();
         
-        return AdmissionPath::where('status', true)
+        return AdmissionPath::query()
             ->when(!empty($student->school_info_id), fn($q) => $q->where('school_info_id', $student->school_info_id))
             ->when(!empty($student->admission_path_id), fn($q) => $q->where('id', '!=', $student->admission_path_id))
             ->when($activeYear, fn($q) => $q->where('academic_year_id', $activeYear->id))
             ->get();
-    }
-
-    public function getUkurJarakOptionsProperty()
-    {
-        if (strlen($this->searchUkurJarak) < 3) return collect();
-        $student = $this->selectedStudent;
-        if (!$student) return collect();
-
-        $search = trim($this->searchUkurJarak);
-
-        return DistanceMeasurement::where('academic_year_id', $student->academic_year_id)
-            ->where('is_used', false)
-            ->where(function($query) use ($search) {
-                $query->where('registration_code', strtoupper($search))
-                      ->orWhere('nama_lengkap', 'like', '%' . $search . '%')
-                      ->orWhere('nisn', 'like', '%' . $search . '%');
-            })
-            ->take(5)->get();
-    }
-
-    public function selectDistance($id)
-    {
-        $this->selectedDistanceId = $id;
-    }
-
-    public function clearSelectedDistance()
-    {
-        $this->selectedDistanceId = null;
-        $this->searchUkurJarak = '';
     }
 
     public function save()
@@ -150,17 +182,12 @@ class PindahJalur extends Component
 
         // Validasi Jarak jika jalur tujuan berbasis Jarak dan siswa belum punya ID Jarak
         if ($newPath->dasar_seleksi === 'jarak' && !$student->distance_measurement_id) {
-            if (!$this->inputDistanceMode) {
-                $this->addError('inputDistanceMode', 'Pilih metode input jarak.');
+            if (!$this->autoMatchedDistanceId && $this->inputDistanceMode !== 'manual') {
+                $this->addError('inputDistanceMode', 'Harap isi data jarak secara manual.');
                 return;
             }
 
-            if ($this->inputDistanceMode === 'search' && !$this->selectedDistanceId) {
-                $this->addError('searchUkurJarak', 'Silakan cari dan pilih data jarak yang valid.');
-                return;
-            }
-
-            if ($this->inputDistanceMode === 'manual') {
+            if (!$this->autoMatchedDistanceId && $this->inputDistanceMode === 'manual') {
                 $this->validate([
                     'temp_jarak_meter' => 'required|numeric|min:1',
                     'temp_bukti_jarak' => 'nullable|file|mimes:pdf,jpg,jpeg,png|max:2048',
@@ -182,12 +209,22 @@ class PindahJalur extends Component
             $finalDistanceId = $student->distance_measurement_id;
             
             if ($newPath->dasar_seleksi === 'jarak' && !$finalDistanceId) {
-                if ($this->inputDistanceMode === 'search') {
-                    $finalDistanceId = $this->selectedDistanceId;
+                $timestamp = now()->format('d/m/Y H:i:s');
+                $userName = auth()->user()->name ?? 'Panitia';
+                
+                if ($this->autoMatchedDistanceId) {
+                    $finalDistanceId = $this->autoMatchedDistanceId;
                     $measurement = DistanceMeasurement::find($finalDistanceId);
                     
                     if ($measurement) {
-                        $measurement->update(['is_used' => true]);
+                        $dmOldLog = trim($measurement->keterangan ?? '');
+                        $newLog = "[$timestamp] Dipilih otomatis dari Pindah Jalur (Siswa: {$student->nama_lengkap}) oleh $userName\n\n";
+                        
+                        $measurement->update([
+                            'is_used' => true,
+                            'keterangan' => $newLog . $dmOldLog
+                        ]);
+                        
                         // Sync distance to student table and periodic data
                         $student->jarak_sekolah_meter = $measurement->jarak_meter;
                         if ($student->periodic) {
@@ -198,6 +235,8 @@ class PindahJalur extends Component
                     do {
                         $code = strtoupper(\Illuminate\Support\Str::random(6));
                     } while (DistanceMeasurement::where('registration_code', $code)->exists());
+
+                    $newLog = "[$timestamp] Dibuat dari Pindah Jalur Manual (Siswa: {$student->nama_lengkap}) oleh $userName\n\n";
 
                     $newMeasurement = DistanceMeasurement::create([
                         'registration_code' => $code,
@@ -211,6 +250,7 @@ class PindahJalur extends Component
                         'created_by' => auth()->id(),
                         'source' => 'pindah_jalur', 
                         'is_used' => true,
+                        'keterangan' => $newLog
                     ]);
 
                     if ($this->temp_bukti_jarak) {
