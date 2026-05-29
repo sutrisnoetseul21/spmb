@@ -490,9 +490,10 @@ class FrontendVerificationV3 extends Component
     private function appendStudentEditLog(Student $s, int $step, array $changes): void
     {
         if (empty($changes)) return;
+        $stepLabel = $step === 0 ? 'verifikasi' : 'step-' . $step;
         $logEntry = '[' . now()->format('d/m/Y H:i') . '] '
             . auth()->user()->name
-            . ' (step-' . $step . '): '
+            . ' (' . $stepLabel . '): '
             . implode('; ', $changes);
         $s->update(['edit_log' => trim(ltrim(($s->edit_log ?? '') . "\n" . $logEntry))]);
         $s->refresh();
@@ -820,6 +821,39 @@ class FrontendVerificationV3 extends Component
             }
 
             $this->student->update($updateData);
+
+            // Auto-sync ke distance_measurements jika ada DM link
+            if ($this->student->distance_measurement_id) {
+                $dm = DistanceMeasurement::find($this->student->distance_measurement_id);
+                if ($dm) {
+                    $dmChanges = [];
+                    if ($dm->nama_lengkap !== $this->student->nama_lengkap)
+                        $dmChanges[] = 'Nama: ' . $dm->nama_lengkap . ' → ' . $this->student->nama_lengkap;
+                    if ($dm->nik !== $this->student->nik)
+                        $dmChanges[] = 'NIK diperbarui';
+                    if ($dm->nisn !== $this->student->nisn)
+                        $dmChanges[] = 'NISN diperbarui';
+                    if ((int)$dm->school_of_origin_id !== (int)$this->student->school_of_origin_id)
+                        $dmChanges[] = 'Sekolah Asal: ' . ($dm->schoolOfOrigin?->nama ?? '-') . ' → ' . ($this->student->schoolOfOrigin?->nama ?? '-');
+
+                    if (!empty($dmChanges)) {
+                        $logDm = '[' . now()->format('d/m/Y H:i') . '] '
+                            . auth()->user()->name
+                            . ' (verifikasi): ' . implode('; ', $dmChanges);
+                        
+                        $dm->update([
+                            'nama_lengkap'        => $this->student->nama_lengkap,
+                            'nik'                 => $this->student->nik,
+                            'nisn'                => $this->student->nisn,
+                            'school_of_origin_id' => $this->student->school_of_origin_id,
+                            'keterangan'          => trim(ltrim(($dm->keterangan ?? '') . "\n" . $logDm)),
+                        ]);
+
+                        // Tambahkan ke log edit siswa dengan step = 0 (verifikasi)
+                        $this->appendStudentEditLog($this->student, 0, array_merge(['Sync Data Ukur Jarak'], $dmChanges));
+                    }
+                }
+            }
 
             StatusChangeHistory::create([
                 'student_id' => $this->student->id,

@@ -95,15 +95,15 @@ class RekapLaporan extends Component
             ->orderBy('urutan', 'asc')
             ->get();
 
-        // Summary Counts
+        // Summary Counts (All Data, not just scheduled)
         $summary = [
-            'total' => $baseQuery->count(),
-            'laki' => (clone $baseQuery)->where('jenis_kelamin', 'L')->count(),
-            'perempuan' => (clone $baseQuery)->where('jenis_kelamin', 'P')->count(),
+            'total' => Student::query()->when($schoolId, fn($q) => $q->where('school_info_id', $schoolId))->when($pathId, fn($q) => $q->where('admission_path_id', $pathId))->whereIn('status_seleksi', ['verified', 'accepted', 'rejected', 'reserve'])->when($date, fn($q) => $q->whereDate('tanggal_mendaftar', $date))->count(),
+            'laki' => Student::query()->when($schoolId, fn($q) => $q->where('school_info_id', $schoolId))->when($pathId, fn($q) => $q->where('admission_path_id', $pathId))->whereIn('status_seleksi', ['verified', 'accepted', 'rejected', 'reserve'])->when($date, fn($q) => $q->whereDate('tanggal_mendaftar', $date))->where('jenis_kelamin', 'L')->count(),
+            'perempuan' => Student::query()->when($schoolId, fn($q) => $q->where('school_info_id', $schoolId))->when($pathId, fn($q) => $q->where('admission_path_id', $pathId))->whereIn('status_seleksi', ['verified', 'accepted', 'rejected', 'reserve'])->when($date, fn($q) => $q->whereDate('tanggal_mendaftar', $date))->where('jenis_kelamin', 'P')->count(),
             'hari_ini' => Student::query()
                 ->when($schoolId, fn($q) => $q->where('school_info_id', $schoolId))
+                ->when($pathId, fn($q) => $q->where('admission_path_id', $pathId))
                 ->whereIn('status_seleksi', ['verified', 'accepted', 'rejected', 'reserve'])
-                ->whereIn(DB::raw('DATE(tanggal_mendaftar)'), $scheduledDates)
                 ->whereDate('tanggal_mendaftar', today())
                 ->count(),
             'total_kuota' => $paths->sum('kuota'),
@@ -114,7 +114,6 @@ class RekapLaporan extends Component
             ->when($schoolId, fn($q) => $q->where('school_info_id', $schoolId))
             ->when($pathId, fn($q) => $q->where('admission_path_id', $pathId))
             ->whereIn('status_seleksi', ['verified', 'accepted', 'rejected', 'reserve'])
-            ->whereIn(DB::raw('DATE(tanggal_mendaftar)'), $scheduledDates)
             ->select(
                 DB::raw('DATE(tanggal_mendaftar) as date'),
                 'admission_path_id',
@@ -125,14 +124,17 @@ class RekapLaporan extends Component
             ->get();
 
         $dailyStats = [];
+        $outOfScheduleDailyStats = [];
         $groupedByDate = [];
         foreach ($dailyRaw as $item) {
             if (!$item->date) continue;
             $groupedByDate[$item->date][$item->admission_path_id] = $item->count;
         }
 
-        foreach ($groupedByDate as $dateStr => $pathCounts) {
+        // Force exactly the scheduled dates in dailyStats
+        foreach ($scheduledDates as $dateStr) {
             $currentDate = Carbon::parse($dateStr);
+            $pathCounts = $groupedByDate[$dateStr] ?? [];
             $statRow = [
                 'tanggal' => $currentDate->format('d M Y'),
                 'total_hari_ini' => array_sum($pathCounts),
@@ -142,6 +144,22 @@ class RekapLaporan extends Component
                 $statRow['paths'][$path->id] = $pathCounts[$path->id] ?? 0;
             }
             $dailyStats[] = $statRow;
+        }
+
+        // Add the rest to outOfScheduleDailyStats
+        foreach ($groupedByDate as $dateStr => $pathCounts) {
+            if (in_array($dateStr, $scheduledDates)) continue;
+            
+            $currentDate = Carbon::parse($dateStr);
+            $statRow = [
+                'tanggal' => $currentDate->format('d M Y'),
+                'total_hari_ini' => array_sum($pathCounts),
+                'paths' => []
+            ];
+            foreach ($paths as $path) {
+                $statRow['paths'][$path->id] = $pathCounts[$path->id] ?? 0;
+            }
+            $outOfScheduleDailyStats[] = $statRow;
         }
 
         // 2. Path Detailed Recap (Quota vs Registered)
@@ -237,11 +255,62 @@ class RekapLaporan extends Component
             ];
         }
 
+        // 4. Anomalous Students (Out of Schedule or Out of Range)
+        $allSeriousStudents = Student::query()
+            ->with(['admissionPath', 'schoolOfOrigin', 'grade'])
+            ->when($schoolId, fn($q) => $q->where('school_info_id', $schoolId))
+            ->when($pathId, fn($q) => $q->where('admission_path_id', $pathId))
+            ->when($date, fn($q) => $q->whereDate('tanggal_mendaftar', $date))
+            ->whereIn('status_seleksi', ['verified', 'accepted', 'rejected', 'reserve'])
+            ->get();
+
+        $anomalousStudents = $allSeriousStudents->filter(function($student) use ($scheduledDates, $distanceRanges, $scoreRanges) {
+            $dateStr = Carbon::parse($student->tanggal_mendaftar)->toDateString();
+            $isOutOfSchedule = !empty($scheduledDates) && !in_array($dateStr, $scheduledDates);
+            
+            $isOutOfRange = false;
+            $path = $student->admissionPath;
+            if ($path) {
+                if ($path->dasar_seleksi === 'jarak') {
+                    $isOutOfRange = true;
+                    if ($student->jarak_sekolah_meter !== null) {
+                        foreach ($distanceRanges as $range) {
+                            $min = $range->min_distance ?? 0;
+                            $max = $range->max_distance ?? PHP_INT_MAX;
+                            if ($student->jarak_sekolah_meter >= $min && $student->jarak_sekolah_meter < $max) {
+                                $isOutOfRange = false;
+                                break;
+                            }
+                        }
+                    }
+                } elseif ($path->dasar_seleksi === 'nilai') {
+                    $isOutOfRange = true;
+                    if ($student->grade && $student->grade->skor_akhir !== null) {
+                        foreach ($scoreRanges as $range) {
+                            $min = $range->min_score ?? 0;
+                            $max = $range->max_score ?? PHP_INT_MAX;
+                            if ($student->grade->skor_akhir >= $min && $student->grade->skor_akhir < $max) {
+                                $isOutOfRange = false;
+                                break;
+                            }
+                        }
+                    }
+                }
+            }
+            
+            $student->is_out_of_schedule = $isOutOfSchedule;
+            $student->is_out_of_range = $isOutOfRange;
+            
+            return $isOutOfSchedule || $isOutOfRange;
+        })->values();
+
         return [
             'summary' => $summary,
             'paths' => $paths,
             'pathRecaps' => $pathRecaps,
             'dailyStats' => $dailyStats,
+            'outOfScheduleDailyStats' => $outOfScheduleDailyStats,
+            'anomalousStudents' => $anomalousStudents,
             'distributionStats' => $distributionStats,
             'availableDates' => $this->getAvailableDateOptions(),
         ];

@@ -129,47 +129,154 @@
 
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
         <!-- Daily Progress -->
-        <div class="lg:col-span-2 bg-white rounded-3xl border border-slate-200 shadow-xl shadow-slate-200/50 overflow-hidden">
-            <div class="p-6 border-b border-slate-200 flex items-center justify-between">
-                <h3 class="text-lg font-black text-slate-900 tracking-tight">Statistik Pendaftaran Harian</h3>
-                <span class="px-3 py-1 bg-slate-100 text-slate-500 rounded-lg text-[10px] font-black uppercase tracking-widest">Update Otomatis</span>
-            </div>
-            <div class="overflow-x-auto">
-                <table class="w-full text-left">
-                    <thead class="bg-slate-50/50 border-b border-slate-200">
-                        <tr>
-                            <th class="px-6 py-4 text-[10px] font-black text-slate-400 uppercase tracking-widest">Tanggal</th>
-                            @foreach($paths as $path)
-                                <th class="px-6 py-4 text-[10px] font-black text-slate-400 uppercase tracking-widest text-center">{{ $path->nama }}</th>
-                            @endforeach
-                            <th class="px-6 py-4 text-[10px] font-black text-slate-900 uppercase tracking-widest text-center">Total</th>
-                        </tr>
-                    </thead>
-                    <tbody class="divide-y divide-slate-100">
-                        @forelse($dailyStats as $stat)
-                            <tr class="hover:bg-slate-50/50 transition-colors">
-                                <td class="px-6 py-4 whitespace-nowrap text-sm font-bold text-slate-700">{{ $stat['tanggal'] }}</td>
+        <!-- Daily Progress -->
+        <div class="lg:col-span-2 space-y-8">
+            <!-- Tabel Sesuai Jadwal -->
+            <div class="bg-white rounded-3xl border border-slate-200 shadow-xl shadow-slate-200/50 overflow-hidden">
+                <div class="p-6 border-b border-slate-200 flex items-center justify-between">
+                    <h3 class="text-lg font-black text-slate-900 tracking-tight">Statistik Pendaftaran Harian</h3>
+                    <span class="px-3 py-1 bg-emerald-50 text-emerald-600 rounded-lg text-[10px] font-black uppercase tracking-widest">Sesuai Jadwal</span>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left">
+                        <thead class="bg-slate-50/50 border-b border-slate-200">
+                            <tr>
+                                <th class="px-6 py-4 text-[10px] font-black text-slate-400 uppercase tracking-widest">Tanggal</th>
                                 @foreach($paths as $path)
+                                    <th class="px-6 py-4 text-[10px] font-black text-slate-400 uppercase tracking-widest text-center">{{ $path->nama }}</th>
+                                @endforeach
+                                <th class="px-6 py-4 text-[10px] font-black text-slate-900 uppercase tracking-widest text-center">Total</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100">
+                            @forelse($dailyStats as $stat)
+                                <tr class="hover:bg-slate-50/50 transition-colors">
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm font-bold text-slate-700">{{ $stat['tanggal'] }}</td>
+                                    @foreach($paths as $path)
+                                        <td class="px-6 py-4 whitespace-nowrap text-center">
+                                            <span class="text-sm font-extrabold {{ $stat['paths'][$path->id] > 0 ? 'text-slate-900' : 'text-slate-300' }}">
+                                                {{ $stat['paths'][$path->id] }}
+                                            </span>
+                                        </td>
+                                    @endforeach
                                     <td class="px-6 py-4 whitespace-nowrap text-center">
-                                        <span class="text-sm font-extrabold {{ $stat['paths'][$path->id] > 0 ? 'text-slate-900' : 'text-slate-300' }}">
-                                            {{ $stat['paths'][$path->id] }}
+                                        <span class="inline-flex items-center justify-center min-w-[40px] px-2 py-1 bg-blue-50 text-blue-700 rounded-lg text-sm font-black border border-blue-100">
+                                            {{ $stat['total_hari_ini'] }}
                                         </span>
                                     </td>
-                                @endforeach
-                                <td class="px-6 py-4 whitespace-nowrap text-center">
-                                    <span class="inline-flex items-center justify-center min-w-[40px] px-2 py-1 bg-blue-50 text-blue-700 rounded-lg text-sm font-black border border-blue-100">
-                                        {{ $stat['total_hari_ini'] }}
-                                    </span>
-                                </td>
-                            </tr>
-                        @empty
-                            <tr>
-                                <td colspan="{{ $paths->count() + 2 }}" class="px-6 py-12 text-center text-slate-400 font-bold italic">Belum ada data pendaftaran</td>
-                            </tr>
-                        @endforelse
-                    </tbody>
-                </table>
+                                </tr>
+                            @empty
+                                <tr>
+                                    <td colspan="{{ $paths->count() + 2 }}" class="px-6 py-12 text-center text-slate-400 font-bold italic">Belum ada data pendaftaran jadwal</td>
+                                </tr>
+                            @endforelse
+                        </tbody>
+                    </table>
+                </div>
+                <div class="bg-slate-50 p-4 border-t border-slate-200 flex justify-between items-center px-6">
+                    <span class="text-xs font-black text-slate-500 uppercase tracking-widest">Total Sesuai Jadwal</span>
+                    <span class="text-lg font-black text-slate-900">{{ collect($dailyStats)->sum('total_hari_ini') }}</span>
+                </div>
             </div>
+
+            <!-- Tabel Luar Jadwal -->
+            @if(count($outOfScheduleDailyStats) > 0)
+            <div class="bg-white rounded-3xl border border-rose-200 shadow-xl shadow-rose-200/20 overflow-hidden animate-in fade-in slide-in-from-bottom-4 duration-500">
+                <div class="p-6 border-b border-rose-100 flex items-center justify-between bg-rose-50/50">
+                    <h3 class="text-lg font-black text-rose-900 tracking-tight">Statistik Pendaftaran Harian <span class="text-rose-500">(Di Luar Jadwal)</span></h3>
+                    <span class="px-3 py-1 bg-rose-100 text-rose-600 rounded-lg text-[10px] font-black uppercase tracking-widest">Tidak Sesuai Jadwal</span>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left">
+                        <thead class="bg-rose-50/50 border-b border-rose-100">
+                            <tr>
+                                <th class="px-6 py-4 text-[10px] font-black text-rose-800 uppercase tracking-widest">Tanggal</th>
+                                @foreach($paths as $path)
+                                    <th class="px-6 py-4 text-[10px] font-black text-rose-800 uppercase tracking-widest text-center">{{ $path->nama }}</th>
+                                @endforeach
+                                <th class="px-6 py-4 text-[10px] font-black text-rose-900 uppercase tracking-widest text-center">Total</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-rose-50">
+                            @foreach($outOfScheduleDailyStats as $stat)
+                                <tr class="hover:bg-rose-50/30 transition-colors">
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm font-bold text-rose-700">{{ $stat['tanggal'] }}</td>
+                                    @foreach($paths as $path)
+                                        <td class="px-6 py-4 whitespace-nowrap text-center">
+                                            <span class="text-sm font-extrabold {{ $stat['paths'][$path->id] > 0 ? 'text-rose-900' : 'text-rose-300' }}">
+                                                {{ $stat['paths'][$path->id] }}
+                                            </span>
+                                        </td>
+                                    @endforeach
+                                    <td class="px-6 py-4 whitespace-nowrap text-center">
+                                        <span class="inline-flex items-center justify-center min-w-[40px] px-2 py-1 bg-rose-100 text-rose-700 rounded-lg text-sm font-black border border-rose-200">
+                                            {{ $stat['total_hari_ini'] }}
+                                        </span>
+                                    </td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+                <div class="bg-rose-50/80 p-4 border-t border-rose-100 flex justify-between items-center px-6">
+                    <span class="text-xs font-black text-rose-600 uppercase tracking-widest">Total Tidak Sesuai Jadwal</span>
+                    <span class="text-lg font-black text-rose-900">{{ collect($outOfScheduleDailyStats)->sum('total_hari_ini') }}</span>
+                </div>
+            </div>
+            @endif
+
+            <!-- Tabel Data Siswa Anomali -->
+            @if(count($anomalousStudents) > 0)
+            <div class="bg-white rounded-3xl border border-amber-200 shadow-xl shadow-amber-200/20 overflow-hidden animate-in fade-in slide-in-from-bottom-4 duration-500 delay-100">
+                <div class="p-6 border-b border-amber-100 flex items-center justify-between bg-amber-50/50">
+                    <div>
+                        <h3 class="text-lg font-black text-amber-900 tracking-tight">Data Siswa Analisis</h3>
+                        <p class="text-xs font-bold text-amber-700 mt-1">Siswa mendaftar di luar jadwal atau data jarak/nilai di luar range</p>
+                    </div>
+                    <span class="px-3 py-1 bg-amber-100 text-amber-700 rounded-lg text-[10px] font-black uppercase tracking-widest">{{ count($anomalousStudents) }} Siswa</span>
+                </div>
+                <div class="overflow-x-auto max-h-[500px] custom-scrollbar">
+                    <table class="w-full text-left relative">
+                        <thead class="bg-amber-50/80 backdrop-blur border-b border-amber-200 sticky top-0 z-10">
+                            <tr>
+                                <th class="px-6 py-4 text-[10px] font-black text-amber-700 uppercase tracking-widest">Siswa</th>
+                                <th class="px-6 py-4 text-[10px] font-black text-amber-700 uppercase tracking-widest">Tanggal</th>
+                                <th class="px-6 py-4 text-[10px] font-black text-amber-700 uppercase tracking-widest">Jalur</th>
+                                <th class="px-6 py-4 text-[10px] font-black text-amber-700 uppercase tracking-widest text-center">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-amber-100">
+                            @foreach($anomalousStudents as $student)
+                                <tr class="hover:bg-amber-50/30 transition-colors">
+                                    <td class="px-6 py-4">
+                                        <div class="text-sm font-black text-slate-900">{{ $student->nama_lengkap }}</div>
+                                        <div class="text-[10px] font-bold text-slate-500 mt-0.5">{{ $student->nisn }} &bull; {{ $student->schoolOfOrigin->nama ?? '-' }}</div>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <span class="text-xs font-bold {{ $student->is_out_of_schedule ? 'text-rose-600 bg-rose-50 px-2 py-1 rounded-lg' : 'text-slate-600' }}">
+                                            {{ \Carbon\Carbon::parse($student->tanggal_mendaftar)->format('d M Y') }}
+                                        </span>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <span class="text-xs font-black text-slate-700">{{ $student->admissionPath->nama ?? '-' }}</span>
+                                        @if($student->is_out_of_range)
+                                            <div class="text-[9px] font-black text-amber-600 bg-amber-50 px-1.5 py-0.5 rounded uppercase tracking-wider mt-1 inline-block">Data Diluar Range / Kosong</div>
+                                        @endif
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-center">
+                                        <span class="inline-flex px-2 py-1 text-[10px] font-black uppercase tracking-widest rounded-lg 
+                                            {{ $student->status_seleksi === 'verified' ? 'bg-emerald-50 text-emerald-600' : 
+                                              ($student->status_seleksi === 'accepted' ? 'bg-blue-50 text-blue-600' : 'bg-slate-100 text-slate-600') }}">
+                                            {{ $student->status_seleksi }}
+                                        </span>
+                                    </td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            @endif
         </div>
 
         <!-- Distribution Sidebars -->
