@@ -329,7 +329,8 @@ Route::middleware('school.resolve')->group(function () {
             $withdrawnQuery = \App\Models\Student::with(['schoolOfOrigin', 'admissionPath'])
                 ->where('school_info_id', $sekolahId)
                 ->where('academic_year_id', $activeYear->id)
-                ->where('status_seleksi', 'withdrawn');
+                ->where('status_seleksi', 'withdrawn')
+                ->when(!empty($scheduledDates), fn($q) => $q->whereIn(\Illuminate\Support\Facades\DB::raw('DATE(tanggal_mendaftar)'), $scheduledDates));
 
             if ($request->filled('jalur')) {
                 $withdrawnQuery->where('admission_path_id', $request->jalur);
