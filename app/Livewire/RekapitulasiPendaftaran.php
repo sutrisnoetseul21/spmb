@@ -14,17 +14,34 @@ class RekapitulasiPendaftaran extends Component
 {
     public $type = 'overall'; // 'daily' or 'overall'
     public $selectedDate;
-    
+
     public function mount()
     {
-        $this->selectedDate = now()->toDateString();
+        $activeYear = \App\Models\AcademicYear::where('is_aktif', true)->first();
+        if ($activeYear) {
+            $schedule = \App\Models\PpdbSchedule::where('academic_year_id', $activeYear->id)->whereNull('school_info_id')->first();
+            $scheduledDates = [];
+            if ($schedule) {
+                if ($schedule->tgl_pendaftaran_1) $scheduledDates[] = $schedule->tgl_pendaftaran_1->toDateString();
+                if ($schedule->tgl_pendaftaran_2) $scheduledDates[] = $schedule->tgl_pendaftaran_2->toDateString();
+                if ($schedule->tgl_pendaftaran_3) $scheduledDates[] = $schedule->tgl_pendaftaran_3->toDateString();
+                if ($schedule->tgl_pendaftaran_4) $scheduledDates[] = $schedule->tgl_pendaftaran_4->toDateString();
+            }
+            if (count($scheduledDates) > 0) {
+                $this->selectedDate = $scheduledDates[0];
+            } else {
+                $this->selectedDate = now()->toDateString();
+            }
+        } else {
+            $this->selectedDate = now()->toDateString();
+        }
     }
 
     public function updatedType()
     {
         // Reset date if switching back to daily
         if ($this->type === 'daily' && !$this->selectedDate) {
-            $this->selectedDate = now()->toDateString();
+            $this->mount();
         }
     }
 
@@ -37,7 +54,17 @@ class RekapitulasiPendaftaran extends Component
             return view('livewire.rekapitulasi-pendaftaran', [
                 'pathStats' => [],
                 'school' => null,
+                'scheduledDates' => [],
             ]);
+        }
+
+        $schedule = \App\Models\PpdbSchedule::where('academic_year_id', $activeYear->id)->whereNull('school_info_id')->first();
+        $scheduledDates = [];
+        if ($schedule) {
+            if ($schedule->tgl_pendaftaran_1) $scheduledDates[] = $schedule->tgl_pendaftaran_1->toDateString();
+            if ($schedule->tgl_pendaftaran_2) $scheduledDates[] = $schedule->tgl_pendaftaran_2->toDateString();
+            if ($schedule->tgl_pendaftaran_3) $scheduledDates[] = $schedule->tgl_pendaftaran_3->toDateString();
+            if ($schedule->tgl_pendaftaran_4) $scheduledDates[] = $schedule->tgl_pendaftaran_4->toDateString();
         }
 
         $school = $currentSchool ?: SchoolInfo::first();
@@ -58,7 +85,9 @@ class RekapitulasiPendaftaran extends Component
                 ->whereIn('status_seleksi', ['verified', 'accepted', 'rejected', 'reserve']);
 
             if ($this->type === 'daily') {
-                $query->whereDate('created_at', $this->selectedDate);
+                $query->whereDate('tanggal_mendaftar', $this->selectedDate);
+            } elseif (!empty($scheduledDates)) {
+                $query->whereIn(\Illuminate\Support\Facades\DB::raw('DATE(tanggal_mendaftar)'), $scheduledDates);
             }
 
             $totalCount = $query->count();
@@ -76,10 +105,15 @@ class RekapitulasiPendaftaran extends Component
             } elseif ($path->dasar_seleksi === 'nilai') {
                 $type = 'nilai';
                 foreach ($scoreRanges as $range) {
-                    $rQuery = StudentGrade::whereHas('student', function ($q) use ($path) {
+                    $rQuery = StudentGrade::whereHas('student', function ($q) use ($path, $scheduledDates) {
                         $q->where('admission_path_id', $path->id)
                           ->whereIn('status_seleksi', ['verified', 'accepted', 'rejected', 'reserve']);
-                        if ($this->type === 'daily') $q->whereDate('created_at', $this->selectedDate);
+                        
+                        if ($this->type === 'daily') {
+                            $q->whereDate('tanggal_mendaftar', $this->selectedDate);
+                        } elseif (!empty($scheduledDates)) {
+                            $q->whereIn(\Illuminate\Support\Facades\DB::raw('DATE(tanggal_mendaftar)'), $scheduledDates);
+                        }
                     });
                     if ($range->min_score !== null) $rQuery->where('skor_akhir', '>=', $range->min_score);
                     if ($range->max_score !== null) $rQuery->where('skor_akhir', '<', $range->max_score);
@@ -99,6 +133,7 @@ class RekapitulasiPendaftaran extends Component
             'pathStats' => $pathStats,
             'school' => $school,
             'activeYear' => $activeYear,
+            'scheduledDates' => $scheduledDates,
         ]);
     }
 }

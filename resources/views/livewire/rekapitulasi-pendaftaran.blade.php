@@ -77,7 +77,15 @@
         @if($type === 'daily')
         <div class="filter-group" wire:transition>
             <label class="filter-label">Pilih Tanggal</label>
-            <input type="date" wire:model.live="selectedDate" class="filter-date">
+            @if(isset($scheduledDates) && count($scheduledDates) > 0)
+                <select wire:model.live="selectedDate" class="filter-select">
+                    @foreach($scheduledDates as $date)
+                        <option value="{{ $date }}">{{ \Carbon\Carbon::parse($date)->translatedFormat('d F Y') }}</option>
+                    @endforeach
+                </select>
+            @else
+                <input type="date" wire:model.live="selectedDate" class="filter-date">
+            @endif
         </div>
         @endif
 
