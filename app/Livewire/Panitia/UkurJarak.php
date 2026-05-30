@@ -419,11 +419,14 @@
                 if ((float)$existing->jarak_meter !== (float)$this->jarak_meter)
                     $changes[] = 'Jarak: ' . number_format($existing->jarak_meter, 0, ',', '.') . 'm → ' . number_format($this->jarak_meter, 0, ',', '.') . 'm';
                 if ($existing->nik !== $this->nik)
-                    $changes[] = 'NIK diperbarui';
+                    $changes[] = 'NIK: ' . ($existing->nik ?: '-') . ' → ' . ($this->nik ?: '-');
                 if ($existing->nisn !== $this->nisn)
-                    $changes[] = 'NISN diperbarui';
-                if ($existing->school_of_origin_id !== (int)$this->school_of_origin_id)
-                    $changes[] = 'Sekolah Asal diperbarui';
+                    $changes[] = 'NISN: ' . ($existing->nisn ?: '-') . ' → ' . ($this->nisn ?: '-');
+                if ($existing->school_of_origin_id !== (int)$this->school_of_origin_id) {
+                    $oldSchool = \App\Models\SchoolOfOrigin::find($existing->school_of_origin_id)?->nama ?? '-';
+                    $newSchool = \App\Models\SchoolOfOrigin::find($this->school_of_origin_id)?->nama ?? '-';
+                    $changes[] = 'Sekolah Asal: ' . $oldSchool . ' → ' . $newSchool;
+                }
                 if ($this->bukti_jarak)
                     $changes[] = 'Bukti jarak diperbarui';
 

@@ -591,9 +591,9 @@ class FrontendVerificationV3 extends Component
                     if ($oldNama !== $this->personalForm->nama_lengkap)
                         $changes2[] = 'Nama: ' . $oldNama . ' → ' . $this->personalForm->nama_lengkap;
                     if ($oldNik !== $this->personalForm->nik)
-                        $changes2[] = 'NIK diperbarui';
+                        $changes2[] = 'NIK: ' . ($oldNik ?: '-') . ' → ' . ($this->personalForm->nik ?: '-');
                     if ($oldNisn !== $this->personalForm->nisn)
-                        $changes2[] = 'NISN diperbarui';
+                        $changes2[] = 'NISN: ' . ($oldNisn ?: '-') . ' → ' . ($this->personalForm->nisn ?: '-');
                     if (!empty($changes2)) $this->appendStudentEditLog($s, 2, $changes2);
                     elseif ($s->wasChanged()) $this->appendStudentEditLog($s, 2, ['Data pribadi diperbarui']);
 
@@ -604,10 +604,10 @@ class FrontendVerificationV3 extends Component
                             $dmChanges = [];
                             if ($dm->nama_lengkap !== $this->personalForm->nama_lengkap)
                                 $dmChanges[] = 'Nama: ' . $dm->nama_lengkap . ' → ' . $this->personalForm->nama_lengkap;
-                            if ($dm->nik !== $this->personalForm->nik)
-                                $dmChanges[] = 'NIK diperbarui';
-                            if ($dm->nisn !== $this->personalForm->nisn)
-                                $dmChanges[] = 'NISN diperbarui';
+                            if ($oldNik !== $this->personalForm->nik)
+                                $dmChanges[] = 'NIK: ' . ($oldNik ?: '-') . ' → ' . ($this->personalForm->nik ?: '-');
+                            if ($oldNisn !== $this->personalForm->nisn)
+                                $dmChanges[] = 'NISN: ' . ($oldNisn ?: '-') . ' → ' . ($this->personalForm->nisn ?: '-');
 
                             if (!empty($dmChanges)) {
                                 $logDm = '[' . now()->format('d/m/Y H:i') . '] '
@@ -830,9 +830,9 @@ class FrontendVerificationV3 extends Component
                     if ($dm->nama_lengkap !== $this->student->nama_lengkap)
                         $dmChanges[] = 'Nama: ' . $dm->nama_lengkap . ' → ' . $this->student->nama_lengkap;
                     if ($dm->nik !== $this->student->nik)
-                        $dmChanges[] = 'NIK diperbarui';
+                        $dmChanges[] = 'NIK: ' . ($dm->nik ?: '-') . ' → ' . ($this->student->nik ?: '-');
                     if ($dm->nisn !== $this->student->nisn)
-                        $dmChanges[] = 'NISN diperbarui';
+                        $dmChanges[] = 'NISN: ' . ($dm->nisn ?: '-') . ' → ' . ($this->student->nisn ?: '-');
                     if ((int)$dm->school_of_origin_id !== (int)$this->student->school_of_origin_id)
                         $dmChanges[] = 'Sekolah Asal: ' . ($dm->schoolOfOrigin?->nama ?? '-') . ' → ' . ($this->student->schoolOfOrigin?->nama ?? '-');
 
