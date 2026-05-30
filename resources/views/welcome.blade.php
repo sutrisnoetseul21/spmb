@@ -204,7 +204,7 @@
             if ($currentSchool) $pendaftarQuery->where('school_info_id', $currentSchool->id);
             $totalPendaftar = $pendaftarQuery->count();
 
-            $pathQuery = \App\Models\AdmissionPath::where('academic_year_id', $activeYear->id)->where('status', true);
+            $pathQuery = \App\Models\AdmissionPath::where('academic_year_id', $activeYear->id);
             if ($currentSchool) $pathQuery->where('school_info_id', $currentSchool->id);
             $admissionPaths = $pathQuery->get();
         }
