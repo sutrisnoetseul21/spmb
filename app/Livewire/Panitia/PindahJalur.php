@@ -190,7 +190,7 @@ class PindahJalur extends Component
             if (!$this->autoMatchedDistanceId && $this->inputDistanceMode === 'manual') {
                 $this->validate([
                     'temp_jarak_meter' => 'required|numeric|min:1',
-                    'temp_bukti_jarak' => 'nullable|file|mimes:pdf,jpg,jpeg,png|max:2048',
+                    'temp_bukti_jarak' => 'nullable|file|mimes:pdf,jpg,jpeg,png|max:10240',
                 ], [
                     'temp_jarak_meter.required' => 'Jarak wajib diisi.',
                     'temp_jarak_meter.numeric' => 'Jarak harus berupa angka.',
@@ -255,7 +255,8 @@ class PindahJalur extends Component
 
                     if ($this->temp_bukti_jarak) {
                         $subfolder = \Illuminate\Support\Str::slug($student->nama_lengkap . ' ' . $student->nisn);
-                        $path = $this->temp_bukti_jarak->store('distance-docs/' . $subfolder, 'public');
+                        $folder = 'distance-docs/' . $subfolder;
+                        $path = $this->storeCompressedFile($this->temp_bukti_jarak, $folder);
                         $newMeasurement->update(['bukti_jarak' => $path]);
                         
                         // Tambahkan juga sebagai dokumen siswa
@@ -477,5 +478,24 @@ class PindahJalur extends Component
             'students' => $students,
             'histories' => $histories
         ]);
+    }
+
+    private function storeCompressedFile($file, $folder)
+    {
+        $extension = strtolower($file->extension());
+        $baseFileName = 'bukti-jarak-' . time();
+        
+        if (in_array($extension, ['jpg', 'jpeg', 'png', 'webp'])) {
+            try {
+                $image = \Intervention\Image\ImageManager::gd()->read($file->getRealPath());
+                if ($image->width() > 1200) $image->scale(width: 1200);
+                
+                $path = $folder . '/' . $baseFileName . '.jpg';
+                \Illuminate\Support\Facades\Storage::disk('public')->put($path, (string)$image->toJpeg(75));
+                return $path;
+            } catch (\Exception $e) {}
+        }
+        
+        return $file->storeAs($folder, $baseFileName . '.' . $extension, 'public');
     }
 }
