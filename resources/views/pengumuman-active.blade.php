@@ -86,7 +86,7 @@
                 <div class="flex flex-col sm:flex-row justify-center gap-4 mb-12">
                     <a href="{{ get_setting('file_sk_pengumuman') ? asset('storage/' . get_setting('file_sk_pengumuman')) : '#' }}" 
                        target="_blank" 
-                       class="flex items-center justify-center gap-3 px-8 py-5 bg-gradient-to-r from-blue-600 to-indigo-600 text-white text-sm font-extrabold rounded-2xl hover:shadow-xl hover:shadow-blue-500/20 hover:-translate-y-0.5 transition-all active:scale-95 {{ !get_setting('file_sk_pengumuman') ? 'opacity-50 cursor-not-allowed' : '' }}">
+                       class="pdf-link flex items-center justify-center gap-3 px-8 py-5 bg-gradient-to-r from-blue-600 to-indigo-600 text-white text-sm font-extrabold rounded-2xl hover:shadow-xl hover:shadow-blue-500/20 hover:-translate-y-0.5 transition-all active:scale-95 {{ !get_setting('file_sk_pengumuman') ? 'opacity-50 cursor-not-allowed' : '' }}">
                         <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
                         </svg>
@@ -95,7 +95,7 @@
                     
                     <a href="{{ get_setting('file_daftar_siswa') ? asset('storage/' . get_setting('file_daftar_siswa')) : '#' }}" 
                        target="_blank" 
-                       class="flex items-center justify-center gap-3 px-8 py-5 bg-white text-blue-600 border border-blue-100 text-sm font-extrabold rounded-2xl hover:shadow-xl hover:-translate-y-0.5 transition-all active:scale-95 {{ !get_setting('file_daftar_siswa') ? 'opacity-50 cursor-not-allowed' : '' }}">
+                       class="pdf-link flex items-center justify-center gap-3 px-8 py-5 bg-white text-blue-600 border border-blue-100 text-sm font-extrabold rounded-2xl hover:shadow-xl hover:-translate-y-0.5 transition-all active:scale-95 {{ !get_setting('file_daftar_siswa') ? 'opacity-50 cursor-not-allowed' : '' }}">
                         <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path>
                         </svg>
@@ -166,6 +166,41 @@
         </div>
     </main>
 
+    <!-- PDF Viewer Modal -->
+    <div id="pdfModal" class="fixed inset-0 z-[100] hidden items-center justify-center p-4 md:p-8 bg-slate-900/80 backdrop-blur-sm opacity-0 transition-opacity duration-300">
+        <div class="bg-white w-full max-w-5xl h-[90vh] rounded-3xl shadow-2xl flex flex-col overflow-hidden scale-95 transition-transform duration-300 border border-white/20" id="pdfModalContent">
+            <div class="flex items-center justify-between px-6 py-4 border-b border-slate-100 bg-slate-50/80 backdrop-blur-md">
+                <h3 class="font-bold text-slate-800 flex items-center gap-3">
+                    <div class="w-8 h-8 rounded-full bg-blue-100 flex items-center justify-center text-blue-600">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                        </svg>
+                    </div>
+                    Dokumen Pengumuman
+                </h3>
+                <div class="flex items-center gap-3">
+                    <a href="#" id="pdfDownloadBtn" target="_blank" download class="px-5 py-2.5 bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold rounded-xl transition-all shadow-sm flex items-center gap-2 hover:-translate-y-0.5 active:scale-95">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                        Download PDF
+                    </a>
+                    <button id="closePdfModal" class="p-2.5 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-xl transition-all active:scale-95 group">
+                        <svg class="w-5 h-5 group-hover:rotate-90 transition-transform duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+            <div class="flex-1 bg-slate-200/50 p-2 md:p-3 relative">
+                <!-- Loading indicator -->
+                <div id="pdfLoading" class="absolute inset-0 flex flex-col items-center justify-center bg-slate-50 z-10">
+                    <div class="w-12 h-12 border-4 border-blue-200 border-t-blue-600 rounded-full animate-spin mb-4"></div>
+                    <p class="text-sm font-bold text-slate-400 animate-pulse tracking-widest uppercase">Memuat Dokumen...</p>
+                </div>
+                <iframe id="pdfFrame" class="w-full h-full rounded-2xl shadow-inner border border-slate-200 bg-white" src=""></iframe>
+            </div>
+        </div>
+    </div>
+
     <footer class="max-w-4xl mx-auto px-6 py-12 text-center">
         <div class="h-px bg-slate-200/50 w-full mb-8"></div>
         <p class="text-slate-400 text-[10px] font-bold uppercase tracking-[0.3em]">
@@ -176,6 +211,72 @@
     <script>
         document.addEventListener('DOMContentLoaded', () => {
             console.log('Modern Portal Loaded');
+
+            // PDF Viewer Logic
+            const pdfLinks = document.querySelectorAll('.pdf-link');
+            const pdfModal = document.getElementById('pdfModal');
+            const pdfModalContent = document.getElementById('pdfModalContent');
+            const closePdfModal = document.getElementById('closePdfModal');
+            const pdfFrame = document.getElementById('pdfFrame');
+            const pdfDownloadBtn = document.getElementById('pdfDownloadBtn');
+            const pdfLoading = document.getElementById('pdfLoading');
+
+            // Detect if mobile (screen width < 768px or touch device)
+            const isMobile = window.matchMedia("(max-width: 767px)").matches || 
+                             ('ontouchstart' in window) || 
+                             (navigator.maxTouchPoints > 0);
+
+            pdfLinks.forEach(link => {
+                link.addEventListener('click', (e) => {
+                    const href = link.getAttribute('href');
+                    if (!href || href === '#') return;
+
+                    // If it's a PC, prevent default and show modal
+                    if (!isMobile) {
+                        e.preventDefault();
+                        
+                        pdfFrame.src = href;
+                        pdfDownloadBtn.href = href;
+                        
+                        pdfModal.classList.remove('hidden');
+                        pdfModal.classList.add('flex');
+                        
+                        pdfLoading.style.display = 'flex';
+                        
+                        // Trigger reflow
+                        void pdfModal.offsetWidth; 
+                        
+                        // Animate in
+                        pdfModal.classList.remove('opacity-0');
+                        pdfModalContent.classList.remove('scale-95');
+                    }
+                });
+            });
+
+            // Hide loading when iframe loads
+            if (pdfFrame) {
+                pdfFrame.addEventListener('load', () => {
+                    pdfLoading.style.display = 'none';
+                });
+            }
+
+            const closeModal = () => {
+                pdfModal.classList.add('opacity-0');
+                pdfModalContent.classList.add('scale-95');
+                
+                setTimeout(() => {
+                    pdfModal.classList.remove('flex');
+                    pdfModal.classList.add('hidden');
+                    pdfFrame.src = ''; 
+                }, 300);
+            };
+
+            if (closePdfModal) closePdfModal.addEventListener('click', closeModal);
+            if (pdfModal) {
+                pdfModal.addEventListener('click', (e) => {
+                    if (e.target === pdfModal) closeModal();
+                });
+            }
         });
     </script>
 </body>
