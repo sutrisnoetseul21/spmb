@@ -167,7 +167,7 @@
     </main>
 
     <!-- PDF Viewer Modal -->
-    <div id="pdfModal" class="fixed inset-0 z-[100] hidden items-center justify-center p-4 md:p-8 bg-slate-900/80 backdrop-blur-sm opacity-0 transition-opacity duration-300">
+    <div id="pdfModal" class="fixed inset-0 z-[9999] hidden items-center justify-center p-4 md:p-8 bg-slate-900/80 backdrop-blur-sm opacity-0 transition-opacity duration-300">
         <div class="bg-white w-full max-w-5xl h-[90vh] rounded-3xl shadow-2xl flex flex-col overflow-hidden scale-95 transition-transform duration-300 border border-white/20" id="pdfModalContent">
             <div class="flex items-center justify-between px-6 py-4 border-b border-slate-100 bg-slate-50/80 backdrop-blur-md">
                 <h3 class="font-bold text-slate-800 flex items-center gap-3">
@@ -221,10 +221,9 @@
             const pdfDownloadBtn = document.getElementById('pdfDownloadBtn');
             const pdfLoading = document.getElementById('pdfLoading');
 
-            // Detect if mobile (screen width < 768px or touch device)
-            const isMobile = window.matchMedia("(max-width: 767px)").matches || 
-                             ('ontouchstart' in window) || 
-                             (navigator.maxTouchPoints > 0);
+            // Detect if mobile (screen width < 768px)
+            // We avoid maxTouchPoints because touchscreen laptops will trigger it
+            const isMobile = window.innerWidth < 768;
 
             pdfLinks.forEach(link => {
                 link.addEventListener('click', (e) => {

@@ -312,12 +312,10 @@ Route::middleware('school.resolve')->group(function () {
 
                 if ($path->dasar_seleksi === 'nilai') {
                     $query->leftJoin('student_grades', 'students.id', '=', 'student_grades.student_id')
-                          ->orderByRaw('student_grades.skor_akhir IS NULL ASC, student_grades.skor_akhir DESC')
-                          ->orderBy('students.created_at', 'ASC')
+                          ->orderBy('students.nama_lengkap', 'asc')
                           ->select('students.*', 'student_grades.skor_akhir');
                 } else {
-                    $query->orderByRaw('jarak_sekolah_meter IS NULL ASC, jarak_sekolah_meter ASC')
-                          ->orderBy('students.created_at', 'ASC');
+                    $query->orderBy('students.nama_lengkap', 'asc');
                 }
 
                 $students = $query->get();

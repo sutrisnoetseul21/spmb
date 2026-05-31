@@ -17,8 +17,8 @@ trait StudentTableConfiguration
     ];
 
     public string $currentTab = 'verified'; // verified, draft, deleted
-    public string $sortField = 'created_at';
-    public string $sortDirection = 'desc';
+    public string $sortField = 'nama_lengkap';
+    public string $sortDirection = 'asc';
 
     public function toggleColumn(string $column): void
     {
