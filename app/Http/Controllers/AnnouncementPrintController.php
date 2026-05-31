@@ -23,7 +23,6 @@ class AnnouncementPrintController extends Controller
         $activeYear = AcademicYear::where('is_aktif', true)->first();
 
         $paths = AdmissionPath::query()
-            ->where('status', true)
             ->when($schoolId, fn ($query) => $query->where('school_info_id', $schoolId))
             ->when($activeYear, fn ($query) => $query->where('academic_year_id', $activeYear->id))
             ->orderBy('urutan', 'asc')
@@ -40,15 +39,34 @@ class AnnouncementPrintController extends Controller
             ->when($activeYear, fn ($q) => $q->where('academic_year_id', $activeYear->id))
             ->count();
 
+        // Fetch official announcement date from schedule
+        $schedule = \App\Models\PpdbSchedule::where('academic_year_id', $activeYear?->id)
+            ->whereNull('school_info_id') // Global schedule
+            ->first();
+            
+        $allowedDates = [];
+        if ($schedule) {
+            if ($schedule->tgl_pendaftaran_1) $allowedDates[] = $schedule->tgl_pendaftaran_1->toDateString();
+            if ($schedule->tgl_pendaftaran_2) $allowedDates[] = $schedule->tgl_pendaftaran_2->toDateString();
+            if ($schedule->tgl_pendaftaran_3) $allowedDates[] = $schedule->tgl_pendaftaran_3->toDateString();
+            if ($schedule->tgl_pendaftaran_4) $allowedDates[] = $schedule->tgl_pendaftaran_4->toDateString();
+        }
+        
+        $tanggalPengumuman = $schedule?->tgl_pengumuman 
+            ? \Carbon\Carbon::parse($schedule->tgl_pengumuman)->locale('id')->translatedFormat('d F Y')
+            : \Carbon\Carbon::now()->locale('id')->translatedFormat('d F Y');
+
         $pathReports = $paths->map(function (AdmissionPath $path) use (
             &$totalKuota,
             &$totalPendaftar,
             &$totalAccepted,
-            &$totalRejected
+            &$totalRejected,
+            $allowedDates
         ) {
             $studentsQuery = Student::query()
                 ->with(['grade', 'schoolInfo', 'admissionPath', 'schoolOfOrigin'])
-                ->where('admission_path_id', $path->id);
+                ->where('admission_path_id', $path->id)
+                ->when(!empty($allowedDates), fn($q) => $q->whereIn(\Illuminate\Support\Facades\DB::raw('DATE(tanggal_mendaftar)'), $allowedDates));
 
             // Path stats
             $pendaftarCount = (clone $studentsQuery)->whereNotIn('status_seleksi', ['draft', 'withdrawn'])->count();
@@ -85,14 +103,7 @@ class AnnouncementPrintController extends Controller
             ];
         });
 
-        // Fetch official announcement date from schedule
-        $schedule = \App\Models\PpdbSchedule::where('academic_year_id', $activeYear?->id)
-            ->whereNull('school_info_id') // Global schedule
-            ->first();
-        
-        $tanggalPengumuman = $schedule?->tgl_pengumuman 
-            ? \Carbon\Carbon::parse($schedule->tgl_pengumuman)->locale('id')->translatedFormat('d F Y')
-            : \Carbon\Carbon::now()->locale('id')->translatedFormat('d F Y');
+        // Date is fetched above
 
         return view('print.announcement-report', [
             'selectedSchool' => $schoolId ? SchoolInfo::find($schoolId) : null,

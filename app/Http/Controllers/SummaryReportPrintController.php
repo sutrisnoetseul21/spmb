@@ -44,7 +44,6 @@ class SummaryReportPrintController extends Controller
         $totalPendaftar = $baseQuery->count();
 
         $paths = AdmissionPath::query()
-            ->where('status', true)
             ->when($schoolId, fn ($query) => $query->where('school_info_id', $schoolId))
             ->orderBy('urutan', 'asc')
             ->get();
@@ -215,7 +214,7 @@ class SummaryReportPrintController extends Controller
                 ->where('admission_path_id', $path->id)
                 ->when($schoolId, fn ($query) => $query->where('school_info_id', $schoolId))
                 ->whereIn(DB::raw('DATE(tanggal_mendaftar)'), $allowedDates)
-                ->orderBy('nama_lengkap', 'asc')
+                ->orderBy('no_pendaftaran', 'asc')
                 ->get();
         }
 
