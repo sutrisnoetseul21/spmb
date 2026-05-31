@@ -28,6 +28,7 @@ class SchoolOriginReportPrintController extends Controller
             ->whereIn('status_seleksi', ['verified', 'accepted', 'rejected']) // Show all processed/active students
             ->when($schoolId, fn ($q) => $q->where('school_info_id', $schoolId))
             ->when($activeYear, fn ($q) => $q->where('academic_year_id', $activeYear->id))
+            ->orderBy('nama_lengkap', 'asc')
             ->get();
 
         // Group by school of origin

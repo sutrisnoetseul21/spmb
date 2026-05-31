@@ -26,7 +26,7 @@ class AnnouncementPrintController extends Controller
             ->where('status', true)
             ->when($schoolId, fn ($query) => $query->where('school_info_id', $schoolId))
             ->when($activeYear, fn ($query) => $query->where('academic_year_id', $activeYear->id))
-            ->orderBy('nama')
+            ->orderBy('urutan', 'asc')
             ->get();
 
         abort_if($paths->isEmpty(), 404);
@@ -58,7 +58,7 @@ class AnnouncementPrintController extends Controller
             // All processed students (Accepted + Rejected) for the list
             $listStudents = (clone $studentsQuery)
                 ->whereIn('status_seleksi', ['accepted', 'rejected'])
-                ->orderByRaw("CASE WHEN status_seleksi = 'accepted' THEN 1 WHEN status_seleksi = 'rejected' THEN 2 ELSE 3 END")
+                ->orderBy('nama_lengkap', 'asc')
                 ->get()
                 ->map(function (Student $student, int $index) {
                     return [

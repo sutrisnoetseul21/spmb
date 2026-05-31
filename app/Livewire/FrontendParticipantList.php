@@ -161,7 +161,7 @@ class FrontendParticipantList extends Component
                 ->orderBy("students.{$this->sortField}", $this->sortDirection)
                 ->orderBy('students.id', 'desc'),
             default => $query
-                ->orderBy('students.created_at', 'desc')
+                ->orderBy('students.nama_lengkap', 'asc')
                 ->orderBy('students.id', 'desc'),
         };
     }
