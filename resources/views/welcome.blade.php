@@ -192,19 +192,29 @@
         $totalDT = 0;
         $totalPendaftar = 0;
         $admissionPaths = collect();
+        $scheduledDates = [];
 
         if ($activeYear) {
-            $schoolQuery = \App\Models\SchoolInfo::whereHas('academicYears', fn ($q) => $q->where('academic_years.id', $activeYear->id));
-            if ($currentSchool) $schoolQuery->where('id', $currentSchool->id);
-            $schools = $schoolQuery->get();
-            $totalDT = $schools->sum('daya_tampung');
+            $schedule = \App\Models\PpdbSchedule::where('academic_year_id', $activeYear->id)->whereNull('school_info_id')->first();
+            if ($schedule) {
+                if ($schedule->tgl_pendaftaran_1) $scheduledDates[] = $schedule->tgl_pendaftaran_1->toDateString();
+                if ($schedule->tgl_pendaftaran_2) $scheduledDates[] = $schedule->tgl_pendaftaran_2->toDateString();
+                if ($schedule->tgl_pendaftaran_3) $scheduledDates[] = $schedule->tgl_pendaftaran_3->toDateString();
+                if ($schedule->tgl_pendaftaran_4) $scheduledDates[] = $schedule->tgl_pendaftaran_4->toDateString();
+            }
+
+            $pathQueryDt = \App\Models\AdmissionPath::where('academic_year_id', $activeYear->id)
+                ->where('status', true);
+            if ($currentSchool) $pathQueryDt->where('school_info_id', $currentSchool->id);
+            $totalDT = $pathQueryDt->sum('kuota');
 
             $pendaftarQuery = \App\Models\Student::where('academic_year_id', $activeYear->id)
-                ->whereIn('status_seleksi', ['verified', 'accepted', 'reserve']);
+                ->whereIn('status_seleksi', ['verified', 'accepted', 'rejected', 'reserve'])
+                ->when(!empty($scheduledDates), fn($q) => $q->whereIn(\Illuminate\Support\Facades\DB::raw('DATE(tanggal_mendaftar)'), $scheduledDates));
             if ($currentSchool) $pendaftarQuery->where('school_info_id', $currentSchool->id);
             $totalPendaftar = $pendaftarQuery->count();
 
-            $pathQuery = \App\Models\AdmissionPath::where('academic_year_id', $activeYear->id);
+            $pathQuery = \App\Models\AdmissionPath::where('academic_year_id', $activeYear->id)->where('status', true);
             if ($currentSchool) $pathQuery->where('school_info_id', $currentSchool->id);
             $admissionPaths = $pathQuery->get();
         }
@@ -284,7 +294,9 @@
                     @php
                         $color = $jalurColors[$i % count($jalurColors)];
                         $pendaftarJalur = \App\Models\Student::where('admission_path_id', $path->id)
-                            ->whereIn('status_seleksi', ['verified', 'accepted', 'reserve'])->count();
+                            ->whereIn('status_seleksi', ['verified', 'accepted', 'rejected', 'reserve'])
+                            ->when(!empty($scheduledDates), fn($q) => $q->whereIn(\Illuminate\Support\Facades\DB::raw('DATE(tanggal_mendaftar)'), $scheduledDates))
+                            ->count();
                         $persen = $path->kuota > 0 ? min(round(($pendaftarJalur / $path->kuota) * 100), 100) : 0;
                         $sisaJalur = max($path->kuota - $pendaftarJalur, 0);
                     @endphp
