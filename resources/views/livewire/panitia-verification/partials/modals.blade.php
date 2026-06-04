@@ -246,3 +246,75 @@
     </div>
 </div>
 @endif
+
+{{-- ===== STEP CHANGES CONFIRMATION MODAL ===== --}}
+@if($showChangesConfirmModal)
+<div class="fixed inset-0 z-[200] flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-in fade-in duration-300">
+    <div class="bg-white w-full max-w-lg max-h-[90vh] flex flex-col rounded-3xl shadow-2xl overflow-hidden animate-in zoom-in-95 duration-300 border border-slate-100">
+
+        {{-- Modal Header --}}
+        <div class="bg-gradient-to-br from-amber-500 to-orange-600 px-6 sm:px-8 pt-6 pb-5 text-white shrink-0">
+            <div class="flex items-center justify-between mb-2">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 bg-white/20 rounded-xl flex items-center justify-center shrink-0">
+                        <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-black leading-tight">Konfirmasi Perubahan</h3>
+                        <p class="text-amber-100 text-xs font-medium mt-0.5 font-sans">Terdapat perubahan data pada step ini</p>
+                    </div>
+                </div>
+                <button wire:click="cancelStepChanges" class="p-2 bg-white/20 hover:bg-white/30 rounded-xl transition-colors shrink-0">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+        </div>
+
+        {{-- Modal Body --}}
+        <div class="px-6 sm:px-8 py-5 flex-1 overflow-y-auto space-y-4">
+            <p class="text-sm font-bold text-slate-500">Berikut adalah daftar field yang telah Anda ubah. Sistem akan menyimpan perubahan ini dan mencatatnya ke dalam log histori siswa.</p>
+            
+            <div class="overflow-x-auto border border-slate-100 rounded-2xl shadow-inner bg-slate-50/50">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-slate-100/80 border-b border-slate-200">
+                            <th class="px-4 py-3 text-[10px] font-black text-slate-500 uppercase tracking-widest">Field / Data</th>
+                            <th class="px-4 py-3 text-[10px] font-black text-slate-500 uppercase tracking-widest">Sebelumnya</th>
+                            <th class="px-4 py-3 text-[10px] font-black text-slate-500 uppercase tracking-widest">Sesudah</th>
+                        </tr>
+                    </thead>
+                    <tbody class="text-xs font-bold text-slate-600 divide-y divide-slate-100">
+                        @foreach($pendingStepChanges as $change)
+                            <tr>
+                                <td class="px-4 py-3 text-slate-900 font-extrabold">{{ $change['label'] }}</td>
+                                <td class="px-4 py-3 text-rose-600 bg-rose-50/20 break-all max-w-[150px]">{{ $change['old_value'] }}</td>
+                                <td class="px-4 py-3 text-emerald-600 bg-emerald-50/20 break-all max-w-[150px]">{{ $change['new_value'] }}</td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        {{-- Modal Footer --}}
+        <div class="bg-slate-50 px-6 sm:px-8 py-4 flex gap-3 border-t border-slate-100 shrink-0">
+            <button wire:click="cancelStepChanges" class="flex-1 px-4 py-3 sm:py-3.5 bg-white border-2 border-slate-200 text-slate-600 rounded-xl font-black text-[10px] sm:text-xs uppercase tracking-widest hover:bg-slate-100 transition-all">
+                Lanjut Edit
+            </button>
+            <button
+                wire:click="confirmStepChanges"
+                wire:loading.attr="disabled"
+                wire:target="confirmStepChanges"
+                class="flex-[2] px-4 py-3 sm:py-3.5 bg-gradient-to-r from-amber-500 to-orange-600 text-white rounded-xl font-black text-[10px] sm:text-xs uppercase tracking-widest shadow-lg shadow-orange-100 hover:brightness-110 active:scale-95 transition-all flex items-center justify-center gap-2">
+                <span wire:loading.remove wire:target="confirmStepChanges">
+                    Simpan Perubahan
+                </span>
+                <span wire:loading wire:target="confirmStepChanges" class="flex items-center gap-2">
+                    <svg class="animate-spin h-4 w-4 text-white" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/></svg>
+                    Menyimpan...
+                </span>
+            </button>
+        </div>
+    </div>
+</div>
+@endif

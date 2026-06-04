@@ -11,19 +11,19 @@
         {{-- Step Content Container --}}
         <div class="p-6 sm:p-10 lg:p-12">
             @if($currentStep == 1)
-                @include('livewire.mandiri-registration.partials.step1')
+                <div wire:key="mandiri-reg-step-1">@include('livewire.mandiri-registration.partials.step1')</div>
             @elseif($currentStep == 2)
-                @include('livewire.mandiri-registration.partials.step2')
+                <div wire:key="mandiri-reg-step-2">@include('livewire.mandiri-registration.partials.step2')</div>
             @elseif($currentStep == 3)
-                @include('livewire.mandiri-registration.partials.step3')
+                <div wire:key="mandiri-reg-step-3">@include('livewire.mandiri-registration.partials.step3')</div>
             @elseif($currentStep == 4)
-                @include('livewire.mandiri-registration.partials.step4')
+                <div wire:key="mandiri-reg-step-4">@include('livewire.mandiri-registration.partials.step4')</div>
             @elseif($currentStep == 5)
-                @include('livewire.mandiri-registration.partials.step5')
+                <div wire:key="mandiri-reg-step-5">@include('livewire.mandiri-registration.partials.step5')</div>
             @elseif($currentStep == 6)
-                @include('livewire.mandiri-registration.partials.step6')
+                <div wire:key="mandiri-reg-step-6">@include('livewire.mandiri-registration.partials.step6')</div>
             @elseif($currentStep == 7)
-                @include('livewire.mandiri-registration.partials.step7')
+                <div wire:key="mandiri-reg-step-7">@include('livewire.mandiri-registration.partials.step7')</div>
             @endif
 
             @if(session()->has('error'))

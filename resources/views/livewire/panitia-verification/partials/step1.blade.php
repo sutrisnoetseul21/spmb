@@ -153,6 +153,7 @@
                 </div>
             </div>
         </div>
+    </div>
 
     {{-- Data Prestasi --}}
     <div class="mt-8 p-6 sm:p-8 bg-blue-50/40 border-2 border-blue-100 rounded-3xl animate-in fade-in duration-500" x-data="{ showAchievementGuide: false }">
@@ -310,36 +311,20 @@
             @php
                 $mode_input_prestasi = \App\Models\AppSetting::where('key', 'mode_input_prestasi')->value('value') ?? 'otomatis';
             @endphp
-            <div class="space-y-4" x-data="{ skorMap: @js($this->skor_prestasi), modeInput: '{{ $mode_input_prestasi }}' }">
+            <div class="space-y-4">
                 @forelse($academicForm->achievements_data as $index => $achievement)
                     @php
-                        $piagamDoc = $student->documents->fresh()->first(fn($d) => $d->jenis_dokumen === ('Piagam Prestasi ' . ($index + 1)));
+                        $piagamDoc = $student->documents->first(fn($d) => $d->jenis_dokumen === ('Piagam Prestasi ' . ($index + 1)));
                     @endphp
                     <div class="bg-white p-5 rounded-2xl border-2 border-blue-100 shadow-sm relative group animate-in zoom-in-95 duration-300"
-                        x-data="{
-                            tingkat: @entangle('academicForm.achievements_data.'.$index.'.tingkat'),
-                            peringkat: @entangle('academicForm.achievements_data.'.$index.'.peringkat'),
-                            jenis: 'Perorangan',
-                            skor: @entangle('academicForm.achievements_data.'.$index.'.skor').live,
-                            updateSkor() {
-                                if (this.tingkat && this.peringkat && this.jenis) {
-                                    if (this.skorMap[this.tingkat] && this.skorMap[this.tingkat][this.peringkat]) {
-                                        this.skor = this.skorMap[this.tingkat][this.peringkat][this.jenis] || 0;
-                                    } else {
-                                        this.skor = 0;
-                                    }
-                                }
-                            }
-                        }"
-                        x-init="$watch('tingkat', value => updateSkor()); $watch('peringkat', value => updateSkor());"
-                    >
+                        wire:key="ach-card-{{ $index }}">
                         {{-- Hapus baris --}}
                         <button type="button" wire:click="removeAchievement({{ $index }})"
                             class="absolute top-3 right-3 p-1.5 text-slate-300 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path d="M6 18L18 6M6 6l12 12"/></svg>
                         </button>
 
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4 pr-8">
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-4 pr-8">
                             <div class="space-y-1">
                                 <label class="text-[10px] font-black text-slate-500 uppercase tracking-widest">Nama Lomba / Prestasi</label>
                                 <input type="text" wire:model="academicForm.achievements_data.{{ $index }}.nama_lomba"
@@ -348,7 +333,7 @@
                             </div>
                             <div class="space-y-1">
                                 <label class="text-[10px] font-black text-slate-500 uppercase tracking-widest">Tingkat</label>
-                                <select wire:model="academicForm.achievements_data.{{ $index }}.tingkat" x-model="tingkat"
+                                <select wire:model.live="academicForm.achievements_data.{{ $index }}.tingkat"
                                     class="w-full px-3 py-2.5 bg-white border-2 border-slate-300 rounded-xl text-sm font-bold text-slate-700 focus:ring-4 focus:ring-blue-100 focus:border-blue-400 transition-all">
                                     <option value="">-- Pilih --</option>
                                     <option value="Kecamatan">Kecamatan</option>
@@ -359,7 +344,16 @@
                                     <option value="Kepemimpinan Organisasi">Kepemimpinan Organisasi</option>
                                 </select>
                             </div>
+                            <div class="space-y-1">
+                                <label class="text-[10px] font-black text-slate-500 uppercase tracking-widest">Jenis Prestasi</label>
+                                <select wire:model.live="academicForm.achievements_data.{{ $index }}.jenis"
+                                    class="w-full px-3 py-2.5 bg-white border-2 border-slate-300 rounded-xl text-sm font-bold text-slate-700 focus:ring-4 focus:ring-blue-100 focus:border-blue-400 transition-all">
+                                    <option value="Perorangan">Perorangan</option>
+                                    <option value="Beregu">Beregu</option>
+                                </select>
+                            </div>
                         </div>
+
                         <div class="grid grid-cols-3 gap-4">
                             <div class="space-y-1">
                                 <label class="text-[10px] font-black text-slate-500 uppercase tracking-widest">Tahun</label>
@@ -368,7 +362,7 @@
                             </div>
                             <div class="space-y-1">
                                 <label class="text-[10px] font-black text-slate-500 uppercase tracking-widest">Peringkat</label>
-                                <select wire:model="academicForm.achievements_data.{{ $index }}.peringkat" x-model="peringkat"
+                                <select wire:model.live="academicForm.achievements_data.{{ $index }}.peringkat"
                                     class="w-full px-3 py-2.5 bg-white border-2 border-slate-300 rounded-xl text-sm font-bold text-slate-700 focus:ring-4 focus:ring-blue-100 focus:border-blue-400 transition-all">
                                     <option value="">-- Pilih --</option>
                                     <option value="Juara 1">Juara 1</option>
@@ -450,7 +444,7 @@
                         <div class="bg-white p-5 rounded-2xl border-2 border-blue-100 shadow-sm space-y-4">
                             {{-- Row Grid Fields --}}
                             <div class="grid grid-cols-1 sm:grid-cols-12 gap-4">
-                                <div class="sm:col-span-4 space-y-1">
+                                <div class="sm:col-span-3 space-y-1">
                                     <label class="text-[10px] font-black text-slate-400 uppercase tracking-widest block">Nama Lomba / Prestasi</label>
                                     <div class="w-full px-3 py-2 bg-slate-50 border-2 border-slate-200 rounded-xl text-sm font-bold text-slate-700 truncate" title="{{ $ach->nama_lomba }}">{{ $ach->nama_lomba }}</div>
                                 </div>
@@ -459,10 +453,14 @@
                                     <div class="w-full px-3 py-2 bg-slate-50 border-2 border-slate-200 rounded-xl text-sm font-bold text-slate-700 truncate">{{ $ach->tingkat }}</div>
                                 </div>
                                 <div class="sm:col-span-2 space-y-1">
+                                    <label class="text-[10px] font-black text-slate-400 uppercase tracking-widest block">Jenis</label>
+                                    <div class="w-full px-3 py-2 bg-slate-50 border-2 border-slate-200 rounded-xl text-sm font-bold text-slate-700 truncate">{{ $ach->jenis ?? 'Perorangan' }}</div>
+                                </div>
+                                <div class="sm:col-span-2 space-y-1">
                                     <label class="text-[10px] font-black text-slate-400 uppercase tracking-widest block">Peringkat</label>
                                     <div class="w-full px-3 py-2 bg-slate-50 border-2 border-slate-200 rounded-xl text-sm font-bold text-slate-700 truncate">{{ $ach->peringkat }}</div>
                                 </div>
-                                <div class="sm:col-span-2 space-y-1">
+                                <div class="sm:col-span-1 space-y-1">
                                     <label class="text-[10px] font-black text-slate-400 uppercase tracking-widest block">Tahun</label>
                                     <div class="w-full px-3 py-2 bg-slate-50 border-2 border-slate-200 rounded-xl text-sm font-bold text-slate-700 text-center">{{ $ach->tahun }}</div>
                                 </div>

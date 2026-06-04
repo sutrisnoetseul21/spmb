@@ -649,7 +649,13 @@ class FrontendRegistrationV3 extends Component
             $student->parent()->create($parentData);
 
             $student->grade()->create($this->academicForm->grade_data);
-            foreach ($this->academicForm->achievements_data as $ach) { $student->achievements()->create($ach); }
+            foreach ($this->academicForm->achievements_data as $ach) {
+                unset($ach['file_piagam']);
+                if (!isset($ach['jenis'])) {
+                    $ach['jenis'] = 'Perorangan';
+                }
+                $student->achievements()->create($ach);
+            }
             foreach ($this->docForm->welfares_data as $wel) { $student->welfares()->create($wel); }
 
             $subfolder = \Illuminate\Support\Str::slug($student->nama_lengkap . ' ' . $student->nisn);

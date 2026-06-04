@@ -195,43 +195,27 @@
             $mode_input_prestasi = \App\Models\AppSetting::where('key', 'mode_input_prestasi')->value('value') ?? 'otomatis';
         @endphp
 
-        <div class="space-y-4" x-data="{ skorMap: @js($this->skor_prestasi), modeInput: '{{ $mode_input_prestasi }}' }">
+        <div class="space-y-4">
             @foreach($academicForm->achievements_data as $index => $achievement)
                 @php
                     $piagamDoc = $student->documents->first(fn($d) => $d->jenis_dokumen === ('Piagam Prestasi ' . ($index + 1)));
                 @endphp
                 <div class="bg-white p-6 rounded-2xl border-2 border-slate-300 shadow-sm relative group animate-in zoom-in-95 duration-300"
-                    x-data="{
-                        tingkat: @entangle('academicForm.achievements_data.'.$index.'.tingkat'),
-                        peringkat: @entangle('academicForm.achievements_data.'.$index.'.peringkat'),
-                        jenis: 'Perorangan',
-                        skor: @entangle('academicForm.achievements_data.'.$index.'.skor').live,
-                        updateSkor() {
-                            if (this.tingkat && this.peringkat && this.jenis) {
-                                if (this.skorMap[this.tingkat] && this.skorMap[this.tingkat][this.peringkat]) {
-                                    this.skor = this.skorMap[this.tingkat][this.peringkat][this.jenis] || 0;
-                                } else {
-                                    this.skor = 0;
-                                }
-                            }
-                        }
-                    }"
-                    x-init="$watch('tingkat', value => updateSkor()); $watch('peringkat', value => updateSkor());"
-                >
+                    wire:key="ach-card-step6-{{ $index }}">
                     @if($isEditing)
                     <button type="button" wire:click="removeAchievement({{ $index }})" class="absolute top-4 right-4 p-2 text-slate-300 hover:text-rose-600 transition-colors">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
                     </button>
                     @endif
 
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6 pr-8">
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6 pr-8">
                         <div class="space-y-2">
                             <label class="text-sm font-extrabold text-slate-700 ml-1">Nama Lomba / Prestasi</label>
                             <input type="text" wire:model="academicForm.achievements_data.{{ $index }}.nama_lomba" class="w-full px-4 py-3 bg-white border-2 border-slate-300 rounded-xl font-bold text-slate-700 focus:ring-4 focus:ring-blue-100 focus:border-blue-500 transition-all" placeholder="Contoh: Juara 1 Karate" @disabled(!$isEditing)>
                         </div>
                         <div class="space-y-2">
                             <label class="text-sm font-extrabold text-slate-700 ml-1">Tingkat</label>
-                            <select wire:model="academicForm.achievements_data.{{ $index }}.tingkat" x-model="tingkat" class="w-full px-4 py-3 bg-white border-2 border-slate-300 rounded-xl font-bold text-slate-700 focus:ring-4 focus:ring-blue-100 focus:border-blue-500 transition-all" @disabled(!$isEditing)>
+                            <select wire:model.live="academicForm.achievements_data.{{ $index }}.tingkat" class="w-full px-4 py-3 bg-white border-2 border-slate-300 rounded-xl font-bold text-slate-700 focus:ring-4 focus:ring-blue-100 focus:border-blue-500 transition-all" @disabled(!$isEditing)>
                                 <option value="">-- Pilih --</option>
                                 <option value="Kecamatan">Kecamatan</option>
                                 <option value="Kabupaten/Kota">Kabupaten/Kota</option>
@@ -239,6 +223,13 @@
                                 <option value="Nasional">Nasional</option>
                                 <option value="Internasional">Internasional</option>
                                 <option value="Kepemimpinan Organisasi">Kepemimpinan Organisasi</option>
+                            </select>
+                        </div>
+                        <div class="space-y-2">
+                            <label class="text-sm font-extrabold text-slate-700 ml-1">Jenis Prestasi</label>
+                            <select wire:model.live="academicForm.achievements_data.{{ $index }}.jenis" class="w-full px-4 py-3 bg-white border-2 border-slate-300 rounded-xl font-bold text-slate-700 focus:ring-4 focus:ring-blue-100 focus:border-blue-500 transition-all" @disabled(!$isEditing)>
+                                <option value="Perorangan">Perorangan</option>
+                                <option value="Beregu">Beregu</option>
                             </select>
                         </div>
                     </div>
@@ -249,7 +240,7 @@
                         </div>
                         <div class="space-y-2">
                             <label class="text-sm font-extrabold text-slate-700 ml-1">Peringkat</label>
-                            <select wire:model="academicForm.achievements_data.{{ $index }}.peringkat" x-model="peringkat" class="w-full px-4 py-3 bg-white border-2 border-slate-300 rounded-xl font-bold text-slate-700 focus:ring-4 focus:ring-blue-100 focus:border-blue-500 transition-all" @disabled(!$isEditing)>
+                            <select wire:model.live="academicForm.achievements_data.{{ $index }}.peringkat" class="w-full px-4 py-3 bg-white border-2 border-slate-300 rounded-xl font-bold text-slate-700 focus:ring-4 focus:ring-blue-100 focus:border-blue-500 transition-all" @disabled(!$isEditing)>
                                 <option value="">-- Pilih --</option>
                                 <option value="Juara 1">Juara 1</option>
                                 <option value="Juara 2">Juara 2</option>
