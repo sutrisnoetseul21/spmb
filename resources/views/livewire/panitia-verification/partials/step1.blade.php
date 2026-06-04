@@ -352,7 +352,7 @@
                                     class="w-full px-3 py-2.5 bg-white border-2 border-slate-300 rounded-xl text-sm font-bold text-slate-700 focus:ring-4 focus:ring-blue-100 focus:border-blue-400 transition-all">
                                     <option value="">-- Pilih --</option>
                                     <option value="Kecamatan">Kecamatan</option>
-                                    <option value="Kabupaten">Kabupaten/Kota</option>
+                                    <option value="Kabupaten/Kota">Kabupaten/Kota</option>
                                     <option value="Provinsi">Provinsi</option>
                                     <option value="Nasional">Nasional</option>
                                     <option value="Internasional">Internasional</option>

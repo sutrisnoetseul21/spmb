@@ -65,7 +65,7 @@
                         <select wire:model="data.achievements_data.{{ $index }}.tingkat" @disabled($readonly) class="{{ $ic }} px-2">
                             <option value="">-- Pilih --</option>
                             <option value="Kecamatan">Kecamatan</option>
-                            <option value="Kabupaten">Kabupaten/Kota</option>
+                            <option value="Kabupaten/Kota">Kabupaten/Kota</option>
                             <option value="Provinsi">Provinsi</option>
                             <option value="Nasional">Nasional</option>
                             <option value="Internasional">Internasional</option>

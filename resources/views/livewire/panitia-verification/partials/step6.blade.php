@@ -234,7 +234,7 @@
                             <select wire:model="academicForm.achievements_data.{{ $index }}.tingkat" x-model="tingkat" class="w-full px-4 py-3 bg-white border-2 border-slate-300 rounded-xl font-bold text-slate-700 focus:ring-4 focus:ring-blue-100 focus:border-blue-500 transition-all" @disabled(!$isEditing)>
                                 <option value="">-- Pilih --</option>
                                 <option value="Kecamatan">Kecamatan</option>
-                                <option value="Kabupaten">Kabupaten/Kota</option>
+                                <option value="Kabupaten/Kota">Kabupaten/Kota</option>
                                 <option value="Provinsi">Provinsi</option>
                                 <option value="Nasional">Nasional</option>
                                 <option value="Internasional">Internasional</option>

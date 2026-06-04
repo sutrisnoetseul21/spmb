@@ -424,7 +424,7 @@
                                 <select wire:model="achievements_data.{{ $index }}.tingkat" class="form-input">
                                     <option value="">-- Pilih --</option>
                                     <option value="Kecamatan">Kecamatan</option>
-                                    <option value="Kabupaten">Kabupaten/Kota</option>
+                                    <option value="Kabupaten/Kota">Kabupaten/Kota</option>
                                     <option value="Provinsi">Provinsi</option>
                                     <option value="Nasional">Nasional</option>
                                     <option value="Internasional">Internasional</option>

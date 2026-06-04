@@ -22,6 +22,17 @@ trait StudentTableActions
     public bool $showForceDeleteModal = false;
     public bool $forceDeleteDistanceRecord = false;
 
+    // Quick Verify Modal
+    public bool $showQuickVerifyModal = false;
+    public bool $showQuickVerifySuccessModal = false;
+    public $quickVerifyFinalStudentId;
+    public string $quickVerifyReason = '';
+    public bool $quickVerifyConfirm = false;
+    public string $quickVerifyNewNumber = '';
+    public string $quickVerifyStudentName = '';
+    public string $quickVerifyOldNumber = '';
+    public string $quickVerifyJalur = '';
+
     public function canEdit(Student $student): bool
     {
         $user = auth()->user();
@@ -302,6 +313,149 @@ trait StudentTableActions
             $student->forceDelete();
             $this->showForceDeleteModal = false;
             $this->dispatch('notify', ['type' => 'success', 'message' => 'Data peserta berhasil dihapus permanen.']);
+        }
+    }
+
+    /**
+     * Open the Quick Verify modal for a draft student.
+     * Previews the new panitia registration number that will be assigned.
+     */
+    public function openQuickVerifyModal(int $id): void
+    {
+        $student = Student::with('admissionPath')->find($id);
+        if (!$student || $student->status_seleksi !== 'draft') {
+            $this->dispatch('notify', ['type' => 'error', 'message' => 'Siswa tidak ditemukan atau bukan berstatus Draft.']);
+            return;
+        }
+
+        $this->selectedStudentId = $id;
+        $this->quickVerifyReason = '';
+        $this->quickVerifyConfirm = false;
+        $this->quickVerifyStudentName = $student->nama_lengkap;
+        $this->quickVerifyOldNumber = $student->no_pendaftaran;
+        $this->quickVerifyJalur = $student->admissionPath?->nama ?? '-';
+
+        // Preview nomor pendaftaran panitia baru
+        $prefix = $student->admissionPath?->prefix_panitia ?? '';
+        $lastStudent = Student::where('academic_year_id', $student->academic_year_id)
+            ->where('no_pendaftaran', 'like', $prefix . '%')
+            ->orderBy('no_pendaftaran', 'desc')
+            ->first();
+
+        $nextNumber = 1;
+        if ($lastStudent) {
+            $lastNo = str_replace($prefix, '', $lastStudent->no_pendaftaran);
+            preg_match('/\d+/', $lastNo, $matches);
+            $nextNumber = isset($matches[0]) ? (int)$matches[0] + 1 : 1;
+        }
+
+        // Find next available number
+        while (true) {
+            $candidateNo = $prefix . str_pad($nextNumber, 3, '0', STR_PAD_LEFT);
+            if (!Student::where('no_pendaftaran', $candidateNo)->where('academic_year_id', $student->academic_year_id)->exists()) {
+                $this->quickVerifyNewNumber = $candidateNo;
+                break;
+            }
+            $nextNumber++;
+        }
+
+        $this->showQuickVerifyModal = true;
+    }
+
+    /**
+     * Execute Quick Verify: change draft → verified and assign new registration number.
+     * Authorization: only admin_sekolah, superadmin, or users with berkas_siswa permission.
+     */
+    public function executeQuickVerify(): void
+    {
+        $user = auth()->user();
+        $isOfficialAdmin = $user->hasAnyRole(['superadmin', 'admin_sekolah']);
+        $hasBerkasPermission = $user->dashboard_permissions['berkas_siswa'] ?? false;
+
+        if (!$isOfficialAdmin && !$hasBerkasPermission) {
+            $this->dispatch('notify', ['type' => 'error', 'message' => 'Anda tidak memiliki izin untuk memverifikasi peserta.']);
+            return;
+        }
+
+        $this->validate([
+            'quickVerifyReason' => 'required|min:5',
+        ], [
+            'quickVerifyReason.required' => 'Alasan/catatan verifikasi wajib diisi.',
+            'quickVerifyReason.min' => 'Alasan minimal 5 karakter.',
+        ]);
+
+        if (!$this->quickVerifyConfirm) {
+            $this->dispatch('notify', ['type' => 'error', 'message' => 'Harap centang konfirmasi sebelum memproses.']);
+            return;
+        }
+
+        $student = Student::find($this->selectedStudentId);
+        if (!$student || $student->status_seleksi !== 'draft') {
+            $this->dispatch('notify', ['type' => 'error', 'message' => 'Siswa tidak valid atau sudah bukan Draft.']);
+            $this->showQuickVerifyModal = false;
+            return;
+        }
+
+        try {
+            DB::beginTransaction();
+
+            $oldStatus = $student->status_seleksi;
+            $path = \App\Models\AdmissionPath::find($student->admission_path_id);
+            $prefix = $path ? ($path->prefix_panitia ?? '') : '';
+
+            // Generate nomor pendaftaran panitia dengan row-locking
+            $lastStudent = Student::where('academic_year_id', $student->academic_year_id)
+                ->where('no_pendaftaran', 'like', $prefix . '%')
+                ->lockForUpdate()
+                ->orderBy('no_pendaftaran', 'desc')
+                ->first();
+
+            $nextNumber = 1;
+            if ($lastStudent) {
+                preg_match('/\d+/', str_replace($prefix, '', $lastStudent->no_pendaftaran), $matches);
+                $nextNumber = isset($matches[0]) ? (int)$matches[0] + 1 : 1;
+            }
+
+            $newNo = '';
+            while (true) {
+                $candidateNo = $prefix . str_pad($nextNumber, 3, '0', STR_PAD_LEFT);
+                if (!Student::where('no_pendaftaran', $candidateNo)->where('academic_year_id', $student->academic_year_id)->exists()) {
+                    $newNo = $candidateNo;
+                    break;
+                }
+                $nextNumber++;
+            }
+
+            $note = '[' . now()->format('d/m/Y H:i') . '] Verifikasi Langsung oleh ' . $user->name . ".\nAlasan: " . $this->quickVerifyReason;
+            $updatedNote = $student->catatan_verifikasi ? $student->catatan_verifikasi . "\n\n" . $note : $note;
+
+            $student->update([
+                'status_seleksi' => 'verified',
+                'no_pendaftaran' => $newNo,
+                'catatan_verifikasi' => $updatedNote,
+            ]);
+
+            StatusChangeHistory::create([
+                'student_id' => $student->id,
+                'old_status' => $oldStatus,
+                'new_status' => 'verified',
+                'changed_by_user_id' => auth()->id(),
+                'alasan' => 'Verifikasi Langsung: ' . $this->quickVerifyReason,
+            ]);
+
+            DB::commit();
+
+            $this->showQuickVerifyModal = false;
+            $this->quickVerifyReason = '';
+            $this->quickVerifyConfirm = false;
+            
+            // Tampilkan success popup
+            $this->quickVerifyFinalStudentId = $student->id;
+            $this->quickVerifyNewNumber = $newNo;
+            $this->showQuickVerifySuccessModal = true;
+        } catch (\Exception $e) {
+            DB::rollBack();
+            $this->dispatch('notify', ['type' => 'error', 'message' => 'Gagal memverifikasi: ' . $e->getMessage()]);
         }
     }
 }

@@ -388,11 +388,20 @@
 
                                         @if(auth()->user()->hasAnyRole(['superadmin', 'admin_sekolah']) || (isset(auth()->user()->dashboard_permissions['berkas_siswa']) && auth()->user()->dashboard_permissions['berkas_siswa']))
                                             @if($participant->status_seleksi === 'draft')
+                                            {{-- Quick Verify: verifikasi langsung tanpa wizard --}}
+                                            <button 
+                                                type="button" 
+                                                wire:click="openQuickVerifyModal({{ $participant->id }})" 
+                                                class="p-2 bg-teal-500 hover:bg-teal-600 text-white rounded-lg shadow-sm transform hover:-translate-y-0.5 transition-all inline-flex items-center" 
+                                                title="Verifikasi Langsung (Tanpa Wizard)"
+                                            >
+                                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 13.5l10.5-11.25L12 10.5h8.25L9.75 21.75 12 13.5H3.75z"/></svg>
+                                            </button>
                                             {{-- Draft: arahkan ke wizard verifikasi & edit --}}
                                             <a 
                                                 href="{{ route('pendaftaran.verifikasi', $participant) }}"
                                                 class="p-2 bg-emerald-500 hover:bg-emerald-600 text-white rounded-lg shadow-sm transform hover:-translate-y-0.5 transition-all inline-flex items-center"
-                                                title="Verifikasi & Edit Data"
+                                                title="Verifikasi & Edit Data (Wizard)"
                                             >
                                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                                             </a>
@@ -842,7 +851,160 @@
     </div>
     @endif
 
-    <!-- Quick Edit Modal -->
+    <!-- Quick Verify Modal -->
+    @if($showQuickVerifyModal)
+    <div class="fixed inset-0 z-[60] overflow-y-auto" aria-labelledby="quick-verify-title" role="dialog" aria-modal="true">
+        <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
+            <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm transition-opacity" aria-hidden="true" wire:click="$set('showQuickVerifyModal', false)"></div>
+
+            <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
+
+            <div class="inline-block align-bottom bg-white rounded-3xl text-left overflow-hidden shadow-2xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full animate-in zoom-in-95 duration-300 border border-slate-200">
+                <div class="bg-white px-6 pt-8 pb-6 sm:px-8">
+                    {{-- Header --}}
+                    <div class="flex items-center justify-between mb-6">
+                        <div class="flex items-center gap-4">
+                            <div class="w-12 h-12 rounded-2xl bg-teal-50 flex items-center justify-center text-teal-600 shadow-sm border border-teal-100">
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 13.5l10.5-11.25L12 10.5h8.25L9.75 21.75 12 13.5H3.75z"/></svg>
+                            </div>
+                            <div>
+                                <h3 class="text-xl font-black text-slate-900 leading-tight" id="quick-verify-title">Verifikasi Langsung</h3>
+                                <p class="text-slate-500 text-sm font-medium mt-0.5">Ubah status Draft → Terverifikasi</p>
+                            </div>
+                        </div>
+                        <button wire:click="$set('showQuickVerifyModal', false)" class="p-2 bg-slate-100 text-slate-400 hover:text-slate-600 rounded-xl transition-colors">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M6 18L18 6M6 6l12 12"/></svg>
+                        </button>
+                    </div>
+
+                    {{-- Student Info Card --}}
+                    <div class="p-4 bg-slate-50 rounded-2xl border border-slate-200 mb-6 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <span class="text-[10px] font-black text-slate-400 uppercase tracking-widest">Nama Siswa</span>
+                            <span class="text-sm font-bold text-slate-900">{{ $quickVerifyStudentName }}</span>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <span class="text-[10px] font-black text-slate-400 uppercase tracking-widest">No. Pendaftaran Lama</span>
+                            <span class="text-sm font-bold text-blue-600">{{ $quickVerifyOldNumber }}</span>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <span class="text-[10px] font-black text-slate-400 uppercase tracking-widest">Jalur Masuk</span>
+                            <span class="inline-flex items-center px-3 py-1 rounded-full text-[11px] font-extrabold bg-blue-50 text-blue-700 border border-blue-100 uppercase tracking-tight">{{ $quickVerifyJalur }}</span>
+                        </div>
+                    </div>
+
+                    {{-- New Registration Number Preview --}}
+                    <div class="p-4 bg-teal-50 rounded-2xl border border-teal-200 mb-6">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-xl bg-teal-100 flex items-center justify-center text-teal-700">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5.25 8.25h15m-16.5 7.5h15m-1.8-13.5l-3.9 19.5m-2.1-19.5l-3.9 19.5"/></svg>
+                            </div>
+                            <div>
+                                <div class="text-[10px] font-black text-teal-600 uppercase tracking-widest">No. Pendaftaran Baru (Panitia)</div>
+                                <div class="text-lg font-black text-teal-800 tracking-wide">{{ $quickVerifyNewNumber }}</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    {{-- Reason --}}
+                    <div class="mb-5">
+                        <label class="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2 ml-1">Catatan / Alasan Verifikasi</label>
+                        <textarea 
+                            wire:model="quickVerifyReason" 
+                            rows="3" 
+                            class="w-full px-4 py-3 bg-slate-50 border-2 border-slate-200 focus:border-teal-500 focus:ring-4 focus:ring-teal-500/10 rounded-2xl font-bold text-sm transition-all placeholder:text-slate-300"
+                            placeholder="Misal: Data siswa sudah lengkap dan valid, siap diverifikasi..."
+                        ></textarea>
+                        @error('quickVerifyReason') <span class="text-[10px] font-bold text-rose-600 mt-1 ml-1 block">{{ $message }}</span> @enderror
+                    </div>
+
+                    {{-- Confirmation Checkbox --}}
+                    <div class="p-4 bg-blue-50 rounded-2xl border border-blue-100">
+                        <label class="flex items-start gap-3 cursor-pointer">
+                            <input 
+                                type="checkbox" 
+                                wire:model.live="quickVerifyConfirm" 
+                                class="mt-0.5 rounded border-blue-300 text-teal-600 focus:ring-teal-500 w-5 h-5 cursor-pointer"
+                            >
+                            <span class="text-[11px] font-bold text-blue-700 leading-relaxed">
+                                Saya menyatakan bahwa data siswa sudah diperiksa dengan benar dan valid. Status akan diubah menjadi <strong>Terverifikasi</strong> dan nomor pendaftaran baru akan diberikan.
+                            </span>
+                        </label>
+                    </div>
+                </div>
+
+                {{-- Footer Buttons --}}
+                <div class="bg-slate-50 px-8 py-6 sm:flex sm:flex-row-reverse gap-3">
+                    <button 
+                        type="button" 
+                        wire:click="executeQuickVerify" 
+                        @disabled(!$quickVerifyConfirm)
+                        class="w-full inline-flex justify-center rounded-2xl border border-transparent shadow-lg {{ $quickVerifyConfirm ? 'bg-teal-600 shadow-teal-200 hover:bg-teal-700' : 'bg-slate-300 cursor-not-allowed shadow-none' }} px-6 py-3 text-xs font-black text-white uppercase tracking-widest transition-all sm:w-auto"
+                    >
+                        <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 13.5l10.5-11.25L12 10.5h8.25L9.75 21.75 12 13.5H3.75z"/></svg>
+                        VERIFIKASI SEKARANG
+                    </button>
+                    <button type="button" wire:click="$set('showQuickVerifyModal', false)" class="mt-3 w-full inline-flex justify-center rounded-2xl border-2 border-slate-200 px-6 py-3 bg-white text-xs font-black text-slate-600 uppercase tracking-widest hover:bg-slate-50 transition-all sm:mt-0 sm:w-auto">
+                        BATAL
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    @endif
+
+    <!-- Quick Verify Success Modal -->
+    @if($showQuickVerifySuccessModal)
+    <div class="fixed inset-0 z-[200] flex items-center justify-center p-4 bg-slate-900/80 backdrop-blur-md animate-in fade-in duration-500">
+        <div class="bg-white w-full max-w-xl rounded-[2.5rem] shadow-[0_32px_64px_-12px_rgba(0,0,0,0.2)] overflow-hidden animate-in zoom-in-95 slide-in-from-bottom-10 duration-500 border border-white/20">
+            
+            <!-- Header Section with Celebration Gradient -->
+            <div class="relative bg-gradient-to-br from-emerald-500 via-teal-500 to-cyan-500 p-12 text-center overflow-hidden">
+                <div class="absolute inset-0 bg-grid-white/[0.1] -z-0"></div>
+                <div class="absolute top-0 right-0 -mr-10 -mt-10 w-40 h-40 bg-white/20 rounded-full blur-3xl"></div>
+                <div class="absolute bottom-0 left-0 -ml-10 -mb-10 w-32 h-32 bg-emerald-400/30 rounded-full blur-2xl"></div>
+                
+                <div class="relative z-10 space-y-6">
+                    <div class="w-24 h-24 bg-white/20 backdrop-blur-md rounded-3xl flex items-center justify-center mx-auto shadow-2xl border border-white/30 animate-bounce">
+                        <svg class="w-12 h-12 text-white" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h3 class="text-3xl font-black text-white mb-2 tracking-tight">Verifikasi Berhasil!</h3>
+                        <p class="text-emerald-50 font-medium text-lg leading-relaxed max-w-md mx-auto">
+                            Data <span class="font-black underline decoration-2 underline-offset-4">{{ $quickVerifyStudentName }}</span> telah diverifikasi.
+                        </p>
+                        <p class="text-emerald-100 font-bold text-sm mt-2">
+                            Nomor Pendaftaran: <span class="text-white">{{ $quickVerifyNewNumber }}</span>
+                        </p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Actions Content -->
+            <div class="p-10 bg-white">
+                <p class="text-center text-slate-400 font-bold text-xs uppercase tracking-[0.2em] mb-8">Pilih Tindakan Selanjutnya</p>
+                
+                <div class="flex justify-center gap-6">
+                    @if($quickVerifyFinalStudentId)
+                    <a href="{{ route('admin.students.print', $quickVerifyFinalStudentId) }}" target="_blank" class="flex-1 max-w-[200px] group relative flex flex-col items-center justify-center gap-4 p-6 bg-gradient-to-br from-orange-400 to-rose-600 text-white rounded-[2rem] transition-all duration-300 hover:-translate-y-2 hover:shadow-2xl hover:shadow-orange-200 border-2 border-white/20 active:scale-95 shadow-xl shadow-orange-100/50">
+                        <div class="w-14 h-14 bg-white/20 backdrop-blur-md rounded-2xl flex items-center justify-center group-hover:scale-110 group-hover:bg-white/30 transition-all duration-300 shadow-inner">
+                            <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6.72 13.829c-.24.03-.48.062-.72.096m.72-.096a42.415 42.415 0 0110.56 0m-10.56 0L6.34 18m10.94-4.171c.24.03.48.062.72.096m-.72-.096L17.66 18m0 0 .229 2.523a1.125 1.125 0 01-1.12 1.227H7.231c-.662 0-1.18-.568-1.12-1.227L6.34 18m11.318 0h1.091A2.25 2.25 0 0021 15.75V9.456c0-1.081-.768-2.015-1.837-2.175a48.055 48.055 0 00-1.913-.247M6.34 18H5.25A2.25 2.25 0 013 15.75V9.456c0-1.081.768-2.015 1.837-2.175a48.041 48.041 0 011.913-.247m10.5 0a48.536 48.536 0 00-10.5 0m10.5 0V3.375c0-.621-.504-1.125-1.125-1.125h-8.25c-.621 0-1.125.504-1.125 1.125v3.659M18 10.5h.008v.008H18V10.5zm-3 0h.008v.008H15V10.5z"/></svg>
+                        </div>
+                        <span class="text-[11px] font-black uppercase tracking-widest text-center leading-tight">Cetak Bukti<br>Pendaftaran</span>
+                    </a>
+                    @endif
+                </div>
+            </div>
+            
+            <div class="px-10 py-6 bg-slate-50/50 border-t border-slate-100 flex items-center justify-between">
+                <button wire:click="$set('showQuickVerifySuccessModal', false)" class="text-[10px] font-black text-blue-600 uppercase tracking-widest hover:text-blue-700">Tutup</button>
+            </div>
+        </div>
+    </div>
+    @endif
+
     @if($showQuickEdit)
     <div class="fixed inset-0 z-[70] overflow-y-auto" aria-labelledby="modal-title" role="dialog" aria-modal="true">
         <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
