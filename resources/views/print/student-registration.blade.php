@@ -428,6 +428,12 @@
                     </tr>
                     @endforeach
                 </tbody>
+                <tfoot>
+                    <tr style="font-weight: bold;">
+                        <td colspan="3">TOTAL PRESTASI</td>
+                        <td>{{ number_format($student->achievements->sum('skor'), 2) }}</td>
+                    </tr>
+                </tfoot>
             </table>
         </div>
         @endif
