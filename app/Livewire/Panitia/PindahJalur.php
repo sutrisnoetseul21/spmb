@@ -453,11 +453,11 @@ class PindahJalur extends Component
         $students = Student::query()
             ->whereIn('status_seleksi', ['verified', 'accepted', 'reserve'])
             ->when(!empty($user->school_info_id), fn($q) => $q->where('school_info_id', $user->school_info_id))
-            ->when($this->search, function($q) {
+            ->when(strlen(trim($this->search)) >= 3, function($q) {
                 $q->where(function($sub) {
-                    $sub->where('nama_lengkap', 'like', '%' . $this->search . '%')
-                       ->orWhere('no_pendaftaran', 'like', '%' . $this->search . '%')
-                       ->orWhere('nisn', 'like', '%' . $this->search . '%');
+                    $sub->where('nama_lengkap', 'ilike', '%' . $this->search . '%')
+                       ->orWhere('no_pendaftaran', 'ilike', '%' . $this->search . '%')
+                       ->orWhere('nisn', 'ilike', '%' . $this->search . '%');
                 });
             })
             ->with(['admissionPath', 'schoolOfOrigin'])

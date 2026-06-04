@@ -315,10 +315,10 @@ Route::middleware('school.resolve')->group(function () {
 
                 if ($path->dasar_seleksi === 'nilai') {
                     $query->leftJoin('student_grades', 'students.id', '=', 'student_grades.student_id')
-                          ->orderBy('students.nama_lengkap', 'asc')
+                          ->orderBy('students.no_pendaftaran', 'asc')
                           ->select('students.*', 'student_grades.skor_akhir');
                 } else {
-                    $query->orderBy('students.nama_lengkap', 'asc');
+                    $query->orderBy('students.no_pendaftaran', 'asc');
                 }
 
                 $students = $query->get();
@@ -337,7 +337,7 @@ Route::middleware('school.resolve')->group(function () {
                 $withdrawnQuery->where('admission_path_id', $request->jalur);
             }
 
-            $withdrawnStudents = $withdrawnQuery->orderBy('created_at', 'ASC')->get();
+            $withdrawnStudents = $withdrawnQuery->orderBy('students.no_pendaftaran', 'asc')->get();
         }
 
         return view('data-pendaftar', compact(

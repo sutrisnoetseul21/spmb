@@ -48,11 +48,11 @@
     </div>
 
     {{-- Main Content --}}
-    <main class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 -mt-16 sm:-mt-24 pb-20 relative">
+    <main class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 -mt-16 sm:-mt-24 pb-20 relative z-20">
         {{-- Elegant Back Button --}}
         <div class="mb-6 flex justify-start">
-            <a href="{{ route('daftar-peserta') }}" class="inline-flex items-center gap-2.5 px-5 py-3 bg-white/10 hover:bg-white/20 backdrop-blur-md text-white rounded-2xl font-black text-xs uppercase tracking-widest shadow-lg transition-all border border-white/20 active:scale-95 group">
-                <svg class="w-4 h-4 text-blue-100 group-hover:-translate-x-1 transition-transform" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
+            <a href="{{ route('daftar-peserta') }}" class="inline-flex items-center gap-2.5 px-5 py-3 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 rounded-2xl font-black text-xs uppercase tracking-widest shadow-md transition-all active:scale-95 group">
+                <svg class="w-4 h-4 text-slate-400 group-hover:-translate-x-1 transition-transform" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
                 Kembali ke Daftar Peserta
             </a>
         </div>

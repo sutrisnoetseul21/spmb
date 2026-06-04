@@ -49,17 +49,6 @@ trait HasStepNavigation
     {
         $this->validateCurrentStepInputs();
 
-        // Intercept step 1 & 2 jika ada DM link dan ada perubahan field yang terlink
-        if (in_array($this->currentStep, [1, 2]) && $this->hasDmLink()) {
-            $changedFields = $this->getDmSyncFields($this->currentStep);
-            if (!empty($changedFields)) {
-                $this->pendingStep        = 'saveAndNext';
-                $this->pendingDmSyncFields = $changedFields;
-                $this->showDmSyncWarning  = true;
-                return;
-            }
-        }
-
         // Cek apakah ada perubahan data — tampilkan popup konfirmasi
         $currentData = $this->getStepData($this->currentStep);
         $changes = $this->compareStepData($this->initialStepData, $currentData);
@@ -125,17 +114,6 @@ trait HasStepNavigation
     public function saveLastStep(): void
     {
         $this->validateCurrentStepInputs();
-
-        // Intercept step 1 & 2 jika ada DM link dan ada perubahan
-        if (in_array($this->currentStep, [1, 2]) && $this->hasDmLink()) {
-            $changedFields = $this->getDmSyncFields($this->currentStep);
-            if (!empty($changedFields)) {
-                $this->pendingStep        = 'saveLastStep';
-                $this->pendingDmSyncFields = $changedFields;
-                $this->showDmSyncWarning  = true;
-                return;
-            }
-        }
 
         // Cek perubahan data — tampilkan popup konfirmasi
         $currentData = $this->getStepData($this->currentStep);

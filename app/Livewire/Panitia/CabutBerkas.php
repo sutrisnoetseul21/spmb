@@ -159,7 +159,7 @@ class CabutBerkas extends Component
 
         $query = Student::query()
             ->when($user->school_info_id, fn($q) => $q->where('school_info_id', $user->school_info_id))
-            ->when($this->search, function($q) use ($likeOperator) {
+            ->when(strlen(trim($this->search)) >= 3, function($q) use ($likeOperator) {
                 $q->where(function($sub) use ($likeOperator) {
                     $sub->where('nama_lengkap', $likeOperator, '%' . $this->search . '%')
                        ->orWhere('no_pendaftaran', $likeOperator, '%' . $this->search . '%')

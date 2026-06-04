@@ -426,6 +426,16 @@
                                     </tr>
                                 @endforelse
                             </tbody>
+                            @if(count($pathData['stats']) > 0)
+                            <tfoot>
+                                <tr style="background: #f1f5f9; font-weight: bold;">
+                                    <td style="padding: 5px 8px; border: 1px solid #000; font-size: 11pt; font-weight: bold; text-transform: uppercase; letter-spacing: 0.05em;">JUMLAH</td>
+                                    <td class="text-right" style="padding: 5px 8px; border: 1px solid #000; font-size: 11pt; font-weight: bold; text-align: right;">{{ array_sum(array_column($pathData['stats'], 'male_count')) }}</td>
+                                    <td class="text-right" style="padding: 5px 8px; border: 1px solid #000; font-size: 11pt; font-weight: bold; text-align: right;">{{ array_sum(array_column($pathData['stats'], 'female_count')) }}</td>
+                                    <td class="text-right" style="padding: 5px 8px; border: 1px solid #000; font-size: 11pt; font-weight: bold; text-align: right;">{{ array_sum(array_column($pathData['stats'], 'count')) }}</td>
+                                </tr>
+                            </tfoot>
+                            @endif
                         </table>
                     </div>
                 @endforeach
