@@ -31,9 +31,11 @@
                     Peringkat
                 </a>
             @endif
-            <a href="{{ public_url('/data-pendaftar') }}" class="nav-item {{ request()->is('data-pendaftar*') ? 'active' : '' }}">
-                Data Pendaftar
-            </a>
+            @if(get_setting('enable_data_pendaftar', true))
+                <a href="{{ public_url('/data-pendaftar') }}" class="nav-item {{ request()->is('data-pendaftar*') ? 'active' : '' }}">
+                    Data Pendaftar
+                </a>
+            @endif
             <a href="{{ public_url('/pengumuman') }}" class="nav-item {{ request()->is('pengumuman*') ? 'active' : '' }}">
                 Pengumuman
             </a>
@@ -113,7 +115,9 @@
                 @if(get_setting('enable_peringkat', true))
                     <a href="{{ public_url('/peringkat') }}" class="mobile-nav-item {{ request()->is('peringkat*') ? 'active' : '' }}">Peringkat</a>
                 @endif
-                <a href="{{ public_url('/data-pendaftar') }}" class="mobile-nav-item {{ request()->is('data-pendaftar*') ? 'active' : '' }}">Data Pendaftar</a>
+                @if(get_setting('enable_data_pendaftar', true))
+                    <a href="{{ public_url('/data-pendaftar') }}" class="mobile-nav-item {{ request()->is('data-pendaftar*') ? 'active' : '' }}">Data Pendaftar</a>
+                @endif
                 <a href="{{ public_url('/pengumuman') }}" class="mobile-nav-item {{ request()->is('pengumuman*') ? 'active' : '' }}">Pengumuman</a>
             </nav>
 

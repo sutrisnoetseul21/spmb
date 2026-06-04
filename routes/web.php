@@ -239,6 +239,9 @@ Route::middleware('school.resolve')->group(function () {
 
     // --- DATA PENDAFTAR ---
     Route::get('/data-pendaftar', function (\Illuminate\Http\Request $request) {
+        if (!get_setting('enable_data_pendaftar', true)) {
+            abort(404, 'Halaman data pendaftar saat ini sedang dinonaktifkan.');
+        }
         $activeYear = \App\Models\AcademicYear::where('is_aktif', true)->first();
         $currentSchool = app()->bound('currentSchool') ? app('currentSchool') : null;
 

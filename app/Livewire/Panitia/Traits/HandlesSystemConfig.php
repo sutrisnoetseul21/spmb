@@ -10,6 +10,7 @@ trait HandlesSystemConfig
     public $reg_no_auto_mandiri = false;
     public $path_prefixes = [];
     public $enable_peringkat = true;
+    public $enable_data_pendaftar = true;
     public $enable_pendaftaran_mandiri = true;
     public $enable_pendaftaran_panitia = true;
     public $enable_ukur_jarak = true;
@@ -100,6 +101,7 @@ trait HandlesSystemConfig
         }
 
         AppSetting::updateOrCreate(['key' => 'enable_peringkat'], ['value' => $this->enable_peringkat ? '1' : '0', 'type' => 'boolean']);
+        AppSetting::updateOrCreate(['key' => 'enable_data_pendaftar'], ['value' => $this->enable_data_pendaftar ? '1' : '0', 'type' => 'boolean']);
         AppSetting::updateOrCreate(['key' => 'enable_pendaftaran_mandiri'], ['value' => $this->enable_pendaftaran_mandiri ? '1' : '0', 'type' => 'boolean']);
         AppSetting::updateOrCreate(['key' => 'enable_pendaftaran_panitia'], ['value' => $this->enable_pendaftaran_panitia ? '1' : '0', 'type' => 'boolean']);
         AppSetting::updateOrCreate(['key' => 'enable_ukur_jarak'], ['value' => $this->enable_ukur_jarak ? '1' : '0', 'type' => 'boolean']);
@@ -122,6 +124,7 @@ trait HandlesSystemConfig
         AppSetting::updateOrCreate(['key' => 'pendaftaran_mandiri_withdrawn_desc'], ['value' => $this->pendaftaran_mandiri_withdrawn_desc, 'type' => 'string']);
 
         Cache::forget('app_setting_enable_peringkat');
+        Cache::forget('app_setting_enable_data_pendaftar');
         Cache::forget('app_setting_enable_pendaftaran_mandiri');
         Cache::forget('app_setting_enable_pendaftaran_panitia');
         Cache::forget('app_setting_enable_ukur_jarak');

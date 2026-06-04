@@ -140,6 +140,7 @@ class PengaturanSpmb extends Component
             ];
         }
         $this->enable_peringkat = AppSetting::where('key', 'enable_peringkat')->first()?->value != '0';
+        $this->enable_data_pendaftar = AppSetting::where('key', 'enable_data_pendaftar')->first()?->value != '0';
         $this->enable_pendaftaran_mandiri = AppSetting::where('key', 'enable_pendaftaran_mandiri')->first()?->value != '0';
         $this->enable_pendaftaran_panitia = AppSetting::where('key', 'enable_pendaftaran_panitia')->first()?->value != '0';
         $this->enable_ukur_jarak = AppSetting::where('key', 'enable_ukur_jarak')->first()?->value != '0';
