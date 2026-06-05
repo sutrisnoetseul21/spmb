@@ -389,6 +389,7 @@
                                         @if(auth()->user()->hasAnyRole(['superadmin', 'admin_sekolah']) || (isset(auth()->user()->dashboard_permissions['berkas_siswa']) && auth()->user()->dashboard_permissions['berkas_siswa']))
                                             @if($participant->status_seleksi === 'draft')
                                             {{-- Quick Verify: verifikasi langsung tanpa wizard --}}
+                                            @if(auth()->user()->hasRole('superadmin'))
                                             <button 
                                                 type="button" 
                                                 wire:click="openQuickVerifyModal({{ $participant->id }})" 
@@ -397,6 +398,7 @@
                                             >
                                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 13.5l10.5-11.25L12 10.5h8.25L9.75 21.75 12 13.5H3.75z"/></svg>
                                             </button>
+                                            @endif
                                             {{-- Draft: arahkan ke wizard verifikasi & edit --}}
                                             <a 
                                                 href="{{ route('pendaftaran.verifikasi', $participant) }}"
