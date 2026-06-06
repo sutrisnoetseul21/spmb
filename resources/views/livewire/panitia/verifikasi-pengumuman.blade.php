@@ -285,30 +285,66 @@
             </table>
         </div>
         
-        <!-- Pagination Footer -->
-        <div class="px-6 py-6 bg-slate-50 border-t border-slate-200 flex flex-col md:flex-row items-center justify-between gap-6">
-            <div class="text-sm font-bold text-slate-600 text-center md:text-left">
-                @if ($total > 0)
-                    Menampilkan <span class="text-blue-600">{{ $firstItem }}</span> sampai <span class="text-blue-600">{{ $lastItem }}</span> dari <span class="text-blue-600">{{ $total }}</span> data
-                @else
-                    Tidak ada data
-                @endif
-            </div>
-
-            <div class="flex items-center gap-3 bg-white px-4 py-2 rounded-xl border border-slate-200 shadow-sm">
-                <label for="per-page" class="text-xs font-extrabold text-slate-500 uppercase tracking-wider">Per Halaman</label>
-                <select id="per-page" wire:model.live="perPage" class="border-none bg-transparent text-sm font-bold text-slate-900 focus:ring-0 cursor-pointer outline-none">
-                    <option value="10">10</option>
-                    <option value="20">20</option>
-                    <option value="50">50</option>
-                    <option value="100">100</option>
-                </select>
-            </div>
-
-            <div class="flex items-center gap-2">
-                {{ $students->links() }}
-            </div>
+    @php
+        $total = $students->total();
+        $firstItem = $students->firstItem() ?? 0;
+        $lastItem = $students->lastItem() ?? 0;
+        $pageStart = max(1, $students->currentPage() - 1);
+        $pageEnd = min($students->lastPage(), $students->currentPage() + 1);
+    @endphp
+    <div class="px-6 py-6 bg-slate-50 border-t border-slate-200 flex flex-col md:flex-row items-center justify-between gap-6">
+        <div class="text-sm font-bold text-slate-600 text-center md:text-left">
+            @if ($total > 0)
+                Menampilkan <span class="text-blue-600">{{ $firstItem }}</span> sampai <span class="text-blue-600">{{ $lastItem }}</span> dari <span class="text-blue-600">{{ $total }}</span> data
+            @else
+                Tidak ada data
+            @endif
         </div>
+
+        <div class="flex items-center gap-3 bg-white px-4 py-2 rounded-xl border border-slate-200 shadow-sm">
+            <label for="per-page" class="text-xs font-extrabold text-slate-500 uppercase tracking-wider">Per Halaman</label>
+            <select id="per-page" wire:model.live="perPage" class="border-none bg-transparent text-sm font-bold text-slate-900 focus:ring-0 cursor-pointer">
+                <option value="10">10</option>
+                <option value="20">20</option>
+                <option value="50">50</option>
+                <option value="100">100</option>
+            </select>
+        </div>
+
+        <div class="flex items-center gap-2">
+            @if ($students->lastPage() > 1)
+                <button
+                    type="button"
+                    class="px-4 py-2 bg-white border border-slate-200 rounded-xl text-sm font-bold text-slate-700 hover:border-blue-400 hover:text-blue-600 disabled:opacity-50 disabled:cursor-not-allowed shadow-sm transition-all"
+                    wire:click="previousPage"
+                    @disabled($students->onFirstPage())
+                >
+                    Prev
+                </button>
+
+                @for ($page = $pageStart; $page <= $pageEnd; $page++)
+                    <button
+                        type="button"
+                        class="w-10 h-10 flex items-center justify-center rounded-xl text-sm font-bold transition-all shadow-sm {{ $students->currentPage() === $page ? 'bg-gradient-to-br from-[#0f5bd7] to-[#14b8a6] text-white shadow-blue-200' : 'bg-white border border-slate-200 text-slate-700 hover:border-blue-400' }}"
+                        wire:click="gotoPage({{ $page }})"
+                    >
+                        {{ $page }}
+                    </button>
+                @endfor
+
+                <button
+                    type="button"
+                    class="px-4 py-2 bg-white border border-slate-200 rounded-xl text-sm font-bold text-slate-700 hover:border-blue-400 hover:text-blue-600 disabled:opacity-50 disabled:cursor-not-allowed shadow-sm transition-all"
+                    wire:click="nextPage"
+                    @disabled(! $students->hasMorePages())
+                >
+                    Next
+                </button>
+            @else
+                <span class="px-4 py-2 bg-slate-100 rounded-xl text-xs font-bold text-slate-500">Halaman 1 dari 1</span>
+            @endif
+        </div>
+    </div>  </div>
     </div>
 
     <!-- Reason Modal -->
