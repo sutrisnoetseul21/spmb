@@ -1,3 +1,11 @@
+@php
+    $total = $students->total();
+    $firstItem = $students->firstItem() ?? 0;
+    $lastItem = $students->lastItem() ?? 0;
+    $pageStart = max(1, $students->currentPage() - 1);
+    $pageEnd = min($students->lastPage(), $students->currentPage() + 1);
+@endphp
+
 <div class="relative min-h-[600px]">
     @if(!$hasPermission)
         <div class="bg-white rounded-3xl border border-slate-200 shadow-xl shadow-slate-200/50 overflow-hidden p-12 text-center space-y-8 animate-in fade-in zoom-in duration-500">
@@ -42,24 +50,39 @@
         }
     }
 }">
-    <!-- Tab Navigation -->
-    <div class="bg-white p-2 rounded-3xl border border-slate-200 shadow-xl shadow-slate-200/50 flex flex-wrap gap-2 sticky top-20 z-40 backdrop-blur-md bg-white/90">
-        @php
-            $tabs = [
-                ['id' => 'verifikasi', 'label' => 'Verifikasi', 'icon' => '🛡️'],
-                ['id' => 'diterima', 'label' => 'Siswa Diterima', 'icon' => '✅'],
-                ['id' => 'ditolak', 'label' => 'Siswa Ditolak', 'icon' => '🚫'],
-            ];
-        @endphp
-        @foreach($tabs as $tab)
-            <button 
-                wire:click="setTab('{{ $tab['id'] }}')"
-                class="flex-1 min-w-[120px] px-4 py-3 rounded-2xl transition-all flex items-center justify-center gap-2 {{ $activeTab == $tab['id'] ? 'bg-[#0f5bd7] text-white shadow-lg shadow-blue-200' : 'bg-slate-50 text-slate-600 hover:bg-slate-100' }}"
-            >
-                <span class="text-lg">{{ $tab['icon'] }}</span>
-                <span class="text-xs font-black uppercase tracking-wider hidden sm:inline">{{ $tab['label'] }}</span>
-            </button>
-        @endforeach
+    <!-- Sticky Tabs Container -->
+    <div class="sticky top-20 z-40 space-y-2">
+        <!-- Tab Navigation -->
+        <div class="bg-white/90 backdrop-blur-md p-2 rounded-3xl border border-slate-200 shadow-xl shadow-slate-200/50 flex flex-wrap gap-2">
+            @php
+                $tabs = [
+                    ['id' => 'verifikasi', 'label' => 'Verifikasi', 'icon' => '🛡️'],
+                    ['id' => 'diterima', 'label' => 'Siswa Diterima', 'icon' => '✅'],
+                    ['id' => 'ditolak', 'label' => 'Siswa Ditolak', 'icon' => '🚫'],
+                ];
+            @endphp
+            @foreach($tabs as $tab)
+                <button 
+                    wire:click="setTab('{{ $tab['id'] }}')"
+                    class="flex-1 min-w-[120px] px-4 py-3 rounded-2xl transition-all flex items-center justify-center gap-2 {{ $activeTab == $tab['id'] ? 'bg-[#0f5bd7] text-white shadow-lg shadow-blue-200' : 'bg-slate-50 text-slate-600 hover:bg-slate-100' }}"
+                >
+                    <span class="text-lg">{{ $tab['icon'] }}</span>
+                    <span class="text-xs font-black uppercase tracking-wider hidden sm:inline">{{ $tab['label'] }}</span>
+                </button>
+            @endforeach
+        </div>
+
+        <!-- Sub-Tab Jalur Pendaftaran -->
+        <div class="bg-white/90 backdrop-blur-md p-2 rounded-3xl border border-slate-200 shadow-xl shadow-slate-200/50 flex flex-wrap gap-2">
+            @foreach($paths as $p)
+                <button 
+                    wire:click="$set('pathFilter', {{ $p->id }})"
+                    class="flex-1 min-w-[120px] px-4 py-3 rounded-2xl transition-all flex items-center justify-center gap-2 {{ $pathFilter == $p->id ? 'bg-gradient-to-br from-[#0f5bd7] to-[#14b8a6] text-white shadow-lg shadow-blue-200' : 'bg-slate-50 text-slate-600 hover:bg-slate-100' }}"
+                >
+                    <span class="text-xs font-black uppercase tracking-wider">{{ $p->nama }}</span>
+                </button>
+            @endforeach
+        </div>
     </div>
 
     <!-- Alert Messages -->
@@ -87,13 +110,6 @@
             </div>
             
             <div class="w-full md:w-auto flex items-center gap-3">
-                <select wire:model.lazy="pathFilter" class="w-full md:w-48 px-4 py-3 bg-white border-2 border-slate-200 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 rounded-2xl font-bold text-xs text-slate-700 transition-all appearance-none cursor-pointer">
-                    <option value="">Semua Jalur</option>
-                    @foreach($paths as $path)
-                        <option value="{{ $path->id }}">{{ $path->nama }}</option>
-                    @endforeach
-                </select>
-
                 <button 
                     wire:click="exportExcel"
                     class="w-full md:w-auto px-5 py-3 bg-white border-2 border-slate-200 text-emerald-600 hover:border-emerald-500 hover:bg-emerald-50 rounded-2xl font-bold text-xs transition-all flex items-center justify-center gap-2 shadow-sm"
@@ -269,12 +285,30 @@
             </table>
         </div>
         
-        <!-- Pagination -->
-        @if($students->hasPages())
-            <div class="p-4 border-t border-slate-100 bg-slate-50/50">
+        <!-- Pagination Footer -->
+        <div class="px-6 py-6 bg-slate-50 border-t border-slate-200 flex flex-col md:flex-row items-center justify-between gap-6">
+            <div class="text-sm font-bold text-slate-600 text-center md:text-left">
+                @if ($total > 0)
+                    Menampilkan <span class="text-blue-600">{{ $firstItem }}</span> sampai <span class="text-blue-600">{{ $lastItem }}</span> dari <span class="text-blue-600">{{ $total }}</span> data
+                @else
+                    Tidak ada data
+                @endif
+            </div>
+
+            <div class="flex items-center gap-3 bg-white px-4 py-2 rounded-xl border border-slate-200 shadow-sm">
+                <label for="per-page" class="text-xs font-extrabold text-slate-500 uppercase tracking-wider">Per Halaman</label>
+                <select id="per-page" wire:model.live="perPage" class="border-none bg-transparent text-sm font-bold text-slate-900 focus:ring-0 cursor-pointer outline-none">
+                    <option value="10">10</option>
+                    <option value="20">20</option>
+                    <option value="50">50</option>
+                    <option value="100">100</option>
+                </select>
+            </div>
+
+            <div class="flex items-center gap-2">
                 {{ $students->links() }}
             </div>
-        @endif
+        </div>
     </div>
 
     <!-- Reason Modal -->
