@@ -38,18 +38,7 @@
             </div>
         </div>
     @else
-<div class="space-y-6" x-data="{ 
-    selected: @entangle('selectedStudents'),
-    selectAll: false,
-    toggleAll() {
-        this.selectAll = !this.selectAll;
-        if (this.selectAll) {
-            this.selected = Array.from(document.querySelectorAll('.student-checkbox')).map(el => el.value);
-        } else {
-            this.selected = [];
-        }
-    }
-}">
+<div class="space-y-6">
     <!-- Sticky Tabs Container -->
     <div class="sticky top-20 z-40 space-y-2">
         <!-- Tab Navigation -->
@@ -119,15 +108,30 @@
                 </button>
 
                 @if($activeTab === 'verifikasi')
-                    <button 
-                        wire:click="confirmAction(null, 'bulk')"
-                        class="w-full md:w-auto px-6 py-3 bg-emerald-600 hover:bg-emerald-700 text-white rounded-2xl font-black text-[10px] uppercase tracking-widest shadow-lg shadow-emerald-200 active:scale-95 transition-all flex items-center justify-center gap-2 whitespace-nowrap"
-                        x-bind:disabled="selected.length === 0"
-                        x-bind:class="selected.length === 0 ? 'opacity-50 cursor-not-allowed' : ''"
-                    >
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
-                        Verifikasi Massal (<span x-text="selected.length"></span>)
-                    </button>
+                    @if(count($selectedStudents) > 0)
+                        <button 
+                            wire:click="confirmAction(null, 'bulk_accepted')"
+                            class="w-full md:w-auto px-5 py-3 bg-emerald-600 hover:bg-emerald-700 text-white rounded-2xl font-black text-[10px] uppercase tracking-widest shadow-lg shadow-emerald-200 active:scale-95 transition-all flex items-center justify-center gap-2 whitespace-nowrap"
+                        >
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                            Terima Massal ({{ count($selectedStudents) }})
+                        </button>
+                        <button 
+                            wire:click="confirmAction(null, 'bulk_rejected')"
+                            class="w-full md:w-auto px-5 py-3 bg-rose-600 hover:bg-rose-700 text-white rounded-2xl font-black text-[10px] uppercase tracking-widest shadow-lg shadow-rose-200 active:scale-95 transition-all flex items-center justify-center gap-2 whitespace-nowrap"
+                        >
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                            Tolak Massal ({{ count($selectedStudents) }})
+                        </button>
+                    @else
+                        <button 
+                            disabled
+                            class="w-full md:w-auto px-5 py-3 bg-slate-300 text-white rounded-2xl font-black text-[10px] uppercase tracking-widest cursor-not-allowed transition-all flex items-center justify-center gap-2 whitespace-nowrap"
+                        >
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                            Aksi Massal (0)
+                        </button>
+                    @endif
                 @endif
             </div>
         </div>
@@ -164,7 +168,7 @@
                         @if($activeTab === 'verifikasi')
                         <th class="p-4 w-12 text-center">
                             <label class="relative inline-flex items-center cursor-pointer">
-                                <input type="checkbox" x-model="selectAll" x-on:change="toggleAll()" class="sr-only peer">
+                                <input type="checkbox" wire:model.live="selectAll" class="sr-only peer">
                                 <div class="w-5 h-5 border-2 border-slate-300 rounded bg-white peer-checked:bg-blue-600 peer-checked:border-blue-600 transition-colors flex items-center justify-center">
                                     <svg class="w-3 h-3 text-white opacity-0 peer-checked:opacity-100" fill="none" stroke="currentColor" stroke-width="4" viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg>
                                 </div>
@@ -184,7 +188,7 @@
                             @if($activeTab === 'verifikasi')
                             <td class="p-4 text-center">
                                 <label class="relative inline-flex items-center cursor-pointer">
-                                    <input type="checkbox" x-model="selected" value="{{ $student->id }}" class="student-checkbox sr-only peer">
+                                    <input type="checkbox" wire:model.live="selectedStudents" value="{{ $student->id }}" class="student-checkbox sr-only peer">
                                     <div class="w-5 h-5 border-2 border-slate-300 rounded bg-white peer-checked:bg-blue-600 peer-checked:border-blue-600 transition-colors flex items-center justify-center">
                                         <svg class="w-3 h-3 text-white opacity-0 peer-checked:opacity-100" fill="none" stroke="currentColor" stroke-width="4" viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg>
                                     </div>
@@ -366,14 +370,14 @@
             <div class="p-8">
                 <div class="w-16 h-16 rounded-2xl flex items-center justify-center mb-6" 
                     :class="{
-                        'bg-emerald-50 text-emerald-600': $wire.actionType === 'accepted' || $wire.actionType === 'bulk',
-                        'bg-red-50 text-red-600': $wire.actionType === 'rejected',
+                        'bg-emerald-50 text-emerald-600': $wire.actionType === 'accepted' || $wire.actionType === 'bulk_accepted',
+                        'bg-red-50 text-red-600': $wire.actionType === 'rejected' || $wire.actionType === 'bulk_rejected',
                         'bg-amber-50 text-amber-600': $wire.actionType === 'verified'
                     }">
-                    <template x-if="$wire.actionType === 'accepted' || $wire.actionType === 'bulk'">
+                    <template x-if="$wire.actionType === 'accepted' || $wire.actionType === 'bulk_accepted'">
                         <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
                     </template>
-                    <template x-if="$wire.actionType === 'rejected'">
+                    <template x-if="$wire.actionType === 'rejected' || $wire.actionType === 'bulk_rejected'">
                         <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
                     </template>
                     <template x-if="$wire.actionType === 'verified'">
@@ -382,8 +386,26 @@
                 </div>
 
                 <h2 class="text-2xl font-black text-slate-900 tracking-tight mb-2">
-                    <span x-text="$wire.actionType === 'accepted' ? 'Konfirmasi Terima' : ($wire.actionType === 'rejected' ? 'Konfirmasi Tolak' : ($wire.actionType === 'bulk' ? 'Verifikasi Massal' : 'Batalkan Penerimaan'))"></span>
+                    <span x-text="$wire.actionType === 'accepted' ? 'Konfirmasi Terima' : ($wire.actionType === 'rejected' ? 'Konfirmasi Tolak' : ($wire.actionType === 'bulk_accepted' ? 'Terima Massal' : ($wire.actionType === 'bulk_rejected' ? 'Tolak Massal' : 'Batalkan Penerimaan')))"></span>
                 </h2>
+                
+                @if($outOfRangeWarning)
+                <div class="mb-6 p-4 bg-amber-50 border-2 border-amber-200 rounded-2xl animate-in fade-in slide-in-from-top-2">
+                    <div class="flex gap-3">
+                        <div class="w-8 h-8 rounded-full bg-amber-100 flex items-center justify-center flex-shrink-0 text-amber-600">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+                        </div>
+                        <div>
+                            <h4 class="text-sm font-black text-amber-900 uppercase tracking-wider mb-1">Peringatan Kuota!</h4>
+                            <p class="text-xs font-semibold text-amber-700 leading-relaxed">
+                                Terdapat siswa yang peringkatnya berada di luar batas kuota jalur saat ini. 
+                                Jika Anda melanjutkan, mereka akan mengambil sisa kuota yang ada dan berpotensi menggeser posisi siswa lain.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                @endif
+
                 <p class="text-slate-500 font-medium text-sm mb-8">Berikan alasan atau catatan verifikasi untuk siswa ini (opsional).</p>
 
                 <div class="space-y-6">
@@ -410,8 +432,8 @@
                             wire:loading.attr="disabled"
                             class="flex-1 px-6 py-4 text-white rounded-2xl font-black text-[10px] uppercase tracking-widest shadow-lg transition-all active:scale-95 flex items-center justify-center gap-2"
                             :class="{
-                                'bg-emerald-600 hover:bg-emerald-700 shadow-emerald-200': $wire.actionType === 'accepted' || $wire.actionType === 'bulk',
-                                'bg-red-600 hover:bg-red-700 shadow-red-200': $wire.actionType === 'rejected',
+                                'bg-emerald-600 hover:bg-emerald-700 shadow-emerald-200': $wire.actionType === 'accepted' || $wire.actionType === 'bulk_accepted',
+                                'bg-red-600 hover:bg-red-700 shadow-red-200': $wire.actionType === 'rejected' || $wire.actionType === 'bulk_rejected',
                                 'bg-amber-600 hover:bg-amber-700 shadow-amber-200': $wire.actionType === 'verified'
                             }"
                         >

@@ -62,7 +62,27 @@ class VerifikasiPengumuman extends Component
     public function updatedSelectAll($value)
     {
         if ($value) {
-            $this->selectedStudents = $this->getStudentsQuery()->pluck('id')->map(fn($id) => (string) $id)->toArray();
+            $activeYear = AcademicYear::where('is_aktif', true)->first();
+            $paths = AdmissionPath::when($activeYear, fn($q) => $q->where('academic_year_id', $activeYear->id))->get();
+            $pathObj = $paths->firstWhere('id', $this->pathFilter);
+            
+            $query = $this->getStudentsQuery();
+            
+            if ($pathObj) {
+                if ($pathObj->dasar_seleksi === 'nilai') {
+                    $query->leftJoin('student_grades', 'students.id', '=', 'student_grades.student_id')
+                        ->orderByRaw('student_grades.skor_akhir IS NULL ASC, student_grades.skor_akhir DESC')
+                        ->orderBy('students.created_at', 'ASC')
+                        ->select('students.*');
+                } else {
+                    $query->orderByRaw('jarak_sekolah_meter IS NULL ASC, jarak_sekolah_meter ASC')
+                        ->orderBy('students.created_at', 'ASC')
+                        ->select('students.*');
+                }
+            }
+
+            $currentPageStudents = $query->paginate($this->perPage);
+            $this->selectedStudents = collect($currentPageStudents->items())->pluck('id')->map(fn($id) => (string) $id)->toArray();
         } else {
             $this->selectedStudents = [];
         }
@@ -101,20 +121,59 @@ class VerifikasiPengumuman extends Component
 
     public $alasan = '';
     public $selectedStudentForAction = null;
-    public $actionType = ''; // 'accepted' or 'rejected'
+    public $actionType = ''; // 'accepted', 'rejected', 'bulk_accepted', 'bulk_rejected'
+    public $outOfRangeWarning = false;
 
     public function confirmAction($studentId, $type)
     {
-        if ($type === 'bulk') {
+        $this->outOfRangeWarning = false;
+        $activeYear = AcademicYear::where('is_aktif', true)->first();
+
+        if (in_array($type, ['bulk_accepted', 'bulk_rejected'])) {
             if (empty($this->selectedStudents)) {
                 session()->flash('error', 'Pilih minimal satu siswa untuk diverifikasi.');
                 return;
             }
-            $this->actionType = 'bulk';
+            $this->actionType = $type;
             $this->selectedStudentForAction = null;
+
+            if ($type === 'bulk_accepted') {
+                $students = Student::with('admissionPath')->whereIn('id', $this->selectedStudents)->get();
+                foreach ($students as $student) {
+                    $pathId = $student->admission_path_id;
+                    $cacheKey = "ranking_path_{$pathId}_year_" . ($activeYear->id ?? 0);
+                    $rankings = \Illuminate\Support\Facades\Cache::get($cacheKey, []);
+                    $rankIndex = array_search($student->id, $rankings);
+                    $rankNumber = $rankIndex !== false ? $rankIndex + 1 : 999999;
+                    
+                    if ($student->admissionPath && $student->admissionPath->kuota > 0) {
+                        if ($rankNumber > $student->admissionPath->kuota) {
+                            $this->outOfRangeWarning = true;
+                            break;
+                        }
+                    }
+                }
+            }
         } else {
             $this->selectedStudentForAction = $studentId;
             $this->actionType = $type;
+
+            if ($type === 'accepted') {
+                $student = Student::with('admissionPath')->find($studentId);
+                if ($student) {
+                    $pathId = $student->admission_path_id;
+                    $cacheKey = "ranking_path_{$pathId}_year_" . ($activeYear->id ?? 0);
+                    $rankings = \Illuminate\Support\Facades\Cache::get($cacheKey, []);
+                    $rankIndex = array_search($student->id, $rankings);
+                    $rankNumber = $rankIndex !== false ? $rankIndex + 1 : 999999;
+                    
+                    if ($student->admissionPath && $student->admissionPath->kuota > 0) {
+                        if ($rankNumber > $student->admissionPath->kuota) {
+                            $this->outOfRangeWarning = true;
+                        }
+                    }
+                }
+            }
         }
         
         $this->alasan = '';
@@ -123,7 +182,7 @@ class VerifikasiPengumuman extends Component
 
     public function verifyStudent()
     {
-        if ($this->actionType === 'bulk') {
+        if (in_array($this->actionType, ['bulk_accepted', 'bulk_rejected'])) {
             $this->bulkVerify();
             return;
         }
@@ -177,20 +236,22 @@ class VerifikasiPengumuman extends Component
             return;
         }
 
-        // Group selected students by their admission path to check quotas
         $students = Student::whereIn('id', $this->selectedStudents)->get();
         $groupedByPath = $students->groupBy('admission_path_id');
+        $targetStatus = str_replace('bulk_', '', $this->actionType); // 'accepted' or 'rejected'
 
         DB::beginTransaction();
         try {
-            foreach ($groupedByPath as $pathId => $pathStudents) {
-                $countToAccept = $pathStudents->count();
-                if (!$this->checkQuotaAvailable($pathId, $countToAccept)) {
-                    $path = AdmissionPath::find($pathId);
-                    DB::rollBack();
-                    session()->flash('error', 'Verifikasi massal gagal: Kuota jalur ' . $path->nama . ' tidak mencukupi untuk menerima ' . $countToAccept . ' siswa tambahan.');
-                    $this->dispatch('hide-action-modal');
-                    return;
+            if ($targetStatus === 'accepted') {
+                foreach ($groupedByPath as $pathId => $pathStudents) {
+                    $countToAccept = $pathStudents->count();
+                    if (!$this->checkQuotaAvailable($pathId, $countToAccept)) {
+                        $path = AdmissionPath::find($pathId);
+                        DB::rollBack();
+                        session()->flash('error', 'Verifikasi massal gagal: Kuota jalur ' . $path->nama . ' tidak mencukupi untuk menerima ' . $countToAccept . ' siswa tambahan.');
+                        $this->dispatch('hide-action-modal');
+                        return;
+                    }
                 }
             }
 
@@ -199,14 +260,13 @@ class VerifikasiPengumuman extends Component
                 \App\Models\StatusChangeHistory::create([
                     'student_id' => $student->id,
                     'old_status' => $student->status_seleksi,
-                    'new_status' => 'accepted',
+                    'new_status' => $targetStatus,
                     'changed_by_user_id' => auth()->id(),
                     'alasan' => $this->alasan ?: 'Verifikasi massal oleh Panitia',
                 ]);
             }
 
-            // If all quotas are fine, proceed to accept
-            Student::whereIn('id', $this->selectedStudents)->update(['status_seleksi' => 'accepted']);
+            Student::whereIn('id', $this->selectedStudents)->update(['status_seleksi' => $targetStatus]);
             DB::commit();
 
             $activeYear = AcademicYear::where('is_aktif', true)->first();
