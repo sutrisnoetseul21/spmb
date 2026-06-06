@@ -299,7 +299,7 @@
 
     <!-- TTD -->
     <div style="margin-top: 30px;">
-        @include('print.partials.ttd-ortu-anak', ['student' => $student])
+        @include('print.partials.ttd-ortu-anak', ['student' => $student, 'override_tanggal' => $history->created_at])
     </div>
 </div>
 

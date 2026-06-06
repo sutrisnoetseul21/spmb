@@ -455,9 +455,10 @@ class PindahJalur extends Component
             ->when(!empty($user->school_info_id), fn($q) => $q->where('school_info_id', $user->school_info_id))
             ->when(strlen(trim($this->search)) >= 3, function($q) {
                 $q->where(function($sub) {
-                    $sub->where('nama_lengkap', 'ilike', '%' . $this->search . '%')
-                       ->orWhere('no_pendaftaran', 'ilike', '%' . $this->search . '%')
-                       ->orWhere('nisn', 'ilike', '%' . $this->search . '%');
+                    $likeOperator = \Illuminate\Support\Facades\DB::connection()->getDriverName() === 'pgsql' ? 'ilike' : 'like';
+                    $sub->where('nama_lengkap', $likeOperator, '%' . $this->search . '%')
+                       ->orWhere('no_pendaftaran', $likeOperator, '%' . $this->search . '%')
+                       ->orWhere('nisn', $likeOperator, '%' . $this->search . '%');
                 });
             })
             ->with(['admissionPath', 'schoolOfOrigin'])

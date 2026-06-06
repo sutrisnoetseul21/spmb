@@ -8,7 +8,7 @@
         5 => 'Mei', 6 => 'Juni', 7 => 'Juli', 8 => 'Agustus',
         9 => 'September', 10 => 'Oktober', 11 => 'November', 12 => 'Desember',
     ];
-    $tgl = $student->tanggal_mendaftar ?: now();
+    $tgl = $override_tanggal ?? ($student->tanggal_mendaftar ?: now());
     $tanggalFormatted = $tgl->day . ' ' . $bulanIndo[$tgl->month] . ' ' . $tgl->year;
     $showFoto = $showFoto ?? false;
     $pasFotoUrl = $pasFotoUrl ?? null;

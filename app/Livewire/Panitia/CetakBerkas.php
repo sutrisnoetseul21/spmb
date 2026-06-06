@@ -32,9 +32,10 @@ class CetakBerkas extends Component
             ->whereIn('status_seleksi', ['draft', 'verified', 'accepted', 'rejected'])
             ->when($user->school_info_id, fn($q) => $q->where('school_info_id', $user->school_info_id))
             ->where(function($q) use ($value) {
-                $q->where('nisn', 'like', "%{$value}%")
-                  ->orWhere('no_pendaftaran', 'like', "%{$value}%")
-                  ->orWhere('nama_lengkap', 'like', "%{$value}%");
+                $likeOperator = \Illuminate\Support\Facades\DB::connection()->getDriverName() === 'pgsql' ? 'ilike' : 'like';
+                $q->where('nisn', $likeOperator, "%{$value}%")
+                  ->orWhere('no_pendaftaran', $likeOperator, "%{$value}%")
+                  ->orWhere('nama_lengkap', $likeOperator, "%{$value}%");
             })
             ->limit(10)
             ->get()

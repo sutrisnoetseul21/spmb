@@ -16,6 +16,7 @@ class VerifikasiPengumuman extends Component
     public $activeTab = 'verifikasi'; // 'verifikasi' or 'pengumuman'
     public $search = '';
     public $pathFilter = '';
+    public $perPage = 20;
     public $selectedStudents = [];
     public $selectAll = false;
     public bool $hasPermission = true;
@@ -36,6 +37,11 @@ class VerifikasiPengumuman extends Component
     }
 
     public function updatingPathFilter()
+    {
+        $this->resetPage();
+    }
+
+    public function updatingPerPage()
     {
         $this->resetPage();
     }
@@ -71,9 +77,10 @@ class VerifikasiPengumuman extends Component
             ->when($activeYear, fn($q) => $q->where('academic_year_id', $activeYear->id))
             ->when($this->search, function ($q) {
                 $q->where(function($sub) {
-                    $sub->where('nama_lengkap', 'like', '%' . $this->search . '%')
-                        ->orWhere('nisn', 'like', '%' . $this->search . '%')
-                        ->orWhere('no_pendaftaran', 'like', '%' . $this->search . '%');
+                    $likeOperator = \Illuminate\Support\Facades\DB::connection()->getDriverName() === 'pgsql' ? 'ilike' : 'like';
+                    $sub->where('nama_lengkap', $likeOperator, '%' . $this->search . '%')
+                        ->orWhere('nisn', $likeOperator, '%' . $this->search . '%')
+                        ->orWhere('no_pendaftaran', $likeOperator, '%' . $this->search . '%');
                 });
             })
             ->when($this->pathFilter, fn($q) => $q->where('admission_path_id', $this->pathFilter));
@@ -153,6 +160,9 @@ class VerifikasiPengumuman extends Component
 
         session()->flash('success', 'Status siswa ' . $student->nama_lengkap . ' berhasil diperbarui menjadi ' . strtoupper($this->actionType));
         
+        $activeYear = AcademicYear::where('is_aktif', true)->first();
+        \Illuminate\Support\Facades\Cache::forget("ranking_path_{$student->admission_path_id}_year_" . ($activeYear->id ?? 0));
+
         $this->dispatch('hide-action-modal');
         $this->selectedStudentForAction = null;
         $this->actionType = '';
@@ -198,6 +208,11 @@ class VerifikasiPengumuman extends Component
             // If all quotas are fine, proceed to accept
             Student::whereIn('id', $this->selectedStudents)->update(['status_seleksi' => 'accepted']);
             DB::commit();
+
+            $activeYear = AcademicYear::where('is_aktif', true)->first();
+            foreach ($groupedByPath->keys() as $pathId) {
+                \Illuminate\Support\Facades\Cache::forget("ranking_path_{$pathId}_year_" . ($activeYear->id ?? 0));
+            }
 
             session()->flash('success', count($this->selectedStudents) . ' siswa berhasil diverifikasi secara massal.');
             $this->selectedStudents = [];
@@ -245,39 +260,45 @@ class VerifikasiPengumuman extends Component
             ->withCount(['students as accepted_count' => function ($query) {
                 $query->where('status_seleksi', 'accepted');
             }])
+            ->orderBy('id')
             ->get();
 
-        // 1. Get all ranked student IDs for each path to determine ranking numbers
+        if (empty($this->pathFilter) && $paths->count() > 0) {
+            $this->pathFilter = $paths->first()->id;
+        }
+
+        // 1. Get ranked student IDs for the ACTIVE path only
         $pathRankings = [];
-        $relevantPaths = $this->pathFilter ? [$this->pathFilter] : $paths->pluck('id')->toArray();
+        $pId = $this->pathFilter;
+        $pathObj = $paths->firstWhere('id', $pId);
         
-        foreach ($relevantPaths as $pId) {
-            $pathObj = AdmissionPath::find($pId);
-            if (!$pathObj) continue;
-
-            $allSortedQuery = Student::where('admission_path_id', $pId)
-                ->whereIn('status_seleksi', ['verified', 'accepted', 'reserve']); // Only these enter the official ranking
-
-            if ($pathObj->dasar_seleksi === 'nilai') {
-                $allSortedQuery->leftJoin('student_grades', 'students.id', '=', 'student_grades.student_id')
-                    ->orderByRaw('student_grades.skor_akhir IS NULL ASC, student_grades.skor_akhir DESC')
-                    ->orderBy('students.created_at', 'ASC')
-                    ->select('students.id');
-            } else {
-                $allSortedQuery->orderByRaw('jarak_sekolah_meter IS NULL ASC, jarak_sekolah_meter ASC')
-                    ->orderBy('students.created_at', 'ASC')
-                    ->select('students.id');
-            }
+        if ($pathObj) {
+            $cacheKey = "ranking_path_{$pId}_year_" . ($activeYear->id ?? 0);
             
-            $pathRankings[$pId] = $allSortedQuery->pluck('id')->toArray();
+            $pathRankings[$pId] = \Illuminate\Support\Facades\Cache::remember($cacheKey, 60, function() use ($pId, $pathObj) {
+                $allSortedQuery = Student::where('admission_path_id', $pId)
+                    ->whereIn('status_seleksi', ['verified', 'accepted', 'reserve']);
+
+                if ($pathObj->dasar_seleksi === 'nilai') {
+                    $allSortedQuery->leftJoin('student_grades', 'students.id', '=', 'student_grades.student_id')
+                        ->orderByRaw('student_grades.skor_akhir IS NULL ASC, student_grades.skor_akhir DESC')
+                        ->orderBy('students.created_at', 'ASC')
+                        ->select('students.id');
+                } else {
+                    $allSortedQuery->orderByRaw('jarak_sekolah_meter IS NULL ASC, jarak_sekolah_meter ASC')
+                        ->orderBy('students.created_at', 'ASC')
+                        ->select('students.id');
+                }
+                
+                return $allSortedQuery->pluck('id')->toArray();
+            });
         }
 
         // 2. Build Main Query for Display
         $query = $this->getStudentsQuery();
 
-        // Apply Ranking Sort
-        if ($this->pathFilter) {
-            $pathObj = AdmissionPath::find($this->pathFilter);
+        // Apply Ranking Sort for the active path
+        if ($pathObj) {
             if ($pathObj->dasar_seleksi === 'nilai') {
                 $query->leftJoin('student_grades', 'students.id', '=', 'student_grades.student_id')
                     ->orderByRaw('student_grades.skor_akhir IS NULL ASC, student_grades.skor_akhir DESC')
@@ -288,13 +309,9 @@ class VerifikasiPengumuman extends Component
                     ->orderBy('students.created_at', 'ASC')
                     ->select('students.*');
             }
-        } else {
-            // Sort by path first, then by criteria
-            $query->orderBy('admission_path_id');
-            // This is complex for mixed paths, but usually users filter by path.
         }
 
-        $students = $query->paginate(20);
+        $students = $query->paginate($this->perPage);
 
         // Append ranking data
         $students->getCollection()->transform(function ($student) use ($pathRankings) {
