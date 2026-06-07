@@ -96,14 +96,26 @@ class CabutBerkas extends Component
 
         try {
             DB::beginTransaction();
+            $oldStatus = $student->status_seleksi;
 
             $note = "Pencabutan berkas pada " . now()->format('d/m/Y H:i') . ".\nAlasan: " . $this->reason . "\nOleh: " . auth()->user()->name;
             $updatedVerificationNote = $student->catatan_verifikasi ? $student->catatan_verifikasi . "\n\n" . $note : $note;
 
+            $logEntry = "[" . now()->format('d/m/Y H:i') . "] " . (auth()->user()->name ?? 'Panitia') . ": Cabut Berkas. Alasan: " . $this->reason;
+            
             $student->update([
                 'status_seleksi' => 'withdrawn',
                 'alasan_cabut_berkas' => $this->reason,
                 'catatan_verifikasi' => $updatedVerificationNote,
+                'edit_log' => trim(ltrim(($student->edit_log ?? '') . "\n" . $logEntry)),
+            ]);
+
+            \App\Models\StatusChangeHistory::create([
+                'student_id' => $student->id,
+                'old_status' => $oldStatus,
+                'new_status' => 'withdrawn',
+                'changed_by_user_id' => auth()->id(),
+                'alasan' => 'Pencabutan Berkas: ' . $this->reason,
             ]);
 
             DB::commit();
@@ -125,14 +137,26 @@ class CabutBerkas extends Component
 
         try {
             DB::beginTransaction();
+            $oldStatus = $student->status_seleksi;
 
             $note = "Pencabutan berkas DIBATALKAN (Dipulihkan) pada " . now()->format('d/m/Y H:i') . ".\nOleh: " . auth()->user()->name;
             $updatedVerificationNote = $student->catatan_verifikasi ? $student->catatan_verifikasi . "\n\n" . $note : $note;
+
+            $logEntry = "[" . now()->format('d/m/Y H:i') . "] " . (auth()->user()->name ?? 'Panitia') . ": Pemulihan Berkas (Batal Cabut)";
 
             $student->update([
                 'status_seleksi' => 'verified', // Default back to verified
                 'alasan_cabut_berkas' => null,
                 'catatan_verifikasi' => $updatedVerificationNote,
+                'edit_log' => trim(ltrim(($student->edit_log ?? '') . "\n" . $logEntry)),
+            ]);
+
+            \App\Models\StatusChangeHistory::create([
+                'student_id' => $student->id,
+                'old_status' => $oldStatus,
+                'new_status' => 'verified',
+                'changed_by_user_id' => auth()->id(),
+                'alasan' => 'Pemulihan Berkas (Batal Cabut)',
             ]);
 
             DB::commit();

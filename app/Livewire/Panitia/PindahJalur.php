@@ -327,12 +327,15 @@ class PindahJalur extends Component
             $note = "Pindah jalur dari {$oldPathName} (No. Pendaftaran: {$oldNoPendaftaran}) ke {$newPathName} (No. Pendaftaran Baru: {$newNoPendaftaran}) pada " . now()->format('d/m/Y H:i') . ".\nAlasan: " . $this->reason;
             $updatedVerificationNote = $student->catatan_verifikasi ? $student->catatan_verifikasi . "\n\n" . $note : $note;
 
+            $logEntry = "[" . now()->format('d/m/Y H:i') . "] " . (auth()->user()->name ?? 'Panitia') . ": Pindah Jalur dari {$oldPathName} ke {$newPathName}. Alasan: " . $this->reason;
+
             $student->update([
                 'no_pendaftaran' => $newNoPendaftaran,
                 'admission_path_id' => $this->targetPathId,
                 'distance_measurement_id' => $finalDistanceId,
                 'jarak_sekolah_meter' => $student->jarak_sekolah_meter,
                 'catatan_verifikasi' => $updatedVerificationNote,
+                'edit_log' => trim(ltrim(($student->edit_log ?? '') . "\n" . $logEntry)),
             ]);
 
             $history = PathChangeHistory::create([
@@ -343,6 +346,14 @@ class PindahJalur extends Component
                 'new_no_pendaftaran' => $newNoPendaftaran,
                 'changed_by_user_id' => auth()->id(),
                 'alasan' => $this->reason,
+            ]);
+
+            \App\Models\StatusChangeHistory::create([
+                'student_id' => $student->id,
+                'old_status' => $student->status_seleksi,
+                'new_status' => $student->status_seleksi,
+                'changed_by_user_id' => auth()->id(),
+                'alasan' => "Pindah Jalur dari {$oldPathName} ke {$newPathName}. Alasan: {$this->reason}",
             ]);
 
             DB::commit();

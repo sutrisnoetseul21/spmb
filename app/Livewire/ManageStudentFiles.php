@@ -75,6 +75,20 @@ class ManageStudentFiles extends Component
                 Storage::disk('public')->delete($file->file_path);
             }
             $file->delete();
+
+            \App\Models\StatusChangeHistory::create([
+                'student_id' => $this->student->id,
+                'old_status' => $this->student->status_seleksi,
+                'new_status' => $this->student->status_seleksi,
+                'changed_by_user_id' => auth()->id(),
+                'alasan' => 'Menghapus dokumen: ' . $file->jenis_dokumen,
+            ]);
+
+            $logEntry = "[" . now()->format('d/m/Y H:i') . "] " . (auth()->user()->name ?? 'Panitia') . ": Menghapus dokumen " . $file->jenis_dokumen;
+            $this->student->update([
+                'edit_log' => trim(ltrim(($this->student->edit_log ?? '') . "\n" . $logEntry)),
+            ]);
+
             $this->dispatch('notify', ['type' => 'success', 'message' => 'Berkas berhasil dihapus.']);
         }
     }
@@ -91,6 +105,19 @@ class ManageStudentFiles extends Component
         $this->student->documents()->create([
             'jenis_dokumen' => $this->jenisDokumen,
             'file_path' => $path,
+        ]);
+
+        \App\Models\StatusChangeHistory::create([
+            'student_id' => $this->student->id,
+            'old_status' => $this->student->status_seleksi,
+            'new_status' => $this->student->status_seleksi,
+            'changed_by_user_id' => auth()->id(),
+            'alasan' => 'Mengunggah dokumen baru: ' . $this->jenisDokumen,
+        ]);
+
+        $logEntry = "[" . now()->format('d/m/Y H:i') . "] " . (auth()->user()->name ?? 'Panitia') . ": Mengunggah dokumen baru " . $this->jenisDokumen;
+        $this->student->update([
+            'edit_log' => trim(ltrim(($this->student->edit_log ?? '') . "\n" . $logEntry)),
         ]);
 
         $this->newFile = null;
@@ -119,6 +146,19 @@ class ManageStudentFiles extends Component
             
             $doc->update([
                 'file_path' => $path,
+            ]);
+
+            \App\Models\StatusChangeHistory::create([
+                'student_id' => $this->student->id,
+                'old_status' => $this->student->status_seleksi,
+                'new_status' => $this->student->status_seleksi,
+                'changed_by_user_id' => auth()->id(),
+                'alasan' => 'Memperbarui dokumen: ' . $doc->jenis_dokumen,
+            ]);
+
+            $logEntry = "[" . now()->format('d/m/Y H:i') . "] " . (auth()->user()->name ?? 'Panitia') . ": Memperbarui dokumen " . $doc->jenis_dokumen;
+            $this->student->update([
+                'edit_log' => trim(ltrim(($this->student->edit_log ?? '') . "\n" . $logEntry)),
             ]);
 
             $this->dispatch('notify', ['type' => 'success', 'message' => 'Berkas berhasil diperbarui.']);

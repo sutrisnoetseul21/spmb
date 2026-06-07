@@ -200,21 +200,27 @@ class VerifikasiPengumuman extends Component
             }
         }
 
-        $student->update(['status_seleksi' => $this->actionType]);
-
-        // Record history
         $labelStatus = [
             'accepted' => 'Diterima',
             'rejected' => 'Ditolak',
             'verified' => 'Dibatalkan Penerimaannya',
         ];
 
+        $reasonText = $this->alasan ?: ($labelStatus[$this->actionType] . ' oleh Panitia');
+        $logEntry = "[" . now()->format('d/m/Y H:i') . "] " . (auth()->user()->name ?? 'Panitia') . ": " . $reasonText;
+
+        $student->update([
+            'status_seleksi' => $this->actionType,
+            'edit_log' => trim(ltrim(($student->edit_log ?? '') . "\n" . $logEntry)),
+        ]);
+
+        // Record history
         \App\Models\StatusChangeHistory::create([
             'student_id' => $student->id,
             'old_status' => $oldStatus,
             'new_status' => $this->actionType,
             'changed_by_user_id' => auth()->id(),
-            'alasan' => $this->alasan ?: ($labelStatus[$this->actionType] . ' oleh Panitia'),
+            'alasan' => $reasonText,
         ]);
 
         session()->flash('success', 'Status siswa ' . $student->nama_lengkap . ' berhasil diperbarui menjadi ' . strtoupper($this->actionType));
@@ -256,17 +262,23 @@ class VerifikasiPengumuman extends Component
             }
 
             // Record history for each
+            $reasonText = $this->alasan ?: 'Verifikasi massal oleh Panitia';
+            $logEntry = "[" . now()->format('d/m/Y H:i') . "] " . (auth()->user()->name ?? 'Panitia') . ": " . $reasonText;
+
             foreach ($students as $student) {
                 \App\Models\StatusChangeHistory::create([
                     'student_id' => $student->id,
                     'old_status' => $student->status_seleksi,
                     'new_status' => $targetStatus,
                     'changed_by_user_id' => auth()->id(),
-                    'alasan' => $this->alasan ?: 'Verifikasi massal oleh Panitia',
+                    'alasan' => $reasonText,
+                ]);
+
+                $student->update([
+                    'status_seleksi' => $targetStatus,
+                    'edit_log' => trim(ltrim(($student->edit_log ?? '') . "\n" . $logEntry)),
                 ]);
             }
-
-            Student::whereIn('id', $this->selectedStudents)->update(['status_seleksi' => $targetStatus]);
             DB::commit();
 
             $activeYear = AcademicYear::where('is_aktif', true)->first();
