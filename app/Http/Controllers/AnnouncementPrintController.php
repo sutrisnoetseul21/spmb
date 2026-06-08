@@ -76,7 +76,7 @@ class AnnouncementPrintController extends Controller
             // All processed students (Accepted + Rejected) for the list
             $listStudents = (clone $studentsQuery)
                 ->whereIn('status_seleksi', ['accepted', 'rejected'])
-                ->orderBy('nama_lengkap', 'asc')
+                ->orderBy('no_pendaftaran', 'asc')
                 ->get()
                 ->map(function (Student $student, int $index) {
                     return [
