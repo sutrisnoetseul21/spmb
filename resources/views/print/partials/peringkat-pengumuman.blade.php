@@ -5,10 +5,10 @@
 <div class="peringkat-container">
     @foreach($pathReports as $index => $report)
     <div class="path-group" style="margin-bottom: 30px; page-break-inside: avoid;">
-        <div style="font-weight: bold; margin-bottom: 10px; text-transform: uppercase; font-size: 12pt;">
+        <div style="font-weight: bold; margin-bottom: 10px; text-transform: uppercase; font-size: 11px;">
             {{ $index + 1 }}. JALUR {{ $report['path']->nama }}
         </div>
-        <table style="width: 100%; border-collapse: collapse; font-family: Arial, sans-serif; font-size: 11pt; line-height: 1.15;">
+        <table style="width: 100%; border-collapse: collapse; font-family: Arial, sans-serif; font-size: 11px; line-height: 1.15;">
             <thead>
                 <tr style="background-color: #f2f2f2;">
                     <th style="border: 1px solid #000; padding: 6px; text-align: center; width: 5%;">NO</th>
