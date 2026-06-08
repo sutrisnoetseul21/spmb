@@ -140,6 +140,11 @@ class CetakBerkas extends Component
         ]);
     }
 
+    public function printPindahJalur()
+    {
+        return redirect()->route('admin.path-change-report.print');
+    }
+
     public function render()
     {
         return view('livewire.panitia.cetak-berkas', [

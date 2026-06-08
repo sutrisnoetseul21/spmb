@@ -227,6 +227,30 @@
                 </button>
             </div>
         </div>
+        <!-- 6. Cetak Rekap Pindah Jalur -->
+        <div class="bg-white rounded-3xl border border-slate-200 shadow-xl shadow-slate-200/50 overflow-hidden flex flex-col group hover:border-fuchsia-300 transition-all duration-300">
+            <div class="p-6 border-b border-slate-200 flex items-center gap-4 bg-fuchsia-50/50">
+                <div class="w-12 h-12 rounded-2xl bg-fuchsia-600 flex items-center justify-center text-white shadow-lg shadow-fuchsia-200 group-hover:scale-110 transition-transform">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7.5 21L3 16.5m0 0L7.5 12M3 16.5h13.5m0-13.5L21 7.5m0 0L16.5 12M21 7.5H7.5"/></svg>
+                </div>
+                <div>
+                    <h3 class="text-lg font-black text-slate-900">Rekap Pindah Jalur</h3>
+                    <p class="text-[10px] font-bold text-fuchsia-600 uppercase tracking-widest">Daftar riwayat pindah jalur</p>
+                </div>
+            </div>
+            <div class="p-6 flex-1 space-y-4">
+                <p class="text-xs font-medium text-slate-500 leading-relaxed">Mencetak rekapitulasi daftar siswa yang mengalami perpindahan jalur pendaftaran sebagai lampiran berita acara dan laporan panitia.</p>
+            </div>
+            <div class="p-6 bg-slate-50 border-t border-slate-200">
+                <button 
+                    wire:click="printPindahJalur"
+                    class="w-full py-3.5 bg-fuchsia-600 hover:bg-fuchsia-700 text-white rounded-2xl font-black text-xs uppercase tracking-[0.2em] shadow-lg shadow-fuchsia-200 active:scale-95 transition-all flex items-center justify-center gap-2"
+                >
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+                    Print Laporan Pindah Jalur
+                </button>
+            </div>
+        </div>
     </div>
     @endif
 </div>
