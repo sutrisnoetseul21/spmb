@@ -298,8 +298,8 @@ Route::middleware('school.resolve')->group(function () {
                 ->where('academic_year_id', $activeYear->id)
                 ->when(!empty($scheduledDates), fn($q) => $q->whereIn(\Illuminate\Support\Facades\DB::raw('DATE(tanggal_mendaftar)'), $scheduledDates));
 
-            $totalPendaftar = (clone $baseQuery)->whereIn('status_seleksi', ['verified', 'accepted', 'reserve', 'withdrawn'])->count();
-            $totalAktif = (clone $baseQuery)->whereIn('status_seleksi', ['verified', 'accepted', 'reserve'])->count();
+            $totalPendaftar = (clone $baseQuery)->whereIn('status_seleksi', ['verified', 'accepted', 'rejected', 'reserve', 'withdrawn'])->count();
+            $totalAktif = (clone $baseQuery)->whereIn('status_seleksi', ['verified', 'accepted', 'rejected', 'reserve'])->count();
             $totalCabut = (clone $baseQuery)->where('status_seleksi', 'withdrawn')->count();
 
             $pathsToRank = $paths;
@@ -310,7 +310,7 @@ Route::middleware('school.resolve')->group(function () {
             foreach ($pathsToRank as $path) {
                 $query = \App\Models\Student::with('schoolOfOrigin')
                     ->where('admission_path_id', $path->id)
-                    ->whereIn('status_seleksi', ['verified', 'accepted', 'reserve'])
+                    ->whereIn('status_seleksi', ['verified', 'accepted', 'rejected', 'reserve'])
                     ->when(!empty($scheduledDates), fn($q) => $q->whereIn(\Illuminate\Support\Facades\DB::raw('DATE(tanggal_mendaftar)'), $scheduledDates));
 
                 if ($path->dasar_seleksi === 'nilai') {
