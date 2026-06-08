@@ -251,6 +251,30 @@
                 </button>
             </div>
         </div>
+        <!-- 7. Cetak Rekap Cabut Berkas -->
+        <div class="bg-white rounded-3xl border border-slate-200 shadow-xl shadow-slate-200/50 overflow-hidden flex flex-col group hover:border-red-500 transition-all duration-300">
+            <div class="p-6 border-b border-red-600 flex items-center gap-4 bg-red-600 text-white">
+                <div class="w-12 h-12 rounded-2xl bg-white flex items-center justify-center text-red-600 shadow-lg group-hover:scale-110 transition-transform">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z"/></svg>
+                </div>
+                <div>
+                    <h3 class="text-lg font-black text-white">Rekap Cabut Berkas</h3>
+                    <p class="text-[10px] font-bold text-red-100 uppercase tracking-widest">Daftar siswa mundur</p>
+                </div>
+            </div>
+            <div class="p-6 flex-1 space-y-4">
+                <p class="text-xs font-medium text-slate-500 leading-relaxed">Mencetak rekapitulasi data pendaftar yang telah mencabut berkas (mengundurkan diri) berserta alasan pencabutannya.</p>
+            </div>
+            <div class="p-6 bg-slate-50 border-t border-slate-200">
+                <button 
+                    wire:click="printCabutBerkasReport"
+                    class="w-full py-3.5 bg-red-600 hover:bg-red-700 text-white rounded-2xl font-black text-xs uppercase tracking-[0.2em] shadow-lg shadow-red-200 active:scale-95 transition-all flex items-center justify-center gap-2"
+                >
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+                    Print Laporan Cabut Berkas
+                </button>
+            </div>
+        </div>
     </div>
     @endif
 </div>

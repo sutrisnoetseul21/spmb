@@ -8,6 +8,7 @@ use App\Http\Controllers\UkurJarakPrintController;
 use App\Http\Controllers\PathChangePrintController;
 use App\Http\Controllers\CabutBerkasPrintController;
 use App\Http\Controllers\PathChangeReportPrintController;
+use App\Http\Controllers\WithdrawnReportPrintController;
 use Illuminate\Support\Facades\Route;
 
 // ============================================================
@@ -603,6 +604,9 @@ Route::middleware('auth')->get('/adminspmb/path-change/{history}/print', PathCha
 
 Route::middleware('auth')->get('/adminspmb/path-change-report/print', PathChangeReportPrintController::class)
     ->name('admin.path-change-report.print');
+
+Route::middleware('auth')->get('/adminspmb/withdrawn-report/print', WithdrawnReportPrintController::class)
+    ->name('admin.withdrawn-report.print');
 
 Route::middleware('auth')->get('/adminspmb/cabut-berkas/{student}/print', CabutBerkasPrintController::class)
     ->name('admin.cabut-berkas.print');
