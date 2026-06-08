@@ -129,7 +129,7 @@
                 <div class="form-row">
                     <div class="form-group">
                         <label>Target (%)</label>
-                        <input type="number" wire:model="kuota_persen" class="form-input">
+                        <input type="number" wire:model="kuota_persen" readonly class="form-input" style="background-color: #e2e8f0; color: #64748b; cursor: not-allowed; outline: none;">
                     </div>
                     <div class="form-group" style="display: flex; align-items: center; gap: 1rem; padding-top: 2rem;">
                         <label style="margin-bottom: 0;">Status Aktif</label>

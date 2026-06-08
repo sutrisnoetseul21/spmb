@@ -34,6 +34,19 @@ trait HandlesAdmissionPaths
         $this->showPathModal = true;
     }
 
+    public function updatedPathKuota($value)
+    {
+        $schoolId = Auth::user()->school_info_id ?? SchoolInfo::first()?->id;
+        $school = SchoolInfo::find($schoolId);
+        $dayaTampung = $school?->daya_tampung ?? 0;
+
+        if ($dayaTampung > 0 && is_numeric($value)) {
+            $this->path_kuota_persen = round(($value / $dayaTampung) * 100);
+        } else {
+            $this->path_kuota_persen = 0;
+        }
+    }
+
     public function savePath()
     {
         $this->validate([
@@ -46,7 +59,15 @@ trait HandlesAdmissionPaths
 
         $activeYear = AcademicYear::where('is_aktif', true)->first();
         $schoolId = Auth::user()->school_info_id ?? SchoolInfo::first()?->id;
+        $school = SchoolInfo::find($schoolId);
+        $dayaTampung = $school?->daya_tampung ?? 0;
         
+        $kuotaPersen = 0;
+        if ($dayaTampung > 0 && is_numeric($this->path_kuota)) {
+            $kuotaPersen = round(($this->path_kuota / $dayaTampung) * 100);
+        }
+        $this->path_kuota_persen = $kuotaPersen;
+
         AdmissionPath::updateOrCreate(
             ['id' => $this->pathId],
             [
@@ -54,7 +75,7 @@ trait HandlesAdmissionPaths
                 'academic_year_id' => $activeYear->id,
                 'nama' => $this->path_nama,
                 'kuota' => $this->path_kuota,
-                'kuota_persen' => ($this->path_kuota_persen === '' || $this->path_kuota_persen === null) ? 0 : (int)$this->path_kuota_persen,
+                'kuota_persen' => $this->path_kuota_persen,
                 'dasar_seleksi' => $this->path_dasar_seleksi,
                 'status' => $this->path_status,
                 'urutan' => $this->path_urutan,

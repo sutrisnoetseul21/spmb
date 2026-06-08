@@ -102,6 +102,16 @@ class AdmissionPathManager extends Component
         $this->resetErrorBag();
     }
 
+    public function updatedKuota($value): void
+    {
+        $schoolCapacity = (int) ($this->currentSchool->daya_tampung ?? 0);
+        if ($schoolCapacity > 0 && is_numeric($value)) {
+            $this->kuota_persen = round(($value / $schoolCapacity) * 100);
+        } else {
+            $this->kuota_persen = 0;
+        }
+    }
+
     public function save(): void
     {
         if (!auth()->user()->hasRole('superadmin')) {
@@ -124,6 +134,12 @@ class AdmissionPathManager extends Component
                 return;
             }
         }
+
+        $kuotaPersen = 0;
+        if ($schoolCapacity > 0 && is_numeric($this->kuota)) {
+            $kuotaPersen = round(($this->kuota / $schoolCapacity) * 100);
+        }
+        $this->kuota_persen = $kuotaPersen;
 
         $data = [
             'nama' => $this->nama,

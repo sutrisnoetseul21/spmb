@@ -22,7 +22,7 @@
                         <div>
                             <label class="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1.5">Target (%)</label>
                             <div class="relative">
-                                <input type="number" wire:model="path_kuota_persen" class="w-full px-4 py-3 bg-slate-50 border-2 border-slate-300 focus:border-blue-500 rounded-2xl font-bold text-sm">
+                                <input type="number" wire:model="path_kuota_persen" readonly class="w-full px-4 py-3 bg-slate-100 border-2 border-slate-200 text-slate-500 rounded-2xl font-bold text-sm cursor-not-allowed outline-none">
                                 <span class="absolute right-4 top-1/2 -translate-y-1/2 text-xs font-black text-slate-400">%</span>
                             </div>
                         </div>
