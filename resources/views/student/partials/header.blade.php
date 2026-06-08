@@ -1,4 +1,17 @@
-<header class="bg-gradient-to-r from-[#0077b6] to-[#00b4d8] text-white sticky top-0 z-40 shadow-lg">
+@php
+    $appTheme = get_setting('app_theme', 'ocean-blue');
+    $headerGradients = [
+        'ocean-blue'    => ['from' => '#0077b6', 'to' => '#00b4d8'],
+        'forest-green'  => ['from' => '#065f46', 'to' => '#10b981'],
+        'royal-purple'  => ['from' => '#4c1d95', 'to' => '#7c3aed'],
+        'crimson-red'   => ['from' => '#7f1d1d', 'to' => '#dc2626'],
+        'midnight-dark' => ['from' => '#0f172a', 'to' => '#1e293b'],
+    ];
+    $hg = $headerGradients[$appTheme] ?? $headerGradients['ocean-blue'];
+    $headerStyle = "background: linear-gradient(to right, {$hg['from']}, {$hg['to']});";
+    $logoTextColor = $hg['from'];
+@endphp
+<header class="text-white sticky top-0 z-40 shadow-lg" style="{{ $headerStyle }}">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="flex justify-between h-20 items-center">
             <!-- Logo & Brand -->
@@ -7,7 +20,7 @@
                     @if(get_setting('site_logo'))
                         <img src="{{ asset('storage/' . get_setting('site_logo')) }}" alt="Logo" class="w-full h-full object-contain">
                     @else
-                        <span class="text-[#0077b6] font-bold text-xl">P</span>
+                        <span class="font-bold text-xl" style="color: {{ $logoTextColor }}">P</span>
                     @endif
                 </div>
                 <div>

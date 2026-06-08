@@ -163,6 +163,11 @@ class PengaturanSpmb extends Component
         $this->pendaftaran_mandiri_rejected_desc = AppSetting::where('key', 'pendaftaran_mandiri_rejected_desc')->first()?->value ?? '';
         $this->pendaftaran_mandiri_withdrawn_title = AppSetting::where('key', 'pendaftaran_mandiri_withdrawn_title')->first()?->value ?? '';
         $this->pendaftaran_mandiri_withdrawn_desc = AppSetting::where('key', 'pendaftaran_mandiri_withdrawn_desc')->first()?->value ?? '';
+
+        // Mode Verifikasi
+        $this->enable_mode_verifikasi = AppSetting::where('key', 'enable_mode_verifikasi')->first()?->value == '1';
+        $this->mode_verifikasi_title = AppSetting::where('key', 'mode_verifikasi_title')->first()?->value ?? '';
+        $this->mode_verifikasi_desc = AppSetting::where('key', 'mode_verifikasi_desc')->first()?->value ?? '';
     }
 
     public function setTab($tab)

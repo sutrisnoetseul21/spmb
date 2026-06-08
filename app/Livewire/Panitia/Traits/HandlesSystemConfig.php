@@ -15,6 +15,7 @@ trait HandlesSystemConfig
     public $enable_pendaftaran_panitia = true;
     public $enable_ukur_jarak = true;
     public $enable_pengumuman = true;
+    public $enable_mode_verifikasi = false;
     public $pendingCount = 0;
 
     public $pendaftaran_mandiri_open_title = '';
@@ -32,6 +33,9 @@ trait HandlesSystemConfig
     public $pendaftaran_mandiri_rejected_desc = '';
     public $pendaftaran_mandiri_withdrawn_title = '';
     public $pendaftaran_mandiri_withdrawn_desc = '';
+
+    public $mode_verifikasi_title = '';
+    public $mode_verifikasi_desc = '';
 
     public function updatedEnablePengumuman($value)
     {
@@ -106,11 +110,14 @@ trait HandlesSystemConfig
         AppSetting::updateOrCreate(['key' => 'enable_pendaftaran_panitia'], ['value' => $this->enable_pendaftaran_panitia ? '1' : '0', 'type' => 'boolean']);
         AppSetting::updateOrCreate(['key' => 'enable_ukur_jarak'], ['value' => $this->enable_ukur_jarak ? '1' : '0', 'type' => 'boolean']);
         AppSetting::updateOrCreate(['key' => 'enable_pengumuman'], ['value' => $this->enable_pengumuman ? '1' : '0', 'type' => 'boolean']);
+        AppSetting::updateOrCreate(['key' => 'enable_mode_verifikasi'], ['value' => $this->enable_mode_verifikasi ? '1' : '0', 'type' => 'boolean']);
 
         AppSetting::updateOrCreate(['key' => 'pendaftaran_mandiri_open_title'], ['value' => $this->pendaftaran_mandiri_open_title, 'type' => 'string']);
         AppSetting::updateOrCreate(['key' => 'pendaftaran_mandiri_open_desc'], ['value' => $this->pendaftaran_mandiri_open_desc, 'type' => 'string']);
         AppSetting::updateOrCreate(['key' => 'pendaftaran_mandiri_closed_title'], ['value' => $this->pendaftaran_mandiri_closed_title, 'type' => 'string']);
         AppSetting::updateOrCreate(['key' => 'pendaftaran_mandiri_closed_desc'], ['value' => $this->pendaftaran_mandiri_closed_desc, 'type' => 'string']);
+        AppSetting::updateOrCreate(['key' => 'mode_verifikasi_title'], ['value' => $this->mode_verifikasi_title, 'type' => 'string']);
+        AppSetting::updateOrCreate(['key' => 'mode_verifikasi_desc'], ['value' => $this->mode_verifikasi_desc, 'type' => 'string']);
 
         AppSetting::updateOrCreate(['key' => 'pendaftaran_mandiri_draft_title'], ['value' => $this->pendaftaran_mandiri_draft_title, 'type' => 'string']);
         AppSetting::updateOrCreate(['key' => 'pendaftaran_mandiri_draft_desc'], ['value' => $this->pendaftaran_mandiri_draft_desc, 'type' => 'string']);
@@ -129,6 +136,7 @@ trait HandlesSystemConfig
         Cache::forget('app_setting_enable_pendaftaran_panitia');
         Cache::forget('app_setting_enable_ukur_jarak');
         Cache::forget('app_setting_enable_pengumuman');
+        Cache::forget('app_setting_enable_mode_verifikasi');
         Cache::forget('app_setting_file_sk_pengumuman');
         Cache::forget('app_setting_file_daftar_siswa');
         Cache::forget('app_setting_pendaftaran_mandiri_open_title');
@@ -145,6 +153,8 @@ trait HandlesSystemConfig
         Cache::forget('app_setting_pendaftaran_mandiri_rejected_desc');
         Cache::forget('app_setting_pendaftaran_mandiri_withdrawn_title');
         Cache::forget('app_setting_pendaftaran_mandiri_withdrawn_desc');
+        Cache::forget('app_setting_mode_verifikasi_title');
+        Cache::forget('app_setting_mode_verifikasi_desc');
         Cache::forget('settings'); 
         
         session()->flash('success', 'Pengaturan fitur & file pengumuman berhasil diperbarui!');

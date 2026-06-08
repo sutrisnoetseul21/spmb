@@ -1,4 +1,125 @@
 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    @if($isModeVerifikasi)
+    {{-- ================================================================= --}}
+    {{-- MODE VERIFIKASI: Layar penuh pengganti dashboard                   --}}
+    {{-- Warna mengikuti primary_color dari Pengaturan SPMB                --}}
+    {{-- ================================================================= --}}
+    @php
+        // Gradient & warna sesuai tema preset (sama dengan preview di Pengaturan Aplikasi)
+        $appTheme = get_setting('app_theme', 'ocean-blue');
+        $themeGradients = [
+            'ocean-blue'    => ['from' => '#0077b6', 'mid' => '#0096c7', 'to' => '#48cae4', 'primary' => '#0077b6'],
+            'forest-green'  => ['from' => '#065f46', 'mid' => '#10b981', 'to' => '#34d399', 'primary' => '#10b981'],
+            'royal-purple'  => ['from' => '#4c1d95', 'mid' => '#7c3aed', 'to' => '#a78bfa', 'primary' => '#7c3aed'],
+            'crimson-red'   => ['from' => '#7f1d1d', 'mid' => '#dc2626', 'to' => '#f87171', 'primary' => '#dc2626'],
+            'midnight-dark' => ['from' => '#0f172a', 'mid' => '#1e293b', 'to' => '#334155', 'primary' => '#818cf8'],
+        ];
+        $tg = $themeGradients[$appTheme] ?? $themeGradients['ocean-blue'];
+        $pc = $tg['primary'];
+    @endphp
+    <style>
+        .mv-card {
+            background: linear-gradient(135deg, {{ $tg['from'] }} 0%, {{ $tg['mid'] }} 55%, {{ $tg['to'] }} 100%);
+            box-shadow: 0 25px 60px -12px {{ $pc }}55;
+        }
+        .mv-sub-card {
+            background: {{ $pc }}12;
+            border-color: {{ $pc }}33;
+        }
+        .mv-sub-icon {
+            background: {{ $pc }}25;
+            color: {{ $pc }};
+        }
+        .mv-sub-text { color: {{ $pc }}bb; }
+        .mv-btn-primary { color: {{ $pc }}; }
+        .mv-btn-primary:hover { background: #f8fafc; }
+    </style>
+
+    <div class="min-h-[70vh] flex items-center justify-center py-16 animate-in fade-in duration-700">
+        <div class="w-full max-w-2xl mx-auto">
+            {{-- Card Utama --}}
+            <div class="mv-card relative rounded-[3rem] p-12 text-white overflow-hidden">
+                {{-- Dekorasi latar --}}
+                <div class="absolute top-0 right-0 -mr-20 -mt-20 w-72 h-72 bg-white/10 rounded-full blur-3xl pointer-events-none"></div>
+                <div class="absolute bottom-0 left-0 -ml-10 -mb-10 w-48 h-48 bg-white/10 rounded-full blur-2xl pointer-events-none"></div>
+                <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-white/5 rounded-full blur-3xl pointer-events-none"></div>
+
+                <div class="relative z-10 flex flex-col items-center text-center">
+                    {{-- Ikon Animasi --}}
+                    <div class="relative mb-8">
+                        {{-- Pulse rings --}}
+                        <div class="absolute inset-0 rounded-full bg-white/20 animate-ping scale-110"></div>
+                        <div class="absolute inset-0 rounded-full bg-white/10 animate-ping scale-125" style="animation-delay: 0.3s;"></div>
+                        {{-- Ikon utama --}}
+                        <div class="relative w-24 h-24 bg-white/20 backdrop-blur-md rounded-[2rem] flex items-center justify-center border-2 border-white/40 shadow-xl">
+                            <svg class="w-12 h-12 text-white" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75m-3-7.036A11.959 11.959 0 0 1 3.598 6 11.99 11.99 0 0 0 3 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285Z"/>
+                            </svg>
+                        </div>
+                    </div>
+
+                    {{-- Sapaan nama siswa --}}
+                    <p class="text-[10px] font-black uppercase tracking-[0.4em] text-white/70 mb-3">
+                        Halo, {{ $student ? $student->nama_lengkap : ($googleData['name'] ?? 'Calon Siswa') }}
+                    </p>
+
+                    {{-- Judul Utama --}}
+                    <h2 class="text-2xl md:text-3xl font-black leading-tight mb-5 tracking-tight text-white">
+                        {{ $modeVerifikasiTitle ?: 'Pendaftaran Sedang dalam Tahap Verifikasi' }}
+                    </h2>
+
+                    {{-- Garis pemisah --}}
+                    <div class="w-16 h-1 bg-white/30 rounded-full mb-5"></div>
+
+                    {{-- Deskripsi --}}
+                    <p class="text-white/85 font-semibold text-sm leading-relaxed max-w-md mb-8">
+                        {{ $modeVerifikasiDesc ?: 'Sistem pendaftaran saat ini sedang dalam proses verifikasi berkas oleh panitia. Harap menunggu dan pantau kembali secara berkala.' }}
+                    </p>
+
+                    {{-- Status badge --}}
+                    <div class="flex items-center gap-2 bg-white/15 backdrop-blur-sm border border-white/25 rounded-2xl px-5 py-3 mb-8">
+                        <span class="relative flex h-2.5 w-2.5">
+                            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-white/70 opacity-75"></span>
+                            <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-white"></span>
+                        </span>
+                        <span class="text-[10px] font-black uppercase tracking-[0.3em] text-white/90">Proses Verifikasi Sedang Berjalan</span>
+                    </div>
+
+                    {{-- Tombol aksi --}}
+                    <div class="flex flex-col sm:flex-row items-center gap-3 w-full max-w-sm">
+                        <a href="/informasi"
+                           class="mv-btn-primary w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-white rounded-2xl font-black text-[11px] uppercase tracking-widest transition-all shadow-lg hover:shadow-xl active:scale-95">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M11.25 11.25l.041-.02a.75.75 0 011.063.852l-.708 2.836a.75.75 0 001.063.853l.041-.021M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9-3.75h.008v.008H12V8.25z"/>
+                            </svg>
+                            Informasi Sekolah
+                        </a>
+                        <a href="{{ route('login-siswa') }}"
+                           class="w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-white/15 backdrop-blur-sm border border-white/30 text-white rounded-2xl font-black text-[11px] uppercase tracking-widest hover:bg-white/20 transition-all active:scale-95">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15m3 0l3-3m0 0l-3-3m3 3H9"/>
+                            </svg>
+                            Keluar Akun
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            {{-- Sub-card info --}}
+            <div class="mv-sub-card mt-4 rounded-3xl p-5 flex items-center gap-4 border">
+                <div class="mv-sub-icon w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                </div>
+                <p class="mv-sub-text text-[11px] font-bold leading-relaxed">
+                    Dashboard akan kembali normal secara otomatis setelah panitia selesai melakukan verifikasi dan menonaktifkan mode ini.
+                </p>
+            </div>
+        </div>
+    </div>
+    @else
+    {{-- Dashboard Normal --}}
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
             <!-- Sidebar Menu -->
             <div class="lg:col-span-3 space-y-2">
@@ -473,3 +594,5 @@
             </div>
         </div>
     </div>
+    @endif
+</div>

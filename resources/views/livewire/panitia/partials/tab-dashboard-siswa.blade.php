@@ -248,6 +248,86 @@
         </div>
     </div>
 
+    <!-- ============================================================ -->
+    <!-- MODE VERIFIKASI PENDAFTARAN                                   -->
+    <!-- ============================================================ -->
+    <div class="bg-white p-8 rounded-3xl border-2 {{ $enable_mode_verifikasi ? 'border-amber-400 shadow-amber-100' : 'border-slate-200' }} shadow-sm space-y-6 mt-6 transition-all duration-300">
+        <div class="border-b border-slate-100 pb-3 flex items-center justify-between">
+            <div>
+                <h5 class="text-sm font-black text-slate-800 uppercase tracking-tight flex items-center gap-2">
+                    🔒 Mode Verifikasi Pendaftaran
+                </h5>
+                <p class="text-[10px] text-slate-400 font-black uppercase tracking-widest mt-0.5">Kontrol Tampilan Dashboard Siswa Secara Global</p>
+            </div>
+            @if($enable_mode_verifikasi)
+                <span class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-amber-500 text-white rounded-xl text-[9px] font-black uppercase tracking-widest animate-pulse">
+                    ⚠️ SEDANG AKTIF
+                </span>
+            @endif
+        </div>
+
+        <!-- Toggle Card -->
+        <div class="bg-gradient-to-br from-amber-50/60 to-orange-50/40 p-6 rounded-3xl border-2 {{ $enable_mode_verifikasi ? 'border-amber-300' : 'border-slate-200' }} flex flex-col justify-between hover:border-amber-200 transition-all duration-300 shadow-sm relative overflow-hidden group">
+            <div class="absolute top-0 right-0 p-4 opacity-[0.04] group-hover:opacity-[0.07] transition-opacity duration-300">
+                <span class="text-8xl">🔒</span>
+            </div>
+
+            <div class="space-y-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-12 h-12 bg-amber-100 text-amber-600 rounded-2xl flex items-center justify-center text-2xl shadow-sm border border-amber-200/50">
+                        🔒
+                    </div>
+                    <div>
+                        <h5 class="text-sm font-black text-slate-800 uppercase tracking-tight">Mode Verifikasi</h5>
+                        <p class="text-[10px] text-slate-400 font-black uppercase tracking-widest mt-0.5">Tampilan Global Dashboard Siswa</p>
+                    </div>
+                </div>
+
+                <p class="text-[11px] font-bold text-slate-500 leading-relaxed">
+                    Ketika <strong class="text-amber-600">DIAKTIFKAN</strong>, semua siswa yang login akan melihat layar khusus "Pendaftaran Sedang dalam Tahap Verifikasi" — seluruh menu dashboard (Cek Data, Cek Status, dll) akan <strong>disembunyikan</strong> sampai mode ini dinonaktifkan.<br><br>
+                    Gunakan fitur ini saat proses verifikasi berkas sedang berlangsung dan Anda tidak ingin siswa mengakses menu apapun.
+                </p>
+
+                <div class="p-3 bg-amber-50 rounded-2xl border border-amber-200 flex items-center gap-2">
+                    <span class="text-base">⚠️</span>
+                    <p class="text-[9px] font-bold text-amber-800 leading-normal">
+                        Mode ini bersifat global dan akan berdampak pada <strong>semua</strong> siswa yang login, termasuk yang sudah terdaftar maupun yang baru login via Google.
+                    </p>
+                </div>
+            </div>
+
+            <div class="mt-6 flex items-center justify-between bg-white px-5 py-4 rounded-2xl border {{ $enable_mode_verifikasi ? 'border-amber-300' : 'border-slate-200' }} shadow-sm">
+                <div class="space-y-0.5">
+                    <span class="text-[10px] font-black text-slate-400 uppercase tracking-widest">Status Mode</span>
+                    <p class="text-xs font-bold {{ $enable_mode_verifikasi ? 'text-amber-600' : 'text-emerald-600' }}">
+                        {{ $enable_mode_verifikasi ? '🔒 Aktif — Dashboard siswa terkunci' : '✅ Tidak Aktif — Dashboard normal' }}
+                    </p>
+                </div>
+                <label class="relative inline-flex items-center cursor-pointer">
+                    <input type="checkbox" wire:model.live="enable_mode_verifikasi" class="sr-only peer">
+                    <div class="w-12 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-amber-500 shadow-inner"></div>
+                </label>
+            </div>
+        </div>
+
+        <!-- Kustomisasi Teks Mode Verifikasi -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="space-y-1.5">
+                <label class="block text-[10px] font-black text-slate-500 uppercase tracking-widest">Judul Halaman Mode Verifikasi</label>
+                <input type="text" wire:model="mode_verifikasi_title"
+                    placeholder="Contoh: Pendaftaran Sedang dalam Tahap Verifikasi"
+                    class="w-full px-4 py-3 bg-white border-2 border-slate-200 focus:border-amber-400 rounded-2xl font-bold text-xs transition-all outline-none">
+                <p class="text-[9px] text-slate-400 font-bold">Kosongkan untuk menggunakan teks default sistem.</p>
+            </div>
+            <div class="space-y-1.5">
+                <label class="block text-[10px] font-black text-slate-500 uppercase tracking-widest">Deskripsi Halaman Mode Verifikasi</label>
+                <textarea wire:model="mode_verifikasi_desc" rows="3"
+                    placeholder="Contoh: Sistem pendaftaran saat ini sedang dalam proses verifikasi berkas oleh panitia. Silakan pantau kembali secara berkala."
+                    class="w-full px-4 py-3 bg-white border-2 border-slate-200 focus:border-amber-400 rounded-2xl font-bold text-xs transition-all outline-none resize-none"></textarea>
+            </div>
+        </div>
+    </div>
+
     <!-- Action Bar -->
     <div class="flex justify-end pt-8 border-t border-slate-100">
         <button 

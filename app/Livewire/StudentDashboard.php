@@ -50,11 +50,26 @@ class StudentDashboard extends Component
                 ->first();
         }
 
+        // Peta warna primary berdasarkan preset tema yang dipilih di Pengaturan Aplikasi
+        $themeColorMap = [
+            'ocean-blue'    => '#0077b6',
+            'forest-green'  => '#10b981',
+            'royal-purple'  => '#7c3aed',
+            'crimson-red'   => '#dc2626',
+            'midnight-dark' => '#818cf8',
+        ];
+        $appTheme    = get_setting('app_theme', 'ocean-blue');
+        $primaryColor = $themeColorMap[$appTheme] ?? '#0077b6';
+
         return view('livewire.student-dashboard', [
-            'schedule' => $schedule,
-            'currentSchool' => $currentSchool,
-            'activeYear' => $activeYear,
-            'isPengumumanEnabled' => get_setting('enable_pengumuman', false),
+            'schedule'              => $schedule,
+            'currentSchool'         => $currentSchool,
+            'activeYear'            => $activeYear,
+            'isPengumumanEnabled'   => get_setting('enable_pengumuman', false),
+            'isModeVerifikasi'      => get_setting('enable_mode_verifikasi', false) === '1',
+            'modeVerifikasiTitle'   => get_setting('mode_verifikasi_title', ''),
+            'modeVerifikasiDesc'    => get_setting('mode_verifikasi_desc', ''),
+            'primaryColor'          => $primaryColor,
         ]);
     }
 }
