@@ -54,7 +54,7 @@ trait HandlesAdmissionPaths
                 'academic_year_id' => $activeYear->id,
                 'nama' => $this->path_nama,
                 'kuota' => $this->path_kuota,
-                'kuota_persen' => $this->path_kuota_persen ?? 0,
+                'kuota_persen' => ($this->path_kuota_persen === '' || $this->path_kuota_persen === null) ? 0 : (int)$this->path_kuota_persen,
                 'dasar_seleksi' => $this->path_dasar_seleksi,
                 'status' => $this->path_status,
                 'urutan' => $this->path_urutan,
