@@ -72,10 +72,15 @@ class VerifikasiPengumuman extends Component
                 if ($pathObj->dasar_seleksi === 'nilai') {
                     $query->leftJoin('student_grades', 'students.id', '=', 'student_grades.student_id')
                         ->orderByRaw('student_grades.skor_akhir IS NULL ASC, student_grades.skor_akhir DESC')
+                        ->orderBy('students.tanggal_lahir', 'ASC')
+                        ->orderByRaw('students.jarak_sekolah_meter IS NULL ASC, students.jarak_sekolah_meter ASC')
                         ->orderBy('students.created_at', 'ASC')
                         ->select('students.*');
                 } else {
-                    $query->orderByRaw('jarak_sekolah_meter IS NULL ASC, jarak_sekolah_meter ASC')
+                    $query->leftJoin('student_grades', 'students.id', '=', 'student_grades.student_id')
+                        ->orderByRaw('students.jarak_sekolah_meter IS NULL ASC, students.jarak_sekolah_meter ASC')
+                        ->orderBy('students.tanggal_lahir', 'ASC')
+                        ->orderByRaw('student_grades.skor_akhir IS NULL ASC, student_grades.skor_akhir DESC')
                         ->orderBy('students.created_at', 'ASC')
                         ->select('students.*');
                 }
@@ -354,10 +359,15 @@ class VerifikasiPengumuman extends Component
                 if ($pathObj->dasar_seleksi === 'nilai') {
                     $allSortedQuery->leftJoin('student_grades', 'students.id', '=', 'student_grades.student_id')
                         ->orderByRaw('student_grades.skor_akhir IS NULL ASC, student_grades.skor_akhir DESC')
+                        ->orderBy('students.tanggal_lahir', 'ASC')
+                        ->orderByRaw('students.jarak_sekolah_meter IS NULL ASC, students.jarak_sekolah_meter ASC')
                         ->orderBy('students.created_at', 'ASC')
                         ->select('students.id');
                 } else {
-                    $allSortedQuery->orderByRaw('jarak_sekolah_meter IS NULL ASC, jarak_sekolah_meter ASC')
+                    $allSortedQuery->leftJoin('student_grades', 'students.id', '=', 'student_grades.student_id')
+                        ->orderByRaw('students.jarak_sekolah_meter IS NULL ASC, students.jarak_sekolah_meter ASC')
+                        ->orderBy('students.tanggal_lahir', 'ASC')
+                        ->orderByRaw('student_grades.skor_akhir IS NULL ASC, student_grades.skor_akhir DESC')
                         ->orderBy('students.created_at', 'ASC')
                         ->select('students.id');
                 }
@@ -374,10 +384,15 @@ class VerifikasiPengumuman extends Component
             if ($pathObj->dasar_seleksi === 'nilai') {
                 $query->leftJoin('student_grades', 'students.id', '=', 'student_grades.student_id')
                     ->orderByRaw('student_grades.skor_akhir IS NULL ASC, student_grades.skor_akhir DESC')
+                    ->orderBy('students.tanggal_lahir', 'ASC')
+                    ->orderByRaw('students.jarak_sekolah_meter IS NULL ASC, students.jarak_sekolah_meter ASC')
                     ->orderBy('students.created_at', 'ASC')
                     ->select('students.*');
             } else {
-                $query->orderByRaw('jarak_sekolah_meter IS NULL ASC, jarak_sekolah_meter ASC')
+                $query->leftJoin('student_grades', 'students.id', '=', 'student_grades.student_id')
+                    ->orderByRaw('students.jarak_sekolah_meter IS NULL ASC, students.jarak_sekolah_meter ASC')
+                    ->orderBy('students.tanggal_lahir', 'ASC')
+                    ->orderByRaw('student_grades.skor_akhir IS NULL ASC, student_grades.skor_akhir DESC')
                     ->orderBy('students.created_at', 'ASC')
                     ->select('students.*');
             }
