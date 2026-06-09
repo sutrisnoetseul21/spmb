@@ -72,11 +72,28 @@ class AnnouncementPrintController extends Controller
             $pendaftarCount = (clone $studentsQuery)->whereNotIn('status_seleksi', ['draft', 'withdrawn'])->count();
             $acceptedCount = (clone $studentsQuery)->where('status_seleksi', 'accepted')->count();
             $rejectedCount = (clone $studentsQuery)->where('status_seleksi', 'rejected')->count();
+            $withdrawnCount = (clone $studentsQuery)->where('status_seleksi', 'withdrawn')->count();
+
+            $listQuery = (clone $studentsQuery)->whereIn('status_seleksi', ['accepted', 'rejected']);
+
+            if ($path->dasar_seleksi === 'nilai') {
+                $listQuery->leftJoin('student_grades', 'students.id', '=', 'student_grades.student_id')
+                          ->orderByRaw('student_grades.skor_akhir IS NULL ASC, student_grades.skor_akhir DESC')
+                          ->orderBy('students.tanggal_lahir', 'ASC')
+                          ->orderByRaw('students.jarak_sekolah_meter IS NULL ASC, students.jarak_sekolah_meter ASC')
+                          ->orderBy('students.created_at', 'ASC')
+                          ->select('students.*');
+            } else {
+                $listQuery->leftJoin('student_grades', 'students.id', '=', 'student_grades.student_id')
+                          ->orderByRaw('students.jarak_sekolah_meter IS NULL ASC, students.jarak_sekolah_meter ASC')
+                          ->orderBy('students.tanggal_lahir', 'ASC')
+                          ->orderByRaw('student_grades.skor_akhir IS NULL ASC, student_grades.skor_akhir DESC')
+                          ->orderBy('students.created_at', 'ASC')
+                          ->select('students.*');
+            }
 
             // All processed students (Accepted + Rejected) for the list
-            $listStudents = (clone $studentsQuery)
-                ->whereIn('status_seleksi', ['accepted', 'rejected'])
-                ->orderBy('no_pendaftaran', 'asc')
+            $listStudents = $listQuery
                 ->get()
                 ->map(function (Student $student, int $index) {
                     return [
@@ -98,7 +115,8 @@ class AnnouncementPrintController extends Controller
                 'pendaftar_count' => $pendaftarCount,
                 'accepted_count' => $acceptedCount,
                 'rejected_count' => $rejectedCount,
-                'total_path' => $acceptedCount + $rejectedCount,
+                'withdrawn_count' => $withdrawnCount,
+                'total_path' => $acceptedCount + $rejectedCount + $withdrawnCount,
                 'students' => $listStudents,
             ];
         });

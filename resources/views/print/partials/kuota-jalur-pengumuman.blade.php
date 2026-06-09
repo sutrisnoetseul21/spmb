@@ -12,6 +12,7 @@
                 <th style="border: 1px solid #000; padding: 6px; text-align: center; width: 100px;">PENDAFTAR</th>
                 <th style="border: 1px solid #000; padding: 6px; text-align: center; width: 100px;">DITERIMA</th>
                 <th style="border: 1px solid #000; padding: 6px; text-align: center; width: 100px;">DITOLAK</th>
+                <th style="border: 1px solid #000; padding: 6px; text-align: center; width: 100px;">CABUT BERKAS</th>
                 <th style="border: 1px solid #000; padding: 6px; text-align: center; width: 100px;">TOTAL</th>
             </tr>
         </thead>
@@ -23,6 +24,7 @@
                 <td style="border: 1px solid #000; padding: 6px; text-align: center;">{{ $report['pendaftar_count'] }}</td>
                 <td style="border: 1px solid #000; padding: 6px; text-align: center;">{{ $report['accepted_count'] }}</td>
                 <td style="border: 1px solid #000; padding: 6px; text-align: center;">{{ $report['rejected_count'] }}</td>
+                <td style="border: 1px solid #000; padding: 6px; text-align: center;">{{ $report['withdrawn_count'] }}</td>
                 <td style="border: 1px solid #000; padding: 6px; text-align: center;">{{ $report['total_path'] }}</td>
             </tr>
             @endforeach
@@ -33,7 +35,8 @@
                 <td style="border: 1px solid #000; padding: 6px; text-align: center;">{{ $stats['total_pendaftar'] }}</td>
                 <td style="border: 1px solid #000; padding: 6px; text-align: center;">{{ $stats['total_accepted'] }}</td>
                 <td style="border: 1px solid #000; padding: 6px; text-align: center;">{{ $stats['total_rejected'] }}</td>
-                <td style="border: 1px solid #000; padding: 6px; text-align: center;">{{ $stats['total_accepted'] + $stats['total_rejected'] }}</td>
+                <td style="border: 1px solid #000; padding: 6px; text-align: center;">{{ $stats['total_withdrawn'] }}</td>
+                <td style="border: 1px solid #000; padding: 6px; text-align: center;">{{ $stats['total_accepted'] + $stats['total_rejected'] + $stats['total_withdrawn'] }}</td>
             </tr>
         </tfoot>
     </table>
