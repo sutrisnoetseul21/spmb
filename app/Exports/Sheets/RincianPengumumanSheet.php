@@ -44,7 +44,7 @@ class RincianPengumumanSheet implements FromArray, WithTitle, WithStyles
             ['RINCIAN HASIL SELEKSI'],
             [''],
             [
-                'NO', 'NO. DAFTAR', 'NAMA LENGKAP', 'ASAL SEKOLAH', 'JALUR PENDAFTARAN', 
+                'NO', 'NO. DAFTAR', 'NAMA LENGKAP', 'JENIS KELAMIN', 'ASAL SEKOLAH', 'JALUR PENDAFTARAN', 
                 'JARAK (m)', 'SHTKA', 'SKHNR', 'PRESTASI', 'NPA', 'KIP/PKH', 'STATUS'
             ],
         ];
@@ -105,6 +105,7 @@ class RincianPengumumanSheet implements FromArray, WithTitle, WithStyles
                     $globalIndex++,
                     $student->no_pendaftaran,
                     strtoupper($student->nama_lengkap),
+                    $student->jenis_kelamin,
                     $student->schoolOfOrigin?->nama ?? '-',
                     $path->nama,
                     $jarak,

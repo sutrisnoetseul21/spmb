@@ -147,8 +147,8 @@
         <!-- Judul -->
         <div class="judul-halaman">
             <h1>PENGUMUMAN</h1>
-            <h1>SELEKSI PENERIMAAN MURID BARU (SPMB)</h1>
-            <h1>{{ strtoupper($selectedSchool?->nama_sekolah ?? 'SMP NEGERI 3 KEDUNGREJA') }} TAHUN PELAJARAN {{ $activeYear?->nama ?? date('Y').'/'.(date('Y')+1) }}</h1>
+            <h1>SISTEM PENERIMAAN MURID BARU (SPMB)</h1>
+            <h1>{{ strtoupper($selectedSchool?->nama_sekolah ?? 'SMP NEGERI 3 KEDUNGREJA') }} TAHUN AJARAN {{ $activeYear?->nama ?? date('Y').'/'.(date('Y')+1) }}</h1>
         </div>
 
         <!-- 2. Daya Tampung (Boxes) -->

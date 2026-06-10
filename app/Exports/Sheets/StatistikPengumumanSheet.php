@@ -43,13 +43,21 @@ class StatistikPengumumanSheet implements FromArray, WithTitle, WithStyles
         $data = [
             ['STATISTIK PENDAFTARAN PER JALUR'],
             [''],
-            ['NO', 'JALUR PENDAFTARAN', 'PENDAFTAR', 'DITERIMA', 'DITOLAK', 'CABUT BERKAS', 'TOTAL'],
+            ['NO', 'JALUR PENDAFTARAN', 'PENDAFTAR', 'L', 'P', 'DITERIMA', 'L', 'P', 'DITOLAK', 'L', 'P', 'CABUT BERKAS', 'L', 'P', 'TOTAL'],
         ];
 
         $totalPendaftar = 0;
+        $totalPendaftarL = 0;
+        $totalPendaftarP = 0;
         $totalAccepted = 0;
+        $totalAcceptedL = 0;
+        $totalAcceptedP = 0;
         $totalRejected = 0;
+        $totalRejectedL = 0;
+        $totalRejectedP = 0;
         $totalWithdrawn = 0;
+        $totalWithdrawnL = 0;
+        $totalWithdrawnP = 0;
 
         foreach ($paths as $index => $path) {
             $studentsQuery = Student::query()
@@ -58,34 +66,70 @@ class StatistikPengumumanSheet implements FromArray, WithTitle, WithStyles
                 ->when(!empty($allowedDates), fn($q) => $q->whereIn(DB::raw('DATE(tanggal_mendaftar)'), $allowedDates));
 
             $pendaftarCount = (clone $studentsQuery)->whereNotIn('status_seleksi', ['draft', 'withdrawn'])->count();
+            $pendaftarL = (clone $studentsQuery)->whereNotIn('status_seleksi', ['draft', 'withdrawn'])->where('jenis_kelamin', 'L')->count();
+            $pendaftarP = (clone $studentsQuery)->whereNotIn('status_seleksi', ['draft', 'withdrawn'])->where('jenis_kelamin', 'P')->count();
+            
             $acceptedCount = (clone $studentsQuery)->where('status_seleksi', 'accepted')->count();
+            $acceptedL = (clone $studentsQuery)->where('status_seleksi', 'accepted')->where('jenis_kelamin', 'L')->count();
+            $acceptedP = (clone $studentsQuery)->where('status_seleksi', 'accepted')->where('jenis_kelamin', 'P')->count();
+            
             $rejectedCount = (clone $studentsQuery)->where('status_seleksi', 'rejected')->count();
+            $rejectedL = (clone $studentsQuery)->where('status_seleksi', 'rejected')->where('jenis_kelamin', 'L')->count();
+            $rejectedP = (clone $studentsQuery)->where('status_seleksi', 'rejected')->where('jenis_kelamin', 'P')->count();
+            
             $withdrawnCount = (clone $studentsQuery)->where('status_seleksi', 'withdrawn')->count();
+            $withdrawnL = (clone $studentsQuery)->where('status_seleksi', 'withdrawn')->where('jenis_kelamin', 'L')->count();
+            $withdrawnP = (clone $studentsQuery)->where('status_seleksi', 'withdrawn')->where('jenis_kelamin', 'P')->count();
+            
             $totalPath = $acceptedCount + $rejectedCount + $withdrawnCount;
 
             $data[] = [
                 $index + 1,
                 $path->nama,
                 $pendaftarCount,
+                $pendaftarL,
+                $pendaftarP,
                 $acceptedCount,
+                $acceptedL,
+                $acceptedP,
                 $rejectedCount,
+                $rejectedL,
+                $rejectedP,
                 $withdrawnCount,
+                $withdrawnL,
+                $withdrawnP,
                 $totalPath,
             ];
 
             $totalPendaftar += $pendaftarCount;
+            $totalPendaftarL += $pendaftarL;
+            $totalPendaftarP += $pendaftarP;
             $totalAccepted += $acceptedCount;
+            $totalAcceptedL += $acceptedL;
+            $totalAcceptedP += $acceptedP;
             $totalRejected += $rejectedCount;
+            $totalRejectedL += $rejectedL;
+            $totalRejectedP += $rejectedP;
             $totalWithdrawn += $withdrawnCount;
+            $totalWithdrawnL += $withdrawnL;
+            $totalWithdrawnP += $withdrawnP;
         }
 
         $data[] = [
             '',
             'TOTAL KESELURUHAN',
             $totalPendaftar,
+            $totalPendaftarL,
+            $totalPendaftarP,
             $totalAccepted,
+            $totalAcceptedL,
+            $totalAcceptedP,
             $totalRejected,
+            $totalRejectedL,
+            $totalRejectedP,
             $totalWithdrawn,
+            $totalWithdrawnL,
+            $totalWithdrawnP,
             $totalAccepted + $totalRejected + $totalWithdrawn,
         ];
 
