@@ -89,7 +89,7 @@ class RincianPengumumanSheet implements FromArray, WithTitle, WithStyles
                 $prestasi = '-';
                 $npa = '-';
                 
-                if ($isPrestasi && $student->grade) {
+                if ($student->grade) {
                     $shtka = number_format((float)($student->grade->nilai_tka_mtk + $student->grade->nilai_tka_bindo) / 2, 2);
                     $rapor = $student->grade->rata_rata_rapor ?? '-';
                     $prestasi = $student->grade->skor_prestasi ?? '-';
@@ -97,7 +97,7 @@ class RincianPengumumanSheet implements FromArray, WithTitle, WithStyles
                 }
 
                 $jarak = $student->jarak_sekolah_meter ? number_format($student->jarak_sekolah_meter, 0, ',', '.') : '-';
-                $kip = $isAfirmasi ? ($student->punya_kip ? 'Ada' : 'Tidak') : '-';
+                $kip = $student->punya_kip ? 'Ada' : 'Tidak';
                 
                 $status = $student->status_seleksi === 'accepted' ? 'Diterima' : 'Tidak Diterima';
 
