@@ -275,6 +275,30 @@
                 </button>
             </div>
         </div>
+        <!-- 8. Download Excel Lengkap -->
+        <div class="bg-white rounded-3xl border border-slate-200 shadow-xl shadow-slate-200/50 overflow-hidden flex flex-col group hover:border-green-300 transition-all duration-300">
+            <div class="p-6 border-b border-green-600 flex items-center gap-4 bg-green-600 text-white">
+                <div class="w-12 h-12 rounded-2xl bg-white flex items-center justify-center text-green-600 shadow-lg group-hover:scale-110 transition-transform">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3m0 0v3m0-3h3m-3 0H9m12 0a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                </div>
+                <div>
+                    <h3 class="text-lg font-black text-white">Download Excel Lengkap</h3>
+                    <p class="text-[10px] font-bold text-green-100 uppercase tracking-widest">6 Sheet Laporan SPMB</p>
+                </div>
+            </div>
+            <div class="p-6 flex-1 space-y-4">
+                <p class="text-xs font-medium text-slate-500 leading-relaxed">Mengunduh seluruh laporan pendaftaran, hasil seleksi, dan data calon siswa dalam format Excel (.xlsx) dengan pemisahan multi-sheet.</p>
+            </div>
+            <div class="p-6 bg-slate-50 border-t border-slate-200">
+                <button 
+                    wire:click="downloadExcelLengkap"
+                    class="w-full py-3.5 bg-green-600 hover:bg-green-700 text-white rounded-2xl font-black text-xs uppercase tracking-[0.2em] shadow-lg shadow-green-200 active:scale-95 transition-all flex items-center justify-center gap-2"
+                >
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" /></svg>
+                    Download Excel Lengkap
+                </button>
+            </div>
+        </div>
     </div>
     @endif
 </div>

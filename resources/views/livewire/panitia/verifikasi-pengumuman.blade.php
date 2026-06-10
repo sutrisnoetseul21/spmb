@@ -136,25 +136,39 @@
             </div>
         </div>
 
-        @if($activeTab === 'diterima')
-            <!-- Quota Status Bar (Only visible in Diterima) -->
-            <div class="bg-blue-50/50 border-b border-blue-100 p-6 flex gap-4 overflow-x-auto snap-x hide-scrollbar">
-                @foreach($paths as $path)
-                    <div class="min-w-[200px] flex-shrink-0 bg-white border border-blue-100 rounded-2xl p-4 shadow-sm snap-start">
-                        <div class="flex justify-between items-end mb-2">
+        <!-- Quota Status Bar -->
+        <div class="bg-blue-50/50 border-b border-blue-100 p-6 flex gap-4 overflow-x-auto snap-x hide-scrollbar">
+            @foreach($paths as $path)
+                @php
+                    $count = 0;
+                    $label = '';
+                    if ($activeTab === 'verifikasi') {
+                        $count = $path->verified_count;
+                        $label = 'Terverifikasi';
+                    } elseif ($activeTab === 'diterima') {
+                        $count = $path->accepted_count;
+                        $label = 'Diterima';
+                    } elseif ($activeTab === 'ditolak') {
+                        $count = $path->rejected_count;
+                        $label = 'Ditolak';
+                    }
+                    $totalPendaftar = $path->total_pendaftar_count ?: 0;
+                    $percent = $totalPendaftar > 0 ? min(100, ($count / $totalPendaftar) * 100) : 0;
+                @endphp
+                <div class="min-w-[200px] flex-shrink-0 bg-white border border-blue-100 rounded-2xl p-4 shadow-sm snap-start">
+                    <div class="flex justify-between items-end mb-2">
+                        <div>
+                            <div class="text-[9px] font-black text-slate-400 uppercase tracking-widest">{{ $label }}</div>
                             <h5 class="text-xs font-black text-blue-900 uppercase tracking-wider">{{ $path->nama }}</h5>
-                            <span class="text-xs font-bold text-blue-600 bg-blue-50 px-2 py-1 rounded-lg">{{ $path->accepted_count }} / {{ $path->kuota ?: '∞' }}</span>
                         </div>
-                        <div class="w-full bg-slate-100 rounded-full h-2 overflow-hidden">
-                            @php
-                                $percent = $path->kuota ? min(100, ($path->accepted_count / $path->kuota) * 100) : 0;
-                            @endphp
-                            <div class="bg-blue-500 h-2 rounded-full transition-all duration-1000" style="width: {{ $percent }}%"></div>
-                        </div>
+                        <span class="text-xs font-bold text-blue-600 bg-blue-50 px-2 py-1 rounded-lg">{{ $count }} / {{ $totalPendaftar }}</span>
                     </div>
-                @endforeach
-            </div>
-        @endif
+                    <div class="w-full bg-slate-100 rounded-full h-2 overflow-hidden">
+                        <div class="bg-blue-500 h-2 rounded-full transition-all duration-1000" style="width: {{ $percent }}%"></div>
+                    </div>
+                </div>
+            @endforeach
+        </div>
 
         <!-- Data Table -->
         <div class="overflow-x-auto relative">
@@ -219,10 +233,12 @@
                                     <span class="inline-flex items-center justify-center px-3 py-1 rounded-full bg-slate-100 text-slate-700 text-[10px] font-black border border-slate-200 shadow-sm">
                                         {{ $student->rank_number }} / {{ $student->admissionPath?->kuota ?: '∞' }}
                                     </span>
-                                    @if($student->rank_number > ($student->admissionPath?->kuota ?: 999999))
-                                        <span class="text-[8px] font-black text-amber-600 uppercase tracking-tighter">Di luar kuota</span>
-                                    @else
-                                        <span class="text-[8px] font-black text-emerald-600 uppercase tracking-tighter">Dalam kuota</span>
+                                    @if($activeTab === 'verifikasi')
+                                        @if($student->rank_number > ($student->admissionPath?->kuota ?: 999999))
+                                            <span class="text-[8px] font-black text-amber-600 uppercase tracking-tighter">Di luar kuota</span>
+                                        @else
+                                            <span class="text-[8px] font-black text-emerald-600 uppercase tracking-tighter">Dalam kuota</span>
+                                        @endif
                                     @endif
                                 </div>
                             </td>

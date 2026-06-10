@@ -334,9 +334,12 @@ class VerifikasiPengumuman extends Component
         $activeYear = AcademicYear::where('is_aktif', true)->first();
         
         $paths = AdmissionPath::when($activeYear, fn($q) => $q->where('academic_year_id', $activeYear->id))
-            ->withCount(['students as accepted_count' => function ($query) {
-                $query->where('status_seleksi', 'accepted');
-            }])
+            ->withCount([
+                'students as accepted_count' => fn($q) => $q->where('status_seleksi', 'accepted'),
+                'students as verified_count' => fn($q) => $q->where('status_seleksi', 'verified'),
+                'students as rejected_count' => fn($q) => $q->where('status_seleksi', 'rejected'),
+                'students as total_pendaftar_count' => fn($q) => $q->whereIn('status_seleksi', ['verified', 'accepted', 'rejected', 'reserve']),
+            ])
             ->orderBy('id')
             ->get();
 
@@ -354,7 +357,7 @@ class VerifikasiPengumuman extends Component
             
             $pathRankings[$pId] = \Illuminate\Support\Facades\Cache::remember($cacheKey, 60, function() use ($pId, $pathObj) {
                 $allSortedQuery = Student::where('admission_path_id', $pId)
-                    ->whereIn('status_seleksi', ['verified', 'accepted', 'reserve']);
+                    ->whereIn('status_seleksi', ['verified', 'accepted', 'reserve', 'rejected']);
 
                 if ($pathObj->dasar_seleksi === 'nilai') {
                     $allSortedQuery->leftJoin('student_grades', 'students.id', '=', 'student_grades.student_id')

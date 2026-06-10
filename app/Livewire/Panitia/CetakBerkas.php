@@ -150,6 +150,14 @@ class CetakBerkas extends Component
         return redirect()->route('admin.withdrawn-report.print');
     }
 
+    public function downloadExcelLengkap()
+    {
+        return \Maatwebsite\Excel\Facades\Excel::download(
+            new \App\Exports\SpmbExport(Auth::user()->school_info_id),
+            'SPMB_LENGKAP_' . date('Ymd_His') . '.xlsx'
+        );
+    }
+
     public function render()
     {
         return view('livewire.panitia.cetak-berkas', [
