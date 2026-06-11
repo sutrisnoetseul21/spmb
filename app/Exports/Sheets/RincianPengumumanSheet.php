@@ -40,20 +40,44 @@ class RincianPengumumanSheet implements FromArray, WithTitle, WithStyles
             ->orderBy('urutan', 'asc')
             ->get();
 
+        $maxPrestasiQuery = Student::query()
+            ->when($this->schoolId, fn ($query) => $query->where('school_info_id', $this->schoolId))
+            ->when(!empty($allowedDates), fn($q) => $q->whereIn(DB::raw('DATE(tanggal_mendaftar)'), $allowedDates))
+            ->whereIn('status_seleksi', ['accepted', 'rejected'])
+            ->withCount('achievements')
+            ->orderByDesc('achievements_count')
+            ->first();
+
+        $maxPrestasi = $maxPrestasiQuery ? $maxPrestasiQuery->achievements_count : 0;
+
+        $headers = [
+            'NO', 'NO. DAFTAR', 'NAMA LENGKAP', 'JENIS KELAMIN', 'ASAL SEKOLAH', 'JALUR PENDAFTARAN', 
+            'JARAK (m)', 'SHTKA', 'SKHNR'
+        ];
+
+        for ($i = 1; $i <= $maxPrestasi; $i++) {
+            $headers[] = "NAMA PIAGAM $i";
+            $headers[] = "TINGKAT $i";
+            $headers[] = "JUARA $i";
+            $headers[] = "SKOR $i";
+        }
+
+        $headers[] = 'TOTAL PRESTASI';
+        $headers[] = 'NPA';
+        $headers[] = 'KIP/PKH';
+        $headers[] = 'STATUS';
+
         $data = [
             ['RINCIAN HASIL SELEKSI'],
             [''],
-            [
-                'NO', 'NO. DAFTAR', 'NAMA LENGKAP', 'JENIS KELAMIN', 'ASAL SEKOLAH', 'JALUR PENDAFTARAN', 
-                'JARAK (m)', 'SHTKA', 'SKHNR', 'PRESTASI', 'NPA', 'KIP/PKH', 'STATUS'
-            ],
+            $headers,
         ];
 
         $globalIndex = 1;
 
         foreach ($paths as $path) {
             $studentsQuery = Student::query()
-                ->with(['grade', 'schoolInfo', 'admissionPath', 'schoolOfOrigin'])
+                ->with(['grade', 'schoolInfo', 'admissionPath', 'schoolOfOrigin', 'achievements'])
                 ->where('admission_path_id', $path->id)
                 ->when($this->schoolId, fn ($query) => $query->where('school_info_id', $this->schoolId))
                 ->when(!empty($allowedDates), fn($q) => $q->whereIn(DB::raw('DATE(tanggal_mendaftar)'), $allowedDates));
@@ -101,7 +125,7 @@ class RincianPengumumanSheet implements FromArray, WithTitle, WithStyles
                 
                 $status = $student->status_seleksi === 'accepted' ? 'Diterima' : 'Tidak Diterima';
 
-                $data[] = [
+                $row = [
                     $globalIndex++,
                     $student->no_pendaftaran,
                     strtoupper($student->nama_lengkap),
@@ -111,11 +135,29 @@ class RincianPengumumanSheet implements FromArray, WithTitle, WithStyles
                     $jarak,
                     $shtka,
                     $rapor,
-                    $prestasi,
-                    $npa,
-                    $kip,
-                    $status
                 ];
+
+                $achievements = $student->achievements;
+                for ($i = 0; $i < $maxPrestasi; $i++) {
+                    if (isset($achievements[$i])) {
+                        $row[] = $achievements[$i]->nama_lomba ?? '-';
+                        $row[] = $achievements[$i]->tingkat ?? '-';
+                        $row[] = $achievements[$i]->peringkat ?? '-';
+                        $row[] = $achievements[$i]->skor ?? '-';
+                    } else {
+                        $row[] = '-';
+                        $row[] = '-';
+                        $row[] = '-';
+                        $row[] = '-';
+                    }
+                }
+
+                $row[] = $prestasi;
+                $row[] = $npa;
+                $row[] = $kip;
+                $row[] = $status;
+
+                $data[] = $row;
             }
         }
 
